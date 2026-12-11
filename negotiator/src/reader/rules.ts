@@ -1,0 +1,795 @@
+/**
+ * Deterministic reader. Finds every number in the email, decides what each one is from the
+ * words around it, and refuses to guess: anything with two plausible readings is returned as
+ * `unresolved` so the engine asks the brand instead.
+ */
+import { PERPETUAL, type TermKey } from '../domain/terms.ts'
+import { cleanBody, maskDistractions, splitSentences, INJECTION, SCAM, type Sentence } from './text.ts'
+import { emptyReading, type FieldRead, type Question, type ProposalRef, type QuestionCategory, type ReadContext, type Reading, type Unresolved } from './types.ts'
+
+const WORDNUM: Record<string, number> = {
+  'one': 1, 'two': 2, 'three': 3, 'four': 4, 'five': 5, 'six': 6, 'seven': 7, 'eight': 8, 'nine': 9, 'ten': 10,
+  'eleven': 11, 'twelve': 12, 'thirteen': 13, 'fourteen': 14, 'fifteen': 15, 'sixteen': 16, 'eighteen': 18,
+  'twenty': 20, 'twenty-five': 25, 'thirty': 30, 'forty': 40, 'forty-five': 45, 'fifty': 50, 'sixty': 60,
+  'seventy': 70, 'seventy-five': 75, 'eighty': 80, 'ninety': 90
+}
+const W = Object.keys(WORDNUM).sort((a, b) => b.length - a.length).join('|')
+const CNT = `(?:\\d{1,3}|${W}|a single|single|a couple of|a couple|couple of|both)`
+const VIDEO_UNIT = '(?:videos?|vids?|tiktoks?|tik toks?|posts?|clips?|reels?|shorts?|pieces of content|deliverables?|assets?)'
+const LIVE_UNIT = '(?:live ?streams?|live sessions?|live shopping (?:events?|sessions?|streams?)|live selling sessions?|live events?|lives?)'
+
+function toNum(s: string): number {
+  const t = s.trim().toLowerCase()
+  if (t in WORDNUM) return WORDNUM[t]!
+  if (/^(a|an|single|a single)$/.test(t)) return 1
+  if (/couple|both/.test(t)) return 2
+  return parseFloat(t.replace(/,/g, ''))
+}
+
+function scale(n: number, suffix: string | undefined): number {
+  if (!suffix) return n
+  const s = suffix.trim()
+  if (s === 'k' || s === 'thousand' || s === 'grand') return n * 1000
+  if (s === 'hundred') return n * 100
+  if (s === 'm' || s === 'million') return n * 1_000_000
+  return n
+}
+
+interface Hit { m: RegExpExecArray, s: number, e: number }
+function all(re: RegExp, text: string): Hit[] {
+  const out: Hit[] = []
+  const g = new RegExp(re.source, re.flags.includes('g') ? re.flags : re.flags + 'g')
+  let m: RegExpExecArray | null
+  while ((m = g.exec(text))) {
+    out.push({ m, s: m.index, e: m.index + m[0].length })
+    if (m[0].length === 0) g.lastIndex++
+  }
+  return out
+}
+
+const uniq = (xs: number[]) => [...new Set(xs)]
+
+// ───────────────────────── money ─────────────────────────
+
+type MoneyRole = 'fee' | 'ignore' | 'product' | 'echo' | 'optionRef' | 'old' | 'retainer'
+type Basis = 'perVideo' | 'perLive' | 'total' | 'totalLabel' | 'unknown'
+
+interface Money {
+  value: number
+  hi: number | null
+  sent: Sentence
+  s: number
+  e: number
+  role: MoneyRole
+  basis: Basis
+  budget: boolean
+  fresh: boolean
+  bare: boolean
+}
+
+// "425 USD 30% upfront": the USD belongs to the number before it, and a percentage is never an amount
+const M_SYMBOL = /(?:(?<!\d\s?)\busd\s?|us\$\s?|\$\s?)(\d[\d,]*(?:\.\d+)?)(?!\s?%)\s?(k\b|m\b|million|thousand|grand|hundred)?/
+const M_WORD = new RegExp(`(?<![\\w$.])(\\d[\\d,]*(?:\\.\\d+)?|${W})[\\s-]?(k|thousand|grand|hundred)?\\s?(?:usd|us dollars|dollars?|bucks)\\b`)
+const M_NUMWORD = new RegExp(`(?<![\\w$])(${W}|a|\\d+(?:\\.\\d+)?)\\s(hundred|thousand|grand)\\b(?!\\s?(?:and\\s\\w+\\s)?(?:followers|views|units|orders|percent|creators|customers|videos|people|fans|subs))`)
+const M_UNIT = /(?<![\w$.,])(\d{2,}[\d,]*(?:\.\d+)?)(k)?\s?(?:\/\s?|per\s|a\s|an\s)(?:video|vid|post|clip|tiktok|piece|deliverable|live)\b/
+const M_MARK = /(?<![\w$.,])(\d{2,}[\d,]*(?:\.\d+)?)(k)?\s(?:flat|total|all[- ]in|each|apiece)\b(?!\s+(?:videos?|vids?|posts?|tiktoks?|clips?|days?|weeks?|months?|deliverables?|pieces?))/
+const M_FORALL = /(?<![\w$.,])(\d{2,}[\d,]*)(k)?\s(?=for (?:all|both|the (?:two|three|four|\d|pair|set|package)|everything|\d+\s(?:videos?|vids?))\b)/
+const M_BARE = /\b(?:do|offer(?:ing)?|pay(?:ing)?(?: you)?|how about|what about|go (?:up )?to|up to|meet (?:you |in the middle )?at|budget (?:is|of|:)|rate of|fee of|stretch to|counter (?:at|with)|land at|settle (?:at|on)|make it|say|at)\s+(\d{2,3}(?:,\d{3})?|\d{4,5})(k)?\b(?!\s*(?:%|percent|pct|videos?|vids?|days?|weeks?|months?|years?|tiktoks?|posts?|clips?|x\b|-\s?(?:day|week|month|video|year)|k?\s+(?:followers|views|units|orders)|:|\/\d|st\b|nd\b|rd\b|th\b|am\b|pm\b|,\d))/
+
+const FEE_NOUN = 'fee|flat|budget|payment|rate|bonus|deposit|retainer|stipend|total|per\\b|for\\b|each|to\\b|and\\b|or\\b|in\\b|on\\b|if\\b|is\\b|as\\b|but\\b|with\\b|upfront|commission|usd|dollars|plus|which|that|this|we\\b|i\\b|so\\b|would|will|works?|sounds?|max|cap|all|a\\b|an\\b|the\\b|at\\b|by\\b|now|here|instead|range|minimum|paid|cash|offer'
+
+function scanMoney(sent: Sentence): Money[] {
+  const t = sent.text
+  const found: Money[] = []
+  const add = (h: Hit, numIdx: number, sufIdx: number, bare: boolean) => {
+    const raw = h.m[numIdx]!
+    const numStart = h.s + h.m[0].lastIndexOf(raw)
+    if (found.some(f => numStart < f.e && h.e > f.s)) return
+    const value = scale(toNum(raw), h.m[sufIdx])
+    if (!Number.isFinite(value)) return
+    const end = h.e - (h.m[0].length - h.m[0].trimEnd().length)
+    found.push({ value, hi: null, sent, s: bare ? numStart : h.s, e: Math.min(h.e, Math.max(end, numStart + 1)), role: 'fee', basis: 'unknown', budget: false, fresh: false, bare })
+  }
+  for (const h of all(M_SYMBOL, t)) add(h, 1, 2, false)
+  for (const h of all(M_WORD, t)) add(h, 1, 2, false)
+  for (const h of all(M_NUMWORD, t)) add(h, 1, 2, false)
+  for (const h of all(M_UNIT, t)) {
+    // keep the unit visible to the basis check: end the span at the number
+    const numEnd = h.s + h.m[1]!.length + (h.m[2]?.length ?? 0)
+    add({ ...h, e: numEnd }, 1, 2, true)
+  }
+  for (const h of all(M_MARK, t)) {
+    const numEnd = h.s + h.m[1]!.length + (h.m[2]?.length ?? 0)
+    add({ ...h, e: numEnd }, 1, 2, true)
+  }
+  for (const h of all(M_FORALL, t)) add({ ...h, e: h.s + h.m[1]!.length + (h.m[2]?.length ?? 0) }, 1, 2, true)
+  for (const h of all(M_BARE, t)) add(h, 1, 2, true)
+  found.sort((a, b) => a.s - b.s)
+
+  // ranges: "$300-$500", "$300 to 500", "between $300 and $500"; "from $300 to $400" is old → new
+  const revised = new Set<Money>()
+  for (let i = 0; i < found.length; i++) {
+    const m = found[i]!
+    const after = t.slice(m.e)
+    const before = t.slice(0, m.s)
+    const r = /^\s?(-|to|or|and|up to)\s?(?:usd\s?|\$\s?)?(\d[\d,]*(?:\.\d+)?)\s?(k\b|thousand|grand)?/.exec(after)
+    const following = found[i + 1]
+    // "from $400 to six hundred dollars": the amount after "to" is the new offer
+    if (!r && following && /^\s?to\s+$/.test(t.slice(m.e, following.s)) && /\b(?:from|up from)\s*$/.test(before)) {
+      m.role = 'old'
+      revised.add(following)
+      continue
+    }
+    if (!r) continue
+    if (r[1] === 'and' && !/between\s*$/.test(before)) continue
+    let hi = scale(toNum(r[2]!), r[3])
+    let lo = m.value
+    if (r[3] && lo < toNum(r[2]!)) lo = scale(lo, r[3])
+    if (!(hi > lo)) continue
+    const hiEnd = m.e + r[0].length
+    const movement = /\b(?:from|up from)\s*$/.test(before) || /\b(?:increas\w+|rais\w+|bump\w*|mov\w+|go(?:ing)?|went|up)\b[^$]{0,25}$/.test(before)
+    if (r[1] === 'to' && movement) {
+      m.role = 'old'
+      const to = found[i + 1]
+      if (to) revised.add(to)
+      continue
+    }
+    m.value = lo
+    m.hi = hi
+    const next = found[i + 1]
+    if (next && next.s < hiEnd) found.splice(i + 1, 1)
+    m.e = hiEnd
+  }
+  for (const m of found) {
+    if (m.hi !== null || revised.has(m)) continue
+    const lead = /(between\s+)?(?:usd\s?|\$\s?)?(\d[\d,]*(?:\.\d+)?)\s?(k)?\s?(-|to|and|or)\s?$/.exec(t.slice(0, m.s))
+    if (!lead || (lead[4] === 'and' && !lead[1])) continue
+    const lo = scale(toNum(lead[2]!), lead[3])
+    if (!(lo < m.value) || lo < m.value / 20) continue
+    m.hi = m.value
+    m.value = lo
+    m.s = m.s - lead[0].length
+  }
+  for (const m of found) classifyMoney(m)
+  for (const m of revised) if (m.role === 'fee') m.fresh = true
+  return found
+}
+
+function classifyMoney(m: Money): void {
+  const t = m.sent.text
+  const before = t.slice(0, m.s)
+  // "a thousand dollars per video": the currency word is part of the amount, not of what follows
+  const after = t.slice(m.e).replace(/^\s?(?:us dollars|dollars?|usd|bucks)\b/, '')
+  const bw = before.slice(-60)
+  const aw = after.slice(0, 45)
+  const near = bw.slice(-45) + ' # ' + aw
+
+  if (m.role === 'old') return
+  if (m.value >= 100000) { m.role = 'ignore'; return }
+  if (/^\s?(?:off\b|discount|coupon|gift ?card|voucher|store credit|credit\b|code\b|savings)/.test(aw)
+    || /(?:save|saving|discount of|coupon (?:for|worth)|code for|credit of|minimum (?:order|purchase) of|orders? over|orders? above)\s*$/.test(bw)) { m.role = 'ignore'; return }
+  if (/^\s?\+?\s?(?:in |of |worth of |per month in |a month in |\/mo(?:nth)? in |monthly in )?(?:sales|gmv|revenue|orders|arr\b|mrr\b|funding|ad spend|media spend|media\b|paid media|ads\b|commissions? (?:paid|earned)|\+? every month)/.test(aw)
+    || /(?:generat\w+|gross\w*|sold|earn(?:ed|s|ing)?|made|makes?(?: us| me)?|making|doing|nets?(?: us)?|margin (?:is|of)|did|averag\w+|raised|revenue of|gmv of|sales of|paid out|payouts? of|spend(?:ing)?|spent|committing|profit[^$]{0,30}|margin[^$]{0,30}|(?:paid|pay|paying) (?:our |other |most |some |the )?(?:last |past |previous )?(?:\w+ )?(?:creators|influencers|affiliates|partners))\s+(?:between |from |over |about |around |more than |nearly |up to |an average of |on average |roughly |approximately )*$/.test(bw)) { m.role = 'ignore'; return }
+  if (/bonus|incentive|if (?:the|your|a|any|it) (?:video|post|content|one)?s?\s?(?:hits?|reach\w*|gets?|exceeds?|goes viral|pass\w*|cross\w*|performs?)|per (?:sale|order|conversion|unit sold|1,?000 views|thousand views)|cpm\b|tier(?:ed|s)?\b|milestone|prize|giveaway|contest|leaderboard|top (?:performer|seller|creator)|sales target|for every \d/.test(near)) { m.role = 'ignore'; return }
+  if (/^\s?(?:shipping|ship\b|customs|tax\b|in taxes)/.test(aw)) { m.role = 'ignore'; return }
+
+  const productBefore = /(?:worth|valued at|value of|value|retail(?:s|ing)?(?: value| price)?(?: of| at| for| is)?|rrp(?: of| is)?|msrp(?: of| is)?|priced at|sells? for|selling for|goes for|go for|costs?|(?:retail|list|sale|shop|store|regular|normal|unit|selling|its) price(?: is| of)?|price point(?: is| of)?|normally|usually|regularly|reg\.?|arv(?: of)?|starts? at|starting at)\s*(?:about|around|approx\.?|approximately|roughly|~|over|is|:|just|only|\()?\s*$/.test(bw)
+  const productAfter = /^\s?\)?\s?(?:value|worth|retail|msrp|rrp|arv)\b/.test(aw)
+  const productNoun = /\b(?:a|an|our|the|this|free|new|best-?selling|flagship|full|whole)\s$/.test(bw.slice(-18))
+    && new RegExp(`^\\s(?!(?:${FEE_NOUN}))[a-z]`).test(aw)
+  if (productBefore || productAfter || productNoun) { m.role = 'product'; return }
+
+  if (/(?:\byour|\byou|\byou've|\byou had|\bu) (?:\w+ ){0,2}(?:rate|quote[ds]?|price|pricing|fee|ask|asking|asked(?: for)?|mention\w*|propos\w*|offer\w*|sent|number|figure|standard|usual|counter\w*|came back|come back|terms)(?: \w+){0,3}\s*(?:of|is|was|at|for|:)?\s*$/.test(bw)
+  ) { m.role = 'echo'; return }
+  if (/\byou (?:quoted|said|asked|mentioned|proposed|offered|came back|countered|sent|wanted)\b|\byour (?:quote|rate|price|ask|proposal|counter|offer)\b/.test(before) && !/\b(?:we|i)(?:'d| would| can| could|'ll| will)? (?:offer|do|pay|go|propose|stretch)|best (?:we|i) can|how about|what if|\bbut\b/.test(before)) { m.role = 'echo'; return }
+  if (/\b(?:i|we) (?:said|offered|proposed|suggested)\s*(?:\w+\s)?$/.test(bw)) { m.role = 'old'; return }
+  if (/\b(?:option|package|choice)\s*#?\s*(?:[abc]|[123])\b[^$]{0,30}$/.test(bw)) m.role = 'optionRef'
+  if (m.role === 'optionRef') { m.fresh = true; m.basis = 'total'; return }
+  if (/(?:\bhad|'d|previously|originally|earlier|already) offer(?:ed)?(?: you)?\s*$/.test(bw)) { m.role = 'old'; return }
+  if (/(?:original(?:ly)?|initial(?:ly)?|previous(?:ly)?|earlier|first|last time|before|instead of|rather than|up from|down from|\bfrom|above the|over the|beyond the|than the|than|\bnot|\bwas|\bwere|had been)\s+(?:the\s+|our\s+)?(?:offer(?:ed)?|budget|quote|number|proposal|figure|bid)?\s*(?:of|was|at|is|were)?\s*$/.test(bw)) { m.role = 'old'; return }
+
+  if (/^\s?(?:\/\s?|per\s|a\s|each\s)(?:month|mo\b|week|wk\b)/.test(aw)) { m.role = 'retainer'; return }
+
+  m.budget = /(?:budget|cap(?:ped)?|max(?:imum)?|ceiling|up to|no more than|at most|not exceed|above|more than|higher than|beyond|past|limit(?:ed)?|tops? out at|most we can (?:do|offer|pay)(?: is)?|highest we can (?:go|do)(?: is)?|allocat\w+|approved for)\s*(?:of|is|at|to|:|for (?:this|the) (?:campaign|collab|project)(?: is)?)?\s*(?:around|about|roughly|approximately|~)?\s*$/.test(bw)
+  m.fresh = /(?:\bnow|can do|could do|able to (?:do|offer)|stretch(?: to)?|increas\w*(?: to| it to)?|rais\w+(?: to| it to)?|bump\w*(?: to| it to| you to)?|final offer(?: is| of)?|best (?:we can do|offer)(?: is)?|go (?:up )?to|come up to|meet (?:you )?(?:at|in the middle at)|how about|what about|counter\w*(?: at| with)?|instead|revised|updated|new (?:offer|budget|number)(?: is| of)?|\bto)\s*(?:is|of|at|:)?\s*$/.test(bw)
+
+  if (/^\s?(?:\/\s?|per\s|a\s|each\s|for each\s|for every\s)(?:\w+\s)?(?:live|stream|livestream|session)/.test(aw)) { m.basis = 'perLive'; return }
+  if (/^\s?(?:\/\s?|per\s|a\s|an\s|each\s|for each\s|for every\s|x\s)(?!unit|sale|order|month|week|bottle|pack|set)(?:[\w-]+\s)?(?:video|vid|post|clip|tiktok|piece|deliverable|asset|reel|short|content)\b/.test(aw)
+    || /^\s?(?:each|apiece|ea\b|per\b(?!\s?(?:month|week|year|sale|order|day)))/.test(aw)
+    || /(?:per[- ](?:video|post|clip|piece|deliverable|tiktok)|each video|every video|per[- ]unit|a video|a post|video rate|per video rate)(?:\s\w+){0,2}\s*(?:of|is|at|:|would be|will be|comes? to|=)?\s*$/.test(bw)) { m.basis = 'perVideo'; return }
+  const N = `(?:\\d+|two|three|four|five|six|both)`
+  if (new RegExp(`^\\s?\\(?\\s?(?:total|flat|fixed|all[- ]in|altogether|in total|overall|lump|covers?|over the (?:term|period|campaign|\\w+ months)|for (?:all|both|everything|the (?:whole|entire|full|two|three|four|five|six|\\d+|package|bundle|campaign|set|lot|pair|collab|project|series|partnership|deliverables))|for ${N}\\s|package|bundle|covering|to cover|inclusive|including (?:everything|all|usage|rights))`).test(aw)
+    || new RegExp(`(?:total|flat[- ]fee|flat rate|flat|fixed fee|fixed|package|bundle|all[- ]in|altogether|overall|lump sum|combined|for (?:all|both|the (?:whole|entire|full|pair|set|two|three|four|five|series|package|bundle|lot))[^$]{0,40}|${N}\\s(?:[\\w-]+\\s){0,3}(?:videos?|vids?|posts?|tiktoks?|clips?|pieces?|deliverables?)\\s(?:\\w+\\s){0,3}?(?:for|at|@|=|:|-)?)\\s*(?:of|is|at|:|would be|will be|comes? to|=|budget|fee|compensation|payment|price)?\\s*(?:of|is|:)?\\s*$`).test(bw)) { m.basis = 'total'; return }
+  if (/^(?:[\s*•·-]*)(?:(?:total|flat|package|campaign|overall)\s(?:fee|compensation|payment|budget|pay|offer|cash|price|comp)|total|budget|flat fee|base fee)\s*[:=|-]\s*$/.test(before)) m.basis = 'totalLabel'
+}
+
+// ───────────────────────── counts ─────────────────────────
+
+interface Count { value: number, sent: Sentence, s: number, e: number, old: boolean, vague: boolean, range: boolean, relative: boolean }
+
+const COUNT_STOP = /\b(?:days?|weeks?|months?|years?|hours?|seconds?|minutes?|to|of|for|per|and|or|in|on|is|are|with|the|a|at|by|from|that|which|we|you|your|our|will|would|can|products?|items?|percent|dollars?|usd|times?|rounds?|sets?|revisions?|lives?|if|after|before|when)\b/
+const HYPOTHETICAL = /bonus|exceeds?\b|potential(?:ly)?|possibl[ey]|could turn into|future|long[- ]term|ongoing|down the (?:line|road)|if (?:it|this|all|things?|the first) (?:goes?|performs?|works?)|opportunity for more|additional (?:\w+ )?later|might (?:add|expand|extend)|may (?:add|expand|extend)|option to (?:add|extend|renew)/
+
+function scanCounts(sent: Sentence, unit: string): Count[] {
+  const t = sent.text
+  const out: Count[] = []
+  const push = (value: number, s: number, e: number, extra: Partial<Count> = {}) => {
+    if (out.some(c => s < c.e && e > c.s)) return
+    const before = t.slice(0, s)
+    out.push({
+      value, sent, s, e,
+      old: /(?:instead of|rather than|\bnot|\bvs\.?|versus|original(?:ly)?|initial(?:ly)?|previous(?:ly)?|down from|up from)\s+(?:the\s+)?$/.test(before),
+      vague: false, range: false,
+      relative: /\b(?:more|additional|extra|another|bonus|further)\b/.test(t.slice(s, e)) || /\b(?:another|additional|extra|add)\s*$/.test(before),
+      ...extra
+    })
+  }
+  // ranges first: "2-3 videos", "2 to 3 videos", "2 or 3 videos"
+  for (const h of all(new RegExp(`(?<![\\w$.,/])(${CNT})\\s?(?:-|to|or)\\s?(${CNT})\\s+((?:[a-z][a-z'/-]*\\s+){0,3}?)(${unit})\\b`), t)) {
+    if (COUNT_STOP.test(h.m[3] ?? '')) continue
+    const lo = toNum(h.m[1]!), hi = toNum(h.m[2]!)
+    if (hi > lo) push(hi, h.s, h.e, { range: true })
+  }
+  for (const h of all(new RegExp(`(?<![\\w$.,/-])(${CNT})(?!-off|-time|-stop)(?:\\s?x)?\\s*[-(]?\\s*((?:[a-z][a-z'/-]*\\s+){0,3}?)(${unit})\\b`), t)) {
+    if (COUNT_STOP.test(h.m[2] ?? '')) continue
+    if (unit === VIDEO_UNIT && /^\s*(?:lives?\b|live ?streams?)/.test(t.slice(h.e))) continue
+    if (/^(?:single|a single)$/.test(h.m[1]!) && /\bany\s*$/.test(t.slice(0, h.s))) continue
+    push(toNum(h.m[1]!), h.s, h.e)
+  }
+  for (const h of all(new RegExp(`\\b(${unit})\\s*(?:x|\\*|:|=|-|\\()\\s*(\\d{1,2})\\b(?!\\s?(?:%|days?|weeks?|months?|k\\b|-|/|\\.\\d))`), t)) push(toNum(h.m[2]!), h.s, h.e)
+  for (const h of all(/\bx\s?(\d{1,2})\s+/, t)) {
+    if (new RegExp(`^(?:[a-z-]+\\s){0,2}${unit}\\b`).test(t.slice(h.e))) push(toNum(h.m[1]!), h.s, h.e)
+  }
+  if (unit === VIDEO_UNIT) {
+    for (const h of all(new RegExp(`(?<![\\w$.,/-])(${CNT}) of (?:them|these|those)\\b`), t)) push(toNum(h.m[1]!), h.s, h.e)
+    for (const h of all(new RegExp(`\\bfor (?:all|the) (${CNT})\\b(?!\\s?(?:days?|weeks?|months?|years?|lives?|hours?|of\\b|%))(?=\\s*(?:[,.;!?)]|$|and\\b|so\\b|i\\b|we\\b|if\\b))`), t)) push(toNum(h.m[1]!), h.s, h.e)
+    for (const h of all(new RegExp(`(?<![\\w$.,/-])(${CNT})[- ]video\\b(?!s)`), t)) push(toNum(h.m[1]!), h.s, h.e)
+    for (const h of all(/\b(?:a few|several|some|multiple|a handful of|a series of|a bunch of)\s+(?:[a-z-]+\s){0,2}?(?:videos?|tiktoks?|posts?|clips?)\b/, t)) push(0, h.s, h.e, { vague: true })
+  }
+  return out
+}
+
+interface CountResult { field: FieldRead | null, unresolved: Unresolved | null }
+
+function resolveCounts(sentences: Sentence[], unit: string, key: TermKey): CountResult {
+  let hits = sentences.filter(s => !HYPOTHETICAL.test(s.text)).flatMap(s => scanCounts(s, unit))
+  // "2 videos per month for 3 months"
+  for (const c of hits) {
+    const after = c.sent.text.slice(c.e)
+    const per = /^\s?(?:per|a|each|every|\/)\s?(month|mo\b|week|wk\b)/.exec(after)
+    if (!per) continue
+    const span = new RegExp(`(?:for|over|across)\\s+(?:the next\\s+|a period of\\s+)?(${CNT})\\s+${per[1]!.startsWith('m') ? 'months?' : 'weeks?'}`).exec(c.sent.text)
+    if (span) c.value = c.value * toNum(span[1]!)
+    else c.vague = true
+  }
+  hits = hits.filter(c => !c.old)
+  if (!hits.length) return { field: null, unresolved: null }
+  const evidence = hits[0]!.sent.orig
+  const problem = hits.find(c => c.vague || c.range || c.relative)
+  if (problem) {
+    return { field: null, unresolved: { key, kind: problem.range ? 'range' : 'ambiguous', candidates: uniq(hits.filter(c => c.value > 0).map(c => c.value)), evidence: problem.sent.orig } }
+  }
+  const values = uniq(hits.map(c => c.value))
+  if (values.length === 1) return { field: { value: values[0]!, evidence, basis: 'explicit' }, unresolved: null }
+
+  // several counts in one sentence joined by "and"/"plus" add up ("1 unboxing video and 2 reviews")
+  const bySentence = new Map<number, Count[]>()
+  for (const c of hits) bySentence.set(c.sent.index, [...(bySentence.get(c.sent.index) ?? []), c])
+  const totals: number[] = []
+  for (const group of bySentence.values()) {
+    group.sort((a, b) => a.s - b.s)
+    let total = group[0]!.value
+    let ok = true
+    for (let i = 1; i < group.length; i++) {
+      const between = group[i]!.sent.text.slice(group[i - 1]!.e, group[i]!.s)
+      if (/\bor\b|\bvs\b|versus|instead|rather|either/.test(between)) { ok = false; break }
+      if (/\band\b|\bplus\b|\+|&|,|as well as|along with/.test(between)) total += group[i]!.value
+      else if (group[i]!.value !== group[i - 1]!.value) { ok = false; break }
+    }
+    if (!ok) return { field: null, unresolved: { key, kind: 'ambiguous', candidates: values, evidence: group[0]!.sent.orig } }
+    totals.push(total)
+  }
+  const distinct = uniq(totals)
+  if (distinct.length === 1) return { field: { value: distinct[0]!, evidence, basis: 'explicit' }, unresolved: null }
+  // a later sentence that revises ("let's make it 2 videos") wins
+  const last = [...bySentence.keys()].sort((a, b) => a - b).at(-1)!
+  const lastSent = sentences.find(s => s.index === last)!
+  if (/\bnow\b|instead|actually|chang\w+|reduc\w+|increas\w+|bump|drop|down to|make it|let's do|how about|could we do|can we do|scale (?:back|down|up)|start with/.test(lastSent.text)) {
+    const total = totals.at(-1)!
+    return { field: { value: total, evidence: lastSent.orig, basis: 'inferred' }, unresolved: null }
+  }
+  // a sum line restating the parts ("3 videos total: 1 unboxing, 2 reviews")
+  const max = Math.max(...distinct)
+  if (distinct.filter(v => v !== max).reduce((a, b) => a + b, 0) === max) return { field: { value: max, evidence, basis: 'inferred' }, unresolved: null }
+  return { field: null, unresolved: { key, kind: 'conflict', candidates: values, evidence } }
+}
+
+// ───────────────────────── durations ─────────────────────────
+
+type DurField = 'usageRightsDays' | 'sparkAdsDays' | 'exclusivityDays' | 'turnaroundDays' | 'netDays' | 'ignore'
+
+const DUR_KEYWORDS: [DurField, RegExp][] = [
+  ['sparkAdsDays', /spark|whitelist\w*|allowlist\w*|ad code|ads? authorization|authorization code|auth code|boost code|partnership ads?|dark post\w*|paid amplification|run (?:it|them|the (?:video|content)s?) as (?:an? )?ads?|ads? access|boost(?:ing)? (?:it|the|your)/],
+  ['exclusivityDays', /exclusiv\w+|non-?compet\w+|competitors?|competing|no (?:other|competing|similar) (?:[\w-]+\s){0,2}(?:brands?|products?|companies)|other (?:[\w-]+\s){0,2}brands|same category|category lock/],
+  ['usageRightsDays', /usage|licens\w+|repurpos\w+|repost\w*|content rights|rights? to (?:use|the content|post|share|repost)|rights|use (?:the|your|this|these|it) (?:content|video|footage|clip|asset)?s?|organic (?:use|rights)|paid media|ours to use|to use (?:it|them|the content|in perpetuity)|across (?:our|all) (?:site|channels|platforms|socials)|on our (?:own )?(?:site|website|socials?|social media|channels|pdp|page|emails?|ads|listing)|ownership|own the (?:content|video)s?/],
+  ['netDays', /\bpay(?:ment|out)?s?\b|\bpaid\b(?! (?:and|or|media|ads?|usage|social|amplification|partnership))|invoice\w*|remit\w*|\bnet\b|processed/],
+  ['turnaroundDays', /turn ?around|post(?:ed|ing)? (?:it |them |the \w+ )?(?:within|in)|go(?:es)? live (?:within|in)|live within|deliver\w* (?:within|in)|(?:of|after|from) (?:receiv\w+|getting|sign\w+|product (?:arrival|delivery)|arrival|kick-?off|the brief|delivery)|drafts? (?:within|in|due)|deadline|have \w+ days|content (?:within|in|due)|due (?:within|in)|submit\w* (?:within|in)/],
+  ['ignore', /\bship\w*|arriv\w+|delivery takes|in business|founded|years? old|sale (?:ends|lasts|runs)|campaign (?:runs|is|lasts|period|window|will run|duration|length)|launch\w*|for the next|over (?:the )?(?:next|a)|per month|a month for|trial|warranty|returns?|guarantee|supply|flight|runs? for|\bago\b|last \d|past \d|within the first|cookie|attribution|response|respond|reply|get back|hear back|expires?|post(?:ing)? schedule|spread (?:over|across)|across|cadence/]
+]
+const PERPETUAL_RE = /perpetual(?:ly)?|perpetuity|forever|indefinite(?:ly)?|unlimited (?:time|duration|term|usage)|lifetime|no (?:expir\w+|time limit|end date)|evergreen|without (?:a )?time limit|in full and forever/
+const MISSING_KEYWORDS: [TermKey, RegExp][] = [
+  ['sparkAdsDays', /spark ads?|spark codes?|whitelist\w*|allowlist\w*|ad codes?|authorization codes?|partnership ads?/],
+  ['exclusivityDays', /exclusiv\w+|non-?compete/],
+  ['usageRightsDays', /usage rights?|usage|licens\w+|repurpos\w+|rights? to (?:use|repost|share)|content rights|use (?:the|your|this) (?:content|video|footage)s?|repost\w*/]
+]
+const NEGATED = /(?:\bno\b|\bnot\b|without|don't need|do not need|won't need|not asking for|\bnon-?|zero|waiv\w+|n't require|not requir\w+|no need for)\s*(?:[\w-]+\s){0,3}$/
+const REQUEST_CUE = /need|want|like|requir\w+|request\w*|ask(?:ing)? for|includ\w+|with\b|plus|along with|must|expect|standard|grant|provide|give us|\bget\b|secure|comes with|also|\+|^\s*[-*•]/
+
+interface Dur { value: number, s: number, e: number }
+
+function unitDays(unit: string): number {
+  if (unit.startsWith('d')) return 1
+  if (unit.startsWith('w')) return 7
+  if (unit.startsWith('m')) return 30
+  return 365
+}
+
+/** Whole years of months count as years: 12 months is 365 days, not 360. */
+function spanDays(n: number, unit: string): number {
+  if (unit.startsWith('m') && n % 12 === 0) return n / 12 * 365
+  return n * unitDays(unit)
+}
+
+function scanDurations(t: string): Dur[] {
+  const out: Dur[] = []
+  for (const h of all(new RegExp(`(?<![\\w$.])(\\d{1,3}|${W}|an?)(?:\\s?-\\s?|\\s)?(?:full\\s|business\\s|calendar\\s|working\\s)?(days?|weeks?|wks?|months?|mos?|years?|yrs?)\\b`), t)) {
+    const raw = h.m[1]!
+    if (/^an?$/.test(raw) && !/(?:for|of|lasting|is|within|over|than|after|least|about|around|up to)\s*$/.test(t.slice(0, h.s))) continue
+    // ranges "5-7 days": take the larger bound
+    out.push({ value: spanDays(toNum(raw), h.m[2]!), s: h.s, e: h.e })
+  }
+  // "from 90 days down to 30"
+  for (const h of all(/\d{1,3}\s?(days?|weeks?|months?)\s(?:down\s|up\s)?to\s(\d{1,3})\b(?!\s?(?:days?|weeks?|months?|%|\$|videos?))/, t)) {
+    out.push({ value: spanDays(toNum(h.m[2]!), h.m[1]!), s: h.e - h.m[2]!.length, e: h.e })
+  }
+  for (const h of all(PERPETUAL_RE, t)) out.push({ value: PERPETUAL, s: h.s, e: h.e })
+  return out.sort((a, b) => a.s - b.s)
+}
+
+function gap(aS: number, aE: number, bS: number, bE: number, t: string): number {
+  const [lo, hi] = aE <= bS ? [aE, bS] : [bE, aS]
+  if (hi <= lo) return 0
+  const between = t.slice(lo, hi)
+  return between.length + 15 * (between.match(/[,;:(]|\band\b|\bbut\b/g)?.length ?? 0)
+}
+
+// ───────────────────────── main ─────────────────────────
+
+const OPTION_INDEX: Record<string, number> = { 'a': 0, 'b': 1, 'c': 2, '1': 0, '2': 1, '3': 2, 'one': 0, 'two': 1, 'three': 2, 'first': 0, 'second': 1, 'third': 2, '1st': 0, '2nd': 1, '3rd': 2 }
+const ACCEPT_CUE = /\b(?!go(?:ing)? with (?:another|someone|a different|other))(?:works? (?:for us|for me|great|perfectly|well|on our end)|that works|this works|sounds (?:good|great|perfect|fair|like a plan)|(?:like|love|happy|glad|ready|excited) to (?:go|move|proceed) (?:with|forward|ahead)|let's (?:go|do|move|proceed|lock|make it happen|get started|roll)|go(?:ing)? (?:ahead )?with|we(?:'ll| will) (?:take|go with|do)|i(?:'ll| will) (?:take|go with)|we accept|i accept|accepted|approved|we(?:'re| are) (?:good|happy|fine|in\b|on board|aligned|all set)|i(?:'m| am) (?:good|happy|fine|in\b|on board)|happy with|it's a deal|we have a deal|agreed|send (?:over |us |me |through )?(?:the |a |an )?(?:contract|agreement|paperwork|invoice)|confirm(?:ed|ing)?\b|locked? (?:it |this )?in|green ?light|good to go|is perfect|looks (?:good|great|perfect)|all good|we're in|count us in|sign us up|you've got a deal)/
+const REJECT_CUE = /\b(?:pass\b|pass on|go(?:ing)? with (?:another|someone|a different|other)|went with|found (?:another|someone)|moving on|(?:will|can|do) ?not continue|won't continue|(?:choose|chose|chosen|picked|selected) (?:an)?other|paused (?:all|the|this|our)|can't take up|(?:a |another |in a )different direction|another direction|no longer (?:interested|moving forward|able to proceed|pursuing)|won't be (?:moving forward|able to (?:move forward|proceed|make (?:it|this) work)|proceeding)|not (?:going to|gonna) (?:work|be able|move)|can(?:'t|not) (?:move forward|make (?:it|this|that|the numbers) work|proceed)|have to decline|must decline|decided (?:not to|to go with (?:other|another|different|someone))|not (?:a|the right) (?:fit|match)|out of (?:our )?(?:budget|range|reach)|beyond (?:our|what we)|withdraw\w*|close (?:this|the) (?:out|loop)|best of luck|wish you (?:all )?the best|maybe (?:next|another) time|(?:circle|reach) back (?:in|next|out (?:in|next))|revisit (?:this )?(?:in|next|down|later)|not (?:able|in a position) to (?:meet|match|move|proceed)|too (?:far apart|steep|rich for)|going to have to (?:pass|decline)|decline)\b/
+const NEGATIVE_CLAUSE = /too (?:high|much|expensive|steep|pricey)|can't|cannot|won't|\bnot\b|out of|above|over (?:our )?budget|beyond|unfortunately|pass on|stretch|more than we/
+/** The brand asking the creator to send something is not the brand sending product. */
+const ASKS_CREATOR = /\b(?:could|can|would|will) you (?:please |kindly )?(?:send|share|ship|mail|forward)|\bsend (?:over |us |me |through )?(?:your|an?|the) (?:media kit|rates?|rate card|invoice|contract|agreement|portfolio|stats|analytics|w-?9)/
+const GIFTED_LOOSE = /shipped to you|sent to you|ship you\b|free samples?|\b(?:send|ship|mail|gift)(?:ing)?\s(?:you|over|out)\b|\bto keep\b|you(?:'ll| will| would|'d)? (?:also )?(?:get|receive|keep)\b/
+const GIFTED = /(?:send|ship|mail|gift)\w*\s(?:you|over|out)\s(?:[\w+&-]+\s){0,6}?(?:to keep|free|complimentary|samples?|products?|units?|kit|set|box|package|bundle|combo|model|bottle|jar|pair)\b|(?:yours )?to keep\b|(?:send|ship|gift|provide|mail)\w*\s(?:you\s|over\s|out\s)?(?:[\w-]+\s){0,4}(?:free|complimentary|gifted|pr package|pr box|samples?|products?\b)|free (?:products?|samples?|pr)\b|in exchange for (?:a |the |free |your )?(?:products?|samples?)|product[- ]only|gifted (?:collab\w*|campaign|partnership)|product seeding|complimentary (?:products?|samples?|sets?|kits?)|keep the (?:product|item)s?/
+const PLEASANTRY = /how are you|hope (?:you|all|this)|how(?:'s| is) (?:it going|your|everything)|you know\?|right\?\s*$|make sense\?|sound good\?/
+const NEGOTIATION_Q = /work for you|sounds? (?:good|fair|ok|okay|reasonable)|would (?:that|this) work|can you do|could you do|are you open|open to|be interested|interested in|thoughts|what do you think|let me know|does that|does this|is that (?:ok|okay|fine|doable)|on board|would you (?:be|consider)|can we (?:do|make|get|agree|meet|move|lock)|could we|willing to|any (?:flexibility|wiggle|room)|flexib|doable|how does that sound|shall we|ready to|want to (?:move|proceed|hop|jump)|(?:hop|jump|get) on a call|quick call|chat\b|collab\w*\?|partner\w*\?|work(?:ing)? (?:with us|together)|is this something|would you like/
+const Q_CATEGORIES: [QuestionCategory, RegExp][] = [
+  ['shipping', /\baddress|ship (?:it|the|to|this|them|your)|where (?:should|can|do|shall) (?:we|i) (?:send|ship|mail)|shipping (?:info|details|address)|mailing|what size|which size|your size|shade|color preference|which (?:flavor|scent|color|colour|variant)|preferred (?:flavor|scent|color|size)/],
+  ['payment', /paypal|venmo|zelle|invoice|w-?9|how (?:do|would|should) (?:you|we) (?:like to be |prefer to (?:be |get )?|want to (?:be |get )?)?(?:paid|pay you)|payment (?:method|details|info|terms)|bank|\bach\b|wire transfer/],
+  ['contract', /contract|agreement|\bsign\b|\bnda\b|terms and conditions|legal|paperwork/],
+  ['usage_rights', /usage|whitelist|spark|licens|exclusiv|rights|repurpos|repost/],
+  ['rates', /\brates?\b|charge|pricing|price|\bcost|how much|\bfee\b|fees\b|quote|rate ?card|what would (?:it|you|that)/],
+  ['stats', /\bviews?\b|engagement|followers?|gmv|conversion|analytics|insights|metrics|stats|statistics|performance|\bctr\b|average|numbers|screenshots?|reach\b/],
+  ['audience', /audience|demograph|\bage\b|gender|located|where are your (?:followers|viewers)|\bgeo|countr|\bus[- ]based|based in/],
+  ['past_work', /worked with|past (?:work|collab|brand|campaign)|previous (?:work|collab|brand|campaign)|examples?|portfolio|media kit|samples? of|case stud|similar (?:brands?|products?)|references|done (?:any|a) (?:\w+ )?(?:collab|campaign|video)s? (?:for|with)|experience (?:with|in)/],
+  ['availability', /availab|when (?:can|could|would|are)|how soon|how quickly|how fast|how long|timeline|turn ?around|schedule|capacity|by (?:the )?(?:end|next)|deadline|start|bandwidth|time (?:for|to)|lead time/],
+  ['content_process', /script|brief|concept|approv|draft|review|revision|creative|hook|talking points|film|shoot|edit|style|format|voice ?over|raw footage|process/]
+]
+
+export interface Prepared { body: string, signer: string | null, scam: string[], injection: boolean }
+
+/** The new message only, with the quoted thread, the signature and anything addressed to an AI removed. */
+export function prepare(raw: string): Prepared {
+  const cleaned = cleanBody(raw)
+  let body = cleaned.body
+  const scam = SCAM.filter(([, re]) => re.test(body)).map(([name]) => name)
+  let injection = false
+  // Blank out anything addressed to an AI: from the sentence it starts in to the end of that paragraph.
+  for (;;) {
+    const m = INJECTION.exec(body)
+    if (!m) break
+    injection = true
+    let start = Math.max(body.lastIndexOf('\n', m.index) + 1, 0)
+    const sentenceStart = body.slice(start, m.index).search(/[^.!?]*$/)
+    if (sentenceStart > 0) start += sentenceStart
+    let end = body.indexOf('\n\n', m.index)
+    if (end < 0) end = body.length
+    end = Math.max(end, m.index + m[0].length)
+    body = body.slice(0, start) + ' '.repeat(end - start) + body.slice(end)
+  }
+  return { body, signer: cleaned.signer, scam, injection }
+}
+
+export function readWithRules(raw: string, ctx: ReadContext): Reading {
+  const reading = emptyReading()
+  const prepared = prepare(raw)
+  const body = prepared.body
+  reading.contactName = prepared.signer ?? /\b(?:I'm|I am|This is|My name is|It's)\s+([A-Z][a-z]{1,14})\b(?=\s+(?:from|at|with|here|and|,)|[,.])/.exec(prepared.body)?.[1] ?? null
+  reading.scam = prepared.scam
+  reading.injection = prepared.injection
+
+  const lower = body.toLowerCase()
+  const sentences = splitSentences(body, maskDistractions(lower))
+
+  // counts
+  const videos = resolveCounts(sentences, VIDEO_UNIT, 'videos')
+  const lives = resolveCounts(sentences, LIVE_UNIT, 'liveStreams')
+  if (videos.field) reading.terms.videos = videos.field
+  if (lives.field) reading.terms.liveStreams = lives.field
+  if (videos.unresolved) reading.unresolved.push(videos.unresolved)
+  if (lives.unresolved) reading.unresolved.push(lives.unresolved)
+  if (!videos.field && !videos.unresolved) {
+    // "a video" counts as one when it is clearly the ask and no number is given anywhere
+    const single = sentences.find(s => !s.isQuestion && !HYPOTHETICAL.test(s.text)
+      && /\b(?:an?|one-off|single|the)\s+(?:[a-z-]+\s){0,3}?(?:video|clip|reel)\b(?!s)/.test(s.text)
+      && !/\brates?\b|charge|pricing|quote|(?:\$|\d)\s?(?:an?|per)\s/.test(s.text)
+      && /looking for|would (?:like|love)|we'd (?:like|love)|want|need|creat\w+|mak\w+|produc\w+|film|in exchange for|in return for|\bfor\b|post\w*|deliverable|shar\w+/.test(s.text))
+    if (single) reading.terms.videos = { value: 1, evidence: single.orig, basis: 'inferred' }
+  }
+  const revisionHits = sentences.flatMap(s => all(new RegExp(`(?<![\\w$.,/-])(${CNT}|unlimited)\\s+(?:(?:rounds?|sets?)\\s+of\\s+)?(?:free\\s+|included\\s+|minor\\s+)?(?:revisions?|edits|re-?shoots?|rounds? of (?:revisions?|edits|changes|feedback)|revision rounds?)\\b`), s.text).map(h => ({ h, s })))
+  for (const s of sentences) for (const h of all(new RegExp(`revisions?\\s*[:=|-]\\s*(?:up to\\s|max\\s)?(${CNT})\\b`), s.text)) revisionHits.push({ h, s })
+  if (revisionHits.length) {
+    const vals = uniq(revisionHits.map(r => r.h.m[1] === 'unlimited' ? 99 : toNum(r.h.m[1]!)))
+    if (vals.length === 1) reading.terms.revisions = { value: vals[0]!, evidence: revisionHits[0]!.s.orig, basis: 'explicit' }
+    else reading.unresolved.push({ key: 'revisions', kind: 'conflict', candidates: vals, evidence: revisionHits[0]!.s.orig })
+  }
+
+  readDurations(sentences, reading)
+  readPercents(sentences, reading, lower)
+  const echoes: number[] = []
+  const offering = sentences.filter(s => !ASKS_CREATOR.test(s.text)).map(s => s.text).join(' ')
+  readMoney(sentences, reading, ctx, GIFTED.test(offering) || GIFTED_LOOSE.test(offering), lower, echoes)
+  readQuestions(sentences, reading)
+  readIntent(body, reading, ctx, echoes)
+  return reading
+}
+
+function readDurations(sentences: Sentence[], reading: Reading): void {
+  const found = new Map<DurField, { value: number, sent: Sentence, fresh: boolean }[]>()
+  const note = (f: DurField, value: number, sent: Sentence, fresh = false) => found.set(f, [...(found.get(f) ?? []), { value, sent, fresh }])
+  const mentioned = new Map<TermKey, Sentence>()
+
+  for (const sent of sentences) {
+    const t = sent.text
+    // payment terms have their own forms
+    const shipping = /\bships?\b|shipping|shipped|delivery (?:takes|time)/.test(t) && !/usage|exclusiv|spark|whitelist|rights/.test(t)
+    for (const h of all(/\bnet[\s-]?(\d{1,3})\b/, t)) {
+      if (/(?:instead of|rather than|\bfrom|\bnot|\bthan)\s*$/.test(t.slice(0, h.s)) || /^\s(?:becomes|goes to|down to|->)/.test(t.slice(h.e))) continue
+      note('netDays', toNum(h.m[1]!), sent)
+    }
+    if (shipping) continue
+    const durs = scanDurations(t).filter(d => !all(/\bnet[\s-]?\d{1,3}\b/, t).some(n => d.s >= n.s && d.s < n.e + 6))
+    const keys = DUR_KEYWORDS.flatMap(([field, re]) => all(re, t).map(h => ({ field, s: h.s, e: h.e })))
+    const assigned = new Map<number, DurField>()
+    for (let i = 0; i < durs.length; i++) {
+      const d = durs[i]!
+      if (/(?:\bfrom|instead of|rather than|\bnot|original(?:ly)?|previous(?:ly)?)\s+(?:the\s+)?$/.test(t.slice(0, d.s) + ' ')) continue
+      let best: { field: DurField, dist: number } | null = null
+      for (const k of keys) {
+        if (d.value >= PERPETUAL && !['usageRightsDays', 'sparkAdsDays', 'exclusivityDays'].includes(k.field)) continue
+        const dist = gap(d.s, d.e, k.s, k.e, t)
+        if (!best || dist < best.dist) best = { field: k.field, dist }
+      }
+      if (!best || best.dist > 90) continue
+      assigned.set(i, best.field)
+      const before = t.slice(Math.max(0, d.s - 30), d.s)
+      const fresh = /\bto\s*$|\bnow\b|instead|\bextend\w*|\breduc\w*|\bshorten\w*|\bcut\b/.test(before)
+      note(best.field, d.value, sent, fresh)
+    }
+    // "usage rights and whitelisting for 30 days": one duration, joined rights
+    const rights = keys.filter(k => ['usageRightsDays', 'sparkAdsDays', 'exclusivityDays'].includes(k.field))
+    const have = new Set([...assigned.values()])
+    for (const k of rights) {
+      if (have.has(k.field)) continue
+      const partner = rights.find(o => o.field !== k.field && have.has(o.field) && /^(?:\s*rights?)?\s*(?:,|and|&|\+|\/|plus|as well as|along with)\s*(?:[\w-]+\s){0,3}$/.test(o.e <= k.s ? t.slice(o.e, k.s) : t.slice(k.e, o.s)))
+      if (!partner) continue
+      const idx = [...assigned.entries()].find(([, f]) => f === partner.field)![0]
+      note(k.field, durs[idx]!.value, sent)
+      have.add(k.field)
+    }
+    // rights asked for with no duration, or explicitly waived
+    for (const [key, re] of MISSING_KEYWORDS) {
+      for (const h of all(re, t)) {
+        if (have.has(key as DurField)) continue
+        const before = t.slice(Math.max(0, h.s - 40), h.s)
+        if (NEGATED.test(before) || /^non-?/.test(h.m[0])) { note(key as DurField, 0, sent); have.add(key as DurField); continue }
+        if (!sent.isQuestion && REQUEST_CUE.test(t.slice(0, h.s)) && !mentioned.has(key)) mentioned.set(key, sent)
+      }
+    }
+    // payment timing written as a duration: "paid within 14 days of posting"
+    if (/\bpay(?:ment|out)?s?\b|\bpaid\b|invoice/.test(t)) {
+      for (const h of all(/(\d{1,3})[\s-]days?\s+(?:payment\s+)?terms/, t)) note('netDays', toNum(h.m[1]!), sent)
+    }
+  }
+
+  for (const key of ['usageRightsDays', 'sparkAdsDays', 'exclusivityDays', 'turnaroundDays', 'netDays'] as const) {
+    const hits = found.get(key) ?? []
+    if (!hits.length) {
+      const sent = mentioned.get(key)
+      if (sent) reading.unresolved.push({ key, kind: 'missing', candidates: [], evidence: sent.orig })
+      continue
+    }
+    const values = uniq(hits.map(h => h.value))
+    const stated = values.filter(v => v > 0)
+    if (stated.length <= 1) {
+      reading.terms[key] = { value: stated[0] ?? 0, evidence: hits.find(h => h.value === (stated[0] ?? 0))!.sent.orig, basis: 'explicit' }
+      continue
+    }
+    const fresh = uniq(hits.filter(h => h.fresh).map(h => h.value))
+    if (fresh.length === 1) reading.terms[key] = { value: fresh[0]!, evidence: hits.find(h => h.fresh)!.sent.orig, basis: 'inferred' }
+    else reading.unresolved.push({ key, kind: 'conflict', candidates: stated, evidence: hits[0]!.sent.orig })
+  }
+}
+
+function readPercents(sentences: Sentence[], reading: Reading, lower: string): void {
+  const commission: { value: number, sent: Sentence, old: boolean }[] = []
+  const upfront: { value: number, sent: Sentence }[] = []
+  for (const sent of sentences) {
+    const t = sent.text
+    for (const h of all(new RegExp(`(?<![\\w$.])(\\d{1,3}(?:\\.\\d+)?|${W})\\s?(?:%|percent|pct\\b)`), t)) {
+      const value = toNum(h.m[1]!)
+      const bw = t.slice(Math.max(0, h.s - 50), h.s)
+      const aw = t.slice(h.e, h.e + 50)
+      if (/^\s?(?:off\b|discount|coupon|code|savings)/.test(aw) || /(?:save|discount|code|coupon|promo)[^%]{0,15}$/.test(bw)) continue
+      if (/^\s?(?:of (?:the |your )?(?:fee|payment|total|rate|amount|balance|budget|invoice)\s)?(?:on|upon|after|once|when)\s(?:delivery|completion|posting|post|approval|(?:the )?videos?|content|live|final|it)/.test(aw) && !/upfront|up front|up-front|deposit|in advance/.test(aw.slice(0, 20))) {
+        // the balance half of a split; the upfront half is read on its own
+        if (!/upfront|up front|up-front|deposit|advance|signing/.test(t)) upfront.push({ value: 100 - value, sent })
+        continue
+      }
+      if (/upfront|up front|up-front|deposit|in advance|on signing|at signing|upon signing|before (?:posting|you post|content|the video)|to start|kick-?off|on booking|at booking|prior to|when you sign|on (?:contract )?signature|on contract|at contract|on signing/.test(aw.slice(0, 40)) || /(?:upfront|up front|up-front|deposit|advance)(?: payment)?(?: of| is|:)?\s*$/.test(bw)) {
+        upfront.push({ value, sent })
+        continue
+      }
+      if (/commission|affiliate|rev(?:enue)?[- ]share|of (?:each |every |all |net |gross )?sales?|on (?:all |every |each )?sales?|per sale|\bcomm\b|kickback|open collab|target(?:ed)? collab|shop rate/.test(t) && !/engagement|conversion|growth|increase|margin|of (?:our|the|your) (?:audience|customers|followers|viewers)/.test(bw.slice(-25) + aw.slice(0, 25))) {
+        const old = /(?:\bfrom|standard|normal(?:ly)?|usual(?:ly)?|typical(?:ly)?|public|open[- ](?:collab|plan)|default|regular|base|other (?:shops|brands|sellers|stores)|instead of|rather than|up from|was|current(?:ly)?)\s+(?:[\w-]+\s){0,3}(?:is\s|of\s|at\s|:\s?)?$/.test(bw)
+          || /bonus|if (?:you|the|your)|tier|after \d|once you|top performer/.test(bw + aw)
+        commission.push({ value, sent, old })
+      }
+    }
+    if (/your terms|you (?:asked|mentioned|proposed|said|wanted)|you're asking/.test(t) && /upfront|up front|advance/.test(t) && !/\d\s?%/.test(t)) continue
+    if (/\bhalf\b[^.]{0,25}(?:upfront|up front|up-front|in advance|now|on signing|before|when you sign|at signing|to start)|50\s?\/\s?50|(?:upfront|up front|deposit)[^.]{0,15}\bhalf\b/.test(t)) upfront.push({ value: 50, sent })
+    else if (/(?:full(?:y)?|100%|entire|all)\s(?:payment\s|amount\s|fee\s)?(?:paid\s)?(?:upfront|up front|up-front|in advance)|paid in full (?:upfront|before|in advance|on signing)|(?:whole (?:thing|amount|fee)|everything|all of it|the lot) (?:upfront|up front|in advance)/.test(t)) upfront.push({ value: 100, sent })
+    else if (/(?:in full|full payment|full amount|entire (?:fee|amount|payment))\s(?:\w+\s){0,3}?(?:after|upon|on|once|when)\s|(?:payment|paid|pay(?: you)?|payout)\s(?:is\s|will be\s|comes\s|made\s|sent\s|released\s|issued\s)?(?:\w+\s)?(?:after|upon|once)\s(?:posting|the (?:video|content|post)s? (?:is|are|goes?|go) live|completion|delivery|content is live|approval|it goes live|you post|the campaign)/.test(t)
+      && !/within|net\s?\d/.test(t)) upfront.push({ value: 0, sent })
+  }
+  const live = commission.filter(c => !c.old)
+  const cVals = uniq((live.length ? live : commission.filter(c => !/bonus|tier/.test(c.sent.text))).map(c => c.value))
+  if (cVals.length === 1) reading.terms.commissionPct = { value: cVals[0]!, evidence: commission.find(c => c.value === cVals[0])!.sent.orig, basis: 'explicit' }
+  else if (cVals.length > 1) reading.unresolved.push({ key: 'commissionPct', kind: 'conflict', candidates: cVals, evidence: commission[0]!.sent.orig })
+  const uVals = uniq(upfront.map(u => u.value))
+  if (uVals.length === 1) reading.terms.upfrontPct = { value: uVals[0]!, evidence: upfront[0]!.sent.orig, basis: 'explicit' }
+  else if (uVals.length > 1) reading.unresolved.push({ key: 'upfrontPct', kind: 'conflict', candidates: uVals, evidence: upfront[0]!.sent.orig })
+  void lower
+}
+
+function readMoney(sentences: Sentence[], reading: Reading, ctx: ReadContext, gifted: boolean, lower: string, echoes: number[]): void {
+  const mentions = sentences.flatMap(scanMoney)
+  const videos = reading.terms.videos?.value ?? ctx.knownVideos
+  const lives = reading.terms.liveStreams?.value ?? null
+  const deliverables = (videos ?? 0) + (lives ?? 0)
+
+  // product value: only when they are giving product to the creator
+  const product = uniq(mentions.filter(m => m.role === 'product').map(m => m.value))
+  const withGift = uniq(mentions.filter(m => m.role === 'product' && GIFTED.test(m.sent.text)).map(m => m.value))
+  const productValue = withGift.length === 1 ? withGift[0]! : product.length === 1 && !withGift.length ? product[0]! : null
+  if (gifted && productValue !== null) {
+    reading.terms.productValue = { value: productValue, evidence: mentions.find(m => m.role === 'product' && m.value === productValue)!.sent.orig, basis: withGift.length ? 'explicit' : 'inferred' }
+  }
+
+  const ourFees = new Set((ctx.lastProposal ?? []).map(p => p.fee))
+  for (const m of mentions) if (m.role === 'optionRef') m.role = ourFees.has(m.value) ? 'echo' : 'fee'
+  let fees = mentions.filter(m => m.role === 'fee')
+  // a number that only repeats one of our own prices is a reference, not an offer, when they also give their own
+  if (ctx.lastProposal && fees.length > 1) {
+    const ours = new Set(ctx.lastProposal.map(p => p.fee))
+    const own = fees.filter(m => !ours.has(m.value))
+    if (own.length) fees = own
+  }
+  if (ctx.lastProposal) {
+    const ours = new Set(ctx.lastProposal.map(p => p.fee))
+    fees = fees.filter(m => !(ours.has(m.value) && /more than|beyond|too (?:high|much|steep|expensive)|can't|cannot|won't|over (?:our|the|what)|above|out of|not (?:able|possible|doable|in)|unfortunately|is over\b/.test(m.sent.text)))
+  }
+  echoes.push(...mentions.filter(m => m.role === 'echo').map(m => m.value))
+  const retainer = mentions.find(m => m.role === 'retainer')
+  if (retainer && !fees.length) {
+    const term = /(?:for|over|across)\s+(?:the\s+|a\s+)?(?:next\s+|first\s+|period of\s+)?(\d{1,2}|two|three|four|five|six|twelve)[\s-]months?|(\d{1,2}|two|three|four|five|six|twelve)[\s-]month\b/.exec(lower)
+    const monthly = /^\s?(?:\/\s?|per\s|a\s|each\s)(?:month|mo\b)/.test(retainer.sent.text.slice(retainer.e))
+    if (term && monthly) reading.terms.totalFee = { value: retainer.value * toNum((term[1] ?? term[2])!), evidence: retainer.sent.orig, basis: 'inferred' }
+    else reading.unresolved.push({ key: 'totalFee', kind: 'ambiguous', candidates: [retainer.value], evidence: retainer.sent.orig })
+    return
+  }
+  if (!fees.length) return
+
+  const ranges = fees.filter(m => m.hi !== null)
+  if (ranges.length) {
+    const hi = Math.max(...ranges.map(r => r.hi!))
+    const r = ranges[0]!
+    const per = r.basis === 'perVideo'
+    if (!per || videos) {
+      reading.budgetMax = { value: per ? hi * videos! : hi, evidence: r.sent.orig, basis: per || r.basis !== 'unknown' || deliverables <= 1 ? 'explicit' : 'inferred' }
+    } else {
+      reading.unresolved.push({ key: 'totalFee', kind: 'range', candidates: [r.value, hi], evidence: r.sent.orig })
+    }
+    fees = fees.filter(m => m.hi === null)
+    if (!fees.length) return
+  }
+
+  // if they revise within the message, the revised number is the offer
+  const fresh = fees.filter(m => m.fresh)
+  if (fresh.length && uniq(fees.map(m => m.value)).length > 1 && uniq(fresh.map(m => m.value)).length === 1) {
+    const keep = fees.filter(m => m.value === fresh[0]!.value || m.basis !== fresh[0]!.basis)
+    reading.unexplainedMoney.push(...uniq(fees.filter(m => !keep.includes(m)).map(m => m.value)))
+    fees = keep
+  }
+
+  const perVideo = uniq(fees.filter(m => m.basis === 'perVideo').map(m => m.value))
+  const perLive = uniq(fees.filter(m => m.basis === 'perLive').map(m => m.value))
+  const totals = uniq(fees.filter(m => m.basis === 'total' || m.basis === 'totalLabel').map(m => m.value))
+  const unknown = uniq(fees.filter(m => m.basis === 'unknown').map(m => m.value))
+  const ev = (v: number) => (fees.find(m => m.value === v) ?? fees[0]!).sent.orig
+  const conflict = (candidates: number[]) => {
+    reading.unresolved.push({ key: 'totalFee', kind: 'conflict', candidates, evidence: ev(candidates[0]!) })
+  }
+  const setTotal = (value: number, evidence: string, basis: 'explicit' | 'inferred') => {
+    reading.terms.totalFee = { value, evidence, basis }
+    const b = fees.find(m => m.budget)
+    if (b) reading.budgetMax = { value: b.basis === 'perVideo' && videos ? b.value * videos : value, evidence: b.sent.orig, basis }
+  }
+
+  if (perVideo.length > 1 || perLive.length > 1 || totals.length > 1) return conflict([...perVideo, ...perLive, ...totals])
+
+  if (perVideo.length === 1 || perLive.length === 1) {
+    const pv = perVideo[0]
+    const pl = perLive[0]
+    if (pv !== undefined) reading.feePerVideo = { value: pv, evidence: ev(pv), basis: 'explicit' }
+    const computable = (pv === undefined || videos) && (pl === undefined || lives)
+    const computed = computable ? (pv ?? 0) * (videos ?? 0) + (pl ?? 0) * (lives ?? 0) : null
+    const stated = totals[0] ?? (unknown.length === 1 ? unknown[0] : undefined)
+    if (unknown.length > 1) return conflict([...perVideo, ...unknown])
+    if (computed === null) {
+      if (totals.length === 1) {
+        setTotal(totals[0]!, ev(totals[0]!), 'explicit')
+        const n = pv ? totals[0]! / pv : 0
+        if (pl === undefined && !reading.terms.videos && Number.isInteger(n) && n >= 1 && n <= 20) reading.terms.videos = { value: n, evidence: ev(pv!), basis: 'inferred' }
+      }
+      return
+    }
+    if (stated !== undefined && stated !== computed) {
+      // a per-unit rate next to a different total: one of them is not what we think
+      if (stated === pv || stated === pl) return setTotal(computed, ev(stated), 'explicit')
+      return conflict([computed, stated])
+    }
+    return setTotal(computed, ev((pv ?? pl)!), 'explicit')
+  }
+
+  if (totals.length === 1) {
+    const others = unknown.filter(v => v !== totals[0])
+    if (others.length) reading.unexplainedMoney.push(...others)
+    const label = fees.find(m => m.value === totals[0])!.basis === 'totalLabel'
+    return setTotal(totals[0]!, ev(totals[0]!), label && deliverables > 1 ? 'inferred' : 'explicit')
+  }
+
+  if (unknown.length > 1) return conflict(unknown)
+  if (unknown.length === 1) {
+    const v = unknown[0]!
+    if (deliverables > 1) {
+      reading.unresolved.push({ key: 'feeBasis', kind: 'ambiguous', candidates: [v, v * deliverables], evidence: ev(v) })
+      return
+    }
+    // one deliverable: per-video and total are the same thing. No count yet: read as the total, to be confirmed.
+    return setTotal(v, ev(v), deliverables === 1 ? 'explicit' : 'inferred')
+  }
+}
+
+const ASK_CUE = /(?:could|can|would|will) you (?:please |also |kindly )?(?:send|share|tell|provide|let|confirm|forward)|please (?:send|share|provide|confirm|forward|let (?:me|us) know)|(?:send|share|forward) (?:me|us|over|across|through) (?:your|a|the|some)|let (?:me|us) know (?:your|what|how|if|whether|which)|(?:i|we)(?:'d| would) (?:need|like|love) to (?:know|see|understand|get)|(?:i|we) (?:need|require)(?: to (?:know|see))? your|curious (?:about|what|how|if)|wondering (?:about|what|how|if|whether)/
+
+function readQuestions(sentences: Sentence[], reading: Reading): void {
+  const seen = new Set<QuestionCategory>()
+  let inList = false
+  for (const s of sentences) {
+    const t = s.orig.toLowerCase()
+    const bullet = /^\s*(?:[-*•·]|\d+[.)])\s/.test(s.orig)
+    const asks = ASK_CUE.test(t)
+    if (!s.isQuestion) {
+      const listed = inList && bullet
+      if (!bullet) inList = asks && /:\s*$/.test(s.orig)
+      if (!asks && !listed) continue
+      const cats = Q_CATEGORIES.filter(([, re]) => re.test(t)).map(([c]) => c).filter(c => c !== 'contract' || /\bnda\b|terms/.test(t))
+      for (const category of cats.slice(0, listed ? 3 : 2)) {
+        if (seen.has(category) || /\$\s?\d/.test(t)) continue
+        seen.add(category)
+        reading.questions.push({ text: s.orig, category })
+      }
+      continue
+    }
+    inList = false
+    if (PLEASANTRY.test(t)) continue
+    const hasMoney = /\$\s?\d|\d\s?(?:usd|dollars|%)/.test(t)
+    const category = Q_CATEGORIES.find(([, re]) => re.test(t))?.[0] ?? 'other'
+    if (hasMoney && category !== 'shipping' && category !== 'payment') continue
+    if (NEGOTIATION_Q.test(t) && (category === 'other' || category === 'usage_rights' || category === 'availability' || category === 'content_process' || category === 'contract')) {
+      if (category === 'other' || !/^(?:what|when|how|where|which|who|do you have|can you (?:share|send|tell)|could you (?:share|send|tell))/.test(t.trim())) continue
+    }
+    if (category !== 'other' && seen.has(category)) continue
+    seen.add(category)
+    const q: Question = { text: s.orig, category }
+    reading.questions.push(q)
+  }
+}
+
+function readIntent(body: string, reading: Reading, ctx: ReadContext, echoes: number[]): void {
+  const lower = body.toLowerCase()
+  const hasFee = !!reading.terms.totalFee || !!reading.feePerVideo || !!reading.budgetMax
+    || reading.unresolved.some(u => u.key === 'totalFee' || u.key === 'feeBasis')
+  const hasTerms = hasFee || Object.keys(reading.terms).length > 0 || reading.unresolved.length > 0 || GIFTED.test(lower)
+
+  // which of our options do they pick?
+  let option: ProposalRef | null = null
+  if (ctx.lastProposal?.length) {
+    const labels = ctx.lastProposal.map(p => p.label)
+    const picked = new Set<string>()
+    const refused = new Set<string>()
+    const clauses = body.split(/[.;!?\n]|,|\bbut\b|\bthough\b|\bhowever\b|\balthough\b/i)
+    for (const orig of clauses) {
+      const clause = orig.toLowerCase()
+      const named = all(/\b(?:option|package|choice|plan|tier)\s*#?\s*([abc]|[123]|one|two|three)\b|\b(first|second|third|1st|2nd|3rd)\s+(?:option|package|one|choice)\b/, clause).map(h => (h.m[1] ?? h.m[2])!)
+      // a bare letter only counts when it is written as a capital
+      const bare = all(/\b(?:go(?:ing)? with|go for|choose|chose|pick|take|prefer|select|do|want|like)\s+([ABC])\b(?![-'\w])|(?:^|\s)([ABC])\s+(?:works|is (?:good|great|perfect|fine|the)|sounds (?:good|great)|please|at \$)|^\s*([ABC])\s*$/, orig).map(h => (h.m[1] ?? h.m[2] ?? h.m[3])!.toLowerCase())
+      for (const token of [...named, ...bare]) {
+        const label = labels[OPTION_INDEX[token]!]
+        if (!label) continue
+        if (NEGATIVE_CLAUSE.test(clause) && !ACCEPT_CUE.test(clause)) refused.add(label)
+        else picked.add(label)
+      }
+    }
+    for (const r of refused) picked.delete(r)
+    if (picked.size === 1) reading.acceptedOption = [...picked][0]!
+    else if (picked.size > 1) reading.unresolved.push({ key: 'option', kind: 'ambiguous', candidates: [], evidence: '' })
+    else if (!refused.size && ACCEPT_CUE.test(lower) && !REJECT_CUE.test(lower) && !/\bbut\b[^.]{0,80}(?:\$|\d)|too (?:high|much|expensive)|over (?:our )?budget|can't do|cannot do/.test(lower)) {
+      reading.acceptedOption = 'ANY'
+    }
+    option = ctx.lastProposal.find(p => p.label === reading.acceptedOption) ?? (reading.acceptedOption === 'ANY' && ctx.lastProposal.length === 1 ? ctx.lastProposal[0]! : null)
+    // restating the chosen option's own price is confirmation, not a new number
+    if (option && !hasFee && echoes.includes(option.fee)) reading.terms.totalFee = { value: option.fee, evidence: '', basis: 'explicit' }
+  }
+
+  if (reading.scam.length) { reading.intent = 'other'; return }
+  const keys = Object.keys(reading.terms) as TermKey[]
+  const differs = keys.some(k => {
+    const v = reading.terms[k]!.value
+    if (!option) return true
+    if (k === 'videos') return v !== option.videos
+    if (k === 'totalFee') return v !== option.fee
+    return true
+  })
+  const substantive = differs || (hasFee && !reading.terms.totalFee) || reading.unresolved.some(u => u.key !== 'option')
+  if (reading.acceptedOption === 'ANY' && differs) reading.acceptedOption = null
+  const strongReject = /withdraw\w*|have to (?:pass|decline)|going to (?:have to )?pass|we(?:'ll| will) pass|(?:another|different) direction|go(?:ing)? with (?:another|someone)|(?:choose|chose|chosen) (?:an)?other|paused (?:all|the|this|our)|no longer|not (?:be )?moving forward|(?:will|can) ?not continue|won't continue/.test(lower)
+  if (strongReject && !reading.acceptedOption && !/how about|what if|could you do|can you do|instead|counter/.test(lower)) {
+    reading.intent = 'reject'
+    reading.terms = {}
+    reading.feePerVideo = null
+    reading.budgetMax = null
+    reading.unresolved = []
+    return
+  }
+  if (reading.acceptedOption && !substantive) { reading.intent = 'accept'; return }
+  if (REJECT_CUE.test(lower) && !hasFee && !reading.acceptedOption) { reading.intent = 'reject'; return }
+  if (ctx.lastProposal) {
+    reading.intent = substantive ? 'counter' : reading.questions.length ? 'question' : reading.acceptedOption ? 'accept' : 'other'
+    return
+  }
+  reading.intent = hasTerms ? 'offer' : 'inquiry'
+}

@@ -36,6 +36,13 @@ export default defineNuxtConfig({
     },
   },
 
+  // negotiator/ is a separate Node service with its own tsconfig and tests
+  typescript: {
+    tsConfig: {
+      exclude: ["../negotiator"],
+    },
+  },
+
   eslint: {
     config: {
       stylistic: {

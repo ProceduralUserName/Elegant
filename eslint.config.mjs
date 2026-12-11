@@ -2,5 +2,6 @@
 import withNuxt from './.nuxt/eslint.config.mjs'
 
 export default withNuxt({
-  // Your custom configs here
+  // negotiator/ is a separate Node service with its own tsconfig and tests
+  ignores: ['negotiator/**']
 })
