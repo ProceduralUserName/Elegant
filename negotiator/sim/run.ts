@@ -34,7 +34,7 @@ export const creator: Creator = {
   signoff: 'Alex\nPartnerships for @maya.cooks',
   policy: defaultPolicy(),
   facts: [
-    { topic: 'stats', text: 'Recent videos average 85,000 views with a 6.2% engagement rate.' },
+    { topic: 'stats', text: 'The account has 214,000 followers, and recent videos average 85,000 views with a 6.2% engagement rate.' },
     { topic: 'audience', text: 'The audience is 78% US-based and mostly women aged 25 to 34.' },
     { topic: 'availability', text: 'Content normally goes live within 10 days of the product arriving.' },
     { topic: 'past_work', text: 'Recent partners include kitchen and home brands; the media kit has examples.' }

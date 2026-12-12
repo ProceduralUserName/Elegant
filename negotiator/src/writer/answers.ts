@@ -2,6 +2,8 @@ import type { Creator } from '../domain/creator.ts'
 import { days, type FullTerms } from '../domain/terms.ts'
 import type { Question, QuestionCategory } from '../reader/types.ts'
 
+const usd = (n: number) => '$' + n.toLocaleString('en-US', { maximumFractionDigits: 2 })
+
 export interface Answer {
   question: Question
   /** null = the creator has to answer this one. */
@@ -29,6 +31,15 @@ export function answerQuestions(questions: Question[], creator: Creator, ratesCo
       const n = terms?.revisions ?? r.includedRevisions
       return { question, text: `${n === 1 ? 'One round' : n + ' rounds'} of revisions ${n === 1 ? 'is' : 'are'} included in the fee.` }
     }
+    if (terms && /still owe|left to pay|owe you|outstanding|remaining (?:balance|amount)|how much (?:is|was) (?:left|the balance)/.test(q)) {
+      const up = Math.round(terms.totalFee * terms.upfrontPct) / 100
+      return { question, text: terms.upfrontPct > 0 && terms.upfrontPct < 100
+        ? `The fee is ${usd(terms.totalFee)} in total: ${usd(up)} upfront and a balance of ${usd(terms.totalFee - up)}.`
+        : `The fee is ${usd(terms.totalFee)} in total.` }
+    }
+    if (terms && /\bdraft\b/.test(q) && /when|how (?:soon|long)|what date|by what/.test(q)) {
+      return { question, text: `A draft comes to you for review before anything is posted, and the content goes live within ${days(terms.turnaroundDays)} of the product arriving.` }
+    }
     if (question.category === 'availability' && terms) {
       return { question, text: `Content goes live within ${days(terms.turnaroundDays)} of the product arriving.` }
     }
@@ -36,6 +47,8 @@ export function answerQuestions(questions: Question[], creator: Creator, ratesCo
       return { question, text: terms.upfrontPct >= 100 ? 'Payment is due in full on signing the agreement.' : terms.upfrontPct <= 0 ? `Payment is due net ${terms.netDays} after posting.` : `The ${terms.upfrontPct}% upfront is due on signing the agreement, and the balance is due net ${terms.netDays} after the content is posted.` }
     }
     const facts = creator.facts.filter(f => f.topic === question.category).map(f => f.text)
+    // a fact that does not cover what was asked is not an answer
+    if (/followers?|following|subs(?:cribers)?\b/.test(q) && !facts.some(f => /follower|subscriber/i.test(f))) return { question, text: null }
     if (facts.length) return { question, text: facts.join(' ') }
     switch (question.category) {
       case 'rates':

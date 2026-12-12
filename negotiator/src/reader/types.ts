@@ -78,6 +78,8 @@ export interface Reading {
   affirms: boolean
   /** A payment was reported, and the email says it is only part of the fee (the upfront share). */
   partialPayment: boolean
+  /** Asks for further work beyond what is agreed or done: "another video in January". */
+  newWork: boolean
 }
 
 export interface ProposalRef {
@@ -118,6 +120,7 @@ export function emptyReading(): Reading {
     verified: false,
     notAgreed: false,
     affirms: false,
-    partialPayment: false
+    partialPayment: false,
+    newWork: false
   }
 }

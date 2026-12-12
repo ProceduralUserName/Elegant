@@ -9,6 +9,7 @@ import type { Details, Reading, Signal, Unresolved } from '../reader/types.ts'
 import { clamp, type Change } from './constraints.ts'
 import { buildOptions } from './counter.ts'
 import { nextAsk } from './strategy.ts'
+import { TERM_LABEL } from '../domain/terms.ts'
 import { cost, minCash, niceCeil, ratio, resolve } from './value.ts'
 
 export type Action =
@@ -31,7 +32,7 @@ export type Note =
   | 'call' | 'attachment' | 'chase' | 'nudge' | 'handoff' | 'english' | 'cancelled' | 'restate' | 'change_unclear'
   | 'date_check' | 'checking' | 'original_stands' | 'contract_received' | 'contract_signed' | 'shipped' | 'paid'
   | 'brief' | 'revision' | 'revision_extra' | 'approved' | 'status' | 'details_thanks' | 'reminder'
-  | 'agreed_ack' | 'deposit' | 'final_stands' | 'not_agreed' | 'passed_on' | 'signed'
+  | 'agreed_ack' | 'deposit' | 'final_stands' | 'not_agreed' | 'passed_on' | 'signed' | 'refinal' | 'contract_differs'
 
 /** What we need from the brand to write the agreement. */
 export const REQUIRED_DETAILS: (keyof Details)[] = ['legalName', 'signerName', 'signerEmail']
@@ -59,7 +60,7 @@ export interface Decision {
 
 const MATERIAL = new Set<Unresolved['key']>(['videos', 'liveStreams', 'totalFee', 'feeBasis', 'option', 'usageRightsDays', 'sparkAdsDays', 'exclusivityDays', 'commissionPct'])
 const MAX_CLARIFICATIONS = 2
-const MAX_CONFIRMATIONS = 2
+const MAX_CONFIRMATIONS = 3
 const MAX_UNKNOWN = 2
 const MAX_AMENDMENTS = 2
 const MAX_DETAIL_ASKS = 3
@@ -146,7 +147,11 @@ export function decide(dealIn: Deal, reading: Reading, policy: Policy): { decisi
 
   // before agreement a new number is just a counter-offer, so a disputed "change of terms" means nothing there
   const contested = reading.contested.filter(k => k !== 'change_terms' || running)
-  if (contested.length) return hold(`may be ending or changing the deal (${contested.join(', ')}); the two readers disagree`)
+  if (contested.length) {
+    const why = `may be ending or changing the deal (${contested.join(', ')}); the two readers disagree`
+    // on a running deal the brand hears that a person is looking at it; nothing in that line commits to anything
+    return out('HOLD', { reasons: [why], escalate: [why], notes: running ? ['checking'] : [] })
+  }
   mergeDetails(deal.details, reading.provides)
   if (sig.has('unsubscribe')) {
     if (running) return hold('the brand asked not to be contacted, on an agreed deal')
@@ -310,6 +315,13 @@ export function decide(dealIn: Deal, reading: Reading, policy: Policy): { decisi
     })
   }
   const cashOffered = offered.totalFee !== null
+  // "never mind, stick with what we had": the change is dropped and the agreement stands
+  if (deal.amendFloor !== null && deal.agreed && TERM_KEYS.every(k => full[k] === deal.agreed!.terms[k])) {
+    deal.amendFloor = null
+    deal.lastProposal = [deal.agreed]
+    deal.finalSent = false
+    return out('FOLLOWUP', { notes: [...notes, 'original_stands'], options: [deal.agreed] })
+  }
   const { terms: request, changes } = clamp(full, policy)
   const r = ratio(full, policy, deal.category)
   const brandMove = cashOffered && deal.lastBrandRatio !== null ? r - deal.lastBrandRatio : 0
@@ -317,7 +329,7 @@ export function decide(dealIn: Deal, reading: Reading, policy: Policy): { decisi
   // a change to agreed terms is priced at the value ratio already agreed, never below it
   // We move on price only in answer to a price. A change of scope with no figure is re-quoted at the same level.
   const priced = feeStated || reading.budgetMax !== null
-  const holdAsk = !priced && deal.lastAsk !== null && !deal.finalSent
+  const holdAsk = (!priced || brandMove < -1e-9) && deal.lastAsk !== null && !deal.finalSent
   let ask = amending ? Math.max(S.floorRatio, deal.amendFloor!) : deal.finalSent ? S.floorRatio : holdAsk ? deal.lastAsk! : nextAsk(deal.lastAsk, deal.round, brandMove, policy)
   const threshold = amending ? ask - 1e-9 : Math.max(S.floorRatio, Math.min(ask, S.autoAcceptRatio))
   const acceptable = cashOffered && changes.length === 0 && r >= threshold && full.totalFee >= minCash(full, policy)
@@ -353,6 +365,7 @@ export function decide(dealIn: Deal, reading: Reading, policy: Policy): { decisi
   }
 
   const final = amending || deal.finalSent || deal.round >= S.maxRounds
+  if (deal.finalSent && !amending) notes.push('refinal')
   const build = (at: number) => buildOptions({
     request,
     ask: at,
@@ -407,7 +420,9 @@ function after(
   const unclear = reading.unresolved.length > 0
 
   // a finished deal and a fresh request for content: a repeat booking, negotiated from scratch
-  if (deal.status === 'complete' && reading.terms.videos && !sig.has('change_terms') && reading.intent !== 'accept') {
+  const lifecycle = (['content_approved', 'payment_sent', 'revision_request', 'product_shipped', 'brief_sent', 'contract_sent', 'contract_signed', 'chase'] as Signal[]).some(x => sig.has(x))
+  const freshOffer = reading.terms.videos?.basis === 'explicit' && (reading.terms.totalFee !== undefined || reading.feePerVideo !== null || reading.budgetMax !== null) && !lifecycle
+  if (deal.status === 'complete' && reading.terms.videos && (reading.newWork || freshOffer) && !sig.has('change_terms') && reading.intent !== 'accept') {
     deal.history.push(agreed)
     Object.assign(deal, { status: 'open', agreed: null, closing: null, round: 0, lastAsk: null, lastBrandRatio: null, lastProposal: null, finalSent: false, clarifyCount: 0, confirmCount: 0, budgetMax: null, amendments: 0 })
     deal.position = Object.fromEntries(TERM_KEYS.map(k => [k, null])) as Terms
@@ -440,8 +455,17 @@ function after(
     return null
   }
 
-  if (sig.has('contract_sent')) { c.contractSent = true; notes.push('contract_received'); events.push('contract_received') }
-  if (sig.has('contract_signed')) {
+  // a contract from the brand that goes beyond the agreement is never waved through
+  const beyond = sig.has('contract_sent') || sig.has('contract_signed')
+    ? (['usageRightsDays', 'sparkAdsDays', 'exclusivityDays'] as const).filter(k => reading.terms[k] !== undefined && reading.terms[k]!.value > agreed.terms[k])
+    : []
+  if (beyond.length) {
+    c.contractSent = true
+    notes.push('contract_differs')
+    events.push('contract_received')
+    escalate.push(`The brand's contract goes beyond what was agreed on ${beyond.map(k => TERM_LABEL[k]).join(', ')}. It should not be signed as it stands.`)
+  } else if (sig.has('contract_sent')) { c.contractSent = true; notes.push('contract_received'); events.push('contract_received') }
+  if (sig.has('contract_signed') && !beyond.length) {
     // they can only have signed what they received
     notes.push(sig.has('attachment') ? 'contract_signed' : 'signed')
     c.contractSent = true
@@ -455,6 +479,9 @@ function after(
       c.depositPaid = true
       notes.push('deposit')
       events.push('deposit_reported')
+    } else if (reading.partialPayment && agreed.terms.upfrontPct < 100 && !c.paid) {
+      // the same deposit mentioned again is still only the deposit
+      notes.push('deposit')
     } else { c.paid = true; notes.push('paid'); events.push('payment_reported') }
   }
   if (sig.has('brief_sent') || (sig.has('attachment') && !sig.has('contract_sent') && !sig.has('contract_signed') && !sig.has('payment_sent'))) {

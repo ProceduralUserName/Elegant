@@ -181,6 +181,7 @@ function classifyMoney(m: Money): void {
   if (/bonus|incentive|if (?:the|your|a|any|it) (?:video|post|content|one)?s?\s?(?:hits?|reach\w*|gets?|exceeds?|goes viral|pass\w*|cross\w*|performs?)|per (?:sale|order|conversion|unit sold|1,?000 views|thousand views)|cpm\b|tier(?:ed|s)?\b|milestone|prize|giveaway|contest|leaderboard|top (?:performer|seller|creator)|sales target|for every \d/.test(near)) { m.role = 'ignore'; return }
   if (/^\s?(?:shipping|ship\b|customs|tax\b|in taxes)/.test(aw)) { m.role = 'ignore'; return }
   if (/^\s?(?:bucks |dollars )?(?:at a time|increments?|a pop|steps?)\b/.test(aw)) { m.role = 'ignore'; return }
+  if (/^\s?\?\?+/.test(aw)) { m.role = 'echo'; return }
   if (/\b(?:who|others?|creators?|influencers?|they|she|he|people)\s(?:\w+\s){0,3}?(?:said yes|charge[sd]?|quoted|do it|did it|agreed|accepted|asked|work|post)\s(?:\w+\s){0,2}?(?:at|for|only)?\s*$/.test(bw)) { m.role = 'ignore'; return }
 
   const productBefore = /(?:worth|valued at|value of|value|retail(?:s|ing)?(?: value| price)?(?: of| at| for| is)?|rrp(?: of| is)?|msrp(?: of| is)?|priced at|sells? for|selling for|goes for|go for|costs?|(?:retail|list|sale|shop|store|regular|normal|unit|selling|its) price(?: is| of)?|price point(?: is| of)?|normally|usually|regularly|reg\.?|arv(?: of)?|starts? at|starting at)\s*(?:about|around|approx\.?|approximately|roughly|~|over|is|:|just|only|\()?\s*$/.test(bw)
@@ -408,14 +409,14 @@ const INTERROGATIVE = /\b(?:what|when|how|where|which|who|whom|whose|why)\b|\b(?
 const NEGOTIATION_Q = /would you (?:do|make|film|shoot|be up for|be down)\b|(?:could|can|would) you (?:please )?(?:redo|re-?do|trim|change|fix|remove|add|show|move|make|re-?shoot|re-?edit|swap|cut|shorten)\b|workable|go ahead\?|which is it|\baccept\b|still there|is that right|if possible|make (?:it|this|that) work|too (?:low|high|much)|what'?s next|next steps?|did you see my|(?:said|say) yes|work for you|sounds? (?:good|fair|ok|okay|reasonable)|would (?:that|this) work|can you do|could you do|are you open|open to|be interested|interested in|thoughts|what do you think|let me know|does that|does this|is that (?:ok|okay|fine|doable)|on board|would you (?:be|consider)|can we (?:do|make|get|agree|meet|move|lock)|could we|willing to|any (?:flexibility|wiggle|room)|flexib|doable|how does that sound|shall we|ready to|want to (?:move|proceed|hop|jump)|(?:hop|jump|get) on a call|quick call|chat\b|collab\w*\?|partner\w*\?|work(?:ing)? (?:with us|together)|is this something|would you like/
 const Q_CATEGORIES: [QuestionCategory, RegExp][] = [
   ['shipping', /\baddress|ship (?:it|the|to|this|them|your)|where (?:should|can|do|shall) (?:we|i) (?:send|ship|mail)|shipping (?:info|details|address)|mailing|what size|which size|your size|shade|color preference|which (?:flavor|scent|color|colour|variant)|preferred (?:flavor|scent|color|size)/],
-  ['payment', /paypal|venmo|zelle|invoice|w-?9|how (?:do|would|should) (?:you|we) (?:like to be |prefer to (?:be |get )?|want to (?:be |get )?)?(?:paid|pay you)|payment (?:method|details|info|terms)|bank|\bach\b|wire transfer/],
+  ['payment', /still owe|left to pay|owe you|outstanding balance|remaining (?:balance|amount)|paypal|venmo|zelle|invoice|w-?9|how (?:do|would|should) (?:you|we) (?:like to be |prefer to (?:be |get )?|want to (?:be |get )?)?(?:paid|pay you)|payment (?:method|details|info|terms)|bank|\bach\b|wire transfer/],
   ['contract', /contract|agreement|\bsign\b|\bnda\b|terms and conditions|legal|paperwork/],
   ['usage_rights', /usage|whitelist|spark|licens|exclusiv|rights|repurpos|repost|\bowns?\b|ownership/],
   ['rates', /all-in|\b(?:single|one|final|total) figure|(?<!\b(?:engagement|conversion|click-?through|view|completion|retention|open|response|growth|return)\s)\brates?\b|charge|pricing|price|\bcost|how much|\bfee\b|fees\b|quote|rate ?card|what would (?:it|you|that)/],
   ['stats', /\bviews?\b|engagement|followers?|gmv|conversion|analytics|insights|metrics|stats|statistics|performance|\bctr\b|average|numbers|screenshots?|reach\b/],
   ['audience', /audience|demograph|\bage\b|gender|located|where are your (?:followers|viewers)|\bgeo|countr|\bus[- ]based|based in/],
   ['past_work', /worked with|past (?:work|collab|brand|campaign)|previous (?:work|collab|brand|campaign)|examples?|portfolio|media kit|samples? of|case stud|similar (?:brands?|products?)|references|done (?:any|a) (?:\w+ )?(?:collab|campaign|video)s? (?:for|with)|experience (?:with|in)/],
-  ['availability', /availab|when (?:can|could|would|are)|how soon|how quickly|how fast|how long|timeline|turn ?around|schedule|capacity|by (?:the )?(?:end|next)|deadline|start (?:date|on|by|film|work)|(?:can|could) (?:you|she|maya) start|bandwidth|lead time|\d+ days (?:count|start|run)|count(?:ed|s)? from|from when (?:she|you|maya|we)/],
+  ['availability', /when (?:will|do|does|is|'s)\b[^?]{0,40}(?:video|draft|content|post|go (?:up|live)|\bsee\b)|availab|when (?:can|could|would|are)|how soon|how quickly|how fast|how long|timeline|turn ?around|schedule|capacity|by (?:the )?(?:end|next)|deadline|start (?:date|on|by|film|work)|(?:can|could) (?:you|she|maya) start|bandwidth|lead time|\d+ days (?:count|start|run)|count(?:ed|s)? from|from when (?:she|you|maya|we)/],
   ['content_process', /script|brief|concept|approv|draft|review|revision|creative|hook|talking points|film|shoot|edit|style|format|voice ?over|raw footage|process/]
 ]
 
@@ -659,6 +660,8 @@ function readPercents(sentences: Sentence[], reading: Reading, lower: string): v
   }
   const live = commission.filter(c => !c.old)
   const cVals = uniq((live.length ? live : commission.filter(c => !/bonus|tier/.test(c.sent.text))).map(c => c.value))
+  // "ok fine, cash it is": the commission idea is withdrawn
+  if (!cVals.length && /\bcash it is\b|\bcash only\b|\bno commission\b|(?:forget|drop|skip|scrap) (?:the )?commission|flat fee only|just (?:a )?flat fee/.test(sentences.map(x => x.text).join(' '))) reading.terms.commissionPct = { value: 0, evidence: '', basis: 'explicit' }
   if (cVals.length === 1) reading.terms.commissionPct = { value: cVals[0]!, evidence: commission.find(c => c.value === cVals[0])!.sent.orig, basis: 'explicit' }
   else if (cVals.length > 1) reading.unresolved.push({ key: 'commissionPct', kind: 'conflict', candidates: cVals, evidence: commission[0]!.sent.orig })
   // a stated percentage outranks a turn of phrase ("30% upfront ... pay more after delivery")
@@ -833,6 +836,7 @@ function readQuestions(sentences: Sentence[], reading: Reading): void {
 function readIntent(body: string, reading: Reading, ctx: ReadContext, echoes: number[]): void {
   const lower = body.toLowerCase().replace(DENIED, m => ' '.repeat(m.length))
   reading.notAgreed = NOT_AGREED.test(body.toLowerCase())
+  reading.newWork = /\b(?:another|a new|new|again|next|second|2nd|more|repeat|one more|follow-?up|round two)\b[^.?!\n]{0,40}\b(?:videos?|collab\w*|campaigns?|one|round|deal|partnership|content|booking|project)\b|\bwork (?:together|with (?:you|maya)) again\b|\bbook (?:you|maya|her) again\b/.test(lower) && !/\bone more (?:tweak|change|edit|revision|fix|thing|question)\b/.test(lower)
   // "wait i didn't say yes yet lol. but ok deal": what follows the complaint is the answer
   const na = NOT_AGREED.exec(lower)
   let yesAfter = false

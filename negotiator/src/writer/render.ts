@@ -90,6 +90,8 @@ function noteLine(note: Note, who: string): string {
     case 'not_agreed': return 'Apologies, I read your last note as a yes. Nothing is agreed until you confirm, and no agreement will go out before then. For when you are ready, the offer on the table is:'
     case 'passed_on': return `Thanks for this. I have passed it on to ${who} and will come back to you.`
     case 'agreed_ack': return 'Yes, we are agreed on the terms above in this thread, thank you. The agreement for signature is the next step.'
+    case 'refinal': return 'Thanks for coming back to me. For that package, this is the best I can do:'
+    case 'contract_differs': return `Thanks for sending the agreement. Before it can be signed I need to flag that it goes beyond what we agreed, so I am checking it with ${who} and will come back to you.`
     case 'signed': return 'Thanks for signing, that is everything we need on the paperwork.'
   }
 }
@@ -114,7 +116,7 @@ function pick<T>(xs: T[], seed: string): T {
 }
 
 export function render(decision: Decision, deal: Deal, creator: Creator, answers: Answer[]): string | null {
-  if (decision.action === 'IGNORE' || decision.action === 'WAIT' || decision.action === 'HOLD') return null
+  if (decision.action === 'IGNORE' || decision.action === 'WAIT' || (decision.action === 'HOLD' && !decision.notes.length)) return null
   const seed = deal.id + deal.round + decision.action
   const who = creator.handle
   const noteBlock = (skip: Note[] = []) => { for (const n of decision.notes) if (!skip.includes(n)) lines.push(noteLine(n, who), '') }
@@ -152,7 +154,7 @@ export function render(decision: Decision, deal: Deal, creator: Creator, answers
       const opts = decision.options
       const opening = deal.round <= 1
       noteBlock()
-      lines.push(decision.amendment
+      if (!decision.notes.includes('refinal')) lines.push(decision.amendment
         ? 'Thanks for flagging the change. Keeping everything else as we agreed, this is what I can do:'
         : decision.final
         ? 'Thanks for coming back on this. I have gone as far as I can, so this is my best and final:'
@@ -162,7 +164,7 @@ export function render(decision: Decision, deal: Deal, creator: Creator, answers
       for (const o of opts) lines.push(optionLine(o, creator, opts.length > 1))
       lines.push('', paymentLine(opts[0]!.terms, creator), '')
       for (const c of decision.changes) {
-        lines.push(`One note: the most I can offer on ${TERM_LABEL[c.key]} is ${c.key.endsWith('Days') ? days(c.to) : c.key.endsWith('Pct') ? c.to + '%' : String(c.to)}, so the above is built on that.`, '')
+        lines.push(`One note: the ${typeof c.from === 'number' && typeof c.to === 'number' && c.to > c.from ? 'least I can work with' : 'most I can offer'} on ${TERM_LABEL[c.key]} is ${c.key.endsWith('Days') ? days(c.to) : c.key.endsWith('Pct') ? c.to + '%' : String(c.to)}, so the above is built on that.`, '')
       }
       answerBlock()
       lines.push(opts.length > 1 ? 'Let me know which option works and I will send the agreement over.' : 'If that works, reply to confirm and I will send the agreement over.')
@@ -208,6 +210,9 @@ export function render(decision: Decision, deal: Deal, creator: Creator, answers
       } else if (opts.length && !decision.notes.includes('english')) lines.push(opts.length > 1 ? 'The options I sent still stand, so let me know which one works for you.' : 'The offer I sent still stands, so let me know if it works for you.')
       break
     }
+    case 'HOLD':
+      noteBlock()
+      break
     case 'FOLLOWUP': {
       const tail: Note[] = ['restate', 'original_stands']
       noteBlock(tail)
