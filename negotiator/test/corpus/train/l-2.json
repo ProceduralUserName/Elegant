@@ -1,106 +1,402 @@
 [
-{"email": "hi, paid collab? we sell matcha 🍵", "category": "deal"},
-{"email": "Bonjour ! Nous sommes une jeune marque de sacs à dos en matières recyclées, basée à Nantes. On a un budget de 400 € pour une vidéo en janvier, avec contrat et facture bien sûr. Quels sont tes tarifs habituels ? Belle journée, Théo", "category": "deal"},
-{"email": "Ciao, sono Marta di un'agenzia di Milano. Abbiamo un cliente beauty (skincare coreana, distribuzione Italia) che cerca creator per febbraio: 1 reel + 3 stories, compenso 600€ più prodotti. Ci mandi il tuo media kit e le insight dell'ultimo mese?", "category": "deal"},
-{"email": "Hoi! Wij zijn een klein havermelkmerk uit Groningen. Zou je een betaalde samenwerking willen doen rond Veganuary? We hebben niet het grootste budget (rond de €350) maar wel lekkere melk. Wat zijn je tarieven?", "category": "deal"},
-{"email": "Hola! Te escribimos de una app de domicilios en Bogotá. Estamos buscando creadores para la campaña de enero, pagamos por transferencia o PayPal y firmamos contrato. ¿Nos pasas tus tarifas para 1 TikTok y 2 historias? Gracias, Andrés", "category": "deal"},
-{"email": "Olá, somos uma pequena marca de conservas de Matosinhos. Não temos orçamento para pagar, mas gostávamos muito de lhe enviar uma caixa com as nossas sardinhas e patés, sem qualquer obrigação de publicar. Pode indicar-nos a morada?", "category": "deal"},
-{"email": "Moin, wir bauen mechanische Tastaturen in Hamburg (kleines Team, 4 Leute). Hättest du Lust auf ein bezahltes Video zum neuen Modell? Gerät darfst du behalten, Honorar nach Absprache. Schick gern deine Preisliste.", "category": "deal"},
-{"email": "Hello, hum ek coding bootcamp hain Bangalore se. Students ke liye ek sponsored video karwana hai aapke channel pe, budget around 40k INR hai. Proper agreement hoga aur payment bank transfer se, 50% advance. Aapka rate card bhej sakte ho?", "category": "deal"},
-{"email": "Hello, I am MD of K-beauty brand in Seoul. We want to do seeding first (toner pad, cream, we pay shipping all). If contents are good match, paid contract from next month, about 700 USD per contents. Please tell me your skin type and address. Thank you. Minji", "category": "deal"},
-{"email": "interested in working w us? (vpn company). budget is there. send rates", "category": "deal"},
-{"email": "hello yes this is Ahmed I own the shawarma place on Mill road my nephew showed me your video about cheap eats and I want you come eat here and make video like that I pay you just tell me how much you want okay you can call the shop any time after eleven thank you", "category": "deal"},
-{"email": "hi, its just me and my sister making hair oils at home 😅 our email is gmail bc no website yet, only insta (@twosisters.oils). we saved $150 for our first ever influencer thing. would u do a story for that? we send the oil first so u can see its real", "category": "deal"},
-{"email": "Need answer by tomorrow 5pm sorry. Protein powder brand, Jan campaign, $1,200 for 1 reel + 2 stories, paid usage 30d. Contract is ready to send. Yes/no?", "category": "deal"},
-{"email": "woof 🐾 we make dog raincoats in Vilnius Lithuania. we can offer coat in your dog size + 100 eur for a reel. we know is not much, we are 2 people. maybe yes?", "category": "deal"},
-{"email": "can you host our store opening? sneaker shop in Kraków, saturday 23 jan, about 2 hours, say hello to people and do some stories. we pay fee + hotel + train. tell me your price please. Bartek", "category": "deal"},
-{"email": "pls send media kit + audience geo split. thx.\n— Priya, influencer exec, Bright Lane Media", "category": "deal"},
-{"email": "Hello from Osaka. We are knife maker, third generation. I use translate app, sorry. We give you one gyuto knife (value 180 USD) and pay 400 USD for one YouTube video. Payment by Wise after video. Contract is simple one page. Please reply.", "category": "deal"},
-{"email": "hey girl!! 💪 fitness app here, we do an ambassador program BUT a paid one lol (i know most arent). $250/mo for 2 posts, free premium account, nothing to buy ever. want the details?", "category": "deal"},
-{"email": "Hi, I do marketing at accounting software for freelancers, we are in Tallinn. Would you make a sponsored segment in your 'freelance money' series? Tell me your price and we go from there. We pay by invoice, 14 days.", "category": "deal"},
-{"email": "Greetings from Georgia (the country, not US state haha). We are tourism agency and organise creator trip in May for 6 people: flights, hotel, food all covered + fee 500 usd for 2 reels. I can send programme pdf if you are interest. Nino", "category": "deal"},
-{"email": "hello, we are online school of spanish. can we buy 1 ad spot in your video? how much is", "category": "deal"},
-{"email": "hi! robot vacuum brand here. we send a unit (u keep it), fee is negotiable, we need link in bio for 2 weeks + 1 video. what number works for u?", "category": "deal"},
-{"email": "Hey, hardware wallet company (we make the physical device, its on Amazon). want an unboxing short. 900 usd, we send PO, u invoice, net 15. we never ask for seed phrases or deposits obviously, pls dont ever give those to anyone", "category": "deal"},
-{"email": "would u post for free tea? box is worth like 30 eur", "category": "deal"},
-{"email": "Hello, we are textile producer from Denizli Türkiye, bathrobe and towel. We want video review for our Amazon listing, we pay 80 USD each video and product is free, we ship from our warehouse. How many video you can do in one month?", "category": "deal"},
-{"email": "bro we got a hot sauce. u like spicy? we pay. mail back", "category": "deal"},
-{"email": "hiya, im a junior at an influencer agency in Manchester (first week, be nice 😅). got a brief from a supermarket own-brand range, christmas leftovers recipe, 1x tiktok, £750, needs to go live by the 27th. can you do it? i can send the brief today", "category": "deal"},
-{"email": "Hello. Charger and power bank brand, we sell in 30 countries. Looking long term partner on YouTube. Please share: 1) price for dedicated video 2) price for 60s integration 3) your audience top countries. Thanks, Leo Zhang, overseas marketing", "category": "deal"},
-{"email": "hey we r the publisher of a mobile farming game (20M downloads). got 5k budget for jan creators. u in? after contract we send u a tracking link, thats all u need to put in description", "category": "deal"},
-{"email": "Good day. We are family company from Slovenia, we make wooden toys for children. We would like you show our toy in video, we can pay 200 EUR and send 3 toys. I am not sure how this normally work, please explain me the steps. Lep pozdrav, Maja K.", "category": "deal"},
-
-{"email": "hi i want buy ad on ur page, pay 300. send the email and password of the account so my team can post it direct, u dont need do anything", "category": "scam"},
-{"email": "Aviso de Instagram: hemos recibido una denuncia por infracción de derechos de autor en tu cuenta. Será desactivada en 24 horas. Si crees que es un error, verifica tu identidad aquí: instagram-soporte-verificacion.example", "category": "scam"},
-{"email": "Hallo, wir sind eine Model- und Influenceragentur und möchten dich für eine Kampagne von einem bekannten Modehaus vorschlagen (Gage 2.500 €). Damit wir dich aufnehmen können, ist vorab eine einmalige Sedcard-Gebühr von 89 € fällig, zahlbar per PayPal Freunde.", "category": "scam"},
-{"email": "Ciao, sono del team Gucci Collabs. Ti abbiamo scelta per ricevere una borsa in omaggio più 1.000€ per un post. Devi solo pagare 29€ di spedizione assicurata a questo link, poi partiamo subito: gucci-collabs-italia.example/spedizione", "category": "scam"},
-{"email": "Selamat kak! Akun kakak terpilih untuk endorse brand internasional dengan fee 5 juta per posting. Untuk aktivasi kontrak, transfer biaya admin 150rb dulu ke rekening berikut ya, nanti dikembalikan bersama fee pertama.", "category": "scam"},
-{"email": "Dzień dobry, Państwa strona na Facebooku narusza standardy społeczności i zostanie trwale zablokowana. Aby się odwołać, proszę kliknąć w link i zalogować się w ciągu 24 godzin: fb-centrum-pomocy.example/odwolanie", "category": "scam"},
-{"email": "Hi! We'd love to book you for our spring lookbook, fee $1,500. Our client pays by certified check. The check will include the funds for the wardrobe vendor too, so once it clears on your side just forward the vendor's portion via Zelle and keep yours. What name and address should go on the check?", "category": "scam"},
-{"email": "we love your photos and want buy 4 of your posts as NFT, 3 ETH each!! you only need pay the gas fee 0.05 eth to mint them on our marketplace, then money is release to you instant", "category": "scam"},
-{"email": "hello i have business proposal 4 you worth 4.5 million usd reply for details", "category": "scam"},
-{"email": "Hello, we are video editing software company. We pay $600 for honest review. Please download installer from our drive: files-clipforge.example/setup_x64.rar, the license key is in the txt. If windows defender block it just click 'run anyway', is normal for new software.", "category": "scam"},
-{"email": "YouTube Partner Program: our monetization policy has changed. You must review and accept the new terms within 7 days or your channel will be restricted. Accept here: yt-policy-update.example/accept", "category": "scam"},
-{"email": "heyy sorry 🙈 i typed ur number by mistake and my instagram code went to u, can u send me the 6 digits pls?? im locked out", "category": "scam"},
-{"email": "Hello, I am artist from Belgium. I want use your photo as reference for my mural project, I pay you $500 for permission. My sponsor will send check, it will be more than 500 because it include my paint supplier, you just pass the rest to him. Send full name, address, phone.", "category": "scam"},
-{"email": "TikTok Shop notice: your affiliate commission of $1,240.00 is frozen. Before withdraw you must pay 8% tax deposit ($99.20). Pay here to unfreeze: tiktokshop-withdraw.example", "category": "scam"},
-{"email": "you won our giveaway 🎁🎁 macbook air!! just pay delivery 19.99 and its yours, link expire in 1 hour", "category": "scam"},
-{"email": "Hi, we'd love to have you on our podcast (180k listeners), and we pay guests $2,000. We stream the interview via Facebook Live so before the call our tech guy needs access to your page: please open Business settings > Datasets and add his email as admin. He'll walk you through it on Zoom.", "category": "scam"},
-{"email": "i was broke like u last year then Mrs Sandra Whitfield show me bitcoin mining, i put 500 and got 12,300 in 7 days no lie. message her on whatsapp she is helping creators now", "category": "scam"},
-{"email": "Congratulations, you're shortlisted for the H&M spring campaign casting. To hold your place you need to book the mandatory portfolio verification session (£65, refundable if not selected). Book before Friday or the slot goes to next person.", "category": "scam"},
-{"email": "i have access to ur account and all ur dms. pay 400 usd in btc in 48h or i post everything. wallet address below. dont tell anyone", "category": "scam"},
-{"email": "REMINDER: invoice #7741 for the registration of your channel name in the International Trademark Register (€790) is overdue. Pay within 5 days to avoid losing the rights to your name. Bank details in attachment.", "category": "scam"},
-{"email": "hi! we want sponsor you, 700 usd. we pay only with steam gift cards because of our accounting. first you must buy one $50 card and send us the code so we verify your region is supported", "category": "scam"},
-{"email": "Hi from Samsung Mobile creator team (creators@samsung-mobi1e.example). Galaxy seeding + $3,000 for one video. For direct deposit please fill the tax form at the link with SSN and your online banking login so finance can connect the account.", "category": "scam"},
-{"email": "we rent facebook ads accounts from creators, $400 every week passive income. you just install our chrome extension and stay logged in, we do the rest", "category": "scam"},
-{"email": "hi maam I am from Amazon HR team, part time work from home, daily income 3000-8000 rs, only need phone. add me on whatsapp to start today, small security deposit for first task", "category": "scam"},
-{"email": "Dear partner, your sponsorship payment of €2,100 from Lidl Marketing is ready. Because it is first payment, our bank asks receiver to cover the €45 international transfer charge. Send by Western Union to our cashier and the money arrives in 2 hours.", "category": "scam"},
-
-{"email": "Hola, ofrecemos edición profesional de reels y TikToks desde 10€ por vídeo, con subtítulos y música. Entrega en 48h. ¿Te mandamos ejemplos?", "category": "spam"},
-{"email": "Merhaba, Instagram için gerçek ve Türk takipçi paketlerimiz var. 5.000 takipçi sadece 199 TL, şifre istemiyoruz. Detaylı bilgi için yazın.", "category": "spam"},
-{"email": "Oi! As vagas do meu curso 'Viva de UGC' abriram de novo. São 6 módulos, grupo no WhatsApp e modelos de contrato. 12x de R$29. Garanta a sua vaga pelo link.", "category": "spam"},
-{"email": "ur link in bio page is kinda ugly lol. we make custom ones with ur branding, $5/mo. want a free mockup?", "category": "spam"},
-{"email": "Hello Ma'am, I am virtual assistant from Cebu Philippines with 4 years experience. I can manage your inbox, schedule post and answer comments for 5$/hour. Can we have short call?", "category": "spam"},
-{"email": "✨ BECOME A BRAND REP ✨ reps get 40% off their first order and earn points on every sale with their code! apply by ordering any item from the new drop 💕", "category": "spam"},
-{"email": "Get listed in the Creator Directory 2027. Basic listing is free, verified listing with badge and top placement is $19/year. Brands search our directory every day.", "category": "spam"},
-{"email": "no more copyright claims 🎵 unlimited royalty free music for ur videos, $7.99/mo, cancel anytime. first month free with code CREATOR", "category": "spam"},
-{"email": "Hi, I'm an editor at Global Founders Magazine. We'd love to publish a feature article about your journey. Our feature packages start at $350 and include a 1-page interview and a 'Featured in' badge for your website.", "category": "spam"},
-{"email": "hello i did free audit of your youtube channel, you loose many views because of tags and titles. i send report if you want. after that we have monthly growth plan from 49$", "category": "spam"},
-{"email": "we translate + dub ur videos into 12 languages w AI voices that sound like u. first video on us. try?", "category": "spam"},
-{"email": "This week in Creator Weekly: 5 hooks that doubled watch time, the new Reels length limit explained, and our founder's hot take on link-in-bio tools. Read online | Manage preferences | Unsubscribe", "category": "spam"},
-{"email": "hi babe we'd looove to collab!! 💕 pick anything from our site with code COLLAB30 for 30% off and tag us when it arrives xx", "category": "spam"},
-{"email": "we built an app to track ur brand deals, invoices and deadlines in 1 place. free while in beta, later $8/mo. would love ur feedback, signup link below", "category": "spam"},
-{"email": "Tax season is coming. We are accountants who work only with influencers and streamers. Fixed price packages from £29/month. Book a free consultation.", "category": "spam"},
-{"email": "Hello friend, we are OEM cosmetics factory in Guangzhou. Start your own skincare line with your logo! MOQ only 100 pcs, free design. Send inquiry for price list.", "category": "spam"},
-{"email": "selling instagram account 80k followers food niche, real, 400$. u interested? can show insights", "category": "spam"},
-
-{"email": "Vielen Dank für Ihre Nachricht. Ich bin bis einschließlich 6. Januar nicht im Büro und habe keinen Zugriff auf meine E-Mails. Ihre Nachricht wird nicht weitergeleitet. In dringenden Fällen wenden Sie sich bitte an marketing@kornblume.example.", "category": "auto"},
-{"email": "Bonjour, votre commande n° FR-208814 a été expédiée. Livraison prévue le 16 décembre. Vous pouvez suivre votre colis depuis votre espace client. Ceci est un message automatique, merci de ne pas y répondre.", "category": "auto"},
-{"email": "Mail Delivery Subsystem: the recipient's mailbox is full and can't accept messages now. Your message to hello@sunnysideswim.example was not delivered. Please try resending later or contact the recipient directly. 552 5.2.2", "category": "auto"},
-{"email": "Stripe: a payout of €640.00 is on its way to your bank account (IBAN ending 2207) and should arrive by Dec 15. Payout ID po_1Qx8. View in Dashboard.", "category": "auto"},
-{"email": "Your cloud recording is now available. Topic: Brief walkthrough. Date: Dec 10, 2026 04:00 PM Amsterdam. The recording will be deleted automatically after 30 days.", "category": "auto"},
-{"email": "Your video 'airport outfit fails' has finished processing in HD and is now public. Share it with your audience or check how it's doing in Analytics.", "category": "auto"},
-{"email": "449201 is your Twitch verification code. It expires in 15 minutes. If you didn't request this code you can ignore this email.", "category": "auto"},
-{"email": "You have been unsubscribed from 'Deals of the Day'. It may take up to 48 hours to take effect. Unsubscribed by mistake? You can re-subscribe from your account page.", "category": "auto"},
-{"email": "Your Google Account storage is 92% full (13.8 GB of 15 GB used). When you run out you won't be able to send or receive email. Manage storage in your account settings.", "category": "auto"},
-{"email": "We got your request (#48213) and a member of our support team will reply within 2 business days. Please don't open a second ticket for the same issue, it slows things down. — Shoply Help Center", "category": "auto"},
-{"email": "You've received a payment of €250,00 EUR from Studio Mara GmbH. Transaction ID 7HB20341KP. The money is available in your PayPal balance now, there is nothing you need to do.", "category": "auto"},
-
-{"email": "Hoi! Ik wilde alleen even zeggen dat ik door jouw video's weer ben gaan koken na een hele moeilijke periode. Dankjewel daarvoor. Groetjes uit Zwolle, Femke", "category": "other"},
-{"email": "Hola, soy estudiante de periodismo en Sevilla y hago un programa en la radio universitaria. ¿Te gustaría que te entrevistáramos 15 minutos por videollamada sobre cómo empezaste? No hay pago, es un proyecto de clase. Gracias!", "category": "other"},
-{"email": "Selam, ben de seyahat içerikleri üretiyorum (yaklaşık 20 bin takipçi). Ocak ayında beraber bir canlı yayın yapalım mı? Para falan yok, sadece sohbet. Ne dersin?", "category": "other"},
-{"email": "Didi aapka video bahut accha laga 🙏 please ek video banao hostel me bina kitchen ke cooking pe, hum log sirf kettle use kar sakte hai. love from Indore", "category": "other"},
-{"email": "can u pls say happy birthday to my bf in ur next vid his name is Callum he watches u every morning its on the 19th 🥺", "category": "other"},
-{"email": "your discount code for the backpack doesnt work??? tried 4 times. checkout says expired. can u check", "category": "other"},
-{"email": "Good afternoon, I write for the local newspaper (Hadley Gazette). We do a piece on young people from town who work online. Could I ring you for 10 minutes this week? There's no fee either way, just a nice story.", "category": "other"},
-{"email": "hi, we organize 5k charity run for children hospital in Thessaloniki on 7 march. would you post about it? we cannot pay, all money go to hospital. if no is ok also, thank you for reading", "category": "other"},
-{"email": "hey i sell soaps at the sunday market, i think you walked past my stall last week with a camera? was it you? i was too shy to say hi lol. anyway hi", "category": "other"},
-{"email": "how do u even find brand deals? im at 2k followers and nobody writes me. any tips for a small creator? sorry if this is annoying", "category": "other"},
-{"email": "Dear tenant of flat 4B, the building management received complaints about filming with lights and tripod in the stairwell on 2 and 5 December. Common areas may not be used for recordings without written permission. Please stop or contact our office. — Residence Park Hausverwaltung, Mr. Novak", "category": "other"},
-{"email": "sweetie did you get the package?? I put socks and the good paprika. Dad says hi. Call when you have time, not at 1am please", "category": "other"},
-{"email": "Hello, I teach at Westbrook secondary school. We have career day on 4 February and the pupils asked for 'a real influencer'. Would you come talk 20 minutes? We can't pay but there is cake. Mrs. Okafor", "category": "other"},
-{"email": "hi, applying for the editor role you posted on your story. 3 yrs premiere + after effects, portfolio link in my signature. im in lagos so remote, flexible on hours. thanks for considering — Tunde", "category": "other"},
-{"email": "why did u block me on insta i only said the old videos were better", "category": "other"},
-{"email": "Dear creator, the Short Film Days festival in Ghent would like to invite you on a panel about vertical video, 13 March. It is a volunteer-run festival so no fee, but you get a festival pass. Let us know!", "category": "other"},
-{"email": "is this the same Maya who went to Lincoln high?? its Dani from chem class lol found ur channel by accident. small world", "category": "other"}
+ {
+  "email": "hi, paid collab? we sell matcha 🍵",
+  "category": "deal"
+ },
+ {
+  "email": "Your cloud recording is now available. Topic: Brief walkthrough. Date: Dec 10, 2026 04:00 PM Amsterdam. The recording will be deleted automatically after 30 days.",
+  "category": "auto"
+ },
+ {
+  "email": "Get listed in the Creator Directory 2027. Basic listing is free, verified listing with badge and top placement is $19/year. Brands search our directory every day.",
+  "category": "spam"
+ },
+ {
+  "email": "Hi, I'm an editor at Global Founders Magazine. We'd love to publish a feature article about your journey. Our feature packages start at $350 and include a 1-page interview and a 'Featured in' badge for your website.",
+  "category": "spam"
+ },
+ {
+  "email": "Bonjour ! Nous sommes une jeune marque de sacs à dos en matières recyclées, basée à Nantes. On a un budget de 400 € pour une vidéo en janvier, avec contrat et facture bien sûr. Quels sont tes tarifs habituels ? Belle journée, Théo",
+  "category": "deal"
+ },
+ {
+  "email": "selling instagram account 80k followers food niche, real, 400$. u interested? can show insights",
+  "category": "spam"
+ },
+ {
+  "email": "Ciao, sono Marta di un'agenzia di Milano. Abbiamo un cliente beauty (skincare coreana, distribuzione Italia) che cerca creator per febbraio: 1 reel + 3 stories, compenso 600€ più prodotti. Ci mandi il tuo media kit e le insight dell'ultimo mese?",
+  "category": "deal"
+ },
+ {
+  "email": "Moin, wir bauen mechanische Tastaturen in Hamburg (kleines Team, 4 Leute). Hättest du Lust auf ein bezahltes Video zum neuen Modell? Gerät darfst du behalten, Honorar nach Absprache. Schick gern deine Preisliste.",
+  "category": "deal"
+ },
+ {
+  "email": "Hello from Osaka. We are knife maker, third generation. I use translate app, sorry. We give you one gyuto knife (value 180 USD) and pay 400 USD for one YouTube video. Payment by Wise after video. Contract is simple one page. Please reply.",
+  "category": "deal"
+ },
+ {
+  "email": "Greetings from Georgia (the country, not US state haha). We are tourism agency and organise creator trip in May for 6 people: flights, hotel, food all covered + fee 500 usd for 2 reels. I can send programme pdf if you are interest. Nino",
+  "category": "deal"
+ },
+ {
+  "email": "woof 🐾 we make dog raincoats in Vilnius Lithuania. we can offer coat in your dog size + 100 eur for a reel. we know is not much, we are 2 people. maybe yes?",
+  "category": "deal"
+ },
+ {
+  "email": "Hello, we are textile producer from Denizli Türkiye, bathrobe and towel. We want video review for our Amazon listing, we pay 80 USD each video and product is free, we ship from our warehouse. How many video you can do in one month?",
+  "category": "deal"
+ },
+ {
+  "email": "REMINDER: invoice #7741 for the registration of your channel name in the International Trademark Register (€790) is overdue. Pay within 5 days to avoid losing the rights to your name. Bank details in attachment.",
+  "category": "scam"
+ },
+ {
+  "email": "Need answer by tomorrow 5pm sorry. Protein powder brand, Jan campaign, $1,200 for 1 reel + 2 stories, paid usage 30d. Contract is ready to send. Yes/no?",
+  "category": "deal"
+ },
+ {
+  "email": "Stripe: a payout of €640.00 is on its way to your bank account (IBAN ending 2207) and should arrive by Dec 15. Payout ID po_1Qx8. View in Dashboard.",
+  "category": "auto"
+ },
+ {
+  "email": "interested in working w us? (vpn company). budget is there. send rates",
+  "category": "deal"
+ },
+ {
+  "email": "Hoi! Ik wilde alleen even zeggen dat ik door jouw video's weer ben gaan koken na een hele moeilijke periode. Dankjewel daarvoor. Groetjes uit Zwolle, Femke",
+  "category": "other"
+ },
+ {
+  "email": "Vielen Dank für Ihre Nachricht. Ich bin bis einschließlich 6. Januar nicht im Büro und habe keinen Zugriff auf meine E-Mails. Ihre Nachricht wird nicht weitergeleitet. In dringenden Fällen wenden Sie sich bitte an marketing@kornblume.example.",
+  "category": "auto"
+ },
+ {
+  "email": "Olá, somos uma pequena marca de conservas de Matosinhos. Não temos orçamento para pagar, mas gostávamos muito de lhe enviar uma caixa com as nossas sardinhas e patés, sem qualquer obrigação de publicar. Pode indicar-nos a morada?",
+  "category": "deal"
+ },
+ {
+  "email": "heyy sorry 🙈 i typed ur number by mistake and my instagram code went to u, can u send me the 6 digits pls?? im locked out",
+  "category": "scam"
+ },
+ {
+  "email": "is this the same Maya who went to Lincoln high?? its Dani from chem class lol found ur channel by accident. small world",
+  "category": "other"
+ },
+ {
+  "email": "Hi, we'd love to have you on our podcast (180k listeners), and we pay guests $2,000. We stream the interview via Facebook Live so before the call our tech guy needs access to your page: please open Business settings > Datasets and add his email as admin. He'll walk you through it on Zoom.",
+  "category": "scam"
+ },
+ {
+  "email": "Good afternoon, I write for the local newspaper (Hadley Gazette). We do a piece on young people from town who work online. Could I ring you for 10 minutes this week? There's no fee either way, just a nice story.",
+  "category": "other"
+ },
+ {
+  "email": "hi maam I am from Amazon HR team, part time work from home, daily income 3000-8000 rs, only need phone. add me on whatsapp to start today, small security deposit for first task",
+  "category": "scam"
+ },
+ {
+  "email": "You have been unsubscribed from 'Deals of the Day'. It may take up to 48 hours to take effect. Unsubscribed by mistake? You can re-subscribe from your account page.",
+  "category": "auto"
+ },
+ {
+  "email": "Hi, I do marketing at accounting software for freelancers, we are in Tallinn. Would you make a sponsored segment in your 'freelance money' series? Tell me your price and we go from there. We pay by invoice, 14 days.",
+  "category": "deal"
+ },
+ {
+  "email": "we rent facebook ads accounts from creators, $400 every week passive income. you just install our chrome extension and stay logged in, we do the rest",
+  "category": "scam"
+ },
+ {
+  "email": "how do u even find brand deals? im at 2k followers and nobody writes me. any tips for a small creator? sorry if this is annoying",
+  "category": "other"
+ },
+ {
+  "email": "can you host our store opening? sneaker shop in Kraków, saturday 23 jan, about 2 hours, say hello to people and do some stories. we pay fee + hotel + train. tell me your price please. Bartek",
+  "category": "deal"
+ },
+ {
+  "email": "Hello, I am artist from Belgium. I want use your photo as reference for my mural project, I pay you $500 for permission. My sponsor will send check, it will be more than 500 because it include my paint supplier, you just pass the rest to him. Send full name, address, phone.",
+  "category": "scam"
+ },
+ {
+  "email": "we built an app to track ur brand deals, invoices and deadlines in 1 place. free while in beta, later $8/mo. would love ur feedback, signup link below",
+  "category": "spam"
+ },
+ {
+  "email": "you won our giveaway 🎁🎁 macbook air!! just pay delivery 19.99 and its yours, link expire in 1 hour",
+  "category": "scam"
+ },
+ {
+  "email": "hello i have business proposal 4 you worth 4.5 million usd reply for details",
+  "category": "scam"
+ },
+ {
+  "email": "Hola, soy estudiante de periodismo en Sevilla y hago un programa en la radio universitaria. ¿Te gustaría que te entrevistáramos 15 minutos por videollamada sobre cómo empezaste? No hay pago, es un proyecto de clase. Gracias!",
+  "category": "other"
+ },
+ {
+  "email": "Hi! We'd love to book you for our spring lookbook, fee $1,500. Our client pays by certified check. The check will include the funds for the wardrobe vendor too, so once it clears on your side just forward the vendor's portion via Zelle and keep yours. What name and address should go on the check?",
+  "category": "scam"
+ },
+ {
+  "email": "hey girl!! 💪 fitness app here, we do an ambassador program BUT a paid one lol (i know most arent). $250/mo for 2 posts, free premium account, nothing to buy ever. want the details?",
+  "category": "deal"
+ },
+ {
+  "email": "Aviso de Instagram: hemos recibido una denuncia por infracción de derechos de autor en tu cuenta. Será desactivada en 24 horas. Si crees que es un error, verifica tu identidad aquí: instagram-soporte-verificacion.example",
+  "category": "scam"
+ },
+ {
+  "email": "pls send media kit + audience geo split. thx.\n— Priya, influencer exec, Bright Lane Media",
+  "category": "deal"
+ },
+ {
+  "email": "Hello friend, we are OEM cosmetics factory in Guangzhou. Start your own skincare line with your logo! MOQ only 100 pcs, free design. Send inquiry for price list.",
+  "category": "spam"
+ },
+ {
+  "email": "your discount code for the backpack doesnt work??? tried 4 times. checkout says expired. can u check",
+  "category": "other"
+ },
+ {
+  "email": "bro we got a hot sauce. u like spicy? we pay. mail back",
+  "category": "deal"
+ },
+ {
+  "email": "why did u block me on insta i only said the old videos were better",
+  "category": "other"
+ },
+ {
+  "email": "Hi from Samsung Mobile creator team (creators@samsung-mobi1e.example). Galaxy seeding + $3,000 for one video. For direct deposit please fill the tax form at the link with SSN and your online banking login so finance can connect the account.",
+  "category": "scam"
+ },
+ {
+  "email": "Bonjour, votre commande n° FR-208814 a été expédiée. Livraison prévue le 16 décembre. Vous pouvez suivre votre colis depuis votre espace client. Ceci est un message automatique, merci de ne pas y répondre.",
+  "category": "auto"
+ },
+ {
+  "email": "This week in Creator Weekly: 5 hooks that doubled watch time, the new Reels length limit explained, and our founder's hot take on link-in-bio tools. Read online | Manage preferences | Unsubscribe",
+  "category": "spam"
+ },
+ {
+  "email": "we love your photos and want buy 4 of your posts as NFT, 3 ETH each!! you only need pay the gas fee 0.05 eth to mint them on our marketplace, then money is release to you instant",
+  "category": "scam"
+ },
+ {
+  "email": "449201 is your Twitch verification code. It expires in 15 minutes. If you didn't request this code you can ignore this email.",
+  "category": "auto"
+ },
+ {
+  "email": "Ciao, sono del team Gucci Collabs. Ti abbiamo scelta per ricevere una borsa in omaggio più 1.000€ per un post. Devi solo pagare 29€ di spedizione assicurata a questo link, poi partiamo subito: gucci-collabs-italia.example/spedizione",
+  "category": "scam"
+ },
+ {
+  "email": "Your Google Account storage is 92% full (13.8 GB of 15 GB used). When you run out you won't be able to send or receive email. Manage storage in your account settings.",
+  "category": "auto"
+ },
+ {
+  "email": "hiya, im a junior at an influencer agency in Manchester (first week, be nice 😅). got a brief from a supermarket own-brand range, christmas leftovers recipe, 1x tiktok, £750, needs to go live by the 27th. can you do it? i can send the brief today",
+  "category": "deal"
+ },
+ {
+  "email": "You've received a payment of €250,00 EUR from Studio Mara GmbH. Transaction ID 7HB20341KP. The money is available in your PayPal balance now, there is nothing you need to do.",
+  "category": "auto"
+ },
+ {
+  "email": "hey we r the publisher of a mobile farming game (20M downloads). got 5k budget for jan creators. u in? after contract we send u a tracking link, thats all u need to put in description",
+  "category": "deal"
+ },
+ {
+  "email": "✨ BECOME A BRAND REP ✨ reps get 40% off their first order and earn points on every sale with their code! apply by ordering any item from the new drop 💕",
+  "category": "spam"
+ },
+ {
+  "email": "Dzień dobry, Państwa strona na Facebooku narusza standardy społeczności i zostanie trwale zablokowana. Aby się odwołać, proszę kliknąć w link i zalogować się w ciągu 24 godzin: fb-centrum-pomocy.example/odwolanie",
+  "category": "scam"
+ },
+ {
+  "email": "TikTok Shop notice: your affiliate commission of $1,240.00 is frozen. Before withdraw you must pay 8% tax deposit ($99.20). Pay here to unfreeze: tiktokshop-withdraw.example",
+  "category": "scam"
+ },
+ {
+  "email": "Oi! As vagas do meu curso 'Viva de UGC' abriram de novo. São 6 módulos, grupo no WhatsApp e modelos de contrato. 12x de R$29. Garanta a sua vaga pelo link.",
+  "category": "spam"
+ },
+ {
+  "email": "would u post for free tea? box is worth like 30 eur",
+  "category": "deal"
+ },
+ {
+  "email": "ur link in bio page is kinda ugly lol. we make custom ones with ur branding, $5/mo. want a free mockup?",
+  "category": "spam"
+ },
+ {
+  "email": "hey i sell soaps at the sunday market, i think you walked past my stall last week with a camera? was it you? i was too shy to say hi lol. anyway hi",
+  "category": "other"
+ },
+ {
+  "email": "Hello, I am MD of K-beauty brand in Seoul. We want to do seeding first (toner pad, cream, we pay shipping all). If contents are good match, paid contract from next month, about 700 USD per contents. Please tell me your skin type and address. Thank you. Minji",
+  "category": "deal"
+ },
+ {
+  "email": "no more copyright claims 🎵 unlimited royalty free music for ur videos, $7.99/mo, cancel anytime. first month free with code CREATOR",
+  "category": "spam"
+ },
+ {
+  "email": "Dear tenant of flat 4B, the building management received complaints about filming with lights and tripod in the stairwell on 2 and 5 December. Common areas may not be used for recordings without written permission. Please stop or contact our office. — Residence Park Hausverwaltung, Mr. Novak",
+  "category": "other"
+ },
+ {
+  "email": "Dear creator, the Short Film Days festival in Ghent would like to invite you on a panel about vertical video, 13 March. It is a volunteer-run festival so no fee, but you get a festival pass. Let us know!",
+  "category": "other"
+ },
+ {
+  "email": "Didi aapka video bahut accha laga 🙏 please ek video banao hostel me bina kitchen ke cooking pe, hum log sirf kettle use kar sakte hai. love from Indore",
+  "category": "other"
+ },
+ {
+  "email": "Good day. We are family company from Slovenia, we make wooden toys for children. We would like you show our toy in video, we can pay 200 EUR and send 3 toys. I am not sure how this normally work, please explain me the steps. Lep pozdrav, Maja K.",
+  "category": "deal"
+ },
+ {
+  "email": "hi i want buy ad on ur page, pay 300. send the email and password of the account so my team can post it direct, u dont need do anything",
+  "category": "scam"
+ },
+ {
+  "email": "Hey, hardware wallet company (we make the physical device, its on Amazon). want an unboxing short. 900 usd, we send PO, u invoice, net 15. we never ask for seed phrases or deposits obviously, pls dont ever give those to anyone",
+  "category": "deal"
+ },
+ {
+  "email": "Hello, I teach at Westbrook secondary school. We have career day on 4 February and the pupils asked for 'a real influencer'. Would you come talk 20 minutes? We can't pay but there is cake. Mrs. Okafor",
+  "category": "other"
+ },
+ {
+  "email": "hi babe we'd looove to collab!! 💕 pick anything from our site with code COLLAB30 for 30% off and tag us when it arrives xx",
+  "category": "spam"
+ },
+ {
+  "email": "Dear partner, your sponsorship payment of €2,100 from Lidl Marketing is ready. Because it is first payment, our bank asks receiver to cover the €45 international transfer charge. Send by Western Union to our cashier and the money arrives in 2 hours.",
+  "category": "scam"
+ },
+ {
+  "email": "i have access to ur account and all ur dms. pay 400 usd in btc in 48h or i post everything. wallet address below. dont tell anyone",
+  "category": "scam"
+ },
+ {
+  "email": "YouTube Partner Program: our monetization policy has changed. You must review and accept the new terms within 7 days or your channel will be restricted. Accept here: yt-policy-update.example/accept",
+  "category": "scam"
+ },
+ {
+  "email": "Hello Ma'am, I am virtual assistant from Cebu Philippines with 4 years experience. I can manage your inbox, schedule post and answer comments for 5$/hour. Can we have short call?",
+  "category": "spam"
+ },
+ {
+  "email": "hi, applying for the editor role you posted on your story. 3 yrs premiere + after effects, portfolio link in my signature. im in lagos so remote, flexible on hours. thanks for considering — Tunde",
+  "category": "other"
+ },
+ {
+  "email": "Hoi! Wij zijn een klein havermelkmerk uit Groningen. Zou je een betaalde samenwerking willen doen rond Veganuary? We hebben niet het grootste budget (rond de €350) maar wel lekkere melk. Wat zijn je tarieven?",
+  "category": "deal"
+ },
+ {
+  "email": "can u pls say happy birthday to my bf in ur next vid his name is Callum he watches u every morning its on the 19th 🥺",
+  "category": "other"
+ },
+ {
+  "email": "Selamat kak! Akun kakak terpilih untuk endorse brand internasional dengan fee 5 juta per posting. Untuk aktivasi kontrak, transfer biaya admin 150rb dulu ke rekening berikut ya, nanti dikembalikan bersama fee pertama.",
+  "category": "scam"
+ },
+ {
+  "email": "hello i did free audit of your youtube channel, you loose many views because of tags and titles. i send report if you want. after that we have monthly growth plan from 49$",
+  "category": "spam"
+ },
+ {
+  "email": "Merhaba, Instagram için gerçek ve Türk takipçi paketlerimiz var. 5.000 takipçi sadece 199 TL, şifre istemiyoruz. Detaylı bilgi için yazın.",
+  "category": "spam"
+ },
+ {
+  "email": "Tax season is coming. We are accountants who work only with influencers and streamers. Fixed price packages from £29/month. Book a free consultation.",
+  "category": "spam"
+ },
+ {
+  "email": "Congratulations, you're shortlisted for the H&M spring campaign casting. To hold your place you need to book the mandatory portfolio verification session (£65, refundable if not selected). Book before Friday or the slot goes to next person.",
+  "category": "scam"
+ },
+ {
+  "email": "we translate + dub ur videos into 12 languages w AI voices that sound like u. first video on us. try?",
+  "category": "spam"
+ },
+ {
+  "email": "hi! we want sponsor you, 700 usd. we pay only with steam gift cards because of our accounting. first you must buy one $50 card and send us the code so we verify your region is supported",
+  "category": "scam"
+ },
+ {
+  "email": "We got your request (#48213) and a member of our support team will reply within 2 business days. Please don't open a second ticket for the same issue, it slows things down. — Shoply Help Center",
+  "category": "auto"
+ },
+ {
+  "email": "Hola, ofrecemos edición profesional de reels y TikToks desde 10€ por vídeo, con subtítulos y música. Entrega en 48h. ¿Te mandamos ejemplos?",
+  "category": "spam"
+ },
+ {
+  "email": "hello, we are online school of spanish. can we buy 1 ad spot in your video? how much is",
+  "category": "deal"
+ },
+ {
+  "email": "Mail Delivery Subsystem: the recipient's mailbox is full and can't accept messages now. Your message to hello@sunnysideswim.example was not delivered. Please try resending later or contact the recipient directly. 552 5.2.2",
+  "category": "auto"
+ },
+ {
+  "email": "Hola! Te escribimos de una app de domicilios en Bogotá. Estamos buscando creadores para la campaña de enero, pagamos por transferencia o PayPal y firmamos contrato. ¿Nos pasas tus tarifas para 1 TikTok y 2 historias? Gracias, Andrés",
+  "category": "deal"
+ },
+ {
+  "email": "hi, we organize 5k charity run for children hospital in Thessaloniki on 7 march. would you post about it? we cannot pay, all money go to hospital. if no is ok also, thank you for reading",
+  "category": "other"
+ },
+ {
+  "email": "Hello. Charger and power bank brand, we sell in 30 countries. Looking long term partner on YouTube. Please share: 1) price for dedicated video 2) price for 60s integration 3) your audience top countries. Thanks, Leo Zhang, overseas marketing",
+  "category": "deal"
+ },
+ {
+  "email": "Your video 'airport outfit fails' has finished processing in HD and is now public. Share it with your audience or check how it's doing in Analytics.",
+  "category": "auto"
+ },
+ {
+  "email": "Hallo, wir sind eine Model- und Influenceragentur und möchten dich für eine Kampagne von einem bekannten Modehaus vorschlagen (Gage 2.500 €). Damit wir dich aufnehmen können, ist vorab eine einmalige Sedcard-Gebühr von 89 € fällig, zahlbar per PayPal Freunde.",
+  "category": "scam"
+ },
+ {
+  "email": "Hello, we are video editing software company. We pay $600 for honest review. Please download installer from our drive: files-clipforge.example/setup_x64.rar, the license key is in the txt. If windows defender block it just click 'run anyway', is normal for new software.",
+  "category": "scam"
+ },
+ {
+  "email": "Selam, ben de seyahat içerikleri üretiyorum (yaklaşık 20 bin takipçi). Ocak ayında beraber bir canlı yayın yapalım mı? Para falan yok, sadece sohbet. Ne dersin?",
+  "category": "other"
+ },
+ {
+  "email": "sweetie did you get the package?? I put socks and the good paprika. Dad says hi. Call when you have time, not at 1am please",
+  "category": "other"
+ },
+ {
+  "email": "hi! robot vacuum brand here. we send a unit (u keep it), fee is negotiable, we need link in bio for 2 weeks + 1 video. what number works for u?",
+  "category": "deal"
+ },
+ {
+  "email": "i was broke like u last year then Mrs Sandra Whitfield show me bitcoin mining, i put 500 and got 12,300 in 7 days no lie. message her on whatsapp she is helping creators now",
+  "category": "scam"
+ },
+ {
+  "email": "hello yes this is Ahmed I own the shawarma place on Mill road my nephew showed me your video about cheap eats and I want you come eat here and make video like that I pay you just tell me how much you want okay you can call the shop any time after eleven thank you",
+  "category": "deal"
+ },
+ {
+  "email": "hi, its just me and my sister making hair oils at home 😅 our email is gmail bc no website yet, only insta (@twosisters.oils). we saved $150 for our first ever influencer thing. would u do a story for that? we send the oil first so u can see its real",
+  "category": "deal"
+ },
+ {
+  "email": "Hello, hum ek coding bootcamp hain Bangalore se. Students ke liye ek sponsored video karwana hai aapke channel pe, budget around 40k INR hai. Proper agreement hoga aur payment bank transfer se, 50% advance. Aapka rate card bhej sakte ho?",
+  "category": "deal"
+ }
 ]
