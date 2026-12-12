@@ -757,4 +757,37 @@ describe('emails with many questions', () => {
     t = say(t.deal, 'Can we repost the videos on our own Instagram?')
     expect(t.email).toMatch(/includes usage rights for 30 days, which covers reposting/)
   })
+
+  it('reads a request to change the deposit, and holds the floor on it', () => {
+    const t = say(agreed().deal, 'Can we change the deposit to 30% instead of 50%?')
+    expect(t.reading.terms.upfrontPct?.value).toBe(30)
+    expect(t.email).toMatch(/least I can work with on upfront payment is 50%/)
+    expect(t.deal.agreed!.terms.upfrontPct).toBe(50)
+  })
+
+  it('passes "is the deposit negotiable?" to the creator instead of ignoring it', () => {
+    const t = say(agreed().deal, 'Is the 50% deposit negotiable at this point?')
+    expect(t.escalations.some(e => /negotiable/.test(e))).toBe(true)
+    expect(t.deal.agreed!.terms.upfrontPct).toBe(50)
+  })
+
+  it('does not take a report that videos went live as a date request or a new count', () => {
+    const t = say(agreed().deal, 'Both videos went live on 20 January, looks great.')
+    expect(t.reading.terms.videos).toBeUndefined()
+    expect(t.escalations.filter(e => /Confirm the date/.test(e))).toHaveLength(0)
+  })
+
+  it('answers a request for a statement of account with where things stand', () => {
+    const t = say(agreed().deal, 'We need a statement of account for our records please.')
+    expect(t.email).toMatch(/Here is where things stand/)
+  })
+
+  it('does not record a legal name the brand is unsure of', () => {
+    let t = say(newDeal('p'), 'Hi, we would like 3 videos and can pay $1,950 total.\n\nDana')
+    t = say(t.deal, 'Yes, confirmed. Legal name is Larkspur Tea Co Ltd i think, let me check. Signer is Helen Ward, helen@larkspur.example.')
+    expect(t.deal.details.legalName).toBeUndefined()
+    expect(t.email).toMatch(/legal name/)
+    t = say(t.deal, 'Checked: the legal name is Larkspur Tea Company Ltd.')
+    expect(t.deal.details.legalName).toMatch(/^Larkspur Tea Company Ltd/)
+  })
 })

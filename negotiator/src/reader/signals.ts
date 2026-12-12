@@ -102,6 +102,11 @@ function readDetails(text: string): Details {
   const allLegal = [...text.matchAll(new RegExp(LEGAL_VALUE.source, 'g'))].filter(m => !/\b(?:not|instead of|rather than|no longer)(?: (?:by|with|to|under|as|from))?\s*$/i.test(text.slice(Math.max(0, m.index - 24), m.index))).map(m => m[1]!.replace(/\s+/g, ' ').trim())
   if (legal && allLegal.length > 1 && /\b(?:but|must|should be|correct(?:ion)?|officially|not)\b/i.test(text) && allLegal.at(-1) !== legal) d.legalName = allLegal.at(-1)!.replace(/^(?:The|Our|We|Is|It|With|To|For|And|One)\s+(?=[A-Z])/, '')
   else if (legal) d.legalName = legal.replace(/^(?:The|Our|We|Is|It|With|To|For|And)\s+(?=[A-Z])/, '')
+  // "Larkspur Tea Co Ltd I think, let me check" is not yet a name to put on an agreement
+  if (d.legalName) {
+    const at = text.indexOf(d.legalName)
+    if (at >= 0 && /^[\s,.(-]*(?:i think|i believe|i guess|let me (?:check|confirm|double)|not (?:100% )?sure|tbc\b|to be confirmed|probably|or something|i(?:'ll| will) (?:check|confirm)|but (?:i(?:'ll| will)|let me) (?:check|confirm)|\?)/i.test(text.slice(at + d.legalName.length, at + d.legalName.length + 40))) delete d.legalName
+  }
 
   const signerCue = /(?:sign(?:er|atory|ing|ed by|s)?|signature|authori[sz]ed (?:rep|representative|signatory)|countersign\w*|will be signing|to sign|sign(?:s|ing)? (?:on our (?:end|side|behalf)|for us))/i
   const billingCue = /(?:invoice|invoices|invoicing|billing|accounts? payable|\bap\b|finance|payment|remittance|accounting)/i
@@ -167,8 +172,10 @@ function readDetails(text: string): Details {
   const post = new RegExp(`(?:go(?:es|ing)? live|live|post(?:ed|ing)?|publish(?:ed|ing)?|content (?:due|by))\\s(?:\\w+\\s){0,5}?(?:on|by|before|for|around|:|the week of|no later than|is|to|le)\\s(?:the\\s)?(?:\\w+day,?\\s)?(${DATE})`, 'i').exec(text)
     ?? new RegExp(`(?:post|live|go-?live|posting) date:?\\s(?:is\\s)?(${DATE})|(?:go live|goes live|approved for|go-live on)\\s(${DATE})`, 'i').exec(text)
   const moved = new RegExp(`(?:on|to|for|until|till)\\s(?:the\\s)?(?:\\w+day,?\\s)?(${DATE})\\s+instead\\b|(?:instead|rather)[^.\\n]{0,20}\\b(?:on|to)\\s(?:the\\s)?(?:\\w+day,?\\s)?(${DATE})|(?:move|push|shift|change)[^.\\n]{0,40}\\bto\\s(?:the\\s)?(?:\\w+day,?\\s)?(${DATE})`, 'i').exec(text)
+  // "both videos went live on 20 January" reports a date; it does not ask for one
+  const past = post && (/\b(?:went|gone|was|were|been|got|already|now)\s+$/i.test(text.slice(Math.max(0, post.index - 12), post.index)) || /^(?:posted|published)/i.test(post[0]) && /\b(?:we|i|she|he|they|maya|was|were|been|got)\s+$/i.test(text.slice(Math.max(0, post.index - 8), post.index)))
   if (moved) d.postDate = (moved[1] ?? moved[2] ?? moved[3])!
-  else if (post) d.postDate = (post[1] ?? post[2])!
+  else if (post && !past) d.postDate = (post[1] ?? post[2])!
   return d
 }
 

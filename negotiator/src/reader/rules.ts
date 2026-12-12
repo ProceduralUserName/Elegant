@@ -317,6 +317,8 @@ function resolveCounts(sentences: Sentence[], unit: string, key: TermKey): Count
   // a remark about our quote is not a request: "three videos is exactly three times one video", "you quoted $1,675 for one video"
   const aside = (c: Count) => /\byou quoted\b|\bi note your\b|\byou are charging\b|\byou(?:'re| are) asking\b|\byour (?:own )?(?:figures?|quote|price)\b|\btimes one\b|\bis pointless\b|\bnot worth\b|\bno point\b|\bvolume discount\b/.test(c.sent.text)
   if (hits.some(aside) && hits.some(c => !aside(c))) hits = hits.filter(c => !aside(c))
+  // a report of what has happened is not a request: "both videos went live on 20 January"
+  hits = hits.filter(c => !/^\s?(?:(?:have |has )?(?:went|gone) live|(?:are|is) (?:now |all |both |already )*(?:live|posted|published|up)\b(?! (?:by|before))|(?:was|were|got|have been|has been) (?:all |both |now |already )*(?:posted|published|delivered|approved))/.test(c.sent.text.slice(c.e)))
   // a decision settles it: "we wanna go back to 3 vids", "to be exact: 2 videos"
   const decided = (c: Count) => /\b(?:go(?:ing)? back to|lets? (?:just )?(?:do|go with)|let's (?:just )?(?:do|go with)|we(?:'ll| will) (?:go with|take|do)|to be exact|settle on|stick(?:ing)? (?:with|to))\s*:?\s*$/.test(c.sent.text.slice(0, c.s))
   if (hits.some(decided)) hits = hits.filter(decided)
@@ -809,7 +811,7 @@ function readPercents(sentences: Sentence[], reading: Reading, lower: string): v
         if (!/upfront|up front|up-front|deposit|advance|signing/.test(t)) upfront.push({ value: 100 - value, sent })
         continue
       }
-      if (/upfront|up front|up-front|deposit|in advance|on signing|at signing|upon signing|before (?:posting|you post|content|the video)|to start|kick-?off|on booking|at booking|prior to|when you sign|on (?:contract )?signature|on contract|at contract|on signing/.test(aw.slice(0, 40)) || /(?:upfront|up front|up-front|deposit|advance)(?: payment)?(?: of| is|:)?\s*$/.test(bw)) {
+      if (/upfront|up front|up-front|deposit|in advance|on signing|at signing|upon signing|before (?:posting|you post|content|the video)|to start|kick-?off|on booking|at booking|prior to|when you sign|on (?:contract )?signature|on contract|at contract|on signing/.test(aw.slice(0, 40)) || /(?:upfront|up front|up-front|deposit|advance)(?: payment)?(?: of| is| to| down to| at|:)?\s*$/.test(bw)) {
         // "is the 50% deposit fixed?" asks about our term; "can you waive the 50% upfront?" asks for none
         if (/\b(?:is|are) (?:the|your|that) [^?]{0,40}\b(?:fixed|negotiable|flexible|firm|required|mandatory|set in stone)\b/.test(t)) continue
         if (/\b(?:waive|drop|skip|remove|scrap|lose) (?:the|that|your) \d+\s?%/.test(t)) { upfront.push({ value: 0, sent }); continue }
@@ -1006,6 +1008,8 @@ function readQuestions(sentences: Sentence[], reading: Reading): void {
     const hasMoney = /\$\s?\d|\d\s?(?:usd|dollars|%)|\b\d{2}\s?\/\s?\d{2}\b/.test(t) || /\b\d(?:\.\d{1,2})?k\b(?!\s?(?:followers|views|subs))/.test(t) || /\b\d{3,}\b/.test(t.replace(/\b\d{3,}\s?(?:k\b|followers|views|subs|orders)/g, ''))
     const category = /how long (?:would|will|should|are|is|do) (?:the|each|a|her|your) (?:videos?|clips?|tiktoks?)\b/.test(t) ? 'content_process' : /how many (?:people|viewers) (?:\w+ ){0,2}watch|\bviewers\b/.test(t) ? 'stats' : /how many followers|follower count|size of (?:her|your|the) (?:audience|following)/.test(t) ? 'stats' : /who (?:signs|will sign|is signing)|legal name/.test(t) ? 'contract' : Q_CATEGORIES.find(([, re]) => re.test(t))?.[0] ?? 'other'
     const aboutRevisions = /revisions?|rounds? of (?:edits|changes)/.test(t) && /includ|come with|cover/.test(t)
+    // "is the 50% deposit negotiable?" asks about our term; it is a question for the creator, not an offer
+    if (/\b(?:deposit|upfront|up front)\b[^?]*\b(?:negotiable|flexible|fixed|firm|required|mandatory|set in stone)\b/.test(t)) { reading.questions.push({ text: s.orig, category: 'payment' }); continue }
     if (hasMoney && category !== 'shipping' && category !== 'payment' && !aboutRevisions) continue
     if (category === 'other' && CHASE_Q.test(t)) continue
     // exasperation, not a question: "do you people actually want the deal or not?"
