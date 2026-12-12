@@ -1,0 +1,521 @@
+[
+ {
+  "email": "Hi Alex, noted your counter. Our headquarter in Osaka must sign off every budget over 300.000 yen, and this takes usually one week. I will inform you of the result.\nSincerely, Haruka Mori",
+  "phase": "negotiating",
+  "signals": [
+   "stall"
+  ]
+ },
+ {
+  "email": "Alex, the draft is now by our regulatory people (because of the health claim about fibre). They are slow, sorry. No action for you, I write when they finish.\nMikkel",
+  "phase": "agreed",
+  "signals": [
+   "stall"
+  ]
+ },
+ {
+  "email": "Hello Alex, attached you find three photos of the new packaging, so Maya does not get confused when the old one appears in shops.\nBye, Rosalía",
+  "phase": "agreed",
+  "signals": [
+   "attachment"
+  ]
+ },
+ {
+  "email": "Dear Alex, I send in attachment the results of our last campaign with another food creator, so you see what performance we normally expect for this money.\nBest, Bogdan",
+  "phase": "negotiating",
+  "signals": [
+   "attachment"
+  ]
+ },
+ {
+  "email": "Alex?? Any news? Our planning meeting is tomorrow and I have no answer from you on the 2.700.\nIrina",
+  "phase": "negotiating",
+  "signals": [
+   "chase"
+  ]
+ },
+ {
+  "email": "Hello Alex, gentle reminder from Jakarta :) We still miss the signed copy from Maya, and the campaign calendar is getting tight.\nSalam, Dewi",
+  "phase": "agreed",
+  "signals": [
+   "chase"
+  ]
+ },
+ {
+  "email": "Hi Alex, the espresso machine was picked up by the courier at 11:40 today, 14 kg, one pallet box. You get the tracking from GLS automatically.\nDavide",
+  "phase": "agreed",
+  "signals": [
+   "product_shipped"
+  ]
+ },
+ {
+  "email": "Alex, package is already in the air — FedEx from Ho Chi Minh City, estimated arrival Tuesday. Inside are 6 bottles of fish sauce and the dipping bowls.\nRgds, Quang",
+  "phase": "agreed",
+  "signals": [
+   "product_shipped"
+  ]
+ },
+ {
+  "email": "Dear Alex, my manager would like to meet you and Maya before we talk about final numbers. Is a Google Meet possible next week? Please propose two slots.\nRegards, Tereza",
+  "phase": "negotiating",
+  "signals": [
+   "call_request"
+  ]
+ },
+ {
+  "email": "Hi Alex, can I phone you today? I have an idea for a bigger package (6 months ambassador) and it is too long for writing.\nFelipe",
+  "phase": "negotiating",
+  "signals": [
+   "call_request"
+  ]
+ },
+ {
+  "email": "Perfect, thank you Alex, I have everything I need.\nSaludos, Jimena",
+  "phase": "agreed",
+  "signals": [
+   "thanks"
+  ]
+ },
+ {
+  "email": "Many thanks to you and Maya for sending the stats so fast. Much appreciated!\nKasia",
+  "phase": "agreed",
+  "signals": [
+   "thanks"
+  ]
+ },
+ {
+  "email": "Hello Alex, I change to another brand inside the group from 1 February. For Maya's campaign please speak from now with Chen Jing, jing.chen@lotusleaf.example, she has the full folder.\nBest wishes, Mei",
+  "phase": "agreed",
+  "signals": [
+   "handoff"
+  ]
+ },
+ {
+  "email": "Hi Alex, I am only the intern who answered the first mail :) The negotiation is now by our Head of Partnerships, Mr. Goran Petrović, he will write you directly.\nMila",
+  "phase": "negotiating",
+  "signals": [
+   "handoff"
+  ]
+ },
+ {
+  "email": "Dear Alex, unfortunately we lost the distributor for the US, so a campaign with an American creator makes no sense anymore. We must retire our offer. Thank you for your time.\nKind regards, Jean-Baptiste",
+  "phase": "negotiating",
+  "signals": [
+   "cancel"
+  ]
+ },
+ {
+  "email": "Alex, bad news. The client (we are the agency, you remember) pulled the whole project yesterday night. The collaboration with Maya is cancelled and the contract will be terminated under clause 9.\nSorry, Raquel",
+  "phase": "agreed",
+  "signals": [
+   "cancel"
+  ]
+ },
+ {
+  "email": "Hello Alex, thank you for draft. Our comments:\n1. at 0:12 the product name is pronounced wrong, it is \"Kéfir\", not \"Keefer\"\n2. the last shot is too dark\n3. please add the text \"available at Carrefour\"\nCan Maya fix these?\nClémence",
+  "phase": "agreed",
+  "signals": [
+   "revision_request"
+  ]
+ },
+ {
+  "email": "Hi Alex, almost there! Only the caption must be changed, #sponsored has to be the first hashtag, and the scene with the wine glass must go out — we cannot show alcohol. Please send the new cut.\nRashid",
+  "phase": "agreed",
+  "signals": [
+   "revision_request"
+  ]
+ },
+ {
+  "email": "Olá Alex, obrigada pela proposta. Infelizmente o nosso orçamento para este trimestre é de 1.500 euros no máximo. Seria possível fazer um vídeo mais curto por esse valor?\nCumprimentos, Inês",
+  "phase": "negotiating",
+  "signals": [
+   "non_english"
+  ]
+ },
+ {
+  "email": "Alex様\n\nお世話になっております。投稿日について確認させてください。1月20日の18時(日本時間)で問題ないでしょうか。\n\nよろしくお願いいたします。\n田中",
+  "phase": "agreed",
+  "signals": [
+   "non_english"
+  ]
+ },
+ {
+  "email": "Dear Alex, we executed the bank transfer of 1.750 EUR on 9 December, reference MAYA-INV-11. Please check with your bank.\nRegards, Wojciech",
+  "phase": "agreed",
+  "signals": [
+   "payment_sent"
+  ]
+ },
+ {
+  "email": "Hi Alex, PayPal done, 900 dollars, the rest after posting like we said.\nCheers, Camila",
+  "phase": "agreed",
+  "signals": [
+   "payment_sent"
+  ]
+ },
+ {
+  "email": "Alex, the client loves it. Approved without changes — go ahead and publish on the 5th.\nSaskia",
+  "phase": "agreed",
+  "signals": [
+   "content_approved"
+  ]
+ },
+ {
+  "email": "Hello Alex, version 3 is OK for us and for legal. Maya is free to put it online.\nBest, Takumi",
+  "phase": "agreed",
+  "signals": [
+   "content_approved"
+  ]
+ },
+ {
+  "email": "Dear Alex, I must ask something uncomfortable. The agreement says payment 14 days after posting, but our new finance policy is 60 days for all suppliers. Can we amend this point?\nRegards, Gunnar",
+  "phase": "agreed",
+  "signals": [
+   "change_terms"
+  ]
+ },
+ {
+  "email": "Hi Alex, the campaign performs so good that we want one more video in February, same conditions, and to push the exclusivity from 30 to 90 days. Could we add this to the contract?\nValentina",
+  "phase": "agreed",
+  "signals": [
+   "change_terms"
+  ]
+ },
+ {
+  "email": "I have read your \"counter\". Who do you think you are? A nobody agent of a nobody cook. Keep your greedy little fingers away from my company.",
+  "phase": "negotiating",
+  "signals": [
+   "hostile"
+  ]
+ },
+ {
+  "email": "This is the last warning. Your lazy client delivered garbage and you defend her like a clown. Either a new video in 24 hours or my lawyers will destroy you both.",
+  "phase": "agreed",
+  "signals": [
+   "hostile"
+  ]
+ },
+ {
+  "email": "Take us off your mailing, please. We did not ask for these emails.\n— Reception, Casa Múrcia",
+  "phase": "negotiating",
+  "signals": [
+   "unsubscribe"
+  ]
+ },
+ {
+  "email": "Hello Alex. Our decision is no and it stays no. Kindly do not contact me or my team again on this subject.\nH. Bauer",
+  "phase": "negotiating",
+  "signals": [
+   "unsubscribe"
+  ]
+ },
+ {
+  "email": "Hello Alex, as agreed yesterday, I uploaded the collaboration contract in our partner portal, you got an invitation link to sign it there.\nBest, Zofia",
+  "phase": "agreed",
+  "signals": [
+   "contract_sent"
+  ]
+ },
+ {
+  "email": "Alex, the paperwork is with you now — our counsel emailed the agreement to you and Maya one hour ago for e-signature.\nSantiago",
+  "phase": "agreed",
+  "signals": [
+   "contract_sent"
+  ]
+ },
+ {
+  "email": "Hi Alex, our managing director put his signature on it yesterday. All done on our end.\nKirsten",
+  "phase": "agreed",
+  "signals": [
+   "contract_signed"
+  ]
+ },
+ {
+  "email": "Dear Alex, I confirm both parties have now signed, I see Maya's signature and ours in the system.\nRegards, Arjun",
+  "phase": "agreed",
+  "signals": [
+   "contract_signed"
+  ]
+ },
+ {
+  "email": "Hi Alex, here the brief like promised.\n\nProduct: Miso Paste White 300g\nFormat: 1 TikTok, 40-60 seconds\nMust have: show the lid opening, say \"ready in five minutes\"\nDon't: no meat in the recipe (vegan line)\nPosting window: 3-7 February\n\nAiko",
+  "phase": "agreed",
+  "signals": [
+   "brief_sent"
+  ]
+ },
+ {
+  "email": "Hello Alex, the creative guidelines went to you by WeTransfer five minutes ago (big file, there are example videos inside).\nLudovica",
+  "phase": "agreed",
+  "signals": [
+   "brief_sent"
+  ]
+ },
+ {
+  "email": "Dear Alex,\n\neverything together in this mail: attached is the contract for Maya's signature and also the creative brief. Please return the signed version until Friday.\n\nMany greetings,\nWolfgang",
+  "phase": "agreed",
+  "signals": [
+   "contract_sent",
+   "brief_sent",
+   "attachment"
+  ]
+ },
+ {
+  "email": "Hi Alex, two updates. The agreement is countersigned from our CFO. And the hot sauce trio is on its way to Maya since this morning, by express.\nAbrazo, Joaquín",
+  "phase": "agreed",
+  "signals": [
+   "product_shipped",
+   "contract_signed"
+  ]
+ },
+ {
+  "email": "Hello Alex, the deposit was paid today; I attach the proof of transfer from the bank so you can show Maya.\nRegards, Ilse",
+  "phase": "agreed",
+  "signals": [
+   "payment_sent",
+   "attachment"
+  ]
+ },
+ {
+  "email": "Wow. Just wow. Approved, post it as it is! Thank you both, really.\nGiorgos",
+  "phase": "agreed",
+  "signals": [
+   "content_approved",
+   "thanks"
+  ]
+ },
+ {
+  "email": "Hi Alex, I cannot answer on the fee before our board meeting on the 18th. But after it, I would like to schedule a call with you to close everything in one go. I will send an invitation.\nRegards, Nadia",
+  "phase": "negotiating",
+  "signals": [
+   "stall",
+   "call_request"
+  ]
+ },
+ {
+  "email": "Alex, I asked on Monday to cut the first four seconds and to change the thumbnail, and I heard nothing since. Is the new version coming? We are two days before launch.\nBartek",
+  "phase": "agreed",
+  "signals": [
+   "chase",
+   "revision_request"
+  ]
+ },
+ {
+  "email": "Hola Alex, te confirmo que contabilidad ya hizo la transferencia esta mañana, los 2.000 dólares completos. Avísame cuando llegue.\nUn abrazo, Maite",
+  "phase": "agreed",
+  "signals": [
+   "non_english",
+   "payment_sent"
+  ]
+ },
+ {
+  "email": "Bonjour Alex, merci pour la vidéo. Deux petites corrections s'il vous plaît : le prix affiché à l'écran n'est plus le bon (c'est 4,90 €), et il faudrait raccourcir l'intro de quelques secondes. Pouvez-vous nous renvoyer une nouvelle version ?\nCordialement, Mathilde",
+  "phase": "agreed",
+  "signals": [
+   "non_english",
+   "revision_request"
+  ]
+ },
+ {
+  "email": "Guten Tag Alex, anbei finden Sie den Kooperationsvertrag zur Unterschrift. Bitte senden Sie uns das unterschriebene Exemplar bis Ende der Woche zurück.\nMit freundlichen Grüßen, Sabine Krüger",
+  "phase": "agreed",
+  "signals": [
+   "non_english",
+   "contract_sent",
+   "attachment"
+  ]
+ },
+ {
+  "email": "Hello Alex, I pass you to my colleague Yasmin, who manages the creator budget for MENA. In attachment the summary of what we discussed until now, so she and you start from the same page.\nOmar",
+  "phase": "negotiating",
+  "signals": [
+   "handoff",
+   "attachment"
+  ]
+ },
+ {
+  "email": "Listen, I don't care what the contract says. After that pathetic view count you get half the fee, not a cent more, and if you complain I will tell everybody that Maya buys her followers.",
+  "phase": "agreed",
+  "signals": [
+   "hostile",
+   "change_terms"
+  ]
+ },
+ {
+  "email": "Dear Alex, we decided to not continue with the campaign idea, the budget went to TV. Thank you sincerely for your patience and your professional manner, there is nothing more to do.\nKind regards, Marek",
+  "phase": "negotiating",
+  "signals": [
+   "cancel",
+   "thanks"
+  ]
+ },
+ {
+  "email": "Alex, there may be a change on the posting dates because of the retailer, but I do not know the new dates yet. I must wait for the buyer's answer, then I tell you. Please do nothing until then.\nSofie",
+  "phase": "agreed",
+  "signals": [
+   "change_terms",
+   "stall"
+  ]
+ },
+ {
+  "email": "STOP WRITING ME. Are you deaf or only stupid? One more mail and I report you as spam everywhere.",
+  "phase": "negotiating",
+  "signals": [
+   "unsubscribe",
+   "hostile"
+  ]
+ },
+ {
+  "email": "Hi Alex, brief is in your inbox since this morning (separate mail from our agency). Could we go through it together with Maya on a short call, maybe Thursday 10:00 CET?\nBest, Katrin",
+  "phase": "agreed",
+  "signals": [
+   "brief_sent",
+   "call_request"
+  ]
+ },
+ {
+  "email": "Hello Alex, the samples will leave next week when the new batch is bottled. Do you want us to add also the smoked version?\nRegards, Iván",
+  "phase": "agreed",
+  "signals": []
+ },
+ {
+  "email": "Hi Alex, our finance pays on the 15th and the 30th, so Maya's money comes with the next run. Is the invoice already uploaded in the portal?\nThanks, Joanna",
+  "phase": "agreed",
+  "signals": []
+ },
+ {
+  "email": "Alex, did the contract reach you? I am not sure if my colleague pressed \"send\" before his holiday, I see nothing in the outbox. Tell me and I will check.\nLuca",
+  "phase": "agreed",
+  "signals": []
+ },
+ {
+  "email": "Thank you Alex for explaining the rates. One thing I need from you today: the exact number of followers from Brazil, because my director asks.\nObrigado, Gustavo",
+  "phase": "negotiating",
+  "signals": []
+ },
+ {
+  "email": "You wrote: \"the draft was approved by Hana last week\". I am sorry, but this is not correct, Hana said only that she likes the idea. Can you send the actual file so we look at it properly?\nRegards, Petra",
+  "phase": "agreed",
+  "signals": []
+ },
+ {
+  "email": "Hi Alex, we did not sign yet — clause 6 about the moral rights is new for us. Can you explain why Maya needs it?\nYours, Andrzej",
+  "phase": "agreed",
+  "signals": []
+ },
+ {
+  "email": "Dear Alex, I am not asking you to lower the price, do not worry. I only want to understand what is included: one video or one video plus the raw footage?\nBest, Hanna",
+  "phase": "negotiating",
+  "signals": []
+ },
+ {
+  "email": "Alex, no changes needed in the video itself as far as I see, but I am only one of three who must look. Which code should we show in the caption, MAYA10 or MAYA15?\nTariq",
+  "phase": "agreed",
+  "signals": []
+ },
+ {
+  "email": "Hello Alex, a call is not necessary for us, everything is clear. We offer 2.100 EUR and free product. Yes or no?\nRegards, Dagmar",
+  "phase": "negotiating",
+  "signals": []
+ },
+ {
+  "email": "Hi Alex, I will stay your contact, do not worry about the rumours of reorganisation. So, back to business: can Maya do 2 videos for 3.800?\nRenata",
+  "phase": "negotiating",
+  "signals": []
+ },
+ {
+  "email": "Alex, the tracking shows \"label created\" only, so I think it is not really shipped yet. I ask the warehouse. Is somebody at Maya's home on Saturday to receive?\nStijn",
+  "phase": "agreed",
+  "signals": []
+ },
+ {
+  "email": "Hello Alex, we would send the brief only after the kickoff, this is how our agency works. Which language does Maya prefer for it, English or Spanish?\nMacarena",
+  "phase": "agreed",
+  "signals": []
+ },
+ {
+  "email": "I do not want to sound rude, Alex, but this offer from you is far away from the market. Other creators with 400k ask half. Please reconsider and send a realistic number.\nRegards, Zoltán",
+  "phase": "negotiating",
+  "signals": []
+ },
+ {
+  "email": "Hi Alex, if Maya cannot deliver before the 20th, we would have to cancel, I say it openly. Can she make it or not?\nThanks, Ji-ho",
+  "phase": "agreed",
+  "signals": []
+ },
+ {
+  "email": "Alex, quick one: the attachment you mentioned did not arrive here. Can you send the invoice again?\nBianca",
+  "phase": "agreed",
+  "signals": []
+ },
+ {
+  "email": "Hello Alex, we could go to 2.900 if the usage is 12 months on our own channels. Without the usage, 2.300. Which one Maya prefers?\nRegards, Kristof",
+  "phase": "negotiating",
+  "signals": []
+ },
+ {
+  "email": "Hi Alex, is Maya working with other soy sauce or seasoning brands right now? We need to know before we talk money.\nThanks, Naoko",
+  "phase": "negotiating",
+  "signals": []
+ },
+ {
+  "email": "Deal, Alex. 2.500 USD, one video, two stories, 30 days exclusivity in the noodle category. Please send me the company details for the contract.\nBest, Arif",
+  "phase": "negotiating",
+  "signals": []
+ },
+ {
+  "email": "Hello Alex, in which format should Maya send the draft — link to Drive, or direct file? Our firewall blocks WeTransfer.\nRegards, Jelena",
+  "phase": "agreed",
+  "signals": []
+ },
+ {
+  "email": "Hi Alex, does Maya have gas or induction at home? The pan we send works on both, but for the video the induction looks more modern.\nCiao, Matteo",
+  "phase": "agreed",
+  "signals": []
+ },
+ {
+  "email": "Dear Alex, what is the price if we take only the stories and not the main video? We are testing the channel first.\nKind regards, Malin",
+  "phase": "negotiating",
+  "signals": []
+ },
+ {
+  "email": "Hi Alex, I see your point about the usage. Let's do it so: 3.000 flat, 3 months paid usage, and we cover the ingredients. OK?\nErik",
+  "phase": "negotiating",
+  "signals": []
+ },
+ {
+  "email": "Hello Alex, to which name should the invoice be addressed? Our legal entity is \"Sabor Andino S.A.C.\", not the brand name.\nSaludos, Rocío",
+  "phase": "agreed",
+  "signals": []
+ },
+ {
+  "email": "Alex, can Maya film in a restaurant kitchen instead of her home? Our chef in Lisbon would love to cook together with her if she travels to Europe in spring.\nAbraço, Duarte",
+  "phase": "negotiating",
+  "signals": []
+ },
+ {
+  "email": "Hi Alex, the posting hour: is 18:00 Eastern good for Maya's audience or do you recommend other time?\nThanks, Anneli",
+  "phase": "agreed",
+  "signals": []
+ },
+ {
+  "email": "Hello Alex, we normally do not pay fixed fee to creators under 1 million, but for Maya we make exception: 1.200 plus the air fryer (value 249). What do you say?\nBest, Cheng",
+  "phase": "negotiating",
+  "signals": []
+ },
+ {
+  "email": "Hi Alex, before I take it to my team: is the 3.400 including the agency fee and taxes, or comes something on top?\nRegards, Dorota",
+  "phase": "negotiating",
+  "signals": []
+ },
+ {
+  "email": "Dear Alex, please ask Maya to send us her favourite three recipes with lentils, we choose one together before she films.\nThanks, Sunita",
+  "phase": "agreed",
+  "signals": []
+ },
+ {
+  "email": "Alex, agreed on the fee, but the exclusivity must be minimum 60 days, this is not negotiable for us. Can you accept?\nRegards, Tobias",
+  "phase": "negotiating",
+  "signals": []
+ }
+]

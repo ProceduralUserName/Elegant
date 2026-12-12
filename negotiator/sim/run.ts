@@ -46,6 +46,15 @@ export const creator: Creator = {
     { about: ['invoice be in', 'invoice in yen', 'invoice in euros', 'which currency', 'what currency'], text: 'Invoices are issued in US dollars.' },
     { about: ['shipping address', 'delivery address', 'address should we', 'address to send', 'where should we ship', 'where do we ship', 'where to ship', 'address with a phone'], text: 'The shipping address, with a contact number for the courier, is sent with the agreement once the terms are confirmed.' },
     { about: ['recipe', 'cooking video', 'cooking videos'], text: 'Yes: recipe and cooking videos are what the account is about.' },
+    { about: ['indemnity', 'indemnify', 'indemnification'], text: 'On indemnity: a mutual indemnity is fine, each side covering claims that arise from its own breach.' },
+    { about: ['w-9', 'w9', 'vendor form', 'vendor onboarding', 'supplier form', 'onboarding form'], text: 'A W-9 and your vendor onboarding form are no problem: send the form over and it will come back completed with the signed agreement.' },
+    { about: ['payment method', 'payment methods', 'ach', 'wire transfer', 'paypal', 'how do we pay', 'how should we pay'], text: 'Payment is by bank transfer (ACH or wire); the details are on the invoice.' },
+    { about: ['governing law', 'which law', 'jurisdiction'], text: 'The agreement is governed by the law of the State of California.' },
+    { about: ['terminate', 'termination', 'cancel the agreement', 'cancellation clause'], text: 'On termination: either side can end the agreement in writing before filming starts. The upfront payment is refunded if nothing has been filmed, and kept if work has begun.' },
+    { about: ['non-disparagement', 'disparage'], text: 'A mutual non-disparagement clause is fine.' },
+    { about: ['drafts reach', 'send the drafts', 'receive the drafts', 'drafts be sent', 'link or file'], text: 'Drafts are sent as a private link to view and comment on.' },
+    { about: ['reporting', 'performance report', 'analytics', 'view numbers', 'insights'], text: 'A screenshot of the analytics for each video (views, watch time, engagement) is sent seven days after it is posted, on request.' },
+    { about: ['sample units', 'how many units', 'how many samples', 'units does she need', 'units do you need'], text: 'Two units are enough: one to film with and one spare.' },
     { about: ['ftc', 'disclosure', '#ad'], text: 'Every sponsored post is disclosed as an ad, with the platform label and #ad.' }
   ]
 }

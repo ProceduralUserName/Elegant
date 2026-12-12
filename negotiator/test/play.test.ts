@@ -1220,3 +1220,34 @@ describe('standing answers and other currencies', () => {
     expect(t.deal.budgetMax).toBeNull()
   })
 })
+
+describe('contract clauses, named dates and long lists of questions', () => {
+  it('notes named posting dates and ties them to when the product arrives', () => {
+    const t = say(agreed().deal, 'Posting days: Video 1 on Tuesday January 12, Video 2 on Tuesday January 19. Please confirm these dates are OK.')
+    expect(t.email).toMatch(/On posting on January 12 and January 19: I have noted those dates/)
+    expect(t.email).toMatch(/at least 14 days before the first one/)
+    expect(t.escalations.length).toBeGreaterThan(0)
+  })
+
+  it('says when the payment clock starts', () => {
+    const t = say(agreed().deal, 'Section 4.2 says payment is net 30. Does that count from the invoice date or the posting date?')
+    expect(t.email).toMatch(/Net 30 counts from the date of the invoice/)
+  })
+
+  it('answers contract clauses from what the creator wrote down, and passes on the rest by name', () => {
+    const t = say(agreed().deal, '1. Will we see drafts for approval before anything goes live? 2. Will Maya provide a mutual indemnity? 3. Which law governs the agreement? 4. Is there a non-disparagement clause? 5. Does she have a lawyer review contracts? 6. Is she registered as a business in the EU?')
+    expect(t.email).toMatch(/only posted once you have approved it/)
+    expect(t.email).toMatch(/a mutual indemnity is fine/)
+    expect(t.email).toMatch(/governed by the law of the State of California/)
+    expect(t.email).toMatch(/non-disparagement clause is fine/)
+    expect(t.email).toContain('- Does she have a lawyer review contracts?')
+    expect(t.email).toContain('- Is she registered as a business in the EU?')
+  })
+
+  it('a clause question the creator has not covered goes to the creator, not to a stock line', () => {
+    const bare = { ...creator, faq: [] }
+    const t = handleInbound(agreed().deal, 'Which law governs the agreement?', bare)
+    expect(t.email).not.toMatch(/comes from my side/)
+    expect(t.escalations.length).toBeGreaterThan(0)
+  })
+})

@@ -1,0 +1,519 @@
+[
+ {
+  "email": "Dear Alex,\n\nYour counter-proposal of 4 March (ref. PR-22871) has been logged and forwarded to the Category Sourcing Committee, which convenes on the second Thursday of each month. No further input is required from your side in the interim; a determination will be communicated once the committee minutes have been ratified.\n\nKind regards,\nGerald Ostrowski\nSenior Procurement Analyst, Hartwell Foods plc",
+  "phase": "negotiating",
+  "signals": [
+   "stall"
+  ]
+ },
+ {
+  "email": "Alex - the signed terms are with our treasury team for cost-centre allocation. That step typically takes five to seven working days and I am unable to accelerate it. I will write again when the allocation is confirmed.",
+  "phase": "agreed",
+  "signals": [
+   "stall"
+  ]
+ },
+ {
+  "email": "Please find enclosed the Supplier Onboarding Questionnaire (form SOQ-3), which must be completed for every new payee before a vendor number can be issued. Sections 2 and 5 are mandatory; section 7 applies only to entities registered for VAT.\n\nRegards,\nVendor Master Data, Norvale Kitchenware Group",
+  "phase": "agreed",
+  "signals": [
+   "attachment"
+  ]
+ },
+ {
+  "email": "Alex,\n\nAttached is a one-page summary of our influencer rate bands for the current fiscal year, shared so that your client understands the ceiling I am working within. On that basis the best figure I am able to table is USD 2,100 for the single video.\n\nMarguerite Fontaine\nIndirect Procurement",
+  "phase": "negotiating",
+  "signals": [
+   "attachment"
+  ]
+ },
+ {
+  "email": "Ref. SRC-0417. Our records indicate that the revised commercial proposal issued on 12 May remains unanswered. Kindly advise by return whether the proposed fee of GBP 1,850 is acceptable so that the file may be progressed.",
+  "phase": "negotiating",
+  "signals": [
+   "chase"
+  ]
+ },
+ {
+  "email": "Alex, a second request: the banking details form has not been returned and the vendor record cannot be activated without it. An update today would be appreciated.",
+  "phase": "agreed",
+  "signals": [
+   "chase"
+  ]
+ },
+ {
+  "email": "For your records: consignment 1Z-88204-KX (two cartons of the oat creamer range, ambient) departed our Reading distribution centre yesterday afternoon and the carrier shows an estimated delivery of Thursday. No signature is required on receipt.",
+  "phase": "agreed",
+  "signals": [
+   "product_shipped"
+  ]
+ },
+ {
+  "email": "The sample kit was collected by the courier at 09:40. Tracking: DX440-71829.",
+  "phase": "agreed",
+  "signals": [
+   "product_shipped"
+  ]
+ },
+ {
+  "email": "Given the number of open points on exclusivity and usage, it may be more efficient to speak than to continue exchanging mark-ups. Would thirty minutes on Tuesday or Wednesday between 14:00 and 17:00 CET suit you? A Teams invitation can be issued upon confirmation.\n\nYours sincerely,\nAnneliese Brandt\nLegal Counsel, Commercial Contracts",
+  "phase": "negotiating",
+  "signals": [
+   "call_request"
+  ]
+ },
+ {
+  "email": "Our tax team would like fifteen minutes with you on a video call to walk through the withholding position for non-resident payees. Please propose two slots next week.",
+  "phase": "agreed",
+  "signals": [
+   "call_request"
+  ]
+ },
+ {
+  "email": "Receipt of the completed W-9 is acknowledged with thanks. Nothing further is needed at this time.",
+  "phase": "agreed",
+  "signals": [
+   "thanks"
+  ]
+ },
+ {
+  "email": "Thank you, Alex - noted and appreciated.",
+  "phase": "negotiating",
+  "signals": [
+   "thanks"
+  ]
+ },
+ {
+  "email": "Please be advised that, effective Monday, responsibility for creator partnerships within the Chilled category transfers from me to Priyanka Deshmukh (copied). Priyanka has the full correspondence file and will continue the fee discussion with you directly.\n\nWith best wishes,\nColm Rafferty",
+  "phase": "negotiating",
+  "signals": [
+   "handoff"
+  ]
+ },
+ {
+  "email": "With commercial terms settled my part concludes; Tobias Lindqvist in Accounts Payable will manage everything from here, including PO issuance and invoicing. He is copied on this message.",
+  "phase": "agreed",
+  "signals": [
+   "handoff"
+  ]
+ },
+ {
+  "email": "Dear Alex,\n\nFollowing the quarterly budget review, the Autumn Pantry activation has been removed from the marketing plan and procurement has been instructed to close all open sourcing events associated with it, including SRC-0562. We are therefore withdrawing our offer. I regret that this could not be taken further.\n\nSincerely,\nDouglas Whitcombe\nCategory Manager, Marketing Services",
+  "phase": "negotiating",
+  "signals": [
+   "cancel"
+  ]
+ },
+ {
+  "email": "Notice is hereby given that Castellan Dairy is terminating the engagement referenced under PO 4500218834 for convenience, pursuant to clause 11.2 of the Services Agreement. No content should be produced and no further costs should be incurred against the order.",
+  "phase": "agreed",
+  "signals": [
+   "cancel"
+  ]
+ },
+ {
+  "email": "Legal and Regulatory have reviewed draft 1 (file MC_Granola_v1.mp4). Two amendments are required before the asset can be cleared: (i) the voice-over claim \"boosts immunity\" at 0:14 must be removed, as it is not an authorised health claim; (ii) the #ad disclosure must appear on screen within the first three seconds. Please resubmit once both points have been addressed.",
+  "phase": "agreed",
+  "signals": [
+   "revision_request"
+  ]
+ },
+ {
+  "email": "Brand compliance has asked that the competitor's bottle visible on the counter at around the 22-second mark be cropped or reshot out of frame. Otherwise there are no comments on the first cut.",
+  "phase": "agreed",
+  "signals": [
+   "revision_request"
+  ]
+ },
+ {
+  "email": "Sehr geehrter Herr Alex,\n\nvielen Dank für Ihr Angebot vom 9. Oktober. Nach Rücksprache mit unserer Einkaufsleitung können wir für ein einzelnes Video höchstens 1.800 EUR netto anbieten. Eine Exklusivität von 60 Tagen in der Kategorie Molkereiprodukte wäre für uns Voraussetzung. Bitte teilen Sie uns mit, ob dies für Ihre Mandantin in Frage kommt.\n\nMit freundlichen Grüßen\nDr. Henrike Vossberg\nStrategischer Einkauf",
+  "phase": "negotiating",
+  "signals": [
+   "non_english"
+  ]
+ },
+ {
+  "email": "Bonjour Alex,\n\nAfin de préparer l'expédition, pourriez-vous nous confirmer l'adresse de livraison de votre cliente ainsi qu'un numéro de téléphone pour le transporteur ? Merci également de nous indiquer si un créneau en matinée est préférable.\n\nBien cordialement,\nService Logistique",
+  "phase": "agreed",
+  "signals": [
+   "non_english"
+  ]
+ },
+ {
+  "email": "Remittance for invoice INV-0093 was released in this morning's payment run (value date today, USD 3,400.00, ACH trace 0911-448-2207). Depending on the receiving bank, funds should be visible within two business days.",
+  "phase": "agreed",
+  "signals": [
+   "payment_sent"
+  ]
+ },
+ {
+  "email": "Finance released the wire at 11:15; the 50% deposit should land with you tomorrow.",
+  "phase": "agreed",
+  "signals": [
+   "payment_sent"
+  ]
+ },
+ {
+  "email": "I can confirm that the second cut has cleared legal, regulatory and brand review without comment. Your client is authorised to publish on the agreed date.\n\nRegards,\nInes Carvalho\nMarketing Compliance",
+  "phase": "agreed",
+  "signals": [
+   "content_approved"
+  ]
+ },
+ {
+  "email": "Green light on video 2 from all three sign-off parties. Go ahead and post.",
+  "phase": "agreed",
+  "signals": [
+   "content_approved"
+  ]
+ },
+ {
+  "email": "Since the agreement was executed our media team has revised the flighting plan. We would accordingly need to move the posting window from 3-7 June to 17-21 June and to extend paid usage from 30 to 60 days. Kindly confirm whether your client can accommodate both changes under the existing fee.",
+  "phase": "agreed",
+  "signals": [
+   "change_terms"
+  ]
+ },
+ {
+  "email": "Regrettably the approved budget line has been reduced by 15% since we shook hands. The fee of $4,000 would have to come down to $3,400, or alternatively the deliverables would be cut from two videos to one at a pro-rated amount. Which would your client prefer?",
+  "phase": "agreed",
+  "signals": [
+   "change_terms"
+  ]
+ },
+ {
+  "email": "I have been in procurement for nineteen years and have never dealt with a more amateurish, grasping operation than yours. Your so-called rate card is a joke and, frankly, so is your client. Waste my time again and I will make sure every buyer in this sector knows exactly who you are.",
+  "phase": "negotiating",
+  "signals": [
+   "hostile"
+  ]
+ },
+ {
+  "email": "This is pathetic. A child could have followed the invoicing instructions and yet you have managed to get them wrong three times. If I see one more incorrectly formatted invoice I will personally see to it that your client never works with a Solvang company again, and that is a promise, not a courtesy.",
+  "phase": "agreed",
+  "signals": [
+   "hostile"
+  ]
+ },
+ {
+  "email": "Please remove this address from your distribution. We have no requirement for creator services and do not wish to receive further correspondence on the matter.",
+  "phase": "negotiating",
+  "signals": [
+   "unsubscribe"
+  ]
+ },
+ {
+  "email": "Dear Sir or Madam,\n\nThis mailbox is reserved for registered suppliers. You are requested to cease contacting the Procurement Shared Service Centre; further messages will not be read.\n\nPSSC Helpdesk",
+  "phase": "negotiating",
+  "signals": [
+   "unsubscribe"
+  ]
+ },
+ {
+  "email": "The Influencer Services Agreement (contract no. CW-2291047) has been routed to you via DocuSign for signature. The envelope expires in 14 days; please ensure the signatory is authorised to bind the creator.",
+  "phase": "agreed",
+  "signals": [
+   "contract_sent"
+  ]
+ },
+ {
+  "email": "Alex, our paper is now sitting in your Ariba inbox for e-signature - it reflects the $2,750 fee and the 45-day usage period exactly as settled last week.",
+  "phase": "agreed",
+  "signals": [
+   "contract_sent"
+  ]
+ },
+ {
+  "email": "Legal countersigned this morning; the agreement is now fully executed and is filed in the contract repository under reference CLM-55120.",
+  "phase": "agreed",
+  "signals": [
+   "contract_signed"
+  ]
+ },
+ {
+  "email": "Our VP Marketing has put her signature to the SOW, so we are bound on both sides as of today's date.",
+  "phase": "agreed",
+  "signals": [
+   "contract_signed"
+  ]
+ },
+ {
+  "email": "Dear Alex,\n\nThe creative brief for the engagement is set out below, as approved by Brand on 2 September.\n\nProduct: Tamsin Smoked Paprika Blend, 90 g\nKey message: one jar, three weeknight dinners\nMandatories: product label visible for at least two seconds; #ad and @tamsinspice in caption; no alcohol on set\nProhibited: health or nutrition claims of any kind\nFormat: one vertical video, 30-45 seconds\n\nRegards,\nRosalind Achebe",
+  "phase": "agreed",
+  "signals": [
+   "brief_sent"
+  ]
+ },
+ {
+  "email": "The campaign brief has been uploaded to the supplier portal under the Documents tab of PO 4700031266 and is available for download as of this afternoon.",
+  "phase": "agreed",
+  "signals": [
+   "brief_sent"
+  ]
+ },
+ {
+  "email": "Dear Alex,\n\nFurther to the agreement in principle reached on 18 July, please find attached the Creator Engagement Agreement (ref. LGL-2026-3381) together with Schedule A (Deliverables) for execution. The document is in our standard form and is not ordinarily open to amendment. Kindly return a signed copy at your earliest convenience.\n\nYours faithfully,\nBartholomew Egan\nSenior Counsel",
+  "phase": "agreed",
+  "signals": [
+   "contract_sent",
+   "attachment"
+  ]
+ },
+ {
+  "email": "The brief is attached as a PDF (Brightleaf_ColdBrew_Brief_v4). Page 3 lists the claims that may and may not be made.",
+  "phase": "agreed",
+  "signals": [
+   "brief_sent",
+   "attachment"
+  ]
+ },
+ {
+  "email": "Payment in the amount of EUR 2,950.00 was executed on today's SEPA run against your invoice 2026-041. The remittance advice is attached for reconciliation purposes.\n\nAccounts Payable, Meridian Snacks Europe",
+  "phase": "agreed",
+  "signals": [
+   "payment_sent",
+   "attachment"
+  ]
+ },
+ {
+  "email": "Enclosed is the fully executed counterpart, bearing our Company Secretary's signature dated yesterday. Please retain it for your files.",
+  "phase": "agreed",
+  "signals": [
+   "contract_signed",
+   "attachment"
+  ]
+ },
+ {
+  "email": "Alex, I am moving to the Beverages desk at month end, so I am looping in Dana Kowalczyk, who will run point on this sourcing event going forward. Dana would like an introductory call with you this week to understand where the fee discussion stands - could you let her know your availability?",
+  "phase": "negotiating",
+  "signals": [
+   "handoff",
+   "call_request"
+  ]
+ },
+ {
+  "email": "The proposal exceeds my delegated authority and has been escalated to the Regional Procurement Director for a decision, which I would not expect before the 20th. As I shall be on leave from tomorrow, Ignacio Ferreira (copied) will pick the matter up and convey the outcome to you in due course.",
+  "phase": "negotiating",
+  "signals": [
+   "stall",
+   "handoff"
+  ]
+ },
+ {
+  "email": "Two weeks have elapsed without a response to our offer of 6 February. If it would help to unblock matters, I am available for a short call tomorrow morning; otherwise please let me have your position in writing.",
+  "phase": "negotiating",
+  "signals": [
+   "chase",
+   "call_request"
+  ]
+ },
+ {
+  "email": "Both videos are approved for publication as submitted. In line with the milestone schedule, the second instalment (USD 1,500) was transmitted to your nominated account this afternoon.",
+  "phase": "agreed",
+  "signals": [
+   "content_approved",
+   "payment_sent"
+  ]
+ },
+ {
+  "email": "Please see the attached annotated storyboard from our regulatory affairs team. In short: the \"sugar free\" super at 0:08 has to be replaced with \"no added sugar\", and the end card needs to hold for a full two seconds. A revised cut is requested by Friday.",
+  "phase": "agreed",
+  "signals": [
+   "revision_request",
+   "attachment"
+  ]
+ },
+ {
+  "email": "We have decided not to proceed and the requirement is closed. Please do not contact this office again regarding this or any future opportunity.",
+  "phase": "negotiating",
+  "signals": [
+   "cancel",
+   "unsubscribe"
+  ]
+ },
+ {
+  "email": "Consider the deal dead. I am not going to be lectured on \"creative freedom\" by a middleman for someone who films herself boiling pasta. The PO is cancelled as of now and you can explain to your client how your arrogance cost her the fee.",
+  "phase": "agreed",
+  "signals": [
+   "hostile",
+   "cancel"
+  ]
+ },
+ {
+  "email": "Buongiorno Alex,\n\nla Sua controproposta è stata trasmessa al comitato acquisti, che si riunirà soltanto a fine mese. Fino ad allora non siamo in grado di fornire una risposta definitiva; La ricontatteremo non appena avremo l'esito.\n\nCordiali saluti,\nUfficio Acquisti Indiretti",
+  "phase": "negotiating",
+  "signals": [
+   "non_english",
+   "stall"
+  ]
+ },
+ {
+  "email": "Two items for your attention. First, the stand mixer and attachments were dispatched from our Tilburg warehouse on Monday under waybill 7740-2281-93. Second, the content brief follows beneath my signature.\n\nLotte van der Heijden\nProcurement Operations\n\nBRIEF - Orrin & Pike Artisan Mixer\n1. Show unboxing in the first five seconds.\n2. Demonstrate the dough hook on a bread recipe of the creator's choosing.\n3. Caption must include #ad and #OrrinAndPikePartner.\n4. No comparison with other mixer brands.",
+  "phase": "agreed",
+  "signals": [
+   "product_shipped",
+   "brief_sent"
+  ]
+ },
+ {
+  "email": "An issue has arisen with the usage clause we agreed. Our global team now wishes to run the content in two additional markets, which was not contemplated in the signed terms. Could we arrange a call on Thursday to discuss how the licence might be widened and at what uplift?",
+  "phase": "agreed",
+  "signals": [
+   "change_terms",
+   "call_request"
+  ]
+ },
+ {
+  "email": "Merci beaucoup, Alex. Nous avons bien reçu le formulaire signé et tout est en ordre de notre côté.",
+  "phase": "agreed",
+  "signals": [
+   "thanks",
+   "non_english"
+  ]
+ },
+ {
+  "email": "To confirm the sequence under our policy: product will be released from the warehouse only once the countersigned agreement is on file. Please let me know the delivery address in the meantime so that the shipment can be prepared.",
+  "phase": "agreed",
+  "signals": []
+ },
+ {
+  "email": "Your invoice has been approved and is scheduled for the payment run on Friday 14th. Could you confirm that the IBAN ending 4471 is still current?",
+  "phase": "agreed",
+  "signals": []
+ },
+ {
+  "email": "Alex, has a draft agreement reached you from anyone on our side? I cannot see one issued in the contract system and wish to rule out a duplicate before raising the request.",
+  "phase": "agreed",
+  "signals": []
+ },
+ {
+  "email": "In reply to your query: nothing has left the warehouse yet. The stock is on quality hold. What is the latest date by which your client would need the product in hand to meet the posting date?",
+  "phase": "agreed",
+  "signals": []
+ },
+ {
+  "email": "Please disregard my colleague's note of last Tuesday, which read \"the contract is attached and the brief has been issued\". Neither statement was accurate at the time. Before legal will release the template I need the creator's registered business name and address - could you supply both?",
+  "phase": "agreed",
+  "signals": []
+ },
+ {
+  "email": "Thank you for the media kit. Before I can take it to the budget holder I need the audience split by country and the average view-through rate for the last ten sponsored posts. Could those be provided?",
+  "phase": "negotiating",
+  "signals": []
+ },
+ {
+  "email": "To be clear, we are not walking away from the discussion; the earlier remark about budget pressure was context, not a withdrawal. Our offer of $2,200 stands. Is your client able to accept it?",
+  "phase": "negotiating",
+  "signals": []
+ },
+ {
+  "email": "A call will not be necessary. Please simply state in writing the lowest fee at which your client would grant ninety days of paid usage.",
+  "phase": "negotiating",
+  "signals": []
+ },
+ {
+  "email": "Kindly do not treat the thumbs-up reaction from our brand manager as clearance. Formal approval is only ever given on form MA-12, and that form cannot be opened until the draft has been uploaded. When may we expect the upload?",
+  "phase": "agreed",
+  "signals": []
+ },
+ {
+  "email": "The creative brief will be issued once the purchase order has been raised, and not before. To raise the order I require the creator's tax identification number; please send it at your convenience.",
+  "phase": "agreed",
+  "signals": []
+ },
+ {
+  "email": "Notwithstanding the reorganisation announced last week, I remain your contact for this sourcing event and no one else will be taking it over. Turning to your counter: we could reach EUR 2,400 if the exclusivity period were extended to 90 days. Would that be workable?",
+  "phase": "negotiating",
+  "signals": []
+ },
+ {
+  "email": "Our signing policy requires the supplier to execute first. Would your client be prepared to sign before our authorised signatory does?",
+  "phase": "agreed",
+  "signals": []
+ },
+ {
+  "email": "On reflection we would like to amend our proposal before you take it to your client: two videos rather than three, at an aggregate fee of GBP 3,000. Please treat the earlier figure as superseded and let us know her view.",
+  "phase": "negotiating",
+  "signals": []
+ },
+ {
+  "email": "Your message of this morning refers to an enclosure but none came through at our end. Could the invoice be re-sent as a PDF?",
+  "phase": "agreed",
+  "signals": []
+ },
+ {
+  "email": "I would draw your attention to clause 9.3: should the content not be published by the agreed date, the company reserves the right to terminate and withhold the fee. Can you confirm that 12 November remains achievable?",
+  "phase": "agreed",
+  "signals": []
+ },
+ {
+  "email": "We are able to improve our offer to USD 2,600 inclusive of 30 days' paid usage. That is the limit of what the cost centre will bear for a single asset. Please confirm whether this is acceptable.",
+  "phase": "negotiating",
+  "signals": []
+ },
+ {
+  "email": "Could you clarify whether the quoted fee of $3,200 includes whitelisting rights, or whether those are charged separately?",
+  "phase": "negotiating",
+  "signals": []
+ },
+ {
+  "email": "Agreed at EUR 2,750 for one video with 60 days' usage. Please confirm the legal entity name to be used on the paperwork.",
+  "phase": "negotiating",
+  "signals": []
+ },
+ {
+  "email": "For invoicing purposes, please quote PO number 4500219002 in the header and address the invoice to Halden Group Shared Services, not to the marketing department. Invoices without a PO reference are rejected automatically.",
+  "phase": "agreed",
+  "signals": []
+ },
+ {
+  "email": "Dear Alex,\n\nOur standard payment terms are 60 days from date of invoice. I note your client has requested 14. The shortest term I am authorised to offer without a discount is 30 days; alternatively, 14 days is available against a 2% early-settlement discount. Kindly indicate which option is preferred.\n\nRegards,\nThaddeus Okoro\nFinance Business Partner",
+  "phase": "negotiating",
+  "signals": []
+ },
+ {
+  "email": "What is the creator's position on category exclusivity? We would require that no competing plant-based milk brand be featured for 45 days either side of the post.",
+  "phase": "negotiating",
+  "signals": []
+ },
+ {
+  "email": "Is your client registered for sales tax in any US state? The answer determines which tax code is applied to the order.",
+  "phase": "agreed",
+  "signals": []
+ },
+ {
+  "email": "We accept the fee but not the 12-month usage term at that price. Six months is our counter. Is that agreeable?",
+  "phase": "negotiating",
+  "signals": []
+ },
+ {
+  "email": "Which date would your client prefer for delivery of the product, the 3rd or the 5th? Our warehouse books slots a week ahead.",
+  "phase": "agreed",
+  "signals": []
+ },
+ {
+  "email": "I am instructed that the indemnity your client has asked for cannot be given in uncapped form. A cap equal to the total fees payable is the furthest the legal department will go. Would she proceed on that footing?",
+  "phase": "negotiating",
+  "signals": []
+ },
+ {
+  "email": "Please confirm the handle and the exact spelling of the legal name as they should appear in Schedule 1.",
+  "phase": "agreed",
+  "signals": []
+ },
+ {
+  "email": "Would your client consider a bundle of three videos across the fourth quarter at a combined fee of $7,500? Volume pricing of that order is easier for me to justify internally than a single post at $3,000.",
+  "phase": "negotiating",
+  "signals": []
+ },
+ {
+  "email": "Understood on the rate. Does it remain the same if the posting date moves into January?",
+  "phase": "negotiating",
+  "signals": []
+ },
+ {
+  "email": "The posting date of 21 October is confirmed on our side, as is the caption wording your client proposed.",
+  "phase": "agreed",
+  "signals": []
+ }
+]

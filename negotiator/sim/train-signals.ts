@@ -26,7 +26,7 @@ function load(): Doc[] {
   }
   const dir = join(root, 'test/corpus/train-thread')
   for (const f of readdirSync(dir).filter(f => f.endsWith('.json'))) for (const x of JSON.parse(readFileSync(join(dir, f), 'utf8'))) add(x.email, x.phase, x.signals, f.split('-')[0]!)
-  for (const f of ['thread-dev.json', 'thread-dev2.json']) for (const x of JSON.parse(readFileSync(join(root, 'test/corpus', f), 'utf8'))) add(x.email, x.phase, x.expect.signals, f)
+  for (const f of ['thread-dev.json', 'thread-dev2.json', 'thread-dev3.json']) for (const x of JSON.parse(readFileSync(join(root, 'test/corpus', f), 'utf8'))) add(x.email, x.phase, x.expect.signals, f)
   return docs
 }
 

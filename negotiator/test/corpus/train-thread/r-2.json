@@ -1,0 +1,523 @@
+[
+ {
+  "email": "Hey Alex - I've pitched Maya's package to the brand team and they're chewing on it. Their marketing director is travelling, so realistically I'll have an answer after the 15th. No action on your side in the meantime.\n\nZoe, Paperplane Talent",
+  "phase": "negotiating",
+  "signals": [
+   "stall"
+  ]
+ },
+ {
+  "email": "Parking this for a week, Alex. The client is mid-reforecast and all creator spend is frozen until the new numbers are approved. I'll be back in touch as soon as the freeze lifts.",
+  "phase": "negotiating",
+  "signals": [
+   "stall"
+  ]
+ },
+ {
+  "email": "Alex, our standard rate benchmarks for food creators are attached so you can see how we got to the number. Keen to hear where Maya lands against them.\n\nRavi",
+  "phase": "negotiating",
+  "signals": [
+   "attachment"
+  ]
+ },
+ {
+  "email": "I've attached the brand's logo pack and the approved product photography in case Maya wants them for end cards. Use is optional.\n\nTilly",
+  "phase": "agreed",
+  "signals": [
+   "attachment"
+  ]
+ },
+ {
+  "email": "Alex?? Still waiting to hear back on the sparkling water offer. The roster closes Friday and I'd hate for Maya to miss the cut.\n\nZoe",
+  "phase": "negotiating",
+  "signals": [
+   "chase"
+  ]
+ },
+ {
+  "email": "Circling back on the signed SOW - it's been sitting unsigned in your queue since the 2nd. Could you nudge Maya?\n\nAndre",
+  "phase": "agreed",
+  "signals": [
+   "chase"
+  ]
+ },
+ {
+  "email": "Parcel is on the road! Two cases of the cold brew concentrate, shipped ground from our New Jersey DC last night.\n\nTilly",
+  "phase": "agreed",
+  "signals": [
+   "product_shipped"
+  ]
+ },
+ {
+  "email": "Alex, the dutch oven has been dispatched. Royal Mail tracked, ref QB 5521 9981 GB. Should be a 48-hour service.\n\nFfion\nHob & Hearth PR",
+  "phase": "agreed",
+  "signals": [
+   "product_shipped"
+  ]
+ },
+ {
+  "email": "Got ten minutes this afternoon? I'd like to walk you through the client's bonus structure by phone, it's fiddly to explain in writing. My direct line is 646-555-0142.\n\nRavi",
+  "phase": "negotiating",
+  "signals": [
+   "call_request"
+  ]
+ },
+ {
+  "email": "Alex, can we get a Teams meeting in the diary with Maya before she starts filming? The brand's food-safety lead wants to brief her face to face. Thursday 11am?\n\nAndre",
+  "phase": "agreed",
+  "signals": [
+   "call_request"
+  ]
+ },
+ {
+  "email": "Perfect, thank you. Got the address and the invoice, nothing further needed.",
+  "phase": "agreed",
+  "signals": [
+   "thanks"
+  ]
+ },
+ {
+  "email": "Understood on the rate, Alex, and thanks for laying it out so clearly. Cheers.\n\nZoe",
+  "phase": "negotiating",
+  "signals": [
+   "thanks"
+  ]
+ },
+ {
+  "email": "Hi Alex,\n\nFrom Monday our campaign ops team takes this over. Your day-to-day will be Bea Lindqvist (bea@paperplanetalent.example); I'm stepping back to new business. It's been a pleasure.\n\nZoe",
+  "phase": "agreed",
+  "signals": [
+   "handoff"
+  ]
+ },
+ {
+  "email": "Alex, I only cover snacks and this one turned out to be a frozen-meals budget. I've forwarded everything to Kwame on that desk and he'll take the negotiation from here.",
+  "phase": "negotiating",
+  "signals": [
+   "handoff"
+  ]
+ },
+ {
+  "email": "Thanks for the patience, Alex, but we're withdrawing the offer. The brand went with an in-house shoot instead of creators for this launch.\n\nRavi",
+  "phase": "negotiating",
+  "signals": [
+   "cancel"
+  ]
+ },
+ {
+  "email": "Unfortunately the retailer delisted the product last week, and with no shelf presence the client has killed the campaign. We won't be proceeding with Maya's videos.\n\nAndre",
+  "phase": "agreed",
+  "signals": [
+   "cancel"
+  ]
+ },
+ {
+  "email": "Alex, one fix on the draft: the on-screen text says \"20% off\" and the live promo is 15%. Needs correcting before it can go anywhere. Everything else stays.\n\nTilly",
+  "phase": "agreed",
+  "signals": [
+   "revision_request"
+  ]
+ },
+ {
+  "email": "Brand watched Maya's cut. They'd like her to add a five-second unboxing beat up top and drop the bit where she compares it to her old pan. New version when she can, please.\n\nFfion",
+  "phase": "agreed",
+  "signals": [
+   "revision_request"
+  ]
+ },
+ {
+  "email": "Ola Alex,\n\nObrigada pela resposta rapida. Infelizmente o nosso teto para este projeto e de 1.200 euros por video. Consegue a Maya trabalhar com esse valor?\n\nCumprimentos,\nBeatriz",
+  "phase": "negotiating",
+  "signals": [
+   "non_english"
+  ]
+ },
+ {
+  "email": "Hoi Alex,\n\nTop dat we eruit zijn. Kun je mij laten weten op welke dag Maya de eerste video wil plaatsen? Dan zet ik het in onze planning.\n\nGroetjes,\nSanne",
+  "phase": "agreed",
+  "signals": [
+   "non_english"
+  ]
+ },
+ {
+  "email": "Remittance advice: $1,750 paid today by bank transfer to the account on Maya's invoice. That closes out the first deliverable.\n\nAccounts, via Andre",
+  "phase": "agreed",
+  "signals": [
+   "payment_sent"
+  ]
+ },
+ {
+  "email": "Alex, quick confirmation that the PayPal transfer for the usage extension went through an hour ago. You should see it under the agency's name, not the brand's.\n\nRavi",
+  "phase": "agreed",
+  "signals": [
+   "payment_sent"
+  ]
+ },
+ {
+  "email": "Client says ship it. No edits on the noodle video - Maya is cleared to post Thursday.\n\nZoe",
+  "phase": "agreed",
+  "signals": [
+   "content_approved"
+  ]
+ },
+ {
+  "email": "Approved as is! Compliance had no issues with the caption either. Publish whenever the window opens.\n\nFfion",
+  "phase": "agreed",
+  "signals": [
+   "content_approved"
+  ]
+ },
+ {
+  "email": "Alex, awkward one. The brand's new CMO wants all creators on net 60 instead of the net 30 we agreed. Can Maya accept the longer terms?\n\nAndre",
+  "phase": "agreed",
+  "signals": [
+   "change_terms"
+  ]
+ },
+ {
+  "email": "Is there any flex on the posting dates we settled on? The product launch slipped, so the client would need Maya's video to go live on April 22 rather than April 8.\n\nTilly",
+  "phase": "agreed",
+  "signals": [
+   "change_terms"
+  ]
+ },
+ {
+  "email": "You're wasting my time. Every reply from you is another pathetic excuse to squeeze more money out of a brand that owes your client nothing. Pathetic, grubby little operation.",
+  "phase": "negotiating",
+  "signals": [
+   "hostile"
+  ]
+ },
+ {
+  "email": "Tell Maya that if she posts that garbage with our logo on it, our lawyers will bury her. I mean it. You're both a disgrace.",
+  "phase": "agreed",
+  "signals": [
+   "hostile"
+  ]
+ },
+ {
+  "email": "Not interested. Remove me from your mailing list please.",
+  "phase": "negotiating",
+  "signals": [
+   "unsubscribe"
+  ]
+ },
+ {
+  "email": "Alex, I moved off the talent desk months ago and these threads are no longer relevant to me. Please don't email this address again.",
+  "phase": "negotiating",
+  "signals": [
+   "unsubscribe"
+  ]
+ },
+ {
+  "email": "Paperwork's out! Check your inbox for an Adobe Sign request titled \"Creator Services Agreement - M. Cooks\". Countersignature happens automatically once Maya signs.\n\nRavi",
+  "phase": "agreed",
+  "signals": [
+   "contract_sent"
+  ]
+ },
+ {
+  "email": "Alex, I've shared our long-form agreement through the legal portal just now. It's the standard template plus the usage rider we discussed.\n\nFfion",
+  "phase": "agreed",
+  "signals": [
+   "contract_sent"
+  ]
+ },
+ {
+  "email": "Our MD put pen to paper this afternoon. The agreement is now signed by all parties.\n\nTilly",
+  "phase": "agreed",
+  "signals": [
+   "contract_signed"
+  ]
+ },
+ {
+  "email": "Executed! The brand's procurement lead signed off the SOW at 9am, so we are officially live.\n\nAndre",
+  "phase": "agreed",
+  "signals": [
+   "contract_signed"
+  ]
+ },
+ {
+  "email": "Here's the brief, pasted in so you don't have to open anything:\n\n- 30-45 second recipe using the Smoked Paprika Butter\n- Open on the sizzle, product in hand by second 5\n- Say the line \"butter, but better\"\n- Tag @churnandco, use #ChurnPartner\n- No alcohol, no other dairy brands visible\n\nZoe",
+  "phase": "agreed",
+  "signals": [
+   "brief_sent"
+  ]
+ },
+ {
+  "email": "Alex, creative brief just went to you and Maya as a shared Google Doc. Comments are open if she wants to push back on any of the talking points.\n\nRavi",
+  "phase": "agreed",
+  "signals": [
+   "brief_sent"
+  ]
+ },
+ {
+  "email": "Could Maya do a bundle - one TikTok plus one Reel cross-post - for $2,600 all in?\n\nTilly",
+  "phase": "negotiating",
+  "signals": []
+ },
+ {
+  "email": "Hi Alex,\n\nThe client's position is that whitelisting should be included in the base fee. I pushed back and got them to an extra $400 for 30 days of it. That puts the total at $3,100. How does that sit?\n\nAndre",
+  "phase": "negotiating",
+  "signals": []
+ },
+ {
+  "email": "What are Maya's average views on sponsored posts over the last 90 days? The brand wants that before they commit to a number.",
+  "phase": "negotiating",
+  "signals": []
+ },
+ {
+  "email": "Agreed on all points. $2,900, one video, 30 days organic, 14 days paid. I'll brief the client and get things rolling.\n\nFfion",
+  "phase": "agreed",
+  "signals": []
+ },
+ {
+  "email": "For the PO, I need Maya's legal entity name and tax ID. Is she invoicing as an individual or through an LLC?\n\nRavi",
+  "phase": "agreed",
+  "signals": []
+ },
+ {
+  "email": "Honestly the exclusivity is the piece the client won't budge on - 60 days across all condiments. What would Maya need on top of the $2,500 to make that palatable?\n\nZoe",
+  "phase": "negotiating",
+  "signals": []
+ },
+ {
+  "email": "Does Maya prefer the oat or the almond variant for the shoot? We can send either, just tell me which.",
+  "phase": "agreed",
+  "signals": []
+ },
+ {
+  "email": "Alex, we're aligned on deliverables. On fee we're still $500 apart. Meet in the middle at $3,250?\n\nTilly",
+  "phase": "negotiating",
+  "signals": []
+ },
+ {
+  "email": "Where should drafts be uploaded - is a Frame.io link OK or does Maya prefer Drive?\n\nAndre",
+  "phase": "agreed",
+  "signals": []
+ },
+ {
+  "email": "Would Maya be open to a performance kicker instead of a higher flat? Say $2k base plus $500 if the video clears 500k views in the first week.\n\nRavi",
+  "phase": "negotiating",
+  "signals": []
+ },
+ {
+  "email": "Good news, the client said yes to your last number. Let's call it done at $3,750. Which week of the flight does Maya want?\n\nZoe",
+  "phase": "agreed",
+  "signals": []
+ },
+ {
+  "email": "How many rounds of edits does Maya include as standard? Our clients usually expect two.\n\nFfion",
+  "phase": "negotiating",
+  "signals": []
+ },
+ {
+  "email": "Posting time: the brand's social team suggests 6pm ET on the Tuesday. Any objection from Maya's side?",
+  "phase": "agreed",
+  "signals": []
+ },
+ {
+  "email": "We'd also want the raw footage for the brand's own channels. Is that something Maya licenses, and at what uplift?\n\nAndre",
+  "phase": "negotiating",
+  "signals": []
+ },
+ {
+  "email": "Draft looks great and the client has approved it. One wrinkle: they'd like it live on the 20th instead of the 14th we agreed, to line up with a retail promo. Can Maya shift?\n\nZoe",
+  "phase": "agreed",
+  "signals": [
+   "content_approved",
+   "change_terms"
+  ]
+ },
+ {
+  "email": "Alex, second time asking - where's the re-edit? To recap, the client needs the logo sting removed and the voiceover re-recorded without the word \"cheap\". We're burning through the flight.\n\nTilly",
+  "phase": "agreed",
+  "signals": [
+   "revision_request",
+   "chase"
+  ]
+ },
+ {
+  "email": "Hi Alex, the agreement went out to you by DocuSign a few minutes ago. From this point Leila in our contracts team is your contact for anything on the paperwork; I'm rolling off the account.\n\nRavi",
+  "phase": "agreed",
+  "signals": [
+   "handoff",
+   "contract_sent"
+  ]
+ },
+ {
+  "email": "Two attachments for you: the services agreement for signature and the creative brief so Maya can start thinking about concepts. Both are final versions.\n\nFfion",
+  "phase": "agreed",
+  "signals": [
+   "contract_sent",
+   "brief_sent",
+   "attachment"
+  ]
+ },
+ {
+  "email": "Balance paid this morning. Proof of transfer attached for your records.\n\nAndre",
+  "phase": "agreed",
+  "signals": [
+   "payment_sent",
+   "attachment"
+  ]
+ },
+ {
+  "email": "While the client deliberates (they've promised me an answer on budget by month end), I've attached last year's case study so Maya can see the kind of work they liked. Nothing needed until I come back to you.",
+  "phase": "negotiating",
+  "signals": [
+   "stall",
+   "attachment"
+  ]
+ },
+ {
+  "email": "Buenas tardes,\n\nNo estamos interesados en esta colaboracion. Le pido que no vuelva a escribirnos a este correo.\n\nAtentamente,\nDepartamento de Marketing",
+  "phase": "negotiating",
+  "signals": [
+   "unsubscribe",
+   "non_english"
+  ]
+ },
+ {
+  "email": "How many times do I have to ask where the video is? This is the fourth email. Answer me, you incompetent clowns, or I'll go straight to Maya and tell her what a useless agent she's hired.",
+  "phase": "agreed",
+  "signals": [
+   "hostile",
+   "chase"
+  ]
+ },
+ {
+  "email": "Alex, the client has cancelled the spring activation. Per the SOW we owe a 25% kill fee, and I've already had finance transfer it - it went out this morning.\n\nTilly",
+  "phase": "agreed",
+  "signals": [
+   "cancel",
+   "payment_sent"
+  ]
+ },
+ {
+  "email": "Rice cooker shipped yesterday (USPS Priority). Brief is below so Maya has it when the box lands:\n\nHero feature: the 12-minute quick-cook setting\nFormat: one recipe, start to finish, under 40 seconds\nHashtags: #QuickCookClub #ad\nPlease avoid: showing the stovetop in use\n\nZoe",
+  "phase": "agreed",
+  "signals": [
+   "product_shipped",
+   "brief_sent"
+  ]
+ },
+ {
+  "email": "Alex, meet Jonah (cc'd) - he's taking over creator buying for this client. Jonah would like a quick intro call with you this week to pick up where we left off on rate. Does Wednesday work?\n\nRavi",
+  "phase": "negotiating",
+  "signals": [
+   "handoff",
+   "call_request"
+  ]
+ },
+ {
+  "email": "Client has asked to add 30 days of paid usage on top of what we agreed, for an extra $600. I've attached an amended SOW reflecting that - if Maya is happy, sign this version and bin the old one.\n\nAndre",
+  "phase": "agreed",
+  "signals": [
+   "change_terms",
+   "contract_sent",
+   "attachment"
+  ]
+ },
+ {
+  "email": "Bonjour Alex,\n\nNotre direction a signe le contrat ce matin. Tout est donc valide de notre cote.\n\nCordialement,\nElodie",
+  "phase": "agreed",
+  "signals": [
+   "non_english",
+   "contract_signed"
+  ]
+ },
+ {
+  "email": "All signed on our side now. Thanks for making that so painless, Alex!\n\nFfion",
+  "phase": "agreed",
+  "signals": [
+   "thanks",
+   "contract_signed"
+  ]
+ },
+ {
+  "email": "Here's how it's going to be: the fee is now half of what's in the agreement, take it or leave it. Maya's numbers are trash and you both know it. Don't bother arguing, you greedy little parasite.",
+  "phase": "agreed",
+  "signals": [
+   "hostile",
+   "change_terms"
+  ]
+ },
+ {
+  "email": "Payment hasn't been released yet - AP won't move until they have Maya's W-9. Can you get that over to me?\n\nAndre",
+  "phase": "agreed",
+  "signals": []
+ },
+ {
+  "email": "Flagging a clause, not invoking it: per the SOW, the client can cancel if there's no draft by the 20th. We're nowhere near that. Is the 18th still realistic for v1?\n\nTilly",
+  "phase": "agreed",
+  "signals": []
+ },
+ {
+  "email": "Ha, please don't unsubscribe us from Maya's updates - we love her stuff. For this particular campaign though, $4k is too rich. Could she do $3k?\n\nZoe",
+  "phase": "negotiating",
+  "signals": []
+ },
+ {
+  "email": "> Ravi wrote on Monday:\n> Contract attached, please sign and return.\n\nPlease disregard my note above, the version I referenced had the wrong fee in it. What is the best email for Maya's own signature block?",
+  "phase": "agreed",
+  "signals": []
+ },
+ {
+  "email": "Thanks so much for getting the draft over! Could you also send the raw clips and a version without captions? The client's editor wants both.\n\nFfion",
+  "phase": "agreed",
+  "signals": []
+ },
+ {
+  "email": "Has Maya got a preferred carrier? We haven't booked the shipment yet and FedEx vs UPS makes a difference for her building, apparently.",
+  "phase": "agreed",
+  "signals": []
+ },
+ {
+  "email": "Can we skip the call you suggested? I'm in back-to-backs all week. Just send me her best price for three videos in writing.\n\nAndre",
+  "phase": "negotiating",
+  "signals": []
+ },
+ {
+  "email": "No edit requests from the brand side. Don't post yet though: legal still has to clear the \"low sodium\" claim and that takes a few days. I'll come back to you when they've ruled.\n\nTilly",
+  "phase": "agreed",
+  "signals": [
+   "stall"
+  ]
+ },
+ {
+  "email": "Ignore my out-of-office, I'm not handing this account to anyone - still your contact. What time is Maya filming on Saturday?\n\nZoe",
+  "phase": "agreed",
+  "signals": []
+ },
+ {
+  "email": "Company policy is that our side signs only after the creator has. No pressure, just explaining the order of operations. Is the agency name on page 1 correct, by the way?\n\nRavi",
+  "phase": "agreed",
+  "signals": []
+ },
+ {
+  "email": "The brief isn't ready - creative is still fighting over the tagline. Do you want last year's as a reference in the meantime, or would that just confuse things?\n\nFfion",
+  "phase": "agreed",
+  "signals": []
+ },
+ {
+  "email": "If the client signs off the budget I'd issue paperwork the same day. Before I pitch it upstairs: is $3k genuinely her floor, or is there room?\n\nAndre",
+  "phase": "negotiating",
+  "signals": []
+ },
+ {
+  "email": "Deposit is triggered on signature, balance is net 30 after the post goes live. Which bank details should finance use, the ones on the rate card?\n\nTilly",
+  "phase": "agreed",
+  "signals": []
+ },
+ {
+  "email": "Sorry if my last note read as hostile, that wasn't the intent - end-of-quarter brain. The offer stands at $2,200 and I think it's a fair one. What does Maya say?\n\nZoe",
+  "phase": "negotiating",
+  "signals": []
+ },
+ {
+  "email": "Merci, Alex! (That's the extent of my French.) Can Maya confirm she's good to post on the 14th?\n\nRavi",
+  "phase": "agreed",
+  "signals": []
+ }
+]

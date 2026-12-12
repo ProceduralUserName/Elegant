@@ -76,7 +76,8 @@ export function scoreThread(file: string, show: boolean, saved: Saved | null = n
     const errs: string[] = []
     for (const s of SIGNALS) {
       const want = s === 'thanks' ? wantThanks : c.expect.signals.includes(s)
-      const have = s === 'thanks' ? haveThanks : r.signals.includes(s)
+      // before terms are agreed, a brand that walks away is read as a rejection, which closes the deal the same way
+      const have = s === 'thanks' ? haveThanks : r.signals.includes(s) || (s === 'cancel' && c.phase === 'negotiating' && r.intent === 'reject')
       // a deal-ending signal only one reader saw is not acted on; the message is held for a person
       if (r.contested.includes(s)) { held[want ? 'real' : 'false']++; continue }
       if (want && have) per[s]!.tp++

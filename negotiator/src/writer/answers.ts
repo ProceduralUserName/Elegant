@@ -103,6 +103,27 @@ export function answerQuestions(questions: Question[], creator: Creator, ratesCo
       const n = terms?.revisions ?? r.includedRevisions
       return { question, text: `${n === 1 ? 'One round' : n + ' rounds'} of revisions ${n === 1 ? 'is' : 'are'} included in the fee.` }
     }
+    // drafts are always shown before anything is posted
+    if (/\bdrafts?\b|\bpreview\b|\bsign[- ]?off\b|\bapprov/.test(q) && /\bbefore\b[^?]{0,40}\b(?:live|post|publish|goes? (?:up|out))|\bprior to (?:posting|publishing|going live)/.test(q)) {
+      const n = terms?.revisions ?? r.includedRevisions
+      return { question, text: `Yes: every video is sent to you as a draft and is only posted once you have approved it, with ${n === 1 ? 'one round' : n + ' rounds'} of revisions included${(terms?.videos ?? 1) > 1 ? ' per video' : ''}.` }
+    }
+    // when the payment clock starts
+    if (/\b(?:counts?|counted|starts?|runs?|begins?) (?:from|on) (?:the )?(?:date of (?:the )?)?(?:invoice|posting|post|delivery|go-?live)\b[^?]*\bor\b/.test(q) || /\bnet[- ]?\d{1,3}\b|\bpayment (?:term|period|window|clock|days)/.test(q) && /\b(?:counts?|counted|starts?|runs?|begins?|calculated|measured) (?:from|on|at|when)\b|\bfrom (?:the )?(?:invoice|posting|post|delivery|signing|go-?live)(?: date)?\b[^?]*\bor\b/.test(q)) {
+      const n = terms?.netDays ?? d.netDays
+      return { question, text: `Net ${n} counts from the date of the invoice for the balance, which is sent once the last video is live.` }
+    }
+    // posting on named calendar dates: taken down, and tied to when the product arrives
+    {
+      const MONTH = '(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)'
+      const dates = [...question.text.matchAll(new RegExp(`\\b(${MONTH})\\.? (\\d{1,2})(?:st|nd|rd|th)?\\b|\\b(\\d{1,2})(?:st|nd|rd|th)? (?:of )?(${MONTH})\\b`, 'gi'))]
+        .map(m => { const mon = (m[1] ?? m[4])!; const full = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'].find(x => x.toLowerCase().startsWith(mon.toLowerCase().slice(0, 3)))!; return `${full} ${m[2] ?? m[3]}` })
+      if (dates.length && (dates.length >= 2 || /\b(?:post(?:s|ed|ing)?|go(?:es|ing)? live|publish(?:ed)?) on\b/.test(q)) && /\bpost(?:s|ed|ing)?\b|\bgo(?:es|ing)? live\b|\bpublish|\bvideo \d\b/.test(q) && !/\bpa(?:y|id)|invoice|ship|deliver|sign\b/.test(q)) {
+        const t = terms?.turnaroundDays ?? 14
+        const list = dates.length === 1 ? dates[0]! : dates.slice(0, -1).join(', ') + ' and ' + dates.at(-1)
+        return { question, text: `On posting on ${list}: I have noted ${dates.length === 1 ? 'that date' : 'those dates'} and passed ${dates.length === 1 ? 'it' : 'them'} to ${creator.handle}. Our terms are posting within ${t} days of receiving the product, so ${dates.length === 1 ? 'it works' : 'they work'} as long as the product arrives at least ${t} days before ${dates.length === 1 ? 'then' : 'the first one'}.`, tell: true }
+      }
+    }
     // a reference to put on the invoice is taken down and passed on
     if (/\bpo\b|purchase order/.test(q) && !/\?/.test(q)) {
       const ref = /\b(PO-[\w-]*\d[\w-]*)|\b(?:PO|P\.O\.|purchase order)(?: number| no\.?| ref(?:erence)?)?(?: for this \w+)?(?: is|:)?\s*#?\s*((?=[\w-]*\d)[A-Z0-9][\w-]+)/i.exec(question.text)
@@ -236,9 +257,11 @@ export function answerQuestions(questions: Question[], creator: Creator, ratesCo
     }
   }).map((a) => {
     // what nothing above could answer, the creator's own standing answers may
-    if (a.text !== null) return a
+    // a question about a clause of the contract is the creator's to answer: from what they wrote down, or in person
+    const clause = /\b(?:clause|section|paragraph|article) \d|\bgoverning law\b|\b(?:which|what|whose) (?:law|jurisdiction)\b|\blaw governs\b|\bjurisdiction\b|\bindemni|\bliabilit|\bterminat|\binsurance\b|\bwarrant(?:y|ies)\b|\bconfidential|\bnda\b|\bnon-?(?:compete|disparagement|solicit)|\bmoral(?:s|ity)? clause|\blawyer\b|\battorney\b|\bcounsel\b|\bforce majeure\b|\barbitrat/i.test(a.question.text)
+    if (a.text !== null && !(clause && a.question.category === 'contract')) return a
     const t = faq(a.question.text)
-    if (t === null) return a
+    if (t === null) return clause && a.question.category === 'contract' ? { ...a, text: null } : a
     if (seenFaq.has(t)) return { ...a, text: '' }
     seenFaq.add(t)
     return { ...a, text: t }

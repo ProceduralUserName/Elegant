@@ -1,0 +1,533 @@
+[
+ {
+  "email": "whats the turnaround once she has the product. we want it live before lunar new year",
+  "phase": "negotiating",
+  "signals": []
+ },
+ {
+  "email": "700 + she keeps the air fryer. final offer, im maxed",
+  "phase": "negotiating",
+  "signals": []
+ },
+ {
+  "email": "alright alright. 950, one vid, 14 day usage. we're in",
+  "phase": "agreed",
+  "signals": []
+ },
+ {
+  "email": "ah ok makes sense. ty",
+  "phase": "agreed",
+  "signals": [
+   "thanks"
+  ]
+ },
+ {
+  "email": "can u do 2 for 1500 instead of 1800? first time working w a creator and my hands are shaking typing this number lol",
+  "phase": "negotiating",
+  "signals": []
+ },
+ {
+  "email": "her address pls + a phone # for the courier",
+  "phase": "agreed",
+  "signals": []
+ },
+ {
+  "email": "is maya open to a recipe using our miso specifically, like not just a mention. thats kind of the whole point for us",
+  "phase": "negotiating",
+  "signals": []
+ },
+ {
+  "email": "confirmed for the 22nd. code is MAYA15, 15% off sitewide",
+  "phase": "agreed",
+  "signals": []
+ },
+ {
+  "email": "hm ok. what does 1 video + 3 story frames cost",
+  "phase": "negotiating",
+  "signals": []
+ },
+ {
+  "email": "we'd need the vid by the 1st to make our email blast. doable at the 800 rate or is rush extra",
+  "phase": "negotiating",
+  "signals": []
+ },
+ {
+  "email": "yes to all of that. u can invoice big dill llc",
+  "phase": "agreed",
+  "signals": []
+ },
+ {
+  "email": "hey alex - thought abt it overnight.\n\nwe can stretch to 1000 but need 2 things for that:\n- she posts it to reels too\n- we can cut it into a 15s ad\n\nif thats a no then we stay at 750 for tiktok only. ur call\n\n-dev",
+  "phase": "negotiating",
+  "signals": []
+ },
+ {
+  "email": "do we send the mochi frozen or does she want the shelf stable ones",
+  "phase": "agreed",
+  "signals": []
+ },
+ {
+  "email": "danke dir, alles angekommen!",
+  "phase": "agreed",
+  "signals": [
+   "non_english",
+   "thanks"
+  ]
+ },
+ {
+  "email": "k so just to recap what we agreed: 1 tiktok, 60 sec max, $875, live by march 3, 30 days organic repost. correct me if wrong",
+  "phase": "agreed",
+  "signals": []
+ },
+ {
+  "email": "gimme til next wk, i gotta see what q1 sales look like before i commit to anything",
+  "phase": "negotiating",
+  "signals": [
+   "stall"
+  ]
+ },
+ {
+  "email": "not ignoring u! just slammed w the holiday rush. will come back to this in jan",
+  "phase": "negotiating",
+  "signals": [
+   "stall"
+  ]
+ },
+ {
+  "email": "attaching our price list so she knows what the bundle retails for",
+  "phase": "agreed",
+  "signals": [
+   "attachment"
+  ]
+ },
+ {
+  "email": "pic attached of the new packaging, the old one on our site is outdated",
+  "phase": "agreed",
+  "signals": [
+   "attachment"
+  ]
+ },
+ {
+  "email": "did u see my counter? need an answer by eod if we're making the feb slot",
+  "phase": "negotiating",
+  "signals": [
+   "chase"
+  ]
+ },
+ {
+  "email": "hi again. still hoping to hear when the draft is coming 🙏",
+  "phase": "agreed",
+  "signals": [
+   "chase"
+  ]
+ },
+ {
+  "email": "ups says out for delivery today, 1 skillet + lid",
+  "phase": "agreed",
+  "signals": [
+   "product_shipped"
+  ]
+ },
+ {
+  "email": "sent the knife roll thurs, signature required so someone needs to be home",
+  "phase": "agreed",
+  "signals": [
+   "product_shipped"
+  ]
+ },
+ {
+  "email": "whats ur number? ill ring u, faster than typing all this",
+  "phase": "negotiating",
+  "signals": [
+   "call_request"
+  ]
+ },
+ {
+  "email": "lets do a quick teams mtg w maya next week to go over the recipe idea, send me some times",
+  "phase": "agreed",
+  "signals": [
+   "call_request"
+  ]
+ },
+ {
+  "email": "tysm!! 🫶",
+  "phase": "agreed",
+  "signals": [
+   "thanks"
+  ]
+ },
+ {
+  "email": "received, thanks for sorting that",
+  "phase": "agreed",
+  "signals": [
+   "thanks"
+  ]
+ },
+ {
+  "email": "passing u to my sister lena, she does the books + contracts. she'll email u today",
+  "phase": "agreed",
+  "signals": [
+   "handoff"
+  ]
+ },
+ {
+  "email": "new hire alert: tomas is our partnerships person now so im bowing out of this thread. hes got the full history",
+  "phase": "negotiating",
+  "signals": [
+   "handoff"
+  ]
+ },
+ {
+  "email": "we have to back out. recall on the batch we were gonna send, cant promote it now. gutted",
+  "phase": "agreed",
+  "signals": [
+   "cancel"
+  ]
+ },
+ {
+  "email": "changed our minds, not moving fwd w the collab. no hard feelings",
+  "phase": "negotiating",
+  "signals": [
+   "cancel"
+  ]
+ },
+ {
+  "email": "the draft has our old logo in the end card, can she swap it for the new one. file is on our site",
+  "phase": "agreed",
+  "signals": [
+   "revision_request"
+  ]
+ },
+ {
+  "email": "too long imo. trim to under 40s and lose the shot w the competitor bottle in the background",
+  "phase": "agreed",
+  "signals": [
+   "revision_request"
+  ]
+ },
+ {
+  "email": "hallo alex, 900 ist uns leider zu viel. 600 koennen wir machen, mehr geht nicht. gruss, jan",
+  "phase": "negotiating",
+  "signals": [
+   "non_english"
+  ]
+ },
+ {
+  "email": "hola alex, todo claro por aqui. maya puede publicar el dia 12 como quedamos?",
+  "phase": "agreed",
+  "signals": [
+   "non_english"
+  ]
+ },
+ {
+  "email": "transfer done ✔️ 875 to the acct on the invoice",
+  "phase": "agreed",
+  "signals": [
+   "payment_sent"
+  ]
+ },
+ {
+  "email": "paid thru paypal a sec ago, shd say from 'koji & co'",
+  "phase": "agreed",
+  "signals": [
+   "payment_sent"
+  ]
+ },
+ {
+  "email": "yes yes yes. post that exact cut",
+  "phase": "agreed",
+  "signals": [
+   "content_approved"
+  ]
+ },
+ {
+  "email": "team watched the draft, everyones happy. shes clear to post sunday",
+  "phase": "agreed",
+  "signals": [
+   "content_approved"
+  ]
+ },
+ {
+  "email": "can we swap the deliverable from tiktok to a youtube short? same $$. i know the contract says tiktok",
+  "phase": "agreed",
+  "signals": [
+   "change_terms"
+  ]
+ },
+ {
+  "email": "is there wiggle room on the 875 we agreed? landlord just raised rent on the kitchen and im scrambling. even 100 off helps",
+  "phase": "agreed",
+  "signals": [
+   "change_terms"
+  ]
+ },
+ {
+  "email": "who do u think u are quoting me 2k. bunch of entitled brats. get a real job",
+  "phase": "negotiating",
+  "signals": [
+   "hostile"
+  ]
+ },
+ {
+  "email": "if that video isnt up by friday ill blast maya in every food group on fb. try me",
+  "phase": "agreed",
+  "signals": [
+   "hostile"
+  ]
+ },
+ {
+  "email": "unsubscribe",
+  "phase": "negotiating",
+  "signals": [
+   "unsubscribe"
+  ]
+ },
+ {
+  "email": "wrong person, i sold the business last yr. pls delete this address from ur records + stop sending",
+  "phase": "negotiating",
+  "signals": [
+   "unsubscribe"
+  ]
+ },
+ {
+  "email": "just sent our influencer agreement over via adobe sign, pls get it back by wed",
+  "phase": "agreed",
+  "signals": [
+   "contract_sent"
+  ]
+ },
+ {
+  "email": "shared the contract w u on dropbox sign. only thing custom is the 30 day usage clause",
+  "phase": "agreed",
+  "signals": [
+   "contract_sent"
+  ]
+ },
+ {
+  "email": "signed n returned. first contract ive ever signed for the biz ngl",
+  "phase": "agreed",
+  "signals": [
+   "contract_signed"
+  ]
+ },
+ {
+  "email": "our side is executed, check ur email for the completed doc",
+  "phase": "agreed",
+  "signals": [
+   "contract_signed"
+  ]
+ },
+ {
+  "email": "ok brief time:\n\nproduct: yuzu hot honey\nmust say: 'small batch, made in portland'\nmust show: drizzle shot\ndont: compare to mikes\nvibe: cozy, not salesy\n\nlmk if maya needs more",
+  "phase": "agreed",
+  "signals": [
+   "brief_sent"
+  ]
+ },
+ {
+  "email": "the 1 pager w talking points + dos n donts is in the drive folder i shared w u, thats the brief",
+  "phase": "agreed",
+  "signals": [
+   "brief_sent"
+  ]
+ },
+ {
+  "email": "contract signed, brief attached, product ships tmrw",
+  "phase": "agreed",
+  "signals": [
+   "contract_signed",
+   "brief_sent",
+   "attachment"
+  ]
+ },
+ {
+  "email": "hey - checking in again. do we need to get on the phone to close this?",
+  "phase": "negotiating",
+  "signals": [
+   "chase",
+   "call_request"
+  ]
+ },
+ {
+  "email": "order went out this morning (tracking is in the attached label pdf)",
+  "phase": "agreed",
+  "signals": [
+   "product_shipped",
+   "attachment"
+  ]
+ },
+ {
+  "email": "approved, and i paid the balance while i was at it",
+  "phase": "agreed",
+  "signals": [
+   "content_approved",
+   "payment_sent"
+  ]
+ },
+ {
+  "email": "obrigado alex! pagamento enviado hoje, segue o comprovante em anexo",
+  "phase": "agreed",
+  "signals": [
+   "non_english",
+   "payment_sent",
+   "attachment"
+  ]
+ },
+ {
+  "email": "sorry, need to hold off a bit - bank is reviewing our loan and i cant spend til its thru. can we talk by phone thurs so i can explain properly",
+  "phase": "negotiating",
+  "signals": [
+   "stall",
+   "call_request"
+  ]
+ },
+ {
+  "email": "agreement attached for signature. also - we said 3 vids on the call but i can only fund 2 now, the doc reflects that. sorry to spring it",
+  "phase": "agreed",
+  "signals": [
+   "contract_sent",
+   "attachment",
+   "change_terms"
+  ]
+ },
+ {
+  "email": "dont contact us again. and tell ur 'talent' shes a fraud who buys followers",
+  "phase": "negotiating",
+  "signals": [
+   "unsubscribe",
+   "hostile"
+  ]
+ },
+ {
+  "email": "im leaving the company fri so this is my last email. hana takes over (hana@threebeans.example). final payment went out today btw",
+  "phase": "agreed",
+  "signals": [
+   "handoff",
+   "payment_sent"
+  ]
+ },
+ {
+  "email": "ok to post! only thing, and its not a blocker for this one - for vid 2 could we shift the date to after easter instead of before like we agreed",
+  "phase": "agreed",
+  "signals": [
+   "content_approved",
+   "change_terms"
+  ]
+ },
+ {
+  "email": "any update on the reshoot? to be clear what we need changed is the intro line - she says the wrong brand name",
+  "phase": "agreed",
+  "signals": [
+   "chase",
+   "revision_request"
+  ]
+ },
+ {
+  "email": "calling it off, sorry. the samples already went out last wk so she can keep them",
+  "phase": "agreed",
+  "signals": [
+   "cancel",
+   "product_shipped"
+  ]
+ },
+ {
+  "email": "on a signé ce matin, tout est en ordre de notre côté",
+  "phase": "agreed",
+  "signals": [
+   "non_english",
+   "contract_signed"
+  ]
+ },
+ {
+  "email": "here's everything in one go: contract (docusign link went to ur email) and the brief (below). product goes out as soon as stock lands\n\nBRIEF\n- 30-45s\n- show the tofu press in use, start to finish\n- mention it fits in the dishwasher\n- code PRESS10",
+  "phase": "agreed",
+  "signals": [
+   "contract_sent",
+   "brief_sent"
+  ]
+ },
+ {
+  "email": "ya está enviado el paquete! y te adjunto el brief para maya",
+  "phase": "agreed",
+  "signals": [
+   "non_english",
+   "product_shipped",
+   "brief_sent",
+   "attachment"
+  ]
+ },
+ {
+  "email": "will send tracking as soon as the label is made, prob wed",
+  "phase": "agreed",
+  "signals": []
+ },
+ {
+  "email": "we'll pay the 2nd half within 7 days of the post going live, like the contract says",
+  "phase": "agreed",
+  "signals": []
+ },
+ {
+  "email": "thanks for the draft! can she make the text overlay bigger, cant read it on my phone",
+  "phase": "agreed",
+  "signals": [
+   "revision_request"
+  ]
+ },
+ {
+  "email": "i havent signed yet, want my friend whos a lawyer to skim it tonight. will get back to u after",
+  "phase": "agreed",
+  "signals": [
+   "stall"
+  ]
+ },
+ {
+  "email": "should i loop in my business partner or are u fine just dealing w me",
+  "phase": "negotiating",
+  "signals": []
+ },
+ {
+  "email": "> hi! just following up on the below, any thoughts?\n\nsorry alex missed this. 800 doesnt work, could do 650",
+  "phase": "negotiating",
+  "signals": []
+ },
+ {
+  "email": "the brief isnt written yet. what format does maya like, bullets or a doc?",
+  "phase": "agreed",
+  "signals": []
+ },
+ {
+  "email": "if the numbers dont work we'd rather cancel than haggle forever. so: 700, yes or no?",
+  "phase": "negotiating",
+  "signals": []
+ },
+ {
+  "email": "would she be open to changing the hook if we dont like it or is the first draft basically final",
+  "phase": "negotiating",
+  "signals": []
+ },
+ {
+  "email": "no attachment came thru on ur last email btw, can u resend the rate card",
+  "phase": "negotiating",
+  "signals": []
+ },
+ {
+  "email": "do u speak spanish by any chance? my cofounder is more comfy in it. if not no worries, english is fine",
+  "phase": "negotiating",
+  "signals": []
+ },
+ {
+  "email": "can u take the 'net 30' line off the invoice, we pay on receipt anyway",
+  "phase": "agreed",
+  "signals": []
+ },
+ {
+  "email": "we'd approve faster if she sends a rough cut first, even unedited. possible?",
+  "phase": "agreed",
+  "signals": []
+ },
+ {
+  "email": "not trying to be a jerk but i need the draft date in writing before i send any money",
+  "phase": "agreed",
+  "signals": []
+ }
+]

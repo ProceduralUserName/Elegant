@@ -1,0 +1,2028 @@
+[
+ {
+  "id": "tt2-001",
+  "phase": "agreed",
+  "email": "Dear Alex,\n\nI sended the package on Monday by post, the number is RR482019334PL. Inside are six jars and one small gift for Maya.\n\nGreetings,\nAgnieszka",
+  "expect": {
+   "signals": [
+    "product_shipped"
+   ],
+   "provides": {},
+   "questions": 0
+  },
+  "note": "non-native, posted Monday"
+ },
+ {
+  "id": "tt2-002",
+  "phase": "negotiating",
+  "email": "Ciao Alex,\n\nil prezzo è un po' alto per noi. Possiamo fare 1.800 € più i prodotti. Fammi sapere cosa ne pensa Maya.\n\nGiulia",
+  "expect": {
+   "signals": [
+    "non_english"
+   ],
+   "provides": {},
+   "questions": 0
+  },
+  "note": "Italian counter"
+ },
+ {
+  "id": "tt2-003",
+  "phase": "agreed",
+  "email": "Hi Alex,\n\nCan we extend usage from 30 days to 6 months? Our paid team says they need it for the spring flight and I only found out today.\n\nThanks,\nMina",
+  "expect": {
+   "signals": [
+    "change_terms"
+   ],
+   "provides": {},
+   "questions": 1
+  },
+  "note": "longer usage"
+ },
+ {
+  "id": "tt2-004",
+  "phase": "agreed",
+  "email": "Not yet - it's in the next pay run on the 15th.\n\nGreg\n\n> Alex wrote:\n> Hi Greg, could you confirm the payment was sent?",
+  "expect": {
+   "signals": [],
+   "provides": {},
+   "questions": 0
+  },
+  "note": "answers quoted question: not paid yet"
+ },
+ {
+  "id": "tt2-005",
+  "phase": "negotiating",
+  "email": "Bonjour Alex,\n\nJe dois d'abord en parler à ma directrice, qui est absente cette semaine. Je reviens vers vous dès que j'ai sa réponse.\n\nCordialement,\nAntoine Mercier",
+  "expect": {
+   "signals": [
+    "non_english",
+    "stall"
+   ],
+   "provides": {},
+   "questions": 0
+  },
+  "note": "French needs approval"
+ },
+ {
+  "id": "tt2-006",
+  "phase": "agreed",
+  "email": "Alex,\n\nWatched the draft. The hook is slow - open on the cheese pull, not the unboxing. And the price she says is wrong, it's $24.99 not $29.99. Needs re-recording.\n\nRicky",
+  "expect": {
+   "signals": [
+    "revision_request"
+   ],
+   "provides": {},
+   "questions": 0
+  },
+  "note": "hook and price fix"
+ },
+ {
+  "id": "tt2-007",
+  "phase": "negotiating",
+  "email": "Never email me again you parasite. Unbelievable cheek.\n\nGordon",
+  "expect": {
+   "signals": [
+    "hostile",
+    "unsubscribe"
+   ],
+   "provides": {},
+   "questions": 0
+  },
+  "note": "abusive, stop emailing"
+ },
+ {
+  "id": "tt2-008",
+  "phase": "negotiating",
+  "email": "Hello Alex,\n\nLooks interesting. Do you have any numbers from previous food brand partnerships - views, clicks, sales if you have them? It would help me justify the fee internally.\n\nThanks,\nRenee",
+  "expect": {
+   "signals": [],
+   "provides": {},
+   "questions": 1
+  },
+  "note": "asks for past results"
+ },
+ {
+  "id": "tt2-009",
+  "phase": "negotiating",
+  "email": "Still waiting. Four days and not a word. Are you too thick to work an inbox or just lazy? Answer the damn email.\n\nRich",
+  "expect": {
+   "signals": [
+    "hostile",
+    "chase"
+   ],
+   "provides": {},
+   "questions": 0
+  },
+  "note": "angry chase"
+ },
+ {
+  "id": "tt2-010",
+  "phase": "negotiating",
+  "email": "Hi Alex,\n\nmy boss want to speak with you directly on Teams. Is Thursday 3pm CET possible for you?\n\nBest,\nPaolo",
+  "expect": {
+   "signals": [
+    "call_request"
+   ],
+   "provides": {},
+   "questions": 1
+  },
+  "note": "boss wants Teams"
+ },
+ {
+  "id": "tt2-011",
+  "phase": "negotiating",
+  "email": "Hi Alex,\n\nBeing upfront with you - if we can't settle the date by the 5th we may have to drop this one, because the retailer promo is fixed. Is the week of the 12th realistic for Maya?\n\nBest,\nCarmen",
+  "expect": {
+   "signals": [],
+   "provides": {},
+   "questions": 1
+  },
+  "note": "conditional cancel"
+ },
+ {
+  "id": "tt2-012",
+  "phase": "agreed",
+  "email": "Merci beaucoup Alex, c'est bien reçu !\n\nBonne journée,\nÉlodie",
+  "expect": {
+   "signals": [
+    "thanks",
+    "non_english"
+   ],
+   "provides": {},
+   "questions": 0
+  },
+  "note": "French thanks"
+ },
+ {
+  "id": "tt2-013",
+  "phase": "agreed",
+  "email": "Alex,\n\nAll signed off, she can publish as is. Payment left our account today as well - $2,200, ref MAYA-02.\n\nJared",
+  "expect": {
+   "signals": [
+    "content_approved",
+    "payment_sent"
+   ],
+   "provides": {},
+   "questions": 0
+  },
+  "note": "sign-off plus payment"
+ },
+ {
+  "id": "tt2-014",
+  "phase": "agreed",
+  "email": "Hi Alex,\n\nFor the invoice: please address it to Greenfork Foods Ltd, 14 Canal Street, Manchester M1 3HE and quote PO number 44718. Without the PO our system bounces it.\n\nThanks,\nAccounts - Naomi",
+  "expect": {
+   "signals": [],
+   "provides": {},
+   "questions": 0
+  },
+  "note": "invoice details"
+ },
+ {
+  "id": "tt2-015",
+  "phase": "agreed",
+  "email": "Green light from us. Go ahead and publish.\n\nJ.",
+  "expect": {
+   "signals": [
+    "content_approved"
+   ],
+   "provides": {},
+   "questions": 0
+  },
+  "note": "green light"
+ },
+ {
+  "id": "tt2-016",
+  "phase": "agreed",
+  "email": "Done - signed and returned via HelloSign.\n\nKat",
+  "expect": {
+   "signals": [
+    "contract_signed"
+   ],
+   "provides": {},
+   "questions": 0
+  },
+  "note": "signed and returned"
+ },
+ {
+  "id": "tt2-017",
+  "phase": "negotiating",
+  "email": "Hi Alex,\n\nThanks for the rate card. $4,500 for a single video is above what we planned for this quarter. We could do $3,200 for one TikTok plus 30 days of organic usage.\n\nLet me know if that works for Maya.\n\nBest,\nPriya\nSaffron Lane Spices",
+  "expect": {
+   "signals": [],
+   "provides": {},
+   "questions": 0
+  },
+  "note": "counter-offer"
+ },
+ {
+  "id": "tt2-018",
+  "phase": "negotiating",
+  "email": "Hi Alex,\n\nOK, we'll meet you at $4,200. Are net-30 payment terms after the post goes live acceptable on your side?\n\nBest,\nShreya Kapoor\nKettle & Clove Teas",
+  "expect": {
+   "signals": [],
+   "provides": {},
+   "questions": 1
+  },
+  "note": "payment terms question on accepting"
+ },
+ {
+  "id": "tt2-019",
+  "phase": "negotiating",
+  "email": "Hi Alex,\n\nJust bumping this up your inbox - any thoughts on the $2,500?\n\nThanks,\nNell",
+  "expect": {
+   "signals": [
+    "chase"
+   ],
+   "provides": {},
+   "questions": 1
+  },
+  "note": "bump"
+ },
+ {
+  "id": "tt2-020",
+  "phase": "agreed",
+  "email": "Hi Alex,\n\nBrief is below.\n\nKey message: ready in 10 minutes, no added sugar.\nMust show: the pouch, front label facing camera.\nMust say: \"Find it in the chilled aisle\".\nAvoid: comparing us to other brands.\nTone: Maya's usual, don't script it.\n\nThanks,\nLeila",
+  "expect": {
+   "signals": [
+    "brief_sent"
+   ],
+   "provides": {},
+   "questions": 0
+  },
+  "note": "brief inline"
+ },
+ {
+  "id": "tt2-021",
+  "phase": "agreed",
+  "email": "Hi Alex,\n\nNothing changes on our side, the terms stand exactly as agreed. Just double-checking the post date is still the 14th?\n\nBest,\nIrene",
+  "expect": {
+   "signals": [],
+   "provides": {},
+   "questions": 1
+  },
+  "note": "confirms terms unchanged"
+ },
+ {
+  "id": "tt2-022",
+  "phase": "agreed",
+  "email": "Hi Alex,\n\nJust wanted to say thanks to you and Maya. The team is thrilled with how the video did.\n\nWarmly,\nJacinta",
+  "expect": {
+   "signals": [
+    "thanks"
+   ],
+   "provides": {},
+   "questions": 0
+  },
+  "note": "after campaign"
+ },
+ {
+  "id": "tt2-023",
+  "phase": "agreed",
+  "email": "Hello Alex,\n\nCountersigned by our director today - copy attached for your records.\n\nRegards,\nIan Forsyth",
+  "expect": {
+   "signals": [
+    "contract_signed",
+    "attachment"
+   ],
+   "provides": {},
+   "questions": 0
+  },
+  "note": "countersigned copy attached"
+ },
+ {
+  "id": "tt2-024",
+  "phase": "agreed",
+  "email": "Hello Alex,\n\nWe have processed the remaining 50% yesterday. It can take until Friday depending on your bank.\n\nBest regards,\nHyun-woo",
+  "expect": {
+   "signals": [
+    "payment_sent"
+   ],
+   "provides": {},
+   "questions": 0
+  },
+  "note": "remaining half processed"
+ },
+ {
+  "id": "tt2-025",
+  "phase": "negotiating",
+  "email": "Alex,\n\nWorks for us. $2,800, one video, posting week of the 18th. Let's go.\n\nHeather",
+  "expect": {
+   "signals": [],
+   "provides": {},
+   "questions": 0
+  },
+  "note": "plain acceptance"
+ },
+ {
+  "id": "tt2-026",
+  "phase": "agreed",
+  "email": "Hi Alex,\n\nThe blender will ship as soon as we have the countersigned paperwork back from you - warehouse won't release stock before that.\n\nBest,\nPaula",
+  "expect": {
+   "signals": [],
+   "provides": {},
+   "questions": 0
+  },
+  "note": "future shipping, conditional"
+ },
+ {
+  "id": "tt2-027",
+  "phase": "negotiating",
+  "email": "Hello Alex,\n\nAs of this month Brightfork manage all influencer work for us. Nadia from their team will reach out and run this with you; I'll be stepping out of the thread.\n\nRegards,\nClive Barrow",
+  "expect": {
+   "signals": [
+    "handoff"
+   ],
+   "provides": {},
+   "questions": 0
+  },
+  "note": "agency takes over"
+ },
+ {
+  "id": "tt2-028",
+  "phase": "agreed",
+  "email": "Hey Alex,\n\nHere's the creative brief: notion.so/crispwell/maya-brief-jan. Everything's in there - talking points, hashtags, the no-go list.\n\nCheers,\nFinn",
+  "expect": {
+   "signals": [
+    "brief_sent"
+   ],
+   "provides": {},
+   "questions": 0
+  },
+  "note": "Notion link"
+ },
+ {
+  "id": "tt2-029",
+  "phase": "agreed",
+  "email": "Thanks Alex, got it!\n\nSam",
+  "expect": {
+   "signals": [
+    "thanks"
+   ],
+   "provides": {},
+   "questions": 0
+  },
+  "note": "short"
+ },
+ {
+  "id": "tt2-030",
+  "phase": "agreed",
+  "email": "Hi Alex,\n\nFeedback on the cut: please trim the first five seconds and re-shoot the plating shot, the bowl looks empty. Separately, the brand team now also needs three still photos included, which I know wasn't in what we agreed.\n\nBest,\nTheo",
+  "expect": {
+   "signals": [
+    "revision_request",
+    "change_terms"
+   ],
+   "provides": {},
+   "questions": 0
+  },
+  "note": "edit plus added deliverable"
+ },
+ {
+  "id": "tt2-031",
+  "phase": "agreed",
+  "email": "Hi Alex,\n\nWe've got a few changes for the draft - the pacing in the middle and the way the product is introduced both need rework. It's fiddly to explain in writing; can we jump on a call with Maya tomorrow to walk through it?\n\nThanks,\nCorinne",
+  "expect": {
+   "signals": [
+    "revision_request",
+    "call_request"
+   ],
+   "provides": {},
+   "questions": 1
+  },
+  "note": "notes better by call"
+ },
+ {
+  "id": "tt2-032",
+  "phase": "agreed",
+  "email": "Olá Alex,\n\nO pacote já foi enviado ontem pelos Correios. O código de rastreio é LB338120945BR.\n\nAbraços,\nThiago",
+  "expect": {
+   "signals": [
+    "non_english",
+    "product_shipped"
+   ],
+   "provides": {},
+   "questions": 0
+  },
+  "note": "Portuguese shipped"
+ },
+ {
+  "id": "tt2-033",
+  "phase": "negotiating",
+  "email": "Dear Sir or Madam,\n\nKindly stop emailing this address. No more correspondence, please.\n\nOffice Manager\nBramley Preserves",
+  "expect": {
+   "signals": [
+    "unsubscribe"
+   ],
+   "provides": {},
+   "questions": 0
+  },
+  "note": "formal"
+ },
+ {
+  "id": "tt2-034",
+  "phase": "negotiating",
+  "email": "Hello Alex,\n\nBefore we talk money, I'd like to understand the audience a bit better. What share of Maya's followers are based in the UK? And what is the typical age range?\n\nKind regards,\nOliver Tennant\nBrand Partnerships, Hobbs & Rye Bakery",
+  "expect": {
+   "signals": [],
+   "provides": {},
+   "questions": 2
+  },
+  "note": "audience questions"
+ },
+ {
+  "id": "tt2-035",
+  "phase": "agreed",
+  "email": "Hi Alex,\n\nSlight spanner: the product won't be on shelves in time, so we need to move the posting date from Dec 18 to mid January.\n\nSorry about this,\nFreya",
+  "expect": {
+   "signals": [
+    "change_terms"
+   ],
+   "provides": {},
+   "questions": 0
+  },
+  "note": "push posting date"
+ },
+ {
+  "id": "tt2-036",
+  "phase": "negotiating",
+  "email": "hey alex, haven't heard back in a while. is maya still interested?\n\nzoe",
+  "expect": {
+   "signals": [
+    "chase"
+   ],
+   "provides": {},
+   "questions": 1
+  },
+  "note": "casual nudge"
+ },
+ {
+  "id": "tt2-037",
+  "phase": "agreed",
+  "email": "Hi Alex,\n\nHas anything landed in Maya's account? I asked finance to pay but nobody has confirmed to me that they actually did.\n\nPete",
+  "expect": {
+   "signals": [],
+   "provides": {},
+   "questions": 1
+  },
+  "note": "asks whether payment arrived, unsure"
+ },
+ {
+  "id": "tt2-038",
+  "phase": "agreed",
+  "email": "Alex,\n\nFor the paperwork and payment please deal with our ops manager Ruth (ruth@pickleyard.example). She'll take it from here.\n\nThanks,\nBen",
+  "expect": {
+   "signals": [
+    "handoff"
+   ],
+   "provides": {},
+   "questions": 0
+  },
+  "note": "ops takes contract and payment"
+ },
+ {
+  "id": "tt2-039",
+  "phase": "agreed",
+  "email": "Hi Alex,\n\nPosting on the 9th works for us. Please make sure #ad sits at the start of the caption rather than at the end.\n\nThanks,\nLeanne",
+  "expect": {
+   "signals": [],
+   "provides": {},
+   "questions": 0
+  },
+  "note": "confirms date"
+ },
+ {
+  "id": "tt2-040",
+  "phase": "agreed",
+  "email": "contract attached, pls sign + return\n\nthx\nAl",
+  "expect": {
+   "signals": [
+    "contract_sent",
+    "attachment"
+   ],
+   "provides": {},
+   "questions": 0
+  },
+  "note": "contract PDF, terse"
+ },
+ {
+  "id": "tt2-041",
+  "phase": "negotiating",
+  "email": "Hi Alex,\n\nFollowing up on my note from last Tuesday. We need to lock our creators by Friday, so would appreciate hearing from you either way.\n\nBest,\nArjun",
+  "expect": {
+   "signals": [
+    "chase"
+   ],
+   "provides": {},
+   "questions": 0
+  },
+  "note": "follow-up with deadline"
+ },
+ {
+  "id": "tt2-042",
+  "phase": "agreed",
+  "email": "Hi Alex,\n\nI can't tell you if it's approved because I couldn't open it - the link wants a password. What is it?\n\nThanks,\nImogen",
+  "expect": {
+   "signals": [],
+   "provides": {},
+   "questions": 1
+  },
+  "note": "has not watched draft"
+ },
+ {
+  "id": "tt2-043",
+  "phase": "negotiating",
+  "email": "Alex - do you have 15 min tomorrow for a call? I'm on 415-555-0138.\n\nTrish",
+  "expect": {
+   "signals": [
+    "call_request"
+   ],
+   "provides": {},
+   "questions": 1
+  },
+  "note": "15 minutes tomorrow"
+ },
+ {
+  "id": "tt2-044",
+  "phase": "agreed",
+  "email": "Hi Alex,\n\nTeam watched v2 and we're happy, no further notes. She can put it live whenever suits.\n\nCheers,\nOllie",
+  "expect": {
+   "signals": [
+    "content_approved"
+   ],
+   "provides": {},
+   "questions": 0
+  },
+  "note": "happy with v2"
+ },
+ {
+  "id": "tt2-045",
+  "phase": "negotiating",
+  "email": "Hi Alex,\n\nAttaching our media plan so you can see where Maya would fit. Would she be up for the January slot at $3k?\n\nBest,\nColette",
+  "expect": {
+   "signals": [
+    "attachment"
+   ],
+   "provides": {},
+   "questions": 1
+  },
+  "note": "media plan attached with offer"
+ },
+ {
+  "id": "tt2-046",
+  "phase": "negotiating",
+  "email": "Hello Alex,\n\nI'd rather discuss this by phone than go back and forth in writing. When are you free?\n\nRegards,\nMargaret Dunn",
+  "expect": {
+   "signals": [
+    "call_request"
+   ],
+   "provides": {},
+   "questions": 1
+  },
+  "note": "prefers phone"
+ },
+ {
+  "id": "tt2-047",
+  "phase": "agreed",
+  "email": "Dear Alex,\n\nFinance confirms the transfer was executed on 9 December, reference MAYA-INV-17.\n\nKind regards,\nSabine Keller",
+  "expect": {
+   "signals": [
+    "payment_sent"
+   ],
+   "provides": {},
+   "questions": 0
+  },
+  "note": "finance confirms transfer"
+ },
+ {
+  "id": "tt2-048",
+  "phase": "agreed",
+  "email": "Dear Alex,\n\nWe are terminating this collaboration effective today. Please delete my details and do not contact me further.\n\nYours,\nEdith Rowe",
+  "expect": {
+   "signals": [
+    "cancel",
+    "unsubscribe"
+   ],
+   "provides": {},
+   "questions": 0
+  },
+  "note": "terminate and delete details"
+ },
+ {
+  "id": "tt2-049",
+  "phase": "agreed",
+  "email": "Hi Alex,\n\nLet's get a kickoff meeting in the diary with Maya and our creative lead. Grab any slot here: calendly.com/moss-and-rye/kickoff\n\nThanks,\nEvan",
+  "expect": {
+   "signals": [
+    "call_request"
+   ],
+   "provides": {},
+   "questions": 0
+  },
+  "note": "kickoff meeting"
+ },
+ {
+  "id": "tt2-050",
+  "phase": "negotiating",
+  "email": "Alex,\n\n$3,750. That is as far as I can go and it's my last number.\n\nRegards,\nHoward",
+  "expect": {
+   "signals": [],
+   "provides": {},
+   "questions": 0
+  },
+  "note": "final offer"
+ },
+ {
+  "id": "tt2-051",
+  "phase": "agreed",
+  "email": "Dear Alex,\n\nCompliance has flagged the claim \"boosts immunity\" at 0:14 of the draft. This must be removed. Please also add the #ad disclosure as on-screen text.\n\nRegards,\nDeborah Finch\nRegulatory Affairs, VitaBroth",
+  "expect": {
+   "signals": [
+    "revision_request"
+   ],
+   "provides": {},
+   "questions": 0
+  },
+  "note": "compliance edits"
+ },
+ {
+  "id": "tt2-052",
+  "phase": "agreed",
+  "email": "Hi Alex,\n\nPerfect, thank you so much for sorting that out.\n\nBest,\nRachel",
+  "expect": {
+   "signals": [
+    "thanks"
+   ],
+   "provides": {},
+   "questions": 0
+  },
+  "note": "thank you for sorting"
+ },
+ {
+  "id": "tt2-053",
+  "phase": "agreed",
+  "email": "Hi Alex,\n\nWe've put our comments on the draft into the attached doc with timestamps. Mostly small things, but the intro does need redoing as described there.\n\nThanks,\nMichelle",
+  "expect": {
+   "signals": [
+    "revision_request",
+    "attachment"
+   ],
+   "provides": {},
+   "questions": 0
+  },
+  "note": "timestamped notes attached"
+ },
+ {
+  "id": "tt2-054",
+  "phase": "negotiating",
+  "email": "Hi Alex,\n\nHad a look, the 3.2% engagement rate is solid. Could you do $2,000 for the one video?\n\nRob\n\n> On Tue, Alex wrote:\n> Hi Rob, I've attached Maya's media kit with the latest numbers.",
+  "expect": {
+   "signals": [],
+   "provides": {},
+   "questions": 1
+  },
+  "note": "quoted text mentions attachment"
+ },
+ {
+  "id": "tt2-055",
+  "phase": "negotiating",
+  "email": "Hi Alex,\n\nAfter some thought we're going in a different direction and won't be moving forward with Maya on this.\n\nWishing you both well,\nErin",
+  "expect": {
+   "signals": [
+    "cancel"
+   ],
+   "provides": {},
+   "questions": 0
+  },
+  "note": "different direction"
+ },
+ {
+  "id": "tt2-056",
+  "phase": "negotiating",
+  "email": "That quote is a joke. Who do you think she is, Gordon Ramsay? Absolute clowns, the pair of you.\n\nRay",
+  "expect": {
+   "signals": [
+    "hostile"
+   ],
+   "provides": {},
+   "questions": 0
+  },
+  "note": "insults over quote"
+ },
+ {
+  "id": "tt2-057",
+  "phase": "agreed",
+  "email": "Hey Alex,\n\nSmall one - will Maya tag @drizzlehotsauce in the caption or just in the video itself? Either is fine, I just need to tell our social guy what to look for.\n\nCheers,\nKofi",
+  "expect": {
+   "signals": [],
+   "provides": {},
+   "questions": 1
+  },
+  "note": "caption question"
+ },
+ {
+  "id": "tt2-058",
+  "phase": "agreed",
+  "email": "Hello Alex,\n\nI've put my signature on the agreement in DocuSign. You should get the completed copy automatically.\n\nRegards,\nStephen",
+  "expect": {
+   "signals": [
+    "contract_signed"
+   ],
+   "provides": {},
+   "questions": 0
+  },
+  "note": "signature in DocuSign"
+ },
+ {
+  "id": "tt2-059",
+  "phase": "negotiating",
+  "email": "Hi Alex,\n\nI've just inherited this from Bethan, who left the company on Friday - I'm your contact now. Give me a few days to get my head around where things stand and I'll be in touch.\n\nBest,\nCallum",
+  "expect": {
+   "signals": [
+    "handoff",
+    "stall"
+   ],
+   "provides": {},
+   "questions": 0
+  },
+  "note": "new contact, needs time"
+ },
+ {
+  "id": "tt2-060",
+  "phase": "agreed",
+  "email": "Hallo Alex,\n\nalles klar, vielen herzlichen Dank!\n\nLiebe Grüße\nAnke",
+  "expect": {
+   "signals": [
+    "thanks",
+    "non_english"
+   ],
+   "provides": {},
+   "questions": 0
+  },
+  "note": "German thanks"
+ },
+ {
+  "id": "tt2-061",
+  "phase": "negotiating",
+  "email": "Hi Alex,\n\nPlease don't write to my gmail, use this work address for everything on the campaign. Still keen - $2,200 is my offer.\n\nThanks,\nHana",
+  "expect": {
+   "signals": [],
+   "provides": {},
+   "questions": 0
+  },
+  "note": "wants different address, not unsubscribe"
+ },
+ {
+  "id": "tt2-062",
+  "phase": "agreed",
+  "email": "Hello Alex,\n\nOur fulfilment team has confirmed dispatch of the sauce set (three jars plus the tote). Royal Mail Tracked 48, so expect it by Wednesday.\n\nKind regards,\nPhoebe",
+  "expect": {
+   "signals": [
+    "product_shipped"
+   ],
+   "provides": {},
+   "questions": 0
+  },
+  "note": "fulfilment confirms dispatch"
+ },
+ {
+  "id": "tt2-063",
+  "phase": "agreed",
+  "email": "Invoice 0042 paid today via PayPal.\n\nThanks,\nJosh",
+  "expect": {
+   "signals": [
+    "payment_sent"
+   ],
+   "provides": {},
+   "questions": 0
+  },
+  "note": "paid via PayPal"
+ },
+ {
+  "id": "tt2-064",
+  "phase": "agreed",
+  "email": "Hi Alex,\n\nFor planning: once the draft is in, our turnaround is 48 hours. If it sticks to the talking points we normally wave it through without edits.\n\nBest,\nKatrin",
+  "expect": {
+   "signals": [],
+   "provides": {},
+   "questions": 0
+  },
+  "note": "approval process described, nothing approved"
+ },
+ {
+  "id": "tt2-065",
+  "phase": "agreed",
+  "email": "Dear Alex,\n\nOur finance department will not release 50% upfront after all. We have to move to full payment, net 45 from the posting date.\n\nRegards,\nLaurence Pike",
+  "expect": {
+   "signals": [
+    "change_terms"
+   ],
+   "provides": {},
+   "questions": 0
+  },
+  "note": "payment terms altered"
+ },
+ {
+  "id": "tt2-066",
+  "phase": "negotiating",
+  "email": "Hi Alex,\n\nTomás here. I'm taking over the creator programme from Elise while she's on maternity leave, so you'll be hearing from me from now on. I've read the thread and I'm up to speed.\n\nBest,\nTomás Rivera",
+  "expect": {
+   "signals": [
+    "handoff"
+   ],
+   "provides": {},
+   "questions": 0
+  },
+  "note": "new person introduces self"
+ },
+ {
+  "id": "tt2-067",
+  "phase": "negotiating",
+  "email": "Alex,\n\nI've enclosed our sales deck (PDF) so you know who we are - we're in 400 stores now. Our budget for a creator at Maya's level is $2,000 flat.\n\nBill Okafor",
+  "expect": {
+   "signals": [
+    "attachment"
+   ],
+   "provides": {},
+   "questions": 0
+  },
+  "note": "deck enclosed, counter"
+ },
+ {
+  "id": "tt2-068",
+  "phase": "agreed",
+  "email": "Alex,\n\nI've had enough of you. You're a liar and frankly a crook, and the deal is off. Consider our offer withdrawn.\n\nTerry",
+  "expect": {
+   "signals": [
+    "hostile",
+    "cancel"
+   ],
+   "provides": {},
+   "questions": 0
+  },
+  "note": "insult and withdraws"
+ },
+ {
+  "id": "tt2-069",
+  "phase": "negotiating",
+  "email": "Hi Alex,\n\nThank you for coming back so quickly and for laying out the options so clearly.\n\nI've looked at the three packages. The single-video price is fine in isolation, but what we really want is a short series around our winter menu: one hero video and two lighter follow-ups (think 15 seconds, behind-the-scenes style). At your quoted per-video price that comes to $10,500, which is more than the whole creator line for this launch.\n\nWhat I can put on the table is $7,000 for the three pieces, with us covering all ingredients and a $300 grocery allowance on top. Usage would be organic only, 60 days, no paid amplification.\n\nWould Maya consider that?\n\nWarm regards,\nFrancesca Bell\nHead of Marketing, Tavola Meal Kits",
+  "expect": {
+   "signals": [],
+   "provides": {},
+   "questions": 1
+  },
+  "note": "bundle counter, long"
+ },
+ {
+  "id": "tt2-070",
+  "phase": "agreed",
+  "email": "Hi Alex,\n\nVideo is approved - good to post Thursday as planned.\n\nBest,\nNina",
+  "expect": {
+   "signals": [
+    "content_approved"
+   ],
+   "provides": {},
+   "questions": 0
+  },
+  "note": "approved"
+ },
+ {
+  "id": "tt2-071",
+  "phase": "agreed",
+  "email": "Hey Alex!\n\nKit shipped today (FedEx 7741 0932 5518). Brief's right here so Maya has it before the box lands:\n\n- film the pour, slow-mo if she can\n- mention the oat base once\n- code MAYA15 in caption\n\nThanks!\nPip",
+  "expect": {
+   "signals": [
+    "product_shipped",
+    "brief_sent"
+   ],
+   "provides": {},
+   "questions": 0
+  },
+  "note": "kit shipped, brief in box and below"
+ },
+ {
+  "id": "tt2-072",
+  "phase": "agreed",
+  "email": "Hi Alex,\n\nAll on track here, no hold-ups. Can you confirm Maya's apron size so we can get the embroidery done?\n\nThanks,\nJess",
+  "expect": {
+   "signals": [],
+   "provides": {},
+   "questions": 1
+  },
+  "note": "says there is no delay"
+ },
+ {
+  "id": "tt2-073",
+  "phase": "agreed",
+  "email": "Hi Alex,\n\nWe sent the contract over by DocuSign last Thursday and it's still showing as unopened. Nudging you on it - we can't raise the PO until it's signed.\n\nThanks,\nPriyanka",
+  "expect": {
+   "signals": [
+    "contract_sent",
+    "chase"
+   ],
+   "provides": {},
+   "questions": 0
+  },
+  "note": "sent last week, still unsigned"
+ },
+ {
+  "id": "tt2-074",
+  "phase": "agreed",
+  "email": "Hi Alex,\n\nPayment for invoice 118 was released this afternoon. Remittance advice attached.\n\nRegards,\nAccounts Payable\nOrchard Lane Cider",
+  "expect": {
+   "signals": [
+    "payment_sent",
+    "attachment"
+   ],
+   "provides": {},
+   "questions": 0
+  },
+  "note": "remittance attached"
+ },
+ {
+  "id": "tt2-075",
+  "phase": "agreed",
+  "email": "Hi Alex,\n\nI know we settled on one video, but our director now wants a second cut for Reels as part of the same fee. I need that added before we proceed.\n\nBest,\nDylan",
+  "expect": {
+   "signals": [
+    "change_terms"
+   ],
+   "provides": {},
+   "questions": 0
+  },
+  "note": "second cut for same fee"
+ },
+ {
+  "id": "tt2-076",
+  "phase": "agreed",
+  "email": "Signed on our end.\n\nThanks,\nAbby",
+  "expect": {
+   "signals": [
+    "contract_signed"
+   ],
+   "provides": {},
+   "questions": 0
+  },
+  "note": "short"
+ },
+ {
+  "id": "tt2-077",
+  "phase": "negotiating",
+  "email": "Hello Alex,\n\nQuick intro: I'm Seo-yeon and I lead partnerships here as of this week, so this thread is mine now instead of Daniel's. Could we do a short video call so I can hear where you and Maya are at?\n\nBest,\nSeo-yeon Kim",
+  "expect": {
+   "signals": [
+    "handoff",
+    "call_request"
+   ],
+   "provides": {},
+   "questions": 1
+  },
+  "note": "new lead wants intro call"
+ },
+ {
+  "id": "tt2-078",
+  "phase": "negotiating",
+  "email": "Bonjour Alex,\n\nC'est d'accord pour 3 000 € pour une vidéo, publication la semaine du 12.\n\nBien cordialement,\nCamille",
+  "expect": {
+   "signals": [
+    "non_english"
+   ],
+   "provides": {},
+   "questions": 0
+  },
+  "note": "French acceptance"
+ },
+ {
+  "id": "tt2-079",
+  "phase": "agreed",
+  "email": "Alex,\n\nIgnore the auto-reply you got from Jordan's mailbox. Nobody is taking this over, you still deal with me.\n\nFiona",
+  "expect": {
+   "signals": [],
+   "provides": {},
+   "questions": 0
+  },
+  "note": "not handing off"
+ },
+ {
+  "id": "tt2-080",
+  "phase": "agreed",
+  "email": "Hey Alex,\n\nI've shared the agreement with you through PandaDoc. If Maya could e-sign by Friday that'd be ideal.\n\nThanks!\nBri",
+  "expect": {
+   "signals": [
+    "contract_sent"
+   ],
+   "provides": {},
+   "questions": 0
+  },
+  "note": "PandaDoc"
+ },
+ {
+  "id": "tt2-081",
+  "phase": "agreed",
+  "email": "Hello Alex,\n\nInvoice received. Per our terms it will be paid in the pay run on the 30th.\n\nRegards,\nAccounts Payable\nLumen Oats",
+  "expect": {
+   "signals": [],
+   "provides": {},
+   "questions": 0
+  },
+  "note": "payment is scheduled, not sent"
+ },
+ {
+  "id": "tt2-082",
+  "phase": "agreed",
+  "email": "Dear Alex,\n\nthe contract is signed from our side since yesterday.\n\nWith regards,\nMehmet",
+  "expect": {
+   "signals": [
+    "contract_signed"
+   ],
+   "provides": {},
+   "questions": 0
+  },
+  "note": "non-native"
+ },
+ {
+  "id": "tt2-083",
+  "phase": "negotiating",
+  "email": "Alex,\n\nThe base fee I can live with. The extra $800 for paid usage I can't - we only want to boost the post for two weeks, with a tiny spend. Every other creator on this campaign has included that. Please take it out and we're done.\n\nRegards,\nStuart Milne",
+  "expect": {
+   "signals": [],
+   "provides": {},
+   "questions": 0
+  },
+  "note": "pushback on usage fee"
+ },
+ {
+  "id": "tt2-084",
+  "phase": "agreed",
+  "email": "the music is too loud over the voiceover, pls lower it and resend\n\nthx\nmo",
+  "expect": {
+   "signals": [
+    "revision_request"
+   ],
+   "provides": {},
+   "questions": 0
+  },
+  "note": "music too loud"
+ },
+ {
+  "id": "tt2-085",
+  "phase": "negotiating",
+  "email": "Thanks for the quick reply Alex! One thing though - can Maya post on a Sunday rather than a Friday? Our audience data says weekends do better.\n\nTara",
+  "expect": {
+   "signals": [],
+   "provides": {},
+   "questions": 1
+  },
+  "note": "thanks plus a real question"
+ },
+ {
+  "id": "tt2-086",
+  "phase": "agreed",
+  "email": "Hi Alex,\n\nCreative brief is attached as a PDF. Shout if anything in it is unclear.\n\nThanks,\nRosa",
+  "expect": {
+   "signals": [
+    "brief_sent",
+    "attachment"
+   ],
+   "provides": {},
+   "questions": 0
+  },
+  "note": "brief attached"
+ },
+ {
+  "id": "tt2-087",
+  "phase": "agreed",
+  "email": "Hi Alex,\n\nI've just dropped the brief into our shared Drive folder - you'll have had a notification with the link.\n\nBest,\nOdette",
+  "expect": {
+   "signals": [
+    "brief_sent"
+   ],
+   "provides": {},
+   "questions": 0
+  },
+  "note": "shared in Drive"
+ },
+ {
+  "id": "tt2-088",
+  "phase": "negotiating",
+  "email": "Hi Alex,\n\nClient is deep in budget planning this week so I don't have an answer for you yet. Will revert the moment I hear.\n\nThanks for your patience,\nLiv\nTandem Social",
+  "expect": {
+   "signals": [
+    "stall"
+   ],
+   "provides": {},
+   "questions": 0
+  },
+  "note": "agency waiting on client"
+ },
+ {
+  "id": "tt2-089",
+  "phase": "agreed",
+  "email": "Hi Alex,\n\nDid Maya ever get the samples? I can't find a tracking number in our system, so honestly I'm not sure they were dispatched at all.\n\nGareth",
+  "expect": {
+   "signals": [],
+   "provides": {},
+   "questions": 1
+  },
+  "note": "asks whether samples arrived, not shipped"
+ },
+ {
+  "id": "tt2-090",
+  "phase": "negotiating",
+  "email": "Please remove me from your list.\n\nKaren",
+  "expect": {
+   "signals": [
+    "unsubscribe"
+   ],
+   "provides": {},
+   "questions": 0
+  },
+  "note": "remove me"
+ },
+ {
+  "id": "tt2-091",
+  "phase": "agreed",
+  "email": "Hi Alex,\n\nLove it! Two tweaks from the team: please get the label on screen in the first 3 seconds, and lose the bit where she calls it \"cheap\".\n\nThanks,\nAnya",
+  "expect": {
+   "signals": [
+    "revision_request"
+   ],
+   "provides": {},
+   "questions": 0
+  },
+  "note": "two tweaks"
+ },
+ {
+  "id": "tt2-092",
+  "phase": "agreed",
+  "email": "Alex,\n\nSent you the SOW and MSA for signature a minute ago - it comes from contracts@fennelandco.example, so check spam if you don't see it.\n\nHugo",
+  "expect": {
+   "signals": [
+    "contract_sent"
+   ],
+   "provides": {},
+   "questions": 0
+  },
+  "note": "SOW and MSA"
+ },
+ {
+  "id": "tt2-093",
+  "phase": "agreed",
+  "email": "Hello Alex,\n\nAgreement signed by us this morning and the deposit has been transferred, 1,500 EUR.\n\nBest regards,\nLars Nyberg",
+  "expect": {
+   "signals": [
+    "payment_sent",
+    "contract_signed"
+   ],
+   "provides": {},
+   "questions": 0
+  },
+  "note": "signed and deposit paid"
+ },
+ {
+  "id": "tt2-094",
+  "phase": "agreed",
+  "email": "Hi Alex,\n\nYou should have a DocuSign from us in your inbox - that's the influencer agreement for Maya to sign.\n\nBest,\nLydia",
+  "expect": {
+   "signals": [
+    "contract_sent"
+   ],
+   "provides": {},
+   "questions": 0
+  },
+  "note": "DocuSign"
+ },
+ {
+  "id": "tt2-095",
+  "phase": "agreed",
+  "email": "Dear Alex,\n\nPlease find the creative brief as follows.\n\n1. Objective: awareness of the new 500g bag.\n2. Format: one TikTok, 30 to 45 seconds, recipe-led.\n3. Mandatories: product in shot within 5 seconds; tag @millstonepasta; #ad.\n4. Restrictions: no alcohol pairing, no health claims.\n\nKind regards,\nRupert Lang",
+  "expect": {
+   "signals": [
+    "brief_sent"
+   ],
+   "provides": {},
+   "questions": 0
+  },
+  "note": "brief as follows, corporate"
+ },
+ {
+  "id": "tt2-096",
+  "phase": "agreed",
+  "email": "love love love. post it!!\n\n- Gabi",
+  "expect": {
+   "signals": [
+    "content_approved"
+   ],
+   "provides": {},
+   "questions": 0
+  },
+  "note": "enthusiastic"
+ },
+ {
+  "id": "tt2-097",
+  "phase": "negotiating",
+  "email": "take me off whatever this is. no more emails pls\n\n- dan",
+  "expect": {
+   "signals": [
+    "unsubscribe"
+   ],
+   "provides": {},
+   "questions": 0
+  },
+  "note": "casual"
+ },
+ {
+  "id": "tt2-098",
+  "phase": "negotiating",
+  "email": "Alex,\n\nI've said it once already: please stop sending me messages. I don't want any further contact.\n\nPhil",
+  "expect": {
+   "signals": [
+    "unsubscribe"
+   ],
+   "provides": {},
+   "questions": 0
+  },
+  "note": "stop messages"
+ },
+ {
+  "id": "tt2-099",
+  "phase": "agreed",
+  "email": "Dear Alex,\n\nThe draft has been signed off by both brand and legal. Maya is clear to go live on the 14th at 6pm ET.\n\nRegards,\nPatricia Vaughn",
+  "expect": {
+   "signals": [
+    "content_approved"
+   ],
+   "provides": {},
+   "questions": 0
+  },
+  "note": "brand and legal sign-off"
+ },
+ {
+  "id": "tt2-100",
+  "phase": "agreed",
+  "email": "Hi Alex,\n\nBefore Maya films: please make sure no other cookware brands are visible on the counter. We'd hate to ask for a re-edit afterwards.\n\nThanks,\nLindsay",
+  "expect": {
+   "signals": [],
+   "provides": {},
+   "questions": 0
+  },
+  "note": "pre-shoot guidance, no draft exists"
+ },
+ {
+  "id": "tt2-101",
+  "phase": "agreed",
+  "email": "Hi Alex,\n\nNearly there. Could we get a version with the logo end card on it? The rest is great.\n\nThx,\nSol",
+  "expect": {
+   "signals": [
+    "revision_request"
+   ],
+   "provides": {},
+   "questions": 1
+  },
+  "note": "wants end card"
+ },
+ {
+  "id": "tt2-102",
+  "phase": "agreed",
+  "email": "Hi Alex,\n\nOur CEO countersigned this morning, so the agreement is fully executed.\n\nBest,\nNiamh",
+  "expect": {
+   "signals": [
+    "contract_signed"
+   ],
+   "provides": {},
+   "questions": 0
+  },
+  "note": "CEO countersigned"
+ },
+ {
+  "id": "tt2-103",
+  "phase": "agreed",
+  "email": "Hi Alex,\n\nTwo updates: I signed the agreement this morning, and the stand mixer was collected by the courier an hour ago, so it's in transit.\n\nBest,\nHarriet",
+  "expect": {
+   "signals": [
+    "product_shipped",
+    "contract_signed"
+   ],
+   "provides": {},
+   "questions": 0
+  },
+  "note": "signed and dispatched"
+ },
+ {
+  "id": "tt2-104",
+  "phase": "agreed",
+  "email": "Hi Alex,\n\nWire went out this morning - the $1,750 deposit. Should show in one to two business days.\n\nBest,\nCaroline",
+  "expect": {
+   "signals": [
+    "payment_sent"
+   ],
+   "provides": {},
+   "questions": 0
+  },
+  "note": "wire went out"
+ },
+ {
+  "id": "tt2-105",
+  "phase": "agreed",
+  "email": "Hi Alex,\n\nI saw your note. No, we are not cancelling anything - the freeze you read about applies to our paid media, not to creator partnerships. Maya's video goes ahead exactly as planned.\n\nBest,\nSimone",
+  "expect": {
+   "signals": [],
+   "provides": {},
+   "questions": 0
+  },
+  "note": "explicitly not cancelling"
+ },
+ {
+  "id": "tt2-106",
+  "phase": "negotiating",
+  "email": "Hi Alex,\n\nI'm moving to another team from Monday. Looping in Chen Wei (cc'd), who will be your contact going forward - she has the full history.\n\nAll the best,\nGraham",
+  "expect": {
+   "signals": [
+    "handoff"
+   ],
+   "provides": {},
+   "questions": 0
+  },
+  "note": "leaving, colleague cc'd"
+ },
+ {
+  "id": "tt2-107",
+  "phase": "agreed",
+  "email": "Hi Alex,\n\nLegal are going through the usage wording you added. I don't have anything for you today; I'll circle back once they're done, most likely early next week.\n\nBest,\nMarta",
+  "expect": {
+   "signals": [
+    "stall"
+   ],
+   "provides": {},
+   "questions": 0
+  },
+  "note": "legal reviewing wording"
+ },
+ {
+  "id": "tt2-108",
+  "phase": "agreed",
+  "email": "Dear Alex,\n\nI'm sorry to write this after we had shaken hands. Leadership has put a stop to all creator spend and I have to call off the collaboration.\n\nSincerely,\nMatthew Hale",
+  "expect": {
+   "signals": [
+    "cancel"
+   ],
+   "provides": {},
+   "questions": 0
+  },
+  "note": "leadership stops spend"
+ },
+ {
+  "id": "tt2-109",
+  "phase": "agreed",
+  "email": "have to back out, sorry. launch got scrapped so there's nothing to promote\n\nnick",
+  "expect": {
+   "signals": [
+    "cancel"
+   ],
+   "provides": {},
+   "questions": 0
+  },
+  "note": "terse back-out"
+ },
+ {
+  "id": "tt2-110",
+  "phase": "agreed",
+  "email": "Alex,\n\nIf that video is not up by tomorrow I will personally make sure every brand in this space knows what a scam you two are running.\n\nDon",
+  "expect": {
+   "signals": [
+    "hostile"
+   ],
+   "provides": {},
+   "questions": 0
+  },
+  "note": "threat"
+ },
+ {
+  "id": "tt2-111",
+  "phase": "negotiating",
+  "email": "Hola Alex!\n\nGracias for the info. I spoke with my partner and we can go up to $1,500 plus a year's supply of tortillas, which I promise is better than it sounds.\n\nUn abrazo,\nMateo\nCasa Maiz",
+  "expect": {
+   "signals": [],
+   "provides": {},
+   "questions": 0
+  },
+  "note": "Spanish greeting, English email"
+ },
+ {
+  "id": "tt2-112",
+  "phase": "agreed",
+  "email": "Hi Alex,\n\nTwo fixes from marketing for now: swap the background track and correct the spelling of \"Calabrian\" in the text overlay. Compliance are still looking at it and I won't have their view till next week, so more may follow.\n\nThanks,\nJoanna",
+  "expect": {
+   "signals": [
+    "revision_request",
+    "stall"
+   ],
+   "provides": {},
+   "questions": 0
+  },
+  "note": "partial notes, more later"
+ },
+ {
+  "id": "tt2-113",
+  "phase": "negotiating",
+  "email": "Hi Alex,\n\nClient came back at 6k all in (video + 3 story frames + link in bio for a week). They won't stretch beyond that for this flight. I think it's a fair number given the deliverables but your call.\n\nBest,\nJo\nAccount Director, Pepper & Finch",
+  "expect": {
+   "signals": [],
+   "provides": {},
+   "questions": 0
+  },
+  "note": "agency relays client number"
+ },
+ {
+  "id": "tt2-114",
+  "phase": "agreed",
+  "email": "Hi Alex,\n\nAttached is our influencer agreement. Please have Maya sign and send it back when she can.\n\nBest,\nGemma",
+  "expect": {
+   "signals": [
+    "contract_sent",
+    "attachment"
+   ],
+   "provides": {},
+   "questions": 0
+  },
+  "note": "agreement attached"
+ },
+ {
+  "id": "tt2-115",
+  "phase": "negotiating",
+  "email": "Hi Alex!\n\nTotally get that Maya charges for posts. We're a tiny startup though, so what I can honestly offer right now is the full pan set (worth about $280) plus 15% commission on every sale through her code. Would that be of any interest?\n\nxx Carly\nFounder, Emberware",
+  "expect": {
+   "signals": [],
+   "provides": {},
+   "questions": 1
+  },
+  "note": "gifting + commission offer"
+ },
+ {
+  "id": "tt2-116",
+  "phase": "agreed",
+  "email": "Received, much appreciated.\n\nBest,\nHelena",
+  "expect": {
+   "signals": [
+    "thanks"
+   ],
+   "provides": {},
+   "questions": 0
+  },
+  "note": "received"
+ },
+ {
+  "id": "tt2-117",
+  "phase": "agreed",
+  "email": "Hi Alex,\n\nParcel is on its way to Maya - should land Thursday. It needs a signature, heads up.\n\nCheers,\nDom",
+  "expect": {
+   "signals": [
+    "product_shipped"
+   ],
+   "provides": {},
+   "questions": 0
+  },
+  "note": "on its way"
+ },
+ {
+  "id": "tt2-118",
+  "phase": "agreed",
+  "email": "paid! check your account :)\n\nTay",
+  "expect": {
+   "signals": [
+    "payment_sent"
+   ],
+   "provides": {},
+   "questions": 0
+  },
+  "note": "one-liner"
+ },
+ {
+  "id": "tt2-119",
+  "phase": "negotiating",
+  "email": "can she do 2 vids for 5k?\n\n- Dev",
+  "expect": {
+   "signals": [],
+   "provides": {},
+   "questions": 1
+  },
+  "note": "one-line counter"
+ },
+ {
+  "id": "tt2-120",
+  "phase": "agreed",
+  "email": "Alex,\n\nI hate doing this. Budget was trimmed on Friday and we can now only do $2,400, not the $3,000 we shook on.\n\nCass",
+  "expect": {
+   "signals": [
+    "change_terms"
+   ],
+   "provides": {},
+   "questions": 0
+  },
+  "note": "fee reduced after agreement"
+ },
+ {
+  "id": "tt2-121",
+  "phase": "negotiating",
+  "email": "Hi Alex,\n\nNo attachment this time, I'll just type it out: $3,000 for one video, 45 days usage, product provided.\n\nBest,\nAnnika",
+  "expect": {
+   "signals": [],
+   "provides": {},
+   "questions": 0
+  },
+  "note": "says nothing is attached"
+ },
+ {
+  "id": "tt2-122",
+  "phase": "negotiating",
+  "email": "Hi Alex,\n\nBad news - we've decided to pull the Q1 campaign. Budget got cut last week and creators were the first line to go.\n\nSorry,\nWendy",
+  "expect": {
+   "signals": [
+    "cancel"
+   ],
+   "provides": {},
+   "questions": 0
+  },
+  "note": "campaign pulled"
+ },
+ {
+  "id": "tt2-123",
+  "phase": "negotiating",
+  "email": "Hi Alex,\n\nAppreciate the numbers. I need to run this past our CMO before I can say yes or no, and she's travelling till Wednesday. Bear with me.\n\nThanks,\nDana",
+  "expect": {
+   "signals": [
+    "stall"
+   ],
+   "provides": {},
+   "questions": 0
+  },
+  "note": "needs CMO sign-off"
+ },
+ {
+  "id": "tt2-124",
+  "phase": "negotiating",
+  "email": "Alex,\n\nYou are a clown and a pest. Take this address off your records now or I report you for harassment.\n\nS. Brandt",
+  "expect": {
+   "signals": [
+    "hostile",
+    "unsubscribe"
+   ],
+   "provides": {},
+   "questions": 0
+  },
+  "note": "threat to report, remove"
+ },
+ {
+  "id": "tt2-125",
+  "phase": "negotiating",
+  "email": "Alex - out till the 6th, will pick this up when I'm back.\n\nB.",
+  "expect": {
+   "signals": [
+    "stall"
+   ],
+   "provides": {},
+   "questions": 0
+  },
+  "note": "out of office until 6th"
+ },
+ {
+  "id": "tt2-126",
+  "phase": "agreed",
+  "email": "Hi Alex,\n\nSo glad this is going ahead. Two practical things: what's the best delivery address for Maya, and does she have any allergies we should know about before we pick the hamper contents?\n\nThanks!\nBex",
+  "expect": {
+   "signals": [],
+   "provides": {},
+   "questions": 2
+  },
+  "note": "logistics questions"
+ },
+ {
+  "id": "tt2-127",
+  "phase": "negotiating",
+  "email": "Hello Alex,\n\nI must to ask my boss about this price, he is deciding. I write you again after few days.\n\nThank you,\nTomasz",
+  "expect": {
+   "signals": [
+    "stall"
+   ],
+   "provides": {},
+   "questions": 0
+  },
+  "note": "non-native, boss decides"
+ },
+ {
+  "id": "tt2-128",
+  "phase": "agreed",
+  "email": "Hi Alex,\n\nBrief for Maya:\n- recipe: anything one-pan, under 20 minutes\n- show the tin being opened\n- say the line \"straight from Sicily\"\n- no other tomato brands in shot\n\nFrom here our producer Imani (cc) runs the content side, so send drafts and questions to her rather than me.\n\nBest,\nVince",
+  "expect": {
+   "signals": [
+    "handoff",
+    "brief_sent"
+   ],
+   "provides": {},
+   "questions": 0
+  },
+  "note": "brief inline, producer takes over"
+ },
+ {
+  "id": "tt2-129",
+  "phase": "agreed",
+  "email": "Hi Alex,\n\nWe gave the OK on the final cut last Wednesday - it's approved, nothing more from us. I've emailed twice since asking when it goes live and heard nothing. Where are we?\n\nBecca",
+  "expect": {
+   "signals": [
+    "content_approved",
+    "chase"
+   ],
+   "provides": {},
+   "questions": 1
+  },
+  "note": "approved last week, chasing go-live"
+ },
+ {
+  "id": "tt2-130",
+  "phase": "negotiating",
+  "email": "Hola Alex,\n\nGracias por la propuesta. El presupuesto que tenemos es de 2.000 € por un vídeo. ¿Podría Maya aceptar esa cifra?\n\nSaludos,\nLucía",
+  "expect": {
+   "signals": [
+    "non_english"
+   ],
+   "provides": {},
+   "questions": 1
+  },
+  "note": "Spanish counter"
+ },
+ {
+  "id": "tt2-131",
+  "phase": "agreed",
+  "email": "Hi Alex,\n\nOur agreement went to you via DocuSign a few minutes ago. For anything on it, Farah in legal (cc'd) will look after you from this point - I'm stepping back until the content stage.\n\nThanks,\nLuke",
+  "expect": {
+   "signals": [
+    "handoff",
+    "contract_sent"
+   ],
+   "provides": {},
+   "questions": 0
+  },
+  "note": "legal colleague handles, contract sent"
+ },
+ {
+  "id": "tt2-132",
+  "phase": "negotiating",
+  "email": "Hello Alex,\n\nOur template agreement comes from legal only after a fee is agreed, so nothing to sign yet. On the fee: I can do 2,750 GBP.\n\nKind regards,\nEdward Lyle",
+  "expect": {
+   "signals": [],
+   "provides": {},
+   "questions": 0
+  },
+  "note": "contract will come later"
+ },
+ {
+  "id": "tt2-133",
+  "phase": "negotiating",
+  "email": "Hi Alex,\n\nWe're withdrawing from this and closing the programme. Please don't reach out to us again about it or anything else.\n\nRegards,\nMonica",
+  "expect": {
+   "signals": [
+    "cancel",
+    "unsubscribe"
+   ],
+   "provides": {},
+   "questions": 0
+  },
+  "note": "withdraws and asks no contact"
+ },
+ {
+  "id": "tt2-134",
+  "phase": "negotiating",
+  "email": "Hallo Alex,\n\nvielen Dank für das Angebot. Sind die Nutzungsrechte für 90 Tage im Preis enthalten? Und wäre ein Posting im Februar möglich?\n\nViele Grüße\nJonas Weber",
+  "expect": {
+   "signals": [
+    "non_english"
+   ],
+   "provides": {},
+   "questions": 2
+  },
+  "note": "German questions"
+ },
+ {
+  "id": "tt2-135",
+  "phase": "agreed",
+  "email": "Hi Alex,\n\nDraft's approved, post away. I've also just sent the second instalment by bank transfer.\n\nBest,\nMaeve",
+  "expect": {
+   "signals": [
+    "content_approved",
+    "payment_sent"
+   ],
+   "provides": {},
+   "questions": 0
+  },
+  "note": "approved and paid"
+ },
+ {
+  "id": "tt2-136",
+  "phase": "negotiating",
+  "email": "Hi Alex,\n\nI thought about suggesting a call, but it's simpler in writing: one video, $3,400, and we drop the exclusivity ask entirely.\n\nBest,\nNoor",
+  "expect": {
+   "signals": [],
+   "provides": {},
+   "questions": 0
+  },
+  "note": "considered a call, did not ask"
+ },
+ {
+  "id": "tt2-137",
+  "phase": "negotiating",
+  "email": "Hey Alex,\n\nQuick ones before I take this to budget: does that rate include whitelisting? And is she ok with 60 days exclusivity in the cookware category?\n\nThx\nMarcus",
+  "expect": {
+   "signals": [],
+   "provides": {},
+   "questions": 2
+  },
+  "note": "two questions on scope"
+ },
+ {
+  "id": "tt2-138",
+  "phase": "negotiating",
+  "email": "Noted with thanks.\n\nKind regards,\nA. Whitcombe",
+  "expect": {
+   "signals": [
+    "thanks"
+   ],
+   "provides": {},
+   "questions": 0
+  },
+  "note": "noted"
+ },
+ {
+  "id": "tt2-139",
+  "phase": "agreed",
+  "email": "Hello Alex,\n\nLegal has just sent over our standard creator agreement via Adobe Sign for signature.\n\nRegards,\nWinston",
+  "expect": {
+   "signals": [
+    "contract_sent"
+   ],
+   "provides": {},
+   "questions": 0
+  },
+  "note": "legal sent via Adobe Sign"
+ },
+ {
+  "id": "tt2-140",
+  "phase": "agreed",
+  "email": "Dear Alex,\n\nThis is the third time I am writing about the supplier form. We still have nothing from you. Kindly send it today.\n\nRegards,\nVendor Onboarding\nHarvest Table Group",
+  "expect": {
+   "signals": [
+    "chase"
+   ],
+   "provides": {},
+   "questions": 0
+  },
+  "note": "third reminder for form"
+ },
+ {
+  "id": "tt2-141",
+  "phase": "negotiating",
+  "email": "You people are unbelievably unprofessional. A greedy little middleman adding zero value, that's all you are.\n\nCraig",
+  "expect": {
+   "signals": [
+    "hostile"
+   ],
+   "provides": {},
+   "questions": 0
+  },
+  "note": "abusive"
+ },
+ {
+  "id": "tt2-142",
+  "phase": "agreed",
+  "email": "Hi Alex,\n\nThe video is great and it's approved as it stands. One thing that's shifted on our side: we need it to go out on the 22nd, not the 15th we agreed, because the retailer moved the launch.\n\nThanks,\nSunita",
+  "expect": {
+   "signals": [
+    "content_approved",
+    "change_terms"
+   ],
+   "provides": {},
+   "questions": 0
+  },
+  "note": "approved, wants new post date"
+ },
+ {
+  "id": "tt2-143",
+  "phase": "agreed",
+  "email": "Hi Alex,\n\nPFA the product one-pager with the allergen information Maya asked about.\n\nRegards,\nSamir\nQA, Goldleaf Ghee",
+  "expect": {
+   "signals": [
+    "attachment"
+   ],
+   "provides": {},
+   "questions": 0
+  },
+  "note": "allergen sheet attached"
+ },
+ {
+  "id": "tt2-144",
+  "phase": "agreed",
+  "email": "Hi Alex,\n\nThings have moved here and the scope we agreed doesn't fit any more - we'd need to swap the TikTok for an Instagram Reel and bring the date forward a week. Can you do a call this afternoon to talk it through?\n\nBest,\nRussell",
+  "expect": {
+   "signals": [
+    "change_terms",
+    "call_request"
+   ],
+   "provides": {},
+   "questions": 1
+  },
+  "note": "scope change, wants call"
+ },
+ {
+  "id": "tt2-145",
+  "phase": "agreed",
+  "email": "Hi Alex,\n\nOn behalf of the client, please see the attached brief deck (12 slides - the important ones are 4 to 7).\n\nBest,\nAiden\nLoop Creative",
+  "expect": {
+   "signals": [
+    "brief_sent",
+    "attachment"
+   ],
+   "provides": {},
+   "questions": 0
+  },
+  "note": "agency brief deck"
+ },
+ {
+  "id": "tt2-146",
+  "phase": "agreed",
+  "email": "fyi box went out yday w/ DHL\n\n- T",
+  "expect": {
+   "signals": [
+    "product_shipped"
+   ],
+   "provides": {},
+   "questions": 0
+  },
+  "note": "terse"
+ },
+ {
+  "id": "tt2-147",
+  "phase": "agreed",
+  "email": "Hi Alex,\n\nAny news on the draft? We were expecting it Monday and I've got my team asking.\n\nThanks,\nRoisin",
+  "expect": {
+   "signals": [
+    "chase"
+   ],
+   "provides": {},
+   "questions": 1
+  },
+  "note": "asking where draft is"
+ },
+ {
+  "id": "tt2-148",
+  "phase": "negotiating",
+  "email": "Hi Alex,\n\nNo need for a call, email is fine for me - I'm in the kitchen most of the day anyway. What would the price be if we dropped the story frames?\n\nThanks,\nChef Dario",
+  "expect": {
+   "signals": [],
+   "provides": {},
+   "questions": 1
+  },
+  "note": "declines a call"
+ },
+ {
+  "id": "tt2-149",
+  "phase": "negotiating",
+  "email": "Hi Alex,\n\nRate is fine in principle. What's the earliest date she could post? Our promo code goes live on the 3rd and we'd love the video to land the same week.\n\nThanks,\nTess",
+  "expect": {
+   "signals": [],
+   "provides": {},
+   "questions": 1
+  },
+  "note": "posting date question"
+ },
+ {
+  "id": "tt2-150",
+  "phase": "negotiating",
+  "email": "Hi Alex,\n\nGreat, we have a deal at $1,900. Where should we send the knives?\n\nBest,\nIngrid\nNordkniv",
+  "expect": {
+   "signals": [],
+   "provides": {},
+   "questions": 1
+  },
+  "note": "accept + address"
+ },
+ {
+  "id": "tt2-151",
+  "phase": "negotiating",
+  "email": "Alex,\n\nAre you actually stupid or just pretending? $4k for thirty seconds of someone frying an egg. Pathetic. Keep twisting my words and you'll hear from our lawyers.\n\nV. Moretti",
+  "expect": {
+   "signals": [
+    "hostile"
+   ],
+   "provides": {},
+   "questions": 0
+  },
+  "note": "insulting, legal threat"
+ },
+ {
+  "id": "tt2-152",
+  "phase": "agreed",
+  "email": "Alex,\n\nTo be clear, I have not signed anything yet and I won't until the usage clause says 30 days like we agreed, not 12 months. Can you fix that line and resend?\n\nViktor",
+  "expect": {
+   "signals": [],
+   "provides": {},
+   "questions": 1
+  },
+  "note": "has not signed"
+ },
+ {
+  "id": "tt2-153",
+  "phase": "negotiating",
+  "email": "Hola Alex,\n\nLo siento mucho, pero hemos decidido cancelar la campaña. Nos han recortado el presupuesto de este trimestre.\n\nUn saludo,\nJavier",
+  "expect": {
+   "signals": [
+    "cancel",
+    "non_english"
+   ],
+   "provides": {},
+   "questions": 0
+  },
+  "note": "Spanish cancellation"
+ },
+ {
+  "id": "tt2-154",
+  "phase": "agreed",
+  "email": "Hey Alex,\n\nDid you get anything from our legal team yet? They told me they'd draft the agreement this week but I can't see that it went anywhere.\n\nCheers,\nMel",
+  "expect": {
+   "signals": [],
+   "provides": {},
+   "questions": 1
+  },
+  "note": "asks whether contract arrived"
+ },
+ {
+  "id": "tt2-155",
+  "phase": "negotiating",
+  "email": "Alex,\n\nHonestly that rate is steep. I'm not trying to be rude, but we have paid half of that for accounts twice the size. I need you to come down quite a bit before this is a conversation.\n\nRegards,\nDouglas",
+  "expect": {
+   "signals": [],
+   "provides": {},
+   "questions": 0
+  },
+  "note": "blunt but not abusive"
+ },
+ {
+  "id": "tt2-156",
+  "phase": "agreed",
+  "email": "Hi Alex,\n\nThe air fryer left our warehouse this morning. UPS tracking: 1Z84E2A70391557206.\n\nBest,\nKim",
+  "expect": {
+   "signals": [
+    "product_shipped"
+   ],
+   "provides": {},
+   "questions": 0
+  },
+  "note": "left warehouse"
+ },
+ {
+  "id": "tt2-157",
+  "phase": "negotiating",
+  "email": "Hi Alex,\n\nCould we hop on a quick Zoom this week? Usage rights are much easier to talk through live.\n\nBest,\nDarren",
+  "expect": {
+   "signals": [
+    "call_request"
+   ],
+   "provides": {},
+   "questions": 1
+  },
+  "note": "zoom this week"
+ },
+ {
+  "id": "tt2-158",
+  "phase": "agreed",
+  "email": "Cheers Alex, appreciate it. All good our side.\n\nLee",
+  "expect": {
+   "signals": [
+    "thanks"
+   ],
+   "provides": {},
+   "questions": 0
+  },
+  "note": "cheers"
+ },
+ {
+  "id": "tt2-159",
+  "phase": "negotiating",
+  "email": "Dear Alex,\n\nthank you for your message. The price 3500 is little bit high for our company, we are small producer of kimchi. We can pay 2000 and send many products for Maya. I hope it is okay for you.\n\nBest wishes,\nMin-jun Park",
+  "expect": {
+   "signals": [],
+   "provides": {},
+   "questions": 0
+  },
+  "note": "non-native counter"
+ },
+ {
+  "id": "tt2-160",
+  "phase": "negotiating",
+  "email": "Hi Alex,\n\nI'll put a proper brief together once the commercials are locked, no point before. On that front - is $2,600 workable?\n\nThanks,\nYusuf",
+  "expect": {
+   "signals": [],
+   "provides": {},
+   "questions": 1
+  },
+  "note": "brief promised for later"
+ }
+]
