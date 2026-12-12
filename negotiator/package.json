@@ -3,8 +3,11 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
+    "start": "tsx src/service/main.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "sim": "tsx sim/run.ts",
@@ -14,10 +17,14 @@
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.20.0",
+    "mailparser": "^3.15.4",
+    "nodemailer": "^10.6.6",
     "zod": "^4"
   },
   "devDependencies": {
+    "@types/mailparser": "^3.9.0",
     "@types/node": "^22",
+    "@types/nodemailer": "^8.0.2",
     "tsx": "^4",
     "typescript": "^5",
     "vitest": "^3"

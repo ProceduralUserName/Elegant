@@ -12,6 +12,8 @@ export interface Creator {
   /** How replies are signed, e.g. "Alex, partnerships for @maya.cooks". The agent never poses as the creator. */
   signoff: string
   handle: string
+  /** Name used on agreements; the handle is used when this is not set. */
+  legalName?: string
   facts: Fact[]
   policy: Policy
 }

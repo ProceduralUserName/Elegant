@@ -5,7 +5,7 @@ import { decide, nudge, type Decision } from '../engine/engine.ts'
 import { readWithLlm, type LlmReaderConfig } from '../llm/reader.ts'
 import { reconcile, type SecondReading } from '../reader/reconcile.ts'
 import { readWithRules } from '../reader/rules.ts'
-import type { ReadContext, Reading } from '../reader/types.ts'
+import type { ReadContext, Reading, Signal } from '../reader/types.ts'
 import { answerQuestions, topicLabel } from '../writer/answers.ts'
 import { render } from '../writer/render.ts'
 import { validateOutbound } from '../writer/validate.ts'
@@ -36,6 +36,13 @@ export interface InboundOptions {
    * this on whenever the service runs without the model reader.
    */
   holdUncheckedFirstContact?: boolean
+  /** Hold a first email for the creator for this reason (for example: it arrived through a mailing list). */
+  holdFirstContact?: string
+  /**
+   * The creator has looked at a held email and says it is a genuine brand message. Fraud and junk verdicts are
+   * dropped, and each signal listed in `confirm` that only one reader saw is taken as real; the others are dropped.
+   */
+  creatorSays?: { confirm: Signal[] }
 }
 
 export function handleInbound(deal: Deal, emailText: string, creator: Creator, second: SecondReading | null = null, options: InboundOptions = {}): Turn {
@@ -44,6 +51,19 @@ export function handleInbound(deal: Deal, emailText: string, creator: Creator, s
   if (options.holdUncheckedFirstContact && !reading.verified && !ctx.inThread && reading.category === 'deal') {
     reading.categoryConfidence = 'low'
     reading.categoryReasons.push('other: first contact not checked by the model reader')
+  }
+  if (options.holdFirstContact && !ctx.inThread && reading.category === 'deal') {
+    reading.categoryConfidence = 'low'
+    reading.categoryReasons.push(`other: ${options.holdFirstContact}`)
+  }
+  if (options.creatorSays) {
+    reading.category = 'deal'
+    reading.categoryConfidence = 'high'
+    reading.categoryReasons = []
+    reading.scam = []
+    for (const k of reading.contested) if (options.creatorSays.confirm.includes(k) && !reading.signals.includes(k)) reading.signals.push(k)
+    reading.signals = reading.signals.filter(k => k !== 'hostile' || options.creatorSays!.confirm.includes(k))
+    reading.contested = []
   }
   const result = decide(deal, reading, creator.policy)
   let { decision } = result
@@ -87,8 +107,12 @@ export function needsModel(rules: Reading): boolean {
   return !(rules.categoryConfidence === 'high' && (rules.category === 'auto' || rules.category === 'spam' || rules.category === 'scam'))
 }
 
-export async function handleInboundWithLlm(deal: Deal, emailText: string, creator: Creator, config: LlmReaderConfig = {}): Promise<Turn> {
+/**
+ * The normal entry point. If the model call fails, the rules reader stands alone for this one message:
+ * a first email is then held for the creator, and inside a thread every term is confirmed back before it binds.
+ */
+export async function handleInboundWithLlm(deal: Deal, emailText: string, creator: Creator, config: LlmReaderConfig = {}, options: InboundOptions = {}): Promise<Turn> {
   const ctx = readContext(deal)
   const second = needsModel(readWithRules(emailText, ctx)) ? await readWithLlm(emailText, ctx, config) : null
-  return handleInbound(deal, emailText, creator, second)
+  return handleInbound(deal, emailText, creator, second, { holdUncheckedFirstContact: true, ...options })
 }

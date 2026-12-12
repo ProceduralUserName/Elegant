@@ -378,13 +378,15 @@ const ASKS_CREATOR = /\b(?:could|can|would|will) you (?:please |kindly )?(?:send
 const GIFTED_LOOSE = /shipped to you|sent to you|ship you\b|free samples?|\b(?:send|ship|mail|gift)(?:ing)?\s(?:you|over|out)\b|\bto keep\b|you(?:'ll| will| would|'d)? (?:also )?(?:get|receive|keep)\b/
 const GIFTED = /(?:send|ship|mail|gift)\w*\s(?:you|over|out)\s(?:[\w+&-]+\s){0,6}?(?:to keep|free|complimentary|samples?|products?|units?|kit|set|box|package|bundle|combo|model|bottle|jar|pair)\b|(?:yours )?to keep\b|(?:send|ship|gift|provide|mail)\w*\s(?:you\s|over\s|out\s)?(?:[\w-]+\s){0,4}(?:free|complimentary|gifted|pr package|pr box|samples?|products?\b)|free (?:products?|samples?|pr)\b|in exchange for (?:a |the |free |your )?(?:products?|samples?)|product[- ]only|gifted (?:collab\w*|campaign|partnership)|product seeding|complimentary (?:products?|samples?|sets?|kits?)|keep the (?:product|item)s?/
 const PLEASANTRY = /how are you|hope (?:you|all|this)|how(?:'s| is) (?:it going|your|everything)|you know\?|right\?\s*$|make sense\?|sound good\?/
+/** A nudge for a reply, phrased as a question. There is nothing in it to answer. */
+const CHASE_Q = /\bany (?:update|updates|news|word|progress|movement|luck)\b|did you (?:get|see|receive) (?:my|this|the|our) (?:last |previous |earlier )?(?:email|message|note|offer|proposal)|have you had (?:a chance|time)|still (?:interested|keen|there|on for)|where (?:are we|do we stand|does this stand)|^\W*hello\?|anyone there|heard (?:back|anything)/
 const NEGOTIATION_Q = /work for you|sounds? (?:good|fair|ok|okay|reasonable)|would (?:that|this) work|can you do|could you do|are you open|open to|be interested|interested in|thoughts|what do you think|let me know|does that|does this|is that (?:ok|okay|fine|doable)|on board|would you (?:be|consider)|can we (?:do|make|get|agree|meet|move|lock)|could we|willing to|any (?:flexibility|wiggle|room)|flexib|doable|how does that sound|shall we|ready to|want to (?:move|proceed|hop|jump)|(?:hop|jump|get) on a call|quick call|chat\b|collab\w*\?|partner\w*\?|work(?:ing)? (?:with us|together)|is this something|would you like/
 const Q_CATEGORIES: [QuestionCategory, RegExp][] = [
   ['shipping', /\baddress|ship (?:it|the|to|this|them|your)|where (?:should|can|do|shall) (?:we|i) (?:send|ship|mail)|shipping (?:info|details|address)|mailing|what size|which size|your size|shade|color preference|which (?:flavor|scent|color|colour|variant)|preferred (?:flavor|scent|color|size)/],
   ['payment', /paypal|venmo|zelle|invoice|w-?9|how (?:do|would|should) (?:you|we) (?:like to be |prefer to (?:be |get )?|want to (?:be |get )?)?(?:paid|pay you)|payment (?:method|details|info|terms)|bank|\bach\b|wire transfer/],
   ['contract', /contract|agreement|\bsign\b|\bnda\b|terms and conditions|legal|paperwork/],
   ['usage_rights', /usage|whitelist|spark|licens|exclusiv|rights|repurpos|repost/],
-  ['rates', /\brates?\b|charge|pricing|price|\bcost|how much|\bfee\b|fees\b|quote|rate ?card|what would (?:it|you|that)/],
+  ['rates', /(?<!\b(?:engagement|conversion|click-?through|view|completion|retention|open|response|growth|return)\s)\brates?\b|charge|pricing|price|\bcost|how much|\bfee\b|fees\b|quote|rate ?card|what would (?:it|you|that)/],
   ['stats', /\bviews?\b|engagement|followers?|gmv|conversion|analytics|insights|metrics|stats|statistics|performance|\bctr\b|average|numbers|screenshots?|reach\b/],
   ['audience', /audience|demograph|\bage\b|gender|located|where are your (?:followers|viewers)|\bgeo|countr|\bus[- ]based|based in/],
   ['past_work', /worked with|past (?:work|collab|brand|campaign)|previous (?:work|collab|brand|campaign)|examples?|portfolio|media kit|samples? of|case stud|similar (?:brands?|products?)|references|done (?:any|a) (?:\w+ )?(?:collab|campaign|video)s? (?:for|with)|experience (?:with|in)/],
@@ -757,6 +759,7 @@ function readQuestions(sentences: Sentence[], reading: Reading): void {
     const hasMoney = /\$\s?\d|\d\s?(?:usd|dollars|%)/.test(t)
     const category = Q_CATEGORIES.find(([, re]) => re.test(t))?.[0] ?? 'other'
     if (hasMoney && category !== 'shipping' && category !== 'payment') continue
+    if (category === 'other' && CHASE_Q.test(t)) continue
     if (NEGOTIATION_Q.test(t) && (category === 'other' || category === 'usage_rights' || category === 'availability' || category === 'content_process' || category === 'contract')) {
       if (category === 'other' || !/^(?:what|when|how|where|which|who|do you have|can you (?:share|send|tell)|could you (?:share|send|tell))/.test(t.trim())) continue
     }

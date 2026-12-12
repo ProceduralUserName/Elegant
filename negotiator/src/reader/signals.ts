@@ -133,7 +133,9 @@ export function readSignals(body: string, full: string, phase: 'negotiating' | '
     }
   }
   if (isNonEnglish(body)) signals.add('non_english')
-  const flat = (body.trim() ? body : full).replace(/\s+/g, ' ').trim()
+  // a bare name on the last line is the signature, not part of the message
+  const unsigned = (body.trim() ? body : full).trim().replace(/\n\s*-*\s*[A-Z][a-zA-Z'.-]+(?: [A-Z][a-zA-Z'.-]+){0,2}\s*$/, '')
+  const flat = unsigned.replace(/\s+/g, ' ').trim()
   if (flat.length > 0 && flat.length < 220 && THANKS_ONLY.test(flat.replace(/[^\w\s']/g, ' ').replace(/\s+/g, ' ').trim())) signals.add('thanks')
   // a question is never just a thank-you, and "stop emailing me" is not hostility on its own
   if (/\?/.test(body)) signals.delete('thanks')
