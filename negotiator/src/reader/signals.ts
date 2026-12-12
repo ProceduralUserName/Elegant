@@ -245,6 +245,8 @@ export function readSignalsByRules(body: string, full: string, phase: 'negotiati
   if (signals.has('stall') && /\b(?:waiting|wait) (?:on|for|to hear)\b[^.!?\n]{0,20}\b(?:you|your)\b/i.test(body) && !/\b(?:get back to you|circle back|need (?:approval|sign)|run (?:it|this) (?:by|past))\b/i.test(body)) { signals.delete('stall'); signals.add('chase') }
   if (signals.has('hostile') || signals.has('unsubscribe')) { signals.delete('stall'); signals.delete('handoff'); signals.delete('revision_request') }
   // returning a signed copy is not sending one to sign; an approval with edits attached is not an approval yet
+  // "I can have it sent via DocuSign", "shall I send ours?" is an offer to send, not a contract sent
+  if (signals.has('contract_sent') && /\b(?:can|could|will|would|may|shall|should|going to|happy to|able to|want me to|like me to)\s+(?:i\s+|we\s+)?(?:have|get|send|share|arrange|email|forward)\b[^.!?\n]{0,60}\b(?:sent|send|shared?|over|across|docusign|pandadoc|hellosign|contract|agreement|ours|it)\b/i.test(body) && !/\b(?:attached|just sent|have sent|'ve sent|has sent|was sent|been sent|sent (?:it |this |that |the \w+ )?(?:today|yesterday|this morning|earlier|just now|on \w+day)|you should (?:have|see)|in your inbox|is on its way|please (?:sign|review and sign|e-?sign|countersign)|link to sign)\b/i.test(body)) signals.delete('contract_sent')
   if (signals.has('contract_signed') && !/\b(?:please sign|for (?:your )?(?:e-?)?signature|sign and return|to sign|link to sign)\b/i.test(body)) signals.delete('contract_sent')
   applyQualifiers(signals, body)
   if (signals.has('revision_request')) signals.delete('content_approved')

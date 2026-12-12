@@ -305,6 +305,28 @@ export function decide(dealIn: Deal, reading: Reading, policy: Policy): { decisi
 
   const anythingStated = Object.keys(stated).length > 0 || feeStated || reading.budgetMax !== null
 
+  // packages the brand set out itself, each to be priced
+  if (reading.packages && reading.packages.length >= 2 && !picked && !feeStated && !reading.budgetMax && deal.status === 'open' && deal.amendFloor === null) {
+    const variants = reading.packages.map(p => resolve({ ...offered, totalFee: null, videos: p.videos ?? offered.videos, liveStreams: p.liveStreams ?? 0, usageRightsDays: p.usageRightsDays ?? 0, sparkAdsDays: p.sparkAdsDays ?? 0, exclusivityDays: p.exclusivityDays ?? 0 }, policy))
+    if (variants.every(t => t && clamp(t, policy).changes.length === 0)) {
+      const ask = deal.lastAsk ?? nextAsk(null, deal.round, 0, policy)
+      const options = variants.map((t, i) => { const o = priceOption('full', t!, ask, policy, deal.category); o.label = 'ABCD'[i]!; return o })
+      const quoted = deal.quoted ??= {}
+      for (const o of options) {
+        const key = packageKey(o.terms)
+        if (quoted[key] !== undefined && o.terms.totalFee > quoted[key]!) { o.terms = { ...o.terms, totalFee: quoted[key]! }; o.cost = cost(o.terms, policy); o.ratio = ratio(o.terms, policy, deal.category) }
+        quoted[key] = Math.min(quoted[key] ?? Infinity, o.terms.totalFee)
+      }
+      deal.position = { ...offered, totalFee: null, videos: null, liveStreams: null, usageRightsDays: null, sparkAdsDays: null, exclusivityDays: null }
+      deal.clarifyCount = 0
+      deal.confirmCount = 0
+      deal.round++
+      deal.lastAsk = ask
+      deal.lastProposal = options
+      return out('COUNTER', { options, ask, notes: sig.has('call_request') ? ['call'] : [], reasons: ['the brand set out packages: each priced'] })
+    }
+  }
+
   // "What would 2 videos cost, and 4?": they want both priced, so both are priced, side by side.
   if (clarify.length && clarify.length <= 2 && reading.wantsOptions && !picked && !feeStated && !reading.budgetMax && deal.status === 'open' && deal.amendFloor === null
     && clarify.every(u => (u.key === 'videos' || u.key === 'usageRightsDays') && u.kind !== 'range' && u.candidates.length === 2) && new Set(clarify.map(u => u.key)).size === clarify.length) {

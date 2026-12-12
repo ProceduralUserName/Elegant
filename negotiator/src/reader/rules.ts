@@ -726,6 +726,36 @@ export function readWithRules(raw: string, ctx: ReadContext): Reading {
   // "total fee 1000 instead of 1100" on an agreed deal asks for a change, whatever else the message says
   if (ctx.phase === 'agreed' && ctx.agreedFee !== undefined && reading.terms.totalFee && reading.terms.totalFee.value !== ctx.agreedFee && /\binstead of\b|\brather than\b|\b(?:reduce|lower|drop|cut|knock|discount)\b/i.test(body) && !reading.signals.includes('payment_sent') && !reading.signals.includes('change_terms')) { reading.signals.push('change_terms'); reading.contested = reading.contested.filter(k => k !== 'change_terms') }
   if (ctx.phase === 'agreed' && !!reading.terms.totalFee && !!ctx.lastProposal?.some(p => p.fee === reading.terms.totalFee!.value) && /\b(?:we|i) accept\b|\bconfirmed\b|\baccepted\b|\bwe said yes\b/i.test(body)) reading.contested = reading.contested.filter(k => k !== 'change_terms')
+  // "A: 2 videos with 60 days usage rights. B: 3 videos with 30 days usage and 30 days exclusivity": each is read on its own
+  if (ctx.phase !== 'agreed' && !reading.budgetMax && /\b(?:quote|price|pricing|cost|compare|packages?|options?|how much)\b/i.test(raw)) {
+    const segs = [...raw.matchAll(/^[ \t]*(?:(?:package|option|bundle|scenario)[ \t]+)?([A-D]|[1-4])[ \t]*[:.)\-][ \t]*(.{8,240})$/gmi)].filter(m => /\b(?:videos?|vids?|reels?|tiktoks?|posts?)\b/i.test(m[2]!) && !/\?|\$|€|£/.test(m[2]!))
+    const letters = segs.filter(m => /[A-D]/i.test(m[1]!))
+    const use = letters.length >= 2 ? letters : []
+    if (use.length >= 2 && use.length <= 4 && new Set(use.map(m => m[1]!.toUpperCase())).size === use.length) {
+      const packs = use.map(m => {
+        const r = readWithRules(m[2]!, { ...ctx, lastProposal: null, knownVideos: null })
+        const p: Partial<Record<TermKey, number>> = {}
+        for (const k of ['videos', 'liveStreams', 'usageRightsDays', 'sparkAdsDays', 'exclusivityDays'] as const) if (r.terms[k]) p[k] = r.terms[k]!.value
+        return r.unresolved.some(u => ['videos', 'usageRightsDays', 'sparkAdsDays', 'exclusivityDays', 'liveStreams'].includes(u.key)) ? null : p
+      })
+      if (packs.every(p => p && p.videos !== undefined)) {
+        reading.packages = packs as Partial<Record<TermKey, number>>[]
+        const keys = ['videos', 'liveStreams', 'usageRightsDays', 'sparkAdsDays', 'exclusivityDays']
+        reading.unresolved = reading.unresolved.filter(u => !keys.includes(u.key))
+        for (const k of [...keys, 'totalFee']) delete (reading.terms as Record<string, unknown>)[k]
+        reading.feePerVideo = null
+        if (reading.intent === 'other' || reading.intent === 'question') reading.intent = ctx.lastProposal ? 'counter' : 'offer'
+      }
+    }
+  }
+  // "I can offer $300 for the extra 30 days, a new total of $2,950": a price for the add-on already on the table.
+  // The "30 days" is the extension, not a new length, so the length we quoted stays.
+  if (ctx.phase === 'agreed' && ctx.lastProposal && reading.terms.totalFee) {
+    for (const k of ['usageRightsDays', 'sparkAdsDays', 'exclusivityDays'] as const) {
+      const f = reading.terms[k]
+      if (f && /\b(?:extra|additional|another|further|more)\s+\d+\s*(?:days?|d)\b|\b\d+\s*(?:more|extra|additional) days\b|\bextension\b/i.test(f.evidence)) delete reading.terms[k]
+    }
+  }
   // "cut it to 2 videos", "2 videos instead of 3": the number they are moving to is the one they want
   const vq = reading.unresolved.find(u => u.key === 'videos' && u.candidates.length > 1)
   if (vq) {

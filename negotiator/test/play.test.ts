@@ -994,3 +994,27 @@ describe('round eight: a shop owner writing in euros, a rushed coordinator and a
     expect(readWithRules('Good news, the box was delivered yesterday. Nothing is broken I hope.', { ...inThread, phase: 'agreed' as const }).productProblem).toBe(false)
   })
 })
+
+describe('round eight, continued', () => {
+  it('prices two packages the brand sets out side by side, and takes the one it picks', () => {
+    let t = say(newDeal('p'), 'Hi Alex,\n\nPlease quote me two packages so I can compare:\nA: 2 videos with 60 days usage rights.\nB: 3 videos with 30 days usage rights and 30 days exclusivity.\n\nKind regards,\nNathaniel')
+    expect(t.decision.action).toBe('COUNTER')
+    expect(t.decision.options.map(o => [o.terms.videos, o.terms.usageRightsDays, o.terms.exclusivityDays])).toEqual([[2, 60, 0], [3, 30, 30]])
+    const b = t.decision.options[1]!.terms
+    t = say(t.deal, 'We will go with option B.')
+    expect(t.decision.options[0]!.terms).toMatchObject({ videos: 3, usageRightsDays: 30, exclusivityDays: 30, totalFee: b.totalFee })
+  })
+
+  it('an offer to send a contract is not a contract received', () => {
+    const t = say(agreed().deal, 'Our legal team insists on our own template, so please do not send yours yet. Can Maya sign ours? I can have it sent via DocuSign.')
+    expect(t.deal.closing!.contractSent).toBe(false)
+    expect(t.email).not.toMatch(/Thanks for sending the agreement/)
+  })
+
+  it('tells a new contact on an agreed deal where things stand, and states the deposit when asked', () => {
+    let t = say(agreed().deal, 'Hi Alex, Simone here from Larkspur; I am covering for Dana while she is on leave. Looping myself in.\n\nSimone')
+    expect(t.email).toMatch(/Here is where things stand/)
+    t = say(t.deal, 'Thanks. What is the deposit amount in dollars?')
+    expect(t.email).toMatch(/The upfront payment is \$450, which is 50% of the \$900 fee/)
+  })
+})

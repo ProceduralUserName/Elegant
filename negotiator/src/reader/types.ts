@@ -70,6 +70,8 @@ export interface Reading {
   scam: string[]
   injection: boolean
   contactName: string | null
+  /** Packages the brand set out side by side to have each priced ("A: 2 videos with 60 days usage. B: 3 videos ..."). */
+  packages?: Partial<Record<TermKey, number>>[]
   /** True when a second reader confirmed this reading. */
   verified: boolean
   /** The brand says it has not agreed ("I did not say yes, I still need my boss to approve"). */

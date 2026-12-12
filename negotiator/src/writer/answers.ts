@@ -104,6 +104,10 @@ export function answerQuestions(questions: Question[], creator: Creator, ratesCo
     if (/\b(?:deposit|upfront|up front)\b[^?]*\b(?:negotiable|flexible|fixed|firm|required|mandatory|set in stone)\b/.test(q)) return { question, text: null }
     // invoices, tax and how the money travels are the creator's to answer
     if (/\binvoices?\b|\bvat\b|\btax\b|\bw-?9\b|\bnip\b|netto|swift|iban|bank (?:details|transfer)/.test(q) && !/still owe|how much|when (?:is|does|will|must|do|should)|due\b|deadline|days\b/.test(q)) return { question, text: null }
+    if (terms && agreed && /\b(?:deposit|upfront|up front)\b/.test(q) && /how much|what(?:'s| is| was)|amount|in dollars|confirm (?:the|that)/.test(q) && !/when|due|negotiable|flexible/.test(q)) {
+      const up = Math.round(terms.totalFee * terms.upfrontPct) / 100
+      return { question, text: `The upfront payment is ${usd(up)}, which is ${terms.upfrontPct}% of the ${usd(terms.totalFee)} fee, and the balance is ${usd(terms.totalFee - up)}.` }
+    }
     if (terms && agreed && /(?:till|until|by) when|when (?:must|do|should) we pay|payment deadline|days (?:from|after) (?:the )?invoice/.test(q)) return { question, text: `The balance is due net ${terms.netDays} from invoice.` }
     if (agreed && progress.detailsComplete && ((/\b(?:contract|agreement)\b/.test(q) && /when|receive|get|send|sent|did you (?:get|receive)|have (?:you|them)|on file|missing/.test(q)) || /what (?:exactly |else )?is (?:still )?missing|(?:signing )?details already|what (?:else )?do you (?:still )?need/.test(q))) {
       return { question, text: progress.status ?? `I have the signing details, thank you, and nothing is missing. ${creator.handle} is reviewing the agreement and it will go to the signer by email.` }
