@@ -714,3 +714,47 @@ describe('round six: instalments, casual wording and an agency', () => {
     expect(t.email).toMatch(/^Hi Thibault,/)
   })
 })
+
+describe('emails with many questions', () => {
+  const agreed = (): Turn => {
+    let t = say(newDeal('p'), 'Hi, we would like 3 videos and can pay $1,950 total.\n\nDana')
+    t = say(t.deal, 'Yes, confirmed. Legal name is Larkspur Tea Company Ltd, the signer is Helen Ward, helen@larkspur.example.')
+    expect(t.deal.status).toBe('agreed')
+    return t
+  }
+
+  it('takes up every numbered question: answers what it knows and names what it is checking', () => {
+    const t = say(agreed().deal, 'A few questions before we proceed:\n1. Can we repost the videos organically on our own Instagram?\n2. Will Maya sign our contract template instead of yours?\n3. Can you invoice in EUR?\n4. Do we get the raw footage?\n5. Which platform is the follower count from?\n6. Are Instagram Stories included?')
+    expect(t.email).toMatch(/Reposting on your own channels needs usage rights/)
+    for (const q of ['Will Maya sign our contract template instead of yours?', 'Can you invoice in EUR?', 'Do we get the raw footage?', 'Which platform is the follower count from?', 'Are Instagram Stories included?']) {
+      expect(t.email).toContain('- ' + q)
+      expect(t.escalations.some(e => e.includes(q))).toBe(true)
+    }
+    expect(t.email).not.toMatch(/nothing is missing/)
+  })
+
+  it('splits two questions joined by "and", and two questions on one topic are both taken up', () => {
+    const t = say(agreed().deal, 'When would we see the first draft? Also how many revisions do we get, and is the deposit refundable if we cancel?')
+    expect(t.email).toMatch(/A draft comes to you for review/)
+    expect(t.email).toMatch(/One round of revisions is included/)
+    expect(t.escalations.some(e => /refundable/.test(e))).toBe(true)
+  })
+
+  it('a go-live date asked as a question is handled once, as a date', () => {
+    const t = say(agreed().deal, 'Can the videos be live by 15 January?')
+    expect(t.escalations.filter(e => /15 January/.test(e))).toHaveLength(1)
+    expect(t.email).not.toMatch(/checking your question/)
+  })
+
+  it('notes a purchase order reference and passes it on', () => {
+    const t = say(agreed().deal, 'Please put our PO number on the invoice, it is PO-44812.')
+    expect(t.email).toMatch(/Noted on the purchase order reference/)
+    expect(t.escalations.some(e => /PO-44812/.test(e))).toBe(true)
+  })
+
+  it('says reposting is covered when usage rights are in the agreement', () => {
+    let t = say(newDeal('p'), 'Hi, we would like 2 videos with 30 days of usage rights. What would that cost?\n\nDana')
+    t = say(t.deal, 'Can we repost the videos on our own Instagram?')
+    expect(t.email).toMatch(/includes usage rights for 30 days, which covers reposting/)
+  })
+})

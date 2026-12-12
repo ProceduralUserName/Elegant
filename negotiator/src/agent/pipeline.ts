@@ -79,11 +79,13 @@ export function handleInbound(deal: Deal, emailText: string, creator: Creator, s
   let asked = reading.signals.includes('revision_request') ? reading.questions.filter(q => (q.category !== 'other' && q.category !== 'content_process') || /\b(?:left|remaining)\b/i.test(q.text)) : reading.questions
   // "are we all square?", "what do you still need from us": asked in passing, and always worth a straight answer
   if (next.agreed && STATUS_Q.test(emailText.toLowerCase()) && !asked.some(q => STATUS_Q.test(q.text.toLowerCase()))) asked = [...asked, { text: 'what is the status?', category: 'other' }]
+  const po = next.agreed ? emailText.split(/(?<=[.!?\n])\s+/).find(s => /\b(?:PO|P\.O\.|purchase order)\b[^?]*$/i.test(s) && /\d/.test(s) && !/\?/.test(s)) : undefined
+  if (po) asked = [...asked, { text: po.trim().slice(0, 200), category: 'payment' }]
   const answers = ['IGNORE', 'WAIT', 'CLOSE', 'DECLINE', 'HOLD'].includes(decision.action) ? [] : answerQuestions(asked, creator, ratesCovered, onTable, !!next.agreed, { detailsComplete: !!(next.details.legalName && next.details.signerName && next.details.signerEmail), status: statusText(next, creator), revisionsUsed: next.closing?.revisionsUsed, depositPaid: next.closing?.depositPaid })
   // a question the creator already has is not raised again; the reply still says it is being checked
   const key = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
   const waiting = new Set(next.openQuestions.map(key))
-  const escalations = answers.filter(a => a.text === null).map(a => `${topicLabel(a.question.category)}: ${a.question.text}`).filter(e => !waiting.has(key(e)))
+  const escalations = answers.filter(a => a.text === null || a.tell).map(a => `${topicLabel(a.question.category)}: ${a.question.text}`).filter(e => !waiting.has(key(e)))
   if (decision.action === 'ESCALATE') escalations.push(`Unclear terms: ${decision.clarify.map(u => u.key).join(', ')}`)
   escalations.push(...decision.escalate)
   next.openQuestions.push(...escalations)

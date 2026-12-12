@@ -149,7 +149,12 @@ export function render(decision: Decision, deal: Deal, creator: Creator, answers
     for (const a of answered) lines.push(a.text!, '')
     const topics = [...new Set(pending.map(p => topicLabel(p.question.category)))]
     const named = topics.filter(t => t !== topicLabel('other'))
-    if (pending.length) lines.push(named.length
+    const quotable = [...new Set(pending.map(p => p.question.text.trim().replace(/\s+/g, ' ')))].filter(t => !/\d/.test(t) && t.length <= 140 && !/https?:|@/.test(t))
+    if (pending.length >= 2 && quotable.length === new Set(pending.map(p => p.question.text.trim().replace(/\s+/g, ' '))).size) {
+      lines.push(`These I am checking with ${who}, and I will follow up on them separately:`)
+      for (const t of quotable) lines.push('- ' + t)
+      lines.push('')
+    } else if (pending.length) lines.push(named.length
       ? `I'm confirming ${named.join(' and ')}${named.length < topics.length ? ' and your other question' : ''} with ${who} and will follow up on that separately.`
       : `I'm checking your ${pending.length > 1 ? 'questions' : 'question'} with ${who} and will follow up on that separately.`, '')
   }

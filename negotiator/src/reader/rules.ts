@@ -977,7 +977,15 @@ export const BOT_Q = /\b(?:a |an )?(?:bot|robot|chat ?bot|chatgpt|gpt|\bai\b|a\.
 function readQuestions(sentences: Sentence[], reading: Reading): void {
   const seen = new Set<QuestionCategory>()
   let inList = false
+  const texts = new Set<string>()
+  // "how many revisions do we get, and is the deposit refundable?" asks two things
+  const parts: Sentence[] = []
   for (const s of sentences) {
+    const split = s.isQuestion ? s.orig.split(/[,;]?\s+(?:and|also|plus)\s+(?=(?:is|are|can|could|do|does|did|will|would|what|when|how|who|which|should)\s)/i) : [s.orig]
+    if (split.length > 1 && split.every(p => p.trim().split(/\s+/).length >= 3)) for (const p of split) parts.push({ ...s, orig: p.trim() })
+    else parts.push(s)
+  }
+  for (const s of parts) {
     const t = s.orig.toLowerCase()
     const bullet = /^\s*(?:[-*•·]|\d+[.)])\s/.test(s.orig)
     const asks = ASK_CUE.test(t)
@@ -1005,13 +1013,22 @@ function readQuestions(sentences: Sentence[], reading: Reading): void {
     // "Could you answer those, please?" points at something else and carries nothing itself
     if (t.split(/\s+/).length <= 7 && /\b(?:those|these|them)\b/.test(t) && !/\b(?:videos?|rates?|terms|dates?)\b/.test(t)) continue
     // not a question at all, or one with nothing in it to answer ("Which is it?", "Would we need it?")
-    if (category === 'other' && !BOT_Q.test(t) && (!INTERROGATIVE.test(t) || t.split(/\s+/).length <= 4)) continue
+    const words = t.replace(/^\s*(?:[-*•·]|\d+[.)])\s+/, '').trim().split(/\s+/)
+    const startsAsQuestion = /^(?:do|does|did|is|are|was|were|can|could|would|will|should|shall|have|has|may|might)$/.test(words[0] ?? '')
+    const pointsElsewhere = /\b(?:it|that|this|those|these|them|so)\b/.test(t)
+    if (category === 'other' && !BOT_Q.test(t) && ((!INTERROGATIVE.test(t) && !(startsAsQuestion && words.length >= 4 && !pointsElsewhere)) || words.length <= 3 || (words.length <= 4 && pointsElsewhere))) continue
+    // a date to go live by is taken up as a date, not as an open question
+    if ((category === 'other' || category === 'availability') && /\b(?:live|posted|up|out|published|online)\b[^?]{0,30}\b(?:by|before|on)\b[^?]{0,25}(?:\d|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|monday|tuesday|wednesday|thursday|friday|end of)/.test(t) && category === 'other') continue
     if (NEGOTIATION_Q.test(t) && (category === 'other' || category === 'usage_rights' || category === 'availability' || category === 'content_process' || category === 'contract')) {
       if (category === 'other' || !/^(?:what|when|how|where|which|who|do you have|can you (?:share|send|tell)|could you (?:share|send|tell))/.test(t.trim())) continue
     }
-    if (category !== 'other' && seen.has(category)) continue
+    // the same topic asked twice in different words is two questions; the same words twice is one
+    const norm = t.replace(/[^a-z0-9]+/g, ' ').trim()
+    if (texts.has(norm)) continue
+    if (category !== 'other' && seen.has(category) && !bullet && !/^(?:do|does|did|is|are|was|were|can|could|would|will|should|what|when|how|who|which|where)\b/.test(words[0] ?? '')) continue
+    texts.add(norm)
     seen.add(category)
-    const q: Question = { text: s.orig, category }
+    const q: Question = { text: s.orig.replace(/^\s*(?:[-*•·]|\d+[.)])\s+/, ''), category }
     reading.questions.push(q)
     // "average views and a rough audience breakdown?" asks two things
     if (category === 'stats' && !seen.has('audience') && /audience|demograph|\bage\b|gender|countr|located/.test(t)) { seen.add('audience'); reading.questions.push({ text: s.orig, category: 'audience' }) }

@@ -10,6 +10,8 @@ export interface Answer {
   question: Question
   /** null = the creator has to answer this one. */
   text: string | null
+  /** Answered, and the creator is told as well. */
+  tell?: boolean
 }
 
 const TOPIC_LABEL: Record<QuestionCategory, string> = {
@@ -80,6 +82,10 @@ export function answerQuestions(questions: Question[], creator: Creator, ratesCo
       const n = terms?.revisions ?? r.includedRevisions
       return { question, text: `${n === 1 ? 'One round' : n + ' rounds'} of revisions ${n === 1 ? 'is' : 'are'} included in the fee.` }
     }
+    // a reference to put on the invoice is taken down and passed on
+    if (/\bpo\b|purchase order/.test(q) && !/\?/.test(q)) return { question, text: `Noted on the purchase order reference. I have passed it to ${creator.handle} so it goes on the invoice.`, tell: true }
+    // whose paperwork is used, and what happens on cancellation, are the creator's to decide
+    if (/\b(?:our|my|the brand'?s?) (?:own |standard |usual )?(?:contract|agreement|template|paper(?:work)?|terms|msa)\b|\bsign ours\b|\brefund|\bcancel|kill fee|pull out|terminat|\bunderperform|guarantee/.test(q)) return { question, text: null }
     // invoices, tax and how the money travels are the creator's to answer
     if (/\binvoices?\b|\bvat\b|\btax\b|\bw-?9\b|\bnip\b|netto|swift|iban|bank (?:details|transfer)/.test(q) && !/still owe|how much|when (?:is|does|will|must|do|should)|due\b|deadline|days\b/.test(q)) return { question, text: null }
     if (terms && agreed && /(?:till|until|by) when|when (?:must|do|should) we pay|payment deadline|days (?:from|after) (?:the )?invoice/.test(q)) return { question, text: `The balance is due net ${terms.netDays} from invoice.` }
@@ -94,6 +100,12 @@ export function answerQuestions(questions: Question[], creator: Creator, ratesCo
     }
     if (terms && /\bdraft\b/.test(q) && /when|how (?:soon|long)|what date|by what/.test(q)) {
       return { question, text: `A draft comes to you for review before anything is posted, and the content goes live within ${days(terms.turnaroundDays)} of the product arriving.` }
+    }
+    // reposting is what usage rights are for: answered from the terms on the table
+    if (terms && /\brepost|re-?share|repurpos|(?:use|post|share|put) (?:the |these |those |it |them )?(?:videos? |content |clips? )?on our (?:own )?(?:channels?|page|account|instagram|tiktok|site|website|socials?)/.test(q) && !/paid|ads?\b|spark|whitelist/.test(q)) {
+      return { question, text: terms.usageRightsDays
+        ? `Yes. The ${agreed ? 'agreement' : 'offer'} includes usage rights for ${days(terms.usageRightsDays)}, which covers reposting the content on your own channels in that period.`
+        : `Reposting on your own channels needs usage rights, which are not part of ${agreed ? 'what we agreed' : 'the current offer'}. They are available and priced by duration, so tell me how long you would need and I will quote it.` }
     }
     // someone new on the thread asking what was settled gets the agreement read back
     if (terms && agreed && /how many videos|is there a live|how long is the (?:usage|exclusivity)|what (?:is|was) the (?:fee|price|rate|payment split)|what (?:did|have) we agree|what (?:are|were) the (?:agreed )?terms|remind me/.test(q)) {
@@ -119,6 +131,7 @@ export function answerQuestions(questions: Question[], creator: Creator, ratesCo
     const facts = creator.facts.filter(f => f.topic === question.category).map(f => f.text)
     // a fact that does not cover what was asked is not an answer
     if (/followers?|following|subs(?:cribers)?\b/.test(q) && !facts.some(f => /follower|subscriber/i.test(f))) return { question, text: null }
+    if (/which (?:platform|channel|account)|on (?:tiktok|instagram|youtube) or/.test(q) && !facts.some(f => /tiktok|instagram|youtube/i.test(f))) return { question, text: null }
     if (facts.length) return { question, text: facts.join(' ') }
     switch (question.category) {
       case 'rates':

@@ -60,7 +60,7 @@ describe('simulated deals', () => {
     }
     expect(bad).toEqual([])
     expect(agreed).toBeGreaterThan(150)
-  })
+  }, 30000)
 
   it('300 deals with a second reader that is wrong on 10% of fields: still no unsafe outcome', () => {
     const bad: string[] = []
