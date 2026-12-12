@@ -146,6 +146,8 @@ export interface ClassifyContext {
 
 /** The hand-written rules alone. `raw` is the whole email as received; `body` is the same without the quoted thread and signature. */
 export function classifyByRules(raw: string, body: string, ctx: ClassifyContext = { inThread: false }): Classification {
+  const sorry = /\b(?:ignore|disregard|sorry (?:about|for)|apologies for|excuse) (?:that|the|my) (?:last )?(?:auto[- ]?reply|auto[- ]?response|out[- ]of[- ]office|automatic reply)[^.!?;\n]*[.!?;]?|\bmy out[- ]of[- ]office (?:fired|went out|was sent|kicked in)[^.!?\n]*[.!?]?/gi
+  if (sorry.test(body)) { body = body.replace(sorry, ' '); raw = raw.replace(sorry, ' ') }
   const reasons: string[] = []
   // Quoted history says nothing about what this message is, but a machine notice is recognised from the whole text.
   const text = body.length >= 12 ? body : raw

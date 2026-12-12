@@ -49,7 +49,7 @@ const SHORTHAND: [RegExp, string][] = [
   [/\bwont\b/gi, "won't"], [/\bisnt\b/gi, "isn't"], [/\bim\b/g, "i'm"], [/\bive\b/g, "i've"], [/\bwe ?re\b(?= (?:happy|good|in|fine|ok|ready))/g, "we're"],
   [/\babt\b/gi, 'about'], [/\bwld\b/gi, 'would'], [/\bcld\b/gi, 'could'], [/\bshld\b/gi, 'should'], [/\bb4\b/gi, 'before'], [/\btho\b/gi, 'though'],
   [/(?<![\w@.'/-])w\/?(?= (?:[a-z0-9$]))(?![\w@.'-])/g, 'with'], [/\bw\/o\b/gi, 'without'], [/(?<![\w@.'/-])r(?= (?:u|you|we|they)\b)/g, 'are'], [/\bthx\b|\btnx\b|\bty\b/gi, 'thanks'],
-  [/\bnvm\b/gi, 'never mind'], [/\bvids\b/gi, 'videos'], [/\bvid\b/gi, 'video'], [/\bq\b(?= |$)/g, 'question'], [/\bwhats\b/gi, "what's"], [/\bwhens\b/gi, "when's"], [/\bheres\b/gi, "here's"], [/\bits\b(?= (?:a|an|the|not|fine|ok|done|live|signed|paid|shipped|sent|approved|too|just)\b)/g, "it's"], [/\blets\b/gi, "let's"], [/\bill\b(?= (?:send|pay|take|do|get|let|check|sign|ship|confirm))/g, "i'll"]
+  [/\bnvm\b/gi, 'never mind'], [/\bvids\b/gi, 'videos'], [/\bvid\b/gi, 'video'], [/\bq\b(?= |$)/g, 'question'], [/\bwhats\b/gi, "what's"], [/\btheres\b/gi, 'there is'], [/\bwhens\b/gi, "when's"], [/\bheres\b/gi, "here's"], [/\bits\b(?= (?:a|an|the|not|fine|ok|done|live|signed|paid|shipped|sent|approved|too|just)\b)/g, "it's"], [/\blets\b/gi, "let's"], [/\bill\b(?= (?:send|pay|take|do|get|let|check|sign|ship|confirm))/g, "i'll"]
 ]
 
 export function despell(text: string): string {

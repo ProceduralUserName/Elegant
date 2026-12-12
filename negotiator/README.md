@@ -307,6 +307,21 @@ Two more agents played 35-email threads against the service with the rules reade
 
 Still open from that round: an email in German is asked for in English when the model reader is off; the greeting can lose the contact's name after a hand-over between two people at the brand; a signer's title can end up in the signer's name ("GC Priya Raman"); which platform the videos go on and how long they run are passed to the creator unless the creator has written them down; and a brand whose side deal was struck by phone with the creator is held for a person.
 
+### Round twelve: a founder typing on a phone and a UK finance team
+
+Two more agents then played 32-email threads against the round-eleven code (`r12-sauce.json`, `r12-kitchen.json`). Both deals closed on the right terms and ran to completion, and the round-eleven fixes held (the cancellation joke, the pasted auto-reply, the what-if, the usage hypothetical). They still found faults. Fixed, each with a test:
+
+- A ceiling was taken as an offer: "cant go over 1500 total, whats ur best" was confirmed at $1,500. A ceiling in any wording ("go over", "1500 is my MAX not my offer") is now a budget, and the reply quotes our own price under it.
+- Casual reports were missed: "signed it on my phone n sent it back", "sent the other half just now", "the remainder left our account on Friday", and a signer named in passing ("ill be the one signing its keisha brown").
+- "£1,520, call it $1,900" was booked as $1,520 and then counted twice. The dollar figure is used, and "the balance still to pay is $1,900" is read as what is owed, not as a second payment.
+- "Sorry, ignore that, it's some scam thing I meant to forward" was held as hostile; "ignore that auto-reply ... Yes, we accept" was dropped as an automatic reply. Both are now answered.
+- A job title in the signature ("Finance, Hearth & Hob Limited") overwrote the legal name.
+- "It is approved on our side, could I have a quote?" was read as content approval, and once a quote was on the table, as a yes. A request for a quote is never a yes, and a second campaign that states its own scope gets its own quote.
+- Unanswered questions: whether a figure is per video or for everything, when drafts arrive, when the Spark Ads days start, whether there is a discount for two videos, whether everything is settled, and whether fixed posting dates are confirmed.
+- The alternative option kept coming back after "please stop offering the 30-day option".
+
+Still open from that round: the shipping address is only given when the creator has written it down, otherwise it waits on the creator; questions about the platform, video length and card payments go to the creator; openings of consecutive replies can read alike; and there is no "sorry, my mistake" when the brand corrects a record.
+
 These play-tests, like the simulator, run without the model reader. No live model call has been made from this repository yet, because no API key was available where it was built: `npm run live` is the check to run first once there is one.
 
 ## Not built yet

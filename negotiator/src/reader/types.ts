@@ -138,13 +138,15 @@ export interface Reading {
   /** A payment report that says the whole fee is now paid. */
   paidInFull: boolean
   /** the brand's own running figures: total paid so far, what is outstanding, same payment mentioned again, denies having paid it all */
-  ledger: { total: number | null, outstanding: number | null, same: boolean, deniesFull: boolean }
+  ledger: { total: number | null, outstanding: number | null, same: boolean, deniesFull: boolean, stillOwed?: boolean }
   /** A payment already reported, mentioned again. */
   repeatsPayment: boolean
   /** The report is of a payment made now, not a mention of an earlier one. */
   freshPayment: boolean
   /** A shipping notice is taken back: "scratch that, it has not gone out yet". */
   shipRetracted: boolean
+  /** the brand does not want the alternative options offered again */
+  singleOnly?: boolean
   /** alleges a breach or threatens legal steps: for a person, never answered automatically */
   dispute?: boolean
   /** a price asked out of curiosity, with no request to change anything */

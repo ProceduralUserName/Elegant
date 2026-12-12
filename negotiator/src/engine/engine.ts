@@ -532,13 +532,14 @@ export function decide(dealIn: Deal, reading: Reading, policy: Policy): { decisi
 
   const final = amending || deal.finalSent || deal.round >= S.maxRounds
   if (deal.finalSent && !amending) notes.push('refinal')
+  if (reading.singleOnly && !deal.log.includes('single option only')) deal.log.push('single option only')
   const build = (at: number) => buildOptions({
     request,
     ask: at,
     category: deal.category,
     budget: deal.budgetMax ?? (cashOffered ? full.totalFee : null),
     feeFloor: cashOffered && changes.length > 0 ? full.totalFee : 0,
-    alternatives: !final,
+    alternatives: !final && !deal.log.includes('single option only'),
     noCommission: deal.noCommission === true
   }, policy)
   let options = build(ask)
@@ -755,7 +756,7 @@ function after(
     let total = had
     // the brand's own running figures settle it: "that is $650 paid", "$850 remains"
     if (led.total !== null && led.total <= fee + 1) total = led.total
-    else if (led.outstanding !== null && led.outstanding <= fee && led.total === null && (amount === null || amount === led.outstanding || !sig.has('payment_sent'))) total = amount !== null && amount === led.outstanding && sig.has('payment_sent') && !led.deniesFull && reading.freshPayment ? Math.min(fee, had + amount) : fee - led.outstanding
+    else if (led.outstanding !== null && led.outstanding <= fee && led.total === null && (amount === null || amount === led.outstanding || !sig.has('payment_sent'))) total = amount !== null && amount === led.outstanding && sig.has('payment_sent') && !led.deniesFull && !led.stillOwed && reading.freshPayment ? Math.min(fee, had + amount) : fee - led.outstanding
     else if (led.deniesFull && !!c.paid) total = had >= fee ? (c.lastTotal ?? had) : had
     else if (!sig.has('payment_sent')) total = had
     else if (reading.paidInFull && !led.deniesFull && (amount === null || amount <= fee + 1)) total = fee

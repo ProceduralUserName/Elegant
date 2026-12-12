@@ -45,6 +45,9 @@ const MORE: Rule[] = [
   ['payment_sent', /\b(?:deposit|payment|balance|remainder|rest|second half|first half|instal+ment) of \$\s?[\d,.]+ (?:was|has been|is now|got) (?:\w+ )?(?:paid|sent|wired|settled|transferred|released|processed)\b/i, NOT_YET],
   ['payment_sent', /\b(?:deposit|payment|balance|transfer|funds|remaining|rest|final|last)\b(?: of \$?\s?[\d,.]+| (?:usd |eur )?\$?\s?[\d,.]+)?\s(?:\w+\s){0,2}?(?:went out|has gone out|have gone out|has been released|was released|has cleared|has left)\b/i, NOT_YET],
   ['payment_sent', /\b(?:final|remaining|second|last|first|upfront|other) (?:usd |eur |\$)?\s?[\d,.]+ (?:\w+ )?(?:was|has been|were|is|got) (?:\w+ )?(?:paid|sent|wired|transferred|remitted)\b/i, NOT_YET],
+  ['payment_sent', /\b(?:sent|paid|wired|zelled|venmoed|transferred) (?:you |over |u )?the (?:other|second|last|remaining) (?:half|part|bit|payment|instal+ment|\d+ ?%)|\bpaid (?:you |u )?(?:the|what'?s) (?:rest|remainder|remaining|left)\b|\b(?:remainder|rest|balance|second half|final payment|money|funds|payment)\b (?:has |have )?(?:now )?left (?:our|the|my) (?:account|bank)\b/i, NOT_YET],
+  ['contract_signed', /\bsigned it\b(?! yet)[^.?!\n]{0,25}\b(?:n|and|&|then) (?:sent|mailed|emailed|returned) (?:it )?back\b|\bsigned it on my (?:phone|laptop|ipad|tablet)\b/i, NOT_YET],
+  ['revision_request', /\b(?:drafts?|vid|video|cut|edit|first one|second one)\b[^\n]{0,120}\b(?:can|could) (?:it|she|maya) (?:be|make it|get) (?:a bit |a little |a touch )?(?:more|less|shorter|punchier|faster|brighter|louder|quieter)\b|\b(?:beginning|intro|opening|start|ending) (?:kinda |really )?(?:drags|is too slow|is too long|feels slow)\b/i],
   ['payment_sent', /\bmade (?:today )?(?:the |a |our )?(?:bank |wire |swift )?(?:transfer|payment)\b|\b(?:transfer|payment) of the (?:advance|deposit|balance|rest|remaining)\b/i, NOT_YET],
   ['contract_signed', /(?:^|[.!\n]\s*)signed\b(?! (?:up|off|in)\b)(?=\s*(?:[.!,]|\u{1F44D}|\u2705|$|and\b|btw\b))/iu, NOT_YET],
   ['product_shipped', /\b(?:it'?s|it is|it was|it got|parcel|package|box|order) (?:been |now )?picked up (?:now|today|this morning|yesterday|by (?:ups|dhl|fedex|usps|the courier))|\bsame tracking (?:number|no\b|#)/i, NOT_YET],
@@ -172,7 +175,7 @@ function readDetails(text: string): Details {
     const own = new RegExp(`(?:^|[\\n.:]\\s*)${LEGAL_VALUE.source}(?=\\s*(?:$|\\n|[A-Z]|,\\s*I\\b))`, 'm').exec(text)
     if (own && own[1]!.split(/\s+/).length >= 2 && !/^(?:The|Our|We|Is|It|With|To|For|And|Please|Thanks|Hi|Hello)\b/.test(own[1]!)) d.legalName = own[1]!.replace(/\s+/g, ' ').trim()
     // a signature line "Procurement Lead, Fjellkjokken AS" gives a job title first
-    if (d.legalName && /^[^,]*\b(?:Lead|Manager|Director|Officer|Head|Founder|Owner|Coordinator|Specialist|Executive|President|Partner|CEO|CMO|COO|CFO|VP|Marketing|Procurement|Partnerships)\b[^,]*,\s+\S+\s+\S/.test(d.legalName)) d.legalName = d.legalName.replace(/^[^,]*,\s+/, '')
+    if (d.legalName && /^[^,]*\b(?:Lead|Manager|Director|Officer|Head|Founder|Owner|Coordinator|Specialist|Executive|President|Partner|CEO|CMO|COO|CFO|VP|Marketing|Procurement|Partnerships|Finance|Accounts|Accounting|Legal|Sales|Operations|Commercial|Brand|Team|Department|Counsel)\b[^,]*,\s+\S+\s+\S/.test(d.legalName)) d.legalName = d.legalName.replace(/^[^,]*,\s+/, '')
   }
   if (!signerName) {
     const me = /\b(?:me|i|myself),? ([a-z][a-z'-]+(?: [a-z][a-z'-]+)?),? (?:is|am|will be|'m) (?:the one )?signing\b|\b([a-z][a-z'-]+ [a-z][a-z'-]+) (?:is|will be) signing\b/i.exec(text)
@@ -312,6 +315,8 @@ const ONE_MORE_CHANGE = /\b(?:oh wait|wait,? (?:one|actually)|one (?:more|last|f
 /** "Scratch that, it did not go out. Ships tomorrow." takes back a shipping notice. */
 export const SHIP_RETRACTED = /\b(?:(?:did not|didn'?t|have not|haven'?t|never) sen[dt] (?:the |any |a |you (?:the |a |any )?)?(?:product|parcel|package|box|samples?|anything)|not even (?:a |the )?(?:product|parcel|package) (?:was |has been )?(?:shipped|sent)|no (?:product|parcel|package) (?:was |has been |is )?(?:shipped|sent)|not shipped yet|not yet shipped|(?:hasn'?t|has not|haven'?t|didn'?t|did not|never) (?:actually )?(?:shipped|ship|gone? out|been (?:shipped|sent|dispatched)|left)|(?:it|they|that|the (?:parcel|package|box|order|product)) didn'?t go out|not (?:actually )?(?:shipped|dispatched|gone out|been sent)\b[^.!?\n]{0,20}\byet)\b/i
 function applyQualifiers(signals: Set<Signal>, body: string): void {
+  // "sorry, ignore that last one, it's some scam thing I meant to forward": the word is about someone else's email
+  if (signals.has('hostile') && /\b(?:sorry|apologies|ignore (?:that|the) last|meant to (?:fwd|forward|send))\b/i.test(body) && /\b(?:some|a|that was a|it'?s a|its a|looks like a|phishing) scam\b|\bscam (?:thing|email|message|text)\b|\bphishing\b/i.test(body) && !/\byou(?:'re| are| guys| people)?\b[^.?!\n]{0,20}\b(?:scam|fraud)/i.test(body)) signals.delete('hostile')
   // a phone number for the courier is a shipping detail, not a wish to talk
   if (signals.has('call_request') && /\b(?:phone|contact|mobile|telephone|tel\.?) (?:number|no\.?)\b[^.?!\n]{0,30}\b(?:courier|driver|delivery|carrier|dhl|ups|fedex|shipment|shipping|customs|parcel)\b|\b(?:courier|carrier|dhl|ups|fedex)\b[^.?!\n]{0,30}\b(?:phone|contact) (?:number|no\.?)\b/i.test(body) && !/\b(?:call|zoom|teams|meet(?:ing)?|video chat|hop on)\b/i.test(body)) signals.delete('call_request')
   // "forget the caption, leave it as is": a change asked for and then dropped is not a revision request

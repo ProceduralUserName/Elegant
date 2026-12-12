@@ -142,7 +142,7 @@ export function handleInbound(deal: Deal, emailText: string, creator: Creator, s
     if (next.postDates?.length && live && (decision.options.length || next.agreed)) heard.dates = next.postDates
   }
   if (Object.keys(heard).length) decision = { ...decision, heard }
-  const ratesCovered = decision.options.length > 0 || decision.rateQuote !== null
+  const ratesCovered = decision.options.length > 0 || decision.rateQuote !== null || decision.action === 'CLARIFY'
   const onTable = next.agreed?.terms ?? decision.options[0]?.terms ?? next.lastProposal?.[0]?.terms ?? null
   // "can the code be shown on screen at the end?" inside a revision request is the request, not a question
   let asked = reading.signals.includes('revision_request') ? reading.questions.filter(q => (q.category !== 'other' && q.category !== 'content_process') || /\b(?:left|remaining)\b/i.test(q.text)) : reading.questions

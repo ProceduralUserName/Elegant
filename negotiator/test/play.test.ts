@@ -1362,3 +1362,82 @@ describe('round eleven: a start-up that jokes, denies and asks what-ifs, and an 
     expect(t.email).not.toMatch(/keep everything in writing/)
   })
 })
+
+describe('round twelve: a founder typing on a phone and a UK finance team', () => {
+  it('a ceiling is not an offer, however it is worded', () => {
+    const a = readWithRules('cant go over 1500 total, whats ur best for 2 vids + 14 days of ads', inThread)
+    expect(a.terms.totalFee).toBeUndefined()
+    expect(a.budgetMax?.value).toBe(1500)
+    const b = readWithRules('wait no 1500 is my MAX not my offer lol. whats ur actual best price', inThread)
+    expect(b.terms.totalFee).toBeUndefined()
+    expect(b.budgetMax?.value).toBe(1500)
+  })
+
+  it('reads a signer named in passing', () => {
+    expect(readWithRules('the legal name is Auntie Ks Kitchen LLC and ill be the one signing its keisha brown and my email is keisha@auntiek.example', { ...inThread, phase: 'agreed' }).provides.signerName).toBe('Keisha Brown')
+    expect(readWithRules('i literally just said, me. Keisha Brown. im the signer. where do i ship the box', { ...inThread, phase: 'agreed' }).provides.signerName).toBe('Keisha Brown')
+  })
+
+  it('casual wording for signing and paying is still a report', () => {
+    let t = say(agreed().deal, 'ok the contract just came thru, signed it on my phone n sent it back so thats done on my end')
+    expect(t.decision.events).toContain('contract_signed')
+    t = say(t.deal, 'sent the deposit just now, $450 on zelle')
+    expect(t.decision.events).toContain('deposit_reported')
+    t = say(t.deal, 'both vids approved, good to post')
+    t = say(t.deal, 'sent the other half just now, 450 zelle again. so thats 900 total paid.')
+    expect(t.deal.closing?.paid).toBe(true)
+  })
+
+  it('"the remainder left our account on Friday" is the balance', () => {
+    let t = say(agreed().deal, 'The deposit has been paid: £360, call it $450, sent by bank transfer today.')
+    expect(t.deal.closing?.paidSoFar ?? t.deal.closing?.depositAmount).toBe(450)
+    t = say(t.deal, 'One more time, in dollars only: we have paid $450. That is the full deposit. The balance still to pay is $450.')
+    expect(t.deal.closing?.paid).toBeFalsy()
+    t = say(t.deal, 'The remainder left our account on Friday.')
+    expect(t.deal.closing?.paid).toBe(true)
+  })
+
+  it('an apology for a scam email forwarded by mistake is answered, not held', () => {
+    const t = say(agreed().deal, 'omg sorry ignore that last one, meant to fwd that to my sister, its some scam thing. anyway has the contract gone out yet')
+    expect(t.decision.action).not.toBe('HOLD')
+  })
+
+  it('an apology for an out-of-office reply does not hide the yes after it', () => {
+    const t = say(confirming().deal, 'Apologies, ignore that auto-reply; my out-of-office fired early.\n\nYes, we accept: 1 video, $900. Please send the agreement.')
+    expect(t.decision.action).toBe('ACCEPT')
+  })
+
+  it('a job title in the signature is not part of the legal name', () => {
+    const t = say(agreed().deal, 'Hello Alex,\n\nInvoices should go to accounts@larkspur.example.\n\nRegards,\nImogen Hartley\nFinance, Larkspur Tea Company Ltd')
+    expect(t.deal.details.legalName).toBe('Larkspur Tea Company Ltd')
+  })
+
+  it('answers "per video or all together", when drafts come and what the ads clock runs from', () => {
+    const first = say(newDeal('p'), 'we want 2 videos with 14 days of spark ads, whats the price')
+    const t = say(first.deal, 'ok and is that per video or all together')
+    expect(t.email).toMatch(/total for the whole package, not a price per video/)
+    const a = say(agreed().deal, 'dropped the box at usps this am. when do drafts come btw')
+    expect(a.email).toMatch(/A draft comes to you for review before anything is posted/)
+  })
+
+  it('stops offering the alternative once told to', () => {
+    const first = say(newDeal('p'), 'We want 3 videos with 180 days of usage rights. Our budget is $3,000.')
+    const t = say(first.deal, 'Please stop offering the 30-day option, it is no use to us. Can you do $3,200 for the 3 videos with 180 days?')
+    expect(t.decision.options.length).toBeLessThanOrEqual(1)
+  })
+
+  it('asking for a quote is never a yes', () => {
+    const r = readWithRules('I gave you the deliverables: 1 video, 1 live stream. It is approved on our side. Could I have a quote in dollars, please?', inThread)
+    expect(r.intent).not.toBe('accept')
+  })
+
+  it('a second campaign with its own scope gets its own quote', () => {
+    let t = say(agreed().deal, 'Contract signed, product shipped (tracking 1Z999AA10123456784), brief attached, and the video is approved. The full $900 has been paid.')
+    if (t.deal.status !== 'complete') t = say(t.deal, 'The video is approved, and the full $900 was paid in full today.')
+    expect(t.deal.status).toBe('complete')
+    const n = say(t.deal, "We're planning a second campaign for the spring: this time 2 videos and 1 live stream, with 90 days of usage. Is Maya open to that, and what would it cost?")
+    expect(n.decision.action).toBe('COUNTER')
+    expect(n.decision.options[0]!.terms.videos).toBe(2)
+    expect(n.decision.options[0]!.terms.liveStreams).toBe(1)
+  })
+})
