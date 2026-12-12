@@ -126,9 +126,12 @@ Signals inside a thread, 150 emails (`test/corpus/thread-test.json`):
 | Reader | Precision | Recall | Contract details right / missed / wrong |
 | --- | --- | --- | --- |
 | Hand-written rules only (before the trained signal reader) | 0.82 | 0.47 | 19 / 12 / 1 |
-| Rules and trained signal reader, no model | 0.87 | 0.68 | 21 / 10 / 1 |
+| Rules and trained signal reader, no model (first version) | 0.87 | 0.68 | 21 / 10 / 1 |
+| Rules and trained signal reader, no model (now) | 0.88 | 0.72 | 24 / 7 / 1 |
 | Model alone | 0.95 | 0.95 | 31 / 1 / 0 |
 | Rules, trained reader and model merged | 0.96 | 0.94 | 30 / 2 / 0 |
+
+A second blind set written later by a different author (`test/corpus/thread-test2.json`, 160 emails, never tuned on) scores 0.93 precision and 0.86 recall without the model, up from 0.92 and 0.77 before the last round of rules and 1,440 more training emails. The two model rows were measured with subagents standing in for the API and have not been re-run since.
 
 In the merged row, 14 deal-ending signals were seen by one reader only and held for the creator; 13 of them were real. The trained signal reader (`npm run train-signals`, 3,610 emails from twelve authors plus the tuning sets, most of the newer ones worded indirectly) adds signals the rules miss and drops ones it is sure are absent. Without the model it still misses about three in ten signals on unseen wording, so a thread needs the model reader to run unattended.
 
@@ -144,7 +147,7 @@ Read these honestly:
 - **Run it with the model reader.** Without it, sorting is now good (91 to 93%), but inside a thread it still misses about four in ten signals on unseen wording and misreads some terms. Merged with the model no term was misread and no scam answered on these sets. The service therefore holds every first email for the creator when no model checked it.
 - **The "model" rows come from stand-ins.** No API key was available here, so small-model agents were given the production prompt and the emails, blind to the labels. The real request path (prompt, schema, parsing, failure handling) is covered by tests with a stubbed client, but the reader has not been run against the live API from this repository. `npm run live` does that in one command once a key is set: it runs both frozen inbox sets through the real model (400 calls, roughly 12 cents) and prints the same tables. The stand-in answers used for the tables above are saved in `sim/results/standin-*.json`.
 - **The simulator proves the safety logic and the negotiation behaviour**, not the reader.
-- Do not tune on `final.json`, `classify-test.json`, `classify-test2.json` or `thread-test.json`. Add new emails to the `dev` sets or the training folders instead.
+- Do not tune on `final.json`, `classify-test.json`, `classify-test2.json`, `thread-test.json` or `thread-test2.json`. Add new emails to the `dev` sets or the training folders instead.
 
 ```bash
 npm run inbox -- classify test/corpus/classify-dev2.json --show
@@ -283,7 +286,28 @@ After that round three of those were closed. A creator can now write down standi
 
 A purchase-order number is now repeated back when it is acknowledged ("Noted: purchase order PO-4471-HHA").
 
-Still open: posting on named calendar dates, and numbered questions about contract clauses.
+Both of those were closed next. Posting dates the brand names ("Video 1 on March 3, Video 2 on March 10") are written into the terms and repeated in every offer, tied to the product arriving in time. Questions about contract clauses (governing law, indemnity, termination, non-disparagement) are answered from the creator's standing answers, and any clause the creator has not covered goes to the creator by name instead of getting a stock line.
+
+### Round eleven: a start-up that jokes, denies and asks what-ifs, and an exporter quoting in euros
+
+Two more agents played 35-email threads against the service with the rules reader only (`test/corpus/play/r11-chaos.json`, `r11-overseas.json`). These were the hardest threads so far and found the most faults. Fixed, each with a test in `test/play.test.ts`:
+
+- A question or a denial was read as a report. "From the day we approve?" marked content approved, and "we did NOT send the product" marked it shipped. A clause that denies or asks about an event no longer reports it, and a correction resets the record.
+- "If the dates are in, I confirm" was taken as a yes. A yes with a condition is not accepted.
+- "Deal's off... kidding lol" was read as a cancellation; "maya crushed it" as a damaged parcel; a courier's phone number as a request for a call.
+- "What if we did 4 videos instead of 2, just curious" is now priced as a second option beside the firm request, without moving it.
+- After agreement, "what would it cost to extend ads to 60 days later" opened a change to the deal, and "leave the deal as is" was answered with a new offer. A hypothetical is now quoted for reference only ("without changing anything we have agreed"), and nothing in the agreement moves.
+- A euro figure given with the brand's own dollar figure ("EUR 1.100 which is about 1.160 dollar") was read as two conflicting offers. The dollar figure the brand gives is the one used. Bank charges ("a SWIFT transfer costs us 25-40 euro") are no longer read as a budget, and "our limit is X, what is your price" is a ceiling, not an offer.
+- "How long is one video" was read as a request for one video.
+- The second payment after a reported deposit ("the remaining $700 went out in yesterday's ACH batch") is read as the balance; "the product ARRIVED, delivered saturday" as delivered.
+- A new campaign after a finished one ("round 2?? 3 videos this time") starts a new negotiation instead of restating the old terms.
+- A claim of breach with a lawyer and a demand for a discount is held for the creator and never negotiated.
+- Unpunctuated questions ("whens the balance due exactly", "can we repost on our own IG or is that a diff license") are picked up and answered; one request no longer raises two tasks; a price breakdown ("how much is the usage and how much the exclusivity") is given from the quote.
+- When countering, the reply now acknowledges the brand's own figure instead of ignoring it.
+
+Still open from that round: an email in German is asked for in English when the model reader is off; the greeting can lose the contact's name after a hand-over between two people at the brand; a signer's title can end up in the signer's name ("GC Priya Raman"); which platform the videos go on and how long they run are passed to the creator unless the creator has written them down; and a brand whose side deal was struck by phone with the creator is held for a person.
+
+These play-tests, like the simulator, run without the model reader. No live model call has been made from this repository yet, because no API key was available where it was built: `npm run live` is the check to run first once there is one.
 
 ## Not built yet
 

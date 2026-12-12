@@ -62,10 +62,27 @@ export function statusText(deal: Deal, creator: Creator): string | null {
   return parts.join(' ')
 }
 
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+/** Calendar dates the brand names for posting ("Video 1 on March 3, Video 2 on March 10"), in the order given. */
+export function postingDates(text: string): string[] {
+  const MONTH = '(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)'
+  const out: string[] = []
+  for (const sentence of text.split(/(?<=[.!?])\s+|\n/)) {
+    if (!/\bpost(?:s|ed|ing)?\b|\bgo(?:es|ing)? live\b|\bpublish|\bvideo \d\b|\bfixed dates?\b/i.test(sentence) || /\bpa(?:y|id)\b|invoice|ship|deliver|\bsign|launch(?:es|ing)? (?:is|on)|was posted|were posted|went live/i.test(sentence)) continue
+    for (const m of sentence.matchAll(new RegExp(`\\b(${MONTH})\\.? (\\d{1,2})(?:st|nd|rd|th)?\\b|\\b(\\d{1,2})(?:st|nd|rd|th)?\\.? (?:of )?(${MONTH})\\b`, 'gi'))) {
+      const mon = (m[1] ?? m[4])!
+      const full = MONTHS.find(x => x.toLowerCase().startsWith(mon.toLowerCase().slice(0, 3)))!
+      const d = `${full} ${Number(m[2] ?? m[3])}`
+      if (!out.includes(d)) out.push(d)
+    }
+  }
+  return out
+}
+
 /** Questions about progress that the recorded state of the deal answers. */
 export const STATUS_Q = /\bwhat(?:'?s| is| happens) next\b|\b(?:do )?you have everything\b|\bwhere(?:'?s| is) the (?:contract|agreement|invoice)\b|\bsummary of (?:all |the )?(?:amounts?|payments?|everything)\b[^?]{0,40}\bpaid\b|\bbalance (?:owed |due |outstanding )?(?:is )?(?:now )?zero\b|\bnothing (?:further|else|more) is (?:owed|outstanding|due)\b|\bhas \w+ paid the full\b|\b(?:have|has) both payments\b[^?]{0,30}\breceived\b|\bconfirm receipt of both payments\b|\b(?:are )?we(?:'re| are)? all square\b|\ball squared? (?:up|away)\b|\bwhere (?:are|do) we (?:at|stand|up to)?\b|\bwhere (?:are things|is (?:this|it) (?:at|up to))\b|\bwhat(?:'s| is) the (?:status|latest|state of play)\b|\bwhat (?:exactly )?are we (?:still )?waiting (?:on|for)\b|\bwhat (?:else |exactly )?do you (?:still )?need\b|\bwhat(?:'s| is) (?:still |else )?(?:missing|outstanding|left|needed|open)\b|\banything (?:else |still |more )?(?:you need|outstanding|missing|needed|open|to pay|owing)\b|\b(?:closing |full |quick )?status (?:summary|update|report)\b|\bare we (?:all )?(?:square|set|good|done)\b|\bhow much is (?:still )?(?:outstanding|left|owed|due)\b|\bdo your records agree\b|\bwhat (?:exactly |else )?are you (?:still )?missing\b|\b(?:fully |all )?closed out\b|\b(?:is|are|deal is|that) (?:\w+ ){0,4}(?:complete|finished|wrapped up)\b[^.?!]{0,30}\bpaid\b|\bboth payments received\b|\bstatement of account\b|\baccount statement\b|\b(?:payment|account) summary\b|\bsummary of (?:payments|the account|what (?:has been|is) paid)\b|\bwhat(?:'s| is) (?:the )?next step|\bwhat happens next\b|\bnothing is outstanding\b|\bstill (?:need|waiting on) (?:anything|something) from (?:us|me|our side)\b/
 
-export function answerQuestions(questions: Question[], creator: Creator, ratesCovered: boolean, terms: FullTerms | null = null, agreed = false, progress: { detailsComplete?: boolean, revisionsUsed?: number, depositPaid?: boolean, status?: string | null, final?: boolean, spread?: number, legalName?: string } = {}): Answer[] {
+export function answerQuestions(questions: Question[], creator: Creator, ratesCovered: boolean, terms: FullTerms | null = null, agreed = false, progress: { detailsComplete?: boolean, revisionsUsed?: number, depositPaid?: boolean, status?: string | null, final?: boolean, spread?: number, legalName?: string, postDates?: string[] } = {}): Answer[] {
   const l = creator.policy.limits
   const d = creator.policy.defaults
   const r = creator.policy.rateCard
@@ -103,16 +120,36 @@ export function answerQuestions(questions: Question[], creator: Creator, ratesCo
       const n = terms?.revisions ?? r.includedRevisions
       return { question, text: `${n === 1 ? 'One round' : n + ' rounds'} of revisions ${n === 1 ? 'is' : 'are'} included in the fee.` }
     }
+    if (ratesCovered && !agreed && (/\bwhat(?:'?s| is| would be)? the (?:number|price|cost|total|damage|figure)\b|\bwhat(?:'?s| is| would| does) (?:that|it) (?:run|cost|be|come to)\b|\bwhat(?:'?s| is) the per[- ]video\b/.test(q) || /^(?:and |also |but |wait,? |so )?(?:you|u) (?:didn'?t|did not|never|haven'?t) (?:say|answer|respond|reply|address|mention)\b/.test(q))) return { question, text: '' }
+    // what each part of the price comes to
+    if (terms && terms.totalFee && (/\bbreak ?down\b|\bitemi[sz]ed?\b|\b(?:price|cost) of each\b|\beach part\b|\bseparate(?:ly)?\b|\bhow much (?:is|are|cost|costs|does|do|for)\b[^?]{0,30}\b(?:usage|exclusiv|spark|ads|rights)/.test(q)) && (terms.usageRightsDays || terms.sparkAdsDays || terms.exclusivityDays)) {
+      const priced = (n: number) => Math.min(n, r.pricedDaysCap) / 30
+      const parts: [string, number][] = [[`the ${terms.videos === 1 ? 'video' : terms.videos + ' videos'}${terms.liveStreams ? ` and ${terms.liveStreams === 1 ? 'live stream' : terms.liveStreams + ' live streams'}` : ''}`, 1]]
+      if (terms.usageRightsDays) parts.push([`${days(terms.usageRightsDays)} of usage rights`, r.usagePer30 * priced(terms.usageRightsDays)])
+      if (terms.sparkAdsDays) parts.push([`${days(terms.sparkAdsDays)} of Spark Ads access`, r.sparkPer30 * priced(terms.sparkAdsDays)])
+      if (terms.exclusivityDays) parts.push([`${days(terms.exclusivityDays)} of exclusivity`, r.exclusivityPer30 * priced(terms.exclusivityDays)])
+      const sum = parts.reduce((a, p) => a + p[1], 0)
+      let left = terms.totalFee
+      const shown = parts.map(([name, w], i) => { const v = i === parts.length - 1 ? left : Math.round(terms.totalFee * w / sum / 5) * 5; left -= v; return `${name} ${i === 0 ? 'come to' : 'adds'} ${usd(v)}` })
+      return { question, text: `Of the ${usd(terms.totalFee)}: ${shown.join('; ')}. Shorter durations bring the add-ons down in step.` }
+    }
     // drafts are always shown before anything is posted
     if (/\bdrafts?\b|\bpreview\b|\bsign[- ]?off\b|\bapprov/.test(q) && /\bbefore\b[^?]{0,40}\b(?:live|post|publish|goes? (?:up|out))|\bprior to (?:posting|publishing|going live)/.test(q)) {
       const n = terms?.revisions ?? r.includedRevisions
       return { question, text: `Yes: every video is sent to you as a draft and is only posted once you have approved it, with ${n === 1 ? 'one round' : n + ' rounds'} of revisions included${(terms?.videos ?? 1) > 1 ? ' per video' : ''}.` }
     }
     // when the payment clock starts
-    if (/\b(?:counts?|counted|starts?|runs?|begins?) (?:from|on) (?:the )?(?:date of (?:the )?)?(?:invoice|posting|post|delivery|go-?live)\b[^?]*\bor\b/.test(q) || /\bnet[- ]?\d{1,3}\b|\bpayment (?:term|period|window|clock|days)/.test(q) && /\b(?:counts?|counted|starts?|runs?|begins?|calculated|measured) (?:from|on|at|when)\b|\bfrom (?:the )?(?:invoice|posting|post|delivery|signing|go-?live)(?: date)?\b[^?]*\bor\b/.test(q)) {
+    if (/\b(?:counts?|counted|starts?|runs?|begins?) (?:from|on) (?:the )?(?:date of (?:the )?)?(?:invoice|posting|post|delivery|go-?live)\b[^?]*\bor\b/.test(q) || /\bnet[- ]?\d{1,3}\b[^?]{0,30}\bfrom (?:which|what) (?:day|date)\b|\bfrom (?:the )?invoice date,? (?:or )?from the day\b/.test(q) || /\bnet[- ]?\d{1,3}\b|\bpayment (?:term|period|window|clock|days)/.test(q) && /\b(?:counts?|counted|starts?|runs?|begins?|calculated|measured) (?:from|on|at|when)\b|\bfrom (?:the )?(?:invoice|posting|post|delivery|signing|go-?live)(?: date)?\b[^?]*\bor\b/.test(q)) {
       const n = terms?.netDays ?? d.netDays
       return { question, text: `Net ${n} counts from the date of the invoice for the balance, which is sent once the last video is live.` }
     }
+    // "is this possible, yes or no?" straight after asking for fixed dates that are now in the terms
+    if (progress.postDates?.length && /^(?:and |so |but )?(?:is|are) (?:this|that|these|those|it) (?:possible|ok|okay|feasible|doable|fine|accepted|confirmed)\b/.test(q.trim()) && q.length < 70) {
+      const pd = progress.postDates
+      return { question, text: `Yes: posting on ${pd.length === 1 ? pd[0] : pd.slice(0, -1).join(', ') + ' and ' + pd.at(-1)} is part of the terms, provided the product arrives at least ${terms?.turnaroundDays ?? 14} days before ${pd.length === 1 ? 'then' : 'the first date'}.` }
+    }
+    // "do we have a deal?": the reply itself says so
+    if (/^(?:so |and |then )?(?:do|have) we (?:have|got) a deal\b|^(?:so )?(?:is it|is that|are we) (?:a deal|agreed|done)\b|^deal\?/.test(q.trim())) return { question, text: '' }
     // posting on named calendar dates: taken down, and tied to when the product arrives
     {
       const MONTH = '(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)'
@@ -121,11 +158,14 @@ export function answerQuestions(questions: Question[], creator: Creator, ratesCo
       if (dates.length && (dates.length >= 2 || /\b(?:post(?:s|ed|ing)?|go(?:es|ing)? live|publish(?:ed)?) on\b/.test(q)) && /\bpost(?:s|ed|ing)?\b|\bgo(?:es|ing)? live\b|\bpublish|\bvideo \d\b/.test(q) && !/\bpa(?:y|id)|invoice|ship|deliver|sign\b/.test(q)) {
         const t = terms?.turnaroundDays ?? 14
         const list = dates.length === 1 ? dates[0]! : dates.slice(0, -1).join(', ') + ' and ' + dates.at(-1)
+        // the usage window against those dates: it runs from the first post
+        if (terms && terms.usageRightsDays > 0 && /\b(?:usage|rights|licen[cs]e|days)\b[^?]{0,40}\bstart|\bstart\w*\b[^?]{0,40}\b(?:usage|rights|licen[cs]e)\b/.test(q)) return { question, text: `The ${terms.usageRightsDays} days of usage rights run from the first post, for all of the videos together, so they start on ${(progress.postDates ?? dates)[0]}.` }
+        if (progress.postDates?.length && dates.every(d => progress.postDates!.includes(d))) return { question, text: `Yes: posting on ${list} is part of the terms, provided the product arrives at least ${t} days before ${dates.length === 1 ? 'then' : 'the first date'}.` }
         return { question, text: `On posting on ${list}: I have noted ${dates.length === 1 ? 'that date' : 'those dates'} and passed ${dates.length === 1 ? 'it' : 'them'} to ${creator.handle}. Our terms are posting within ${t} days of receiving the product, so ${dates.length === 1 ? 'it works' : 'they work'} as long as the product arrives at least ${t} days before ${dates.length === 1 ? 'then' : 'the first one'}.`, tell: true }
       }
     }
     // a reference to put on the invoice is taken down and passed on
-    if (/\bpo\b|purchase order/.test(q) && !/\?/.test(q)) {
+    if (/\bpo\b|purchase order/.test(q) && (!/\?/.test(q) || /\b(?:confirm|noted|have|got|received|include|put|add)\b/.test(q))) {
       const ref = /\b(PO-[\w-]*\d[\w-]*)|\b(?:PO|P\.O\.|purchase order)(?: number| no\.?| ref(?:erence)?)?(?: for this \w+)?(?: is|:)?\s*#?\s*((?=[\w-]*\d)[A-Z0-9][\w-]+)/i.exec(question.text)
       const po = (ref?.[1] ?? ref?.[2])?.replace(/[-.,;]+$/, '')
       return { question, text: po ? `Noted: purchase order ${po}. I have passed it to ${creator.handle} so it goes on the invoice.` : `Noted on the purchase order reference. I have passed it to ${creator.handle} so it goes on the invoice.`, tell: true }
@@ -154,7 +194,7 @@ export function answerQuestions(questions: Question[], creator: Creator, ratesCo
       const up = Math.round(terms.totalFee * terms.upfrontPct) / 100
       return { question, text: `The upfront payment is ${usd(up)}, which is ${terms.upfrontPct}% of the ${usd(terms.totalFee)} fee, and the balance is ${usd(terms.totalFee - up)}.` }
     }
-    if (terms && agreed && /(?:till|until|by) when|when (?:must|do|should) we pay|payment deadline|days (?:from|after) (?:the )?invoice/.test(q)) return { question, text: `The balance is due net ${terms.netDays} from invoice.` }
+    if (terms && agreed && /(?:till|until|by) when|when (?:must|do|should) we pay|payment deadline|days (?:from|after) (?:the )?invoice|balance (?:is |was )?due|when(?:'?s| is| will) the (?:balance|rest|final payment|second half|payment) (?:be )?due/.test(q)) return { question, text: `The balance is due net ${terms.netDays} from invoice: ${terms.netDays} days from the date on the invoice for the balance, which goes out once the last video is live.` }
     if (agreed && progress.detailsComplete && ((/\b(?:contract|agreement)\b/.test(q) && /when|receive|get|send|sent|did you (?:get|receive)|have (?:you|them)|on file|missing/.test(q)) || /what (?:exactly |else )?is (?:still )?missing|(?:signing )?details already|what (?:else )?do you (?:still )?need/.test(q))) {
       return { question, text: progress.status ?? `I have the signing details, thank you, and nothing is missing. ${creator.handle} is reviewing the agreement and it will go to the signer by email.` }
     }

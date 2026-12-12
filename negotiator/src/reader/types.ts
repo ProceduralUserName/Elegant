@@ -145,6 +145,12 @@ export interface Reading {
   freshPayment: boolean
   /** A shipping notice is taken back: "scratch that, it has not gone out yet". */
   shipRetracted: boolean
+  /** alleges a breach or threatens legal steps: for a person, never answered automatically */
+  dispute?: boolean
+  /** a price asked out of curiosity, with no request to change anything */
+  hypothetical?: boolean
+  /** the brand says it has not approved any content, correcting the record */
+  approvalRetracted?: boolean
   wantsOptions: boolean
   /** ...and wants each priced with and without usage rights. */
   withAndWithout: boolean

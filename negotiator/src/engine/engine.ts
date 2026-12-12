@@ -33,7 +33,7 @@ export type Note =
   | 'date_check' | 'checking' | 'original_stands' | 'contract_received' | 'contract_signed' | 'shipped' | 'paid'
   | 'brief' | 'revision' | 'revision_extra' | 'approved' | 'status' | 'details_thanks' | 'reminder'
   | 'agreed_ack' | 'deposit' | 'final_stands' | 'not_agreed' | 'parked' | 'passed_on' | 'signed' | 'refinal' | 'contract_differs' | 'misaddressed' | 'product_problem'
-  | 'paused' | 'limit_stands' | 'yes_check' | 'next_enquiry' | 'nothing_booked' | 'cancel_check' | 'reinstated' | 'frustrated' | 'no_worries' | 'pending' | 'delivered' | 'payment_check' | 'farewell' | 'misquote' | 'our_price' | 'next_campaign' | 'terms_stand' | 'payment_terms' | 'part_paid' | 'not_shipped' | 'deposit_due'
+  | 'not_approved' | 'paused' | 'limit_stands' | 'yes_check' | 'next_enquiry' | 'nothing_booked' | 'cancel_check' | 'reinstated' | 'frustrated' | 'no_worries' | 'pending' | 'delivered' | 'payment_check' | 'what_if' | 'no_change' | 'farewell' | 'misquote' | 'our_price' | 'next_campaign' | 'terms_stand' | 'payment_terms' | 'part_paid' | 'not_shipped' | 'deposit_due'
 
 /** What we need from the brand to write the agreement. */
 export const REQUIRED_DETAILS: (keyof Details)[] = ['legalName', 'signerName', 'signerEmail']
@@ -57,10 +57,12 @@ export interface Decision {
   escalate: string[]
   /** This turn is about changing terms that were already agreed. */
   amendment: boolean
+  /** a change priced for information only; nothing agreed moves */
+  whatIf?: Option
   /** Payments reported so far against the fee, for replies that state them. */
   money?: { paid: number, fee: number, due: number, dep: number, netDays: number }
   /** What this email said that the reply should acknowledge: a budget, a currency other than dollars, content already live. */
-  heard?: { fx?: { amount: number, usd: number }, budget?: number, currency?: string, live?: boolean, spread?: number, spreadNew?: boolean }
+  heard?: { offer?: number, dates?: string[], datesNew?: boolean, fx?: { amount: number, usd: number }, budget?: number, currency?: string, live?: boolean, spread?: number, spreadNew?: boolean }
   /** Our own last figure, when the brand's yes quotes one that looks like a slip of it (two digits swapped). */
   slip?: number
 }
@@ -198,6 +200,7 @@ export function decide(dealIn: Deal, reading: Reading, policy: Policy): { decisi
     if (sig.has('cancel') && !running) deal.status = 'lost'
     return hold('hostile message, not answered')
   }
+  if (reading.dispute && running) return hold('the brand alleges a breach or threatens legal steps')
   if (sig.has('non_english') && !reading.verified) {
     // one reader alone is not trusted with another language
     if (deal.englishAsked) return hold('message is not in English')
@@ -594,6 +597,9 @@ function after(
   deal: Deal, before: Deal, reading: Reading, policy: Policy, sig: Set<Signal>,
   out: (action: Action, extra?: Partial<Decision>) => Result, hold: (why: string) => Result
 ): Result | null {
+  let extraWhatIf: Option | undefined
+  const plainOut = out
+  out = (action, extra = {}) => plainOut(action, { ...(extraWhatIf ? { whatIf: extraWhatIf } : {}), ...extra })
   const agreed = deal.agreed!
   const c = deal.closing ??= newClosing()
   const dep0 = Math.round(agreed.terms.totalFee * agreed.terms.upfrontPct) / 100
@@ -605,9 +611,10 @@ function after(
 
   if (reading.mayCancel && deal.status === 'agreed') {
     notes.push('cancel_check')
+    deal.log.push('cancel hinted')
     escalate.push('The brand says it might have to cancel. Nothing has been cancelled; the deal stays in place unless they say so.')
   }
-  if (reading.retractsCancel && (before.status === 'cancelled' || (deal.status === 'agreed' && sig.size === 0 && !reading.questions.length))) {
+  if (reading.retractsCancel && (before.status === 'cancelled' || (deal.status === 'agreed' && sig.size === 0 && !reading.questions.length && before.log.includes('cancel hinted')))) {
     notes.push('reinstated')
     escalate.push('The brand withdrew its cancellation. The deal is back on, on the agreed terms.')
   }
@@ -629,6 +636,21 @@ function after(
   const differing = TERM_KEYS.filter(k => reading.terms[k] !== undefined && (reading.terms[k]!.basis === 'explicit' || sig.has('change_terms')) && reading.terms[k]!.value !== agreed.terms[k])
   if (reading.feePerVideo && !differing.includes('totalFee')
     && reading.feePerVideo.value * (reading.terms.videos?.value ?? agreed.terms.videos) !== agreed.terms.totalFee) differing.push('totalFee')
+  if (reading.hypothetical && deal.amendFloor === null && deal.status === 'agreed' && (differing.length || sig.has('change_terms') || reading.keepOriginal)) {
+    let whatIf: Option | undefined
+    if (differing.length && !reading.keepOriginal) {
+      const t = resolve({ ...agreed.terms, ...Object.fromEntries(differing.filter(k => k !== 'totalFee').map(k => [k, reading.terms[k]!.value])), totalFee: null } as Terms, policy)
+      if (t && clamp(t, policy).changes.length === 0) {
+        const o = priceOption('full', t, agreed.ratio, policy, deal.category, agreed.terms.totalFee)
+        if (o.terms.totalFee >= agreed.terms.totalFee) whatIf = o
+      }
+    }
+    sig.delete('change_terms')
+    differing.length = 0
+    reading.unresolved = []
+    notes.push(whatIf ? 'what_if' : 'no_change')
+    if (whatIf) extraWhatIf = whatIf
+  }
   const unclear = reading.unresolved.length > 0
   // A colleague's notes, or a faulty memory, put different figures on the agreement. We say what was agreed;
   // we do not reopen it. Only a request to change the terms does that.
@@ -712,6 +734,10 @@ function after(
     c.productShipped = false
     notes.push('not_shipped')
     events.push('shipping_retracted')
+  }
+  if (reading.approvalRetracted && !sig.has('content_approved')) {
+    if (c.contentApproved) { c.contentApproved = false; events.push('approval_retracted') }
+    notes.push('not_approved')
   }
   const newTracking = reading.provides.trackingNumber !== undefined && reading.provides.trackingNumber !== before.details.trackingNumber
   if (reading.shipRetracted) { /* nothing has gone out */ } else if (sig.has('product_shipped') || (newTracking && !c.productShipped)) { c.productShipped = true; if (!reading.productProblem) notes.push(reading.delivered ? 'delivered' : 'shipped'); if (!before.closing?.productShipped) events.push('product_shipped'); if (reading.delivered) events.push('product_delivered') }

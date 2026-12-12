@@ -6,7 +6,7 @@ import { readWithLlm, type LlmReaderConfig } from '../llm/reader.ts'
 import { reconcile, type SecondReading } from '../reader/reconcile.ts'
 import { readWithRules } from '../reader/rules.ts'
 import type { ReadContext, Reading, Signal } from '../reader/types.ts'
-import { answerQuestions, statusText, STATUS_Q, topicLabel } from '../writer/answers.ts'
+import { answerQuestions, postingDates, statusText, STATUS_Q, topicLabel } from '../writer/answers.ts'
 import { render } from '../writer/render.ts'
 import { validateOutbound } from '../writer/validate.ts'
 
@@ -49,6 +49,9 @@ export interface InboundOptions {
    */
   creatorSays?: { confirm: Signal[] }
 }
+
+/** "can u send the invoice" and "can you send the invoice" are one request */
+const sameAsk = (e: string) => e.slice(e.indexOf(': ') + 1).toLowerCase().replace(/\byou\b/g, 'u').replace(/\bplease\b|\bpls\b/g, '').replace(/[^a-z0-9]+/g, '')
 
 export function handleInbound(deal: Deal, emailText: string, creator: Creator, second: SecondReading | null = null, options: InboundOptions = {}): Turn {
   const ctx = readContext(deal, creator)
@@ -110,6 +113,7 @@ export function handleInbound(deal: Deal, emailText: string, creator: Creator, s
   const heard: NonNullable<typeof decision.heard> = {}
   if (reading.budgetMax && decision.options.length && !next.agreed) heard.budget = reading.budgetMax.value
   else if (reading.terms.totalFee && /\bbudget\b/i.test(reading.terms.totalFee.evidence) && decision.action === 'COUNTER' && !next.agreed) heard.budget = reading.terms.totalFee.value
+  if (heard.budget === undefined && reading.terms.totalFee && decision.action === 'COUNTER' && !next.agreed && decision.options.length && decision.options[0]!.terms.totalFee > reading.terms.totalFee.value) heard.offer = reading.terms.totalFee.value
   if (cur && !next.log.includes(`currency noted: ${cur}`)) { heard.currency = cur; next.log.push(`currency noted: ${cur}`) }
   if (fx && cur) { heard.fx = fx; heard.currency = cur; next.log.push(`fx noted: ${cur} ${fx.amount}`) }
   if (emailText.split(/(?<=[.!?\n])\s+/).some(s => /\b(?:went|gone|(?:is|are) (?:both |all )?(?:now|already)|are (?:both |all )?) ?live\b|\blive (?:now|since|already)\b|\b(?:is|are) (?:both |all )?(?:now |already )(?:up|posted|published|online)\b|\b(?:both|all|videos?) (?:\w+ ){0,2}(?:is|are) (?:online|posted|published) now\b/i.test(s) && !/\b(?:once|when|after|before|until|if|as soon as)\b/i.test(s))) heard.live = true
@@ -126,6 +130,17 @@ export function handleInbound(deal: Deal, emailText: string, creator: Creator, s
     }
     if (next.spreadDays && live && vids >= 2 && (decision.options.length || next.agreed)) heard.spread = next.spreadDays
   }
+  {
+    // fixed posting dates the brand names go into the terms as asked, tied to the product arriving in time
+    const named = postingDates(emailText)
+    const vids = decision.options[0]?.terms.videos ?? next.agreed?.terms.videos ?? next.position.videos ?? 0
+    const live = next.status !== 'complete' && !['IGNORE', 'HOLD', 'CLOSE', 'DECLINE', 'WAIT'].includes(decision.action)
+    if (live && named.length >= 1 && named.length <= Math.max(vids, 1) && (named.length >= 2 || /\b(?:post(?:s|ed|ing)?|go(?:es)? live|publish(?:ed)?) on\b|\bfixed date/i.test(emailText))) {
+      if ((next.postDates ?? []).join('|') !== named.join('|')) { heard.datesNew = true; next.log.push(`posting dates: ${named.join(', ')}`) }
+      next.postDates = named
+    }
+    if (next.postDates?.length && live && (decision.options.length || next.agreed)) heard.dates = next.postDates
+  }
   if (Object.keys(heard).length) decision = { ...decision, heard }
   const ratesCovered = decision.options.length > 0 || decision.rateQuote !== null
   const onTable = next.agreed?.terms ?? decision.options[0]?.terms ?? next.lastProposal?.[0]?.terms ?? null
@@ -141,7 +156,7 @@ export function handleInbound(deal: Deal, emailText: string, creator: Creator, s
   const po = next.agreed ? emailText.split(/(?<=[.!?\n])\s+/).find(s => /\b(?:PO|P\.O\.|purchase order)\b[^?]*$/i.test(s) && /\d/.test(s) && !/\?/.test(s)) : undefined
   const poRef = po ? /\b(?:PO|P\.O\.)[\s#:.-]*(?:number|no\.?|ref(?:erence)?)?[\s#:.-]*(?:is\s+)?([A-Z0-9][A-Z0-9-]{2,})/i.exec(po)?.[1]?.toUpperCase() ?? po.trim().toLowerCase() : null
   if (po && poRef && !next.log.includes(`po reference: ${poRef}`)) { next.log.push(`po reference: ${poRef}`); asked = [...asked, { text: po.trim().slice(0, 200), category: 'payment' }] }
-  const answers = ['IGNORE', 'WAIT', 'CLOSE', 'DECLINE', 'HOLD'].includes(decision.action) ? [] : answerQuestions(asked, creator, ratesCovered, onTable, !!next.agreed, { detailsComplete: !!(next.details.legalName && next.details.signerName && next.details.signerEmail), status: statusText(next, creator), revisionsUsed: next.closing?.revisionsUsed, depositPaid: next.closing?.depositPaid, final: decision.final, spread: decision.heard?.spread, legalName: next.details.legalName })
+  const answers = ['IGNORE', 'WAIT', 'CLOSE', 'DECLINE', 'HOLD'].includes(decision.action) ? [] : answerQuestions(asked, creator, ratesCovered, onTable, !!next.agreed, { detailsComplete: !!(next.details.legalName && next.details.signerName && next.details.signerEmail), status: statusText(next, creator), postDates: next.postDates ?? undefined, revisionsUsed: next.closing?.revisionsUsed, depositPaid: next.closing?.depositPaid, final: decision.final, spread: decision.heard?.spread, legalName: next.details.legalName })
   // the status answers the message: there is nothing left to pass on
   if (decision.notes.length === 1 && decision.notes[0] === 'passed_on' && answers.some(a => !!a.text && (a.text.startsWith('Here is where things stand') || a.text.startsWith('Everything on this deal is done'))) && answers.every(a => !!a.text)) {
     decision = { ...decision, notes: [], escalate: decision.escalate.filter(e => e !== 'message on an agreed deal that needs a person') }
@@ -150,7 +165,8 @@ export function handleInbound(deal: Deal, emailText: string, creator: Creator, s
   const key = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
   const waiting = new Set(next.openQuestions.map(key))
   const escalations = answers.filter(a => a.text === null || a.tell).map(a => `${topicLabel(a.question.category)}: ${a.question.text}`).filter(e => !waiting.has(key(e)))
-  if (decision.action === 'ESCALATE') escalations.push(`Unclear terms: ${decision.clarify.map(u => u.key).join(', ')}`)
+    .filter((e, i, all) => all.findIndex(x => sameAsk(x) === sameAsk(e)) === i)
+  if (decision.action === 'ESCALATE') escalations.push(`Unclear terms: ${decision.clarify.length ? decision.clarify.map(u => u.key).join(', ') : decision.reasons.join('; ')}`)
   escalations.push(...decision.escalate)
   next.openQuestions.push(...escalations)
 

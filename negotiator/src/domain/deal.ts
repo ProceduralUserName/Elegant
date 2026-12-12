@@ -71,6 +71,8 @@ export interface Deal {
   confirmOver?: number | null
   /** Days over which the videos are posted, when the brand asked for a schedule rather than one window. */
   spreadDays?: number | null
+  /** Calendar dates the brand asked the videos to be posted on, written into the terms as asked. */
+  postDates?: string[] | null
   /** The brand has ruled out commission; no commission option is offered again. */
   noCommission?: boolean
   lastProposal: Option[] | null

@@ -43,7 +43,8 @@ const MORE: Rule[] = [
   ['content_approved', /\b(?:videos?|clips?|drafts?|cuts?) ?\d?(?: (?:and|&) \d)?(?: \([^)\n]{0,40}\))?\s*[:\u2013-]\s*approved\b/i],
   ['payment_sent', /\b(?:released|made|sent|issued|processed|remitted|initiated|paid|wired|transferred) (?:you )?(?:a |an |the |another |our )?(?:first |second |third |fourth |further |final |last |partial |additional )?(?:payment|instal+ment|transfer|wire) of \$\s?\d|\b(?:wired|paid|sent|transferred) (?:you )?(?:the |a |our )?\$?\d{2,6}(?:[.,]\d+)? (?:deposit|balance|upfront|advance)\b|\b(?:paid|wired|transferred) (?:the |a |another |an additional )?(?:last |final |remaining |further )?\$\s?\d/i, NOT_YET],
   ['payment_sent', /\b(?:deposit|payment|balance|remainder|rest|second half|first half|instal+ment) of \$\s?[\d,.]+ (?:was|has been|is now|got) (?:\w+ )?(?:paid|sent|wired|settled|transferred|released|processed)\b/i, NOT_YET],
-  ['payment_sent', /\b(?:deposit|payment|balance|transfer|funds|remaining|rest)\b(?: of \$?\s?[\d,.]+)?\s(?:\w+\s){0,2}?(?:went out|has gone out|have gone out|has been released|was released|has cleared|has left)\b/i, NOT_YET],
+  ['payment_sent', /\b(?:deposit|payment|balance|transfer|funds|remaining|rest|final|last)\b(?: of \$?\s?[\d,.]+| (?:usd |eur )?\$?\s?[\d,.]+)?\s(?:\w+\s){0,2}?(?:went out|has gone out|have gone out|has been released|was released|has cleared|has left)\b/i, NOT_YET],
+  ['payment_sent', /\b(?:final|remaining|second|last|first|upfront|other) (?:usd |eur |\$)?\s?[\d,.]+ (?:\w+ )?(?:was|has been|were|is|got) (?:\w+ )?(?:paid|sent|wired|transferred|remitted)\b/i, NOT_YET],
   ['payment_sent', /\bmade (?:today )?(?:the |a |our )?(?:bank |wire |swift )?(?:transfer|payment)\b|\b(?:transfer|payment) of the (?:advance|deposit|balance|rest|remaining)\b/i, NOT_YET],
   ['contract_signed', /(?:^|[.!\n]\s*)signed\b(?! (?:up|off|in)\b)(?=\s*(?:[.!,]|\u{1F44D}|\u2705|$|and\b|btw\b))/iu, NOT_YET],
   ['product_shipped', /\b(?:it'?s|it is|it was|it got|parcel|package|box|order) (?:been |now )?picked up (?:now|today|this morning|yesterday|by (?:ups|dhl|fedex|usps|the courier))|\bsame tracking (?:number|no\b|#)/i, NOT_YET],
@@ -59,7 +60,7 @@ const MORE: Rule[] = [
   // indirect, everyday phrasings found by reading mail the first rules had not seen
   ['payment_sent', /\b(?:hit send on the (?:transfer|payment|wire)|(?:fee|payment|deposit|balance|invoice|funds|kill fee)(?: of \$?[\d,.]+k?)? (?:was|were|has been|have been|got) (?:released|transferred|wired|remitted|pushed through|paid out|settled)|(?:finance|accounts|ap|accounting) (?:has |have |just )?(?:released|pushed|sent|processed|pushed through) (?:the |your |maya's )?(?:wire|payment|transfer|funds|fee|deposit))\b/],
   ['product_shipped', /\b(?:(?:order|parcel|package|box|kit|unit|sample|samples|product)(?: #?[\w-]+)? (?:has |have |just )?shipped\b|left (?:our|the) (?:warehouse|office|facility|depot)|(?:is|are|it's|'s) on the (?:truck|van|way to (?:you|maya|her))|(?:sent|shipped|posted|dispatched) (?:the |a |your |maya's )?[\w -]{2,30}? out (?:yesterday|today|this (?:morning|week)|last week|on \w+day|over a week ago|a (?:few days|week) ago)|it left (?:yesterday|today|this morning|on \w+day)|(?:courier|ups|fedex|dhl|usps|royal mail|dpd) (?:has |have )?(?:picked (?:it|them) up|collected (?:it|them)))\b/, /\b(?:not|n't|hasn't|haven't|once|when|after|will|if|before)\b[^.!?\n]{0,40}$/],
-  ['contract_signed', /\b(?:signed (?:n|and|&) sealed|countersigned (?:and filed|this morning|today|yesterday|it)\b|(?:^|[.!\n]\s*)countersigned\b(?! copy)|put (?:her|his|their|my) signature on (?:the|it)|added my (?:e-?)?signature|(?:that's|that is) the agreement complete from)\b/i],
+  ['contract_signed', /\b(?:signed (?:n|and|&) sealed|countersigned (?:and filed|this (?:morning|am|afternoon)|today|yesterday|it)\b|(?:^|[.!\n]\s*)countersigned\b(?! copy)|put (?:her|his|their|my) signature on (?:the|it)|added my (?:e-?)?signature|(?:that's|that is) the agreement complete from)\b/i],
   ['brief_sent', /\b(?:brief(?:'s| is) in (?:the|our|your) (?:google )?(?:drive|dropbox|folder|inbox|shared)|(?:emailed|sent|shared|dropped|uploaded|popped) (?:you )?(?:the |our |a )?(?:campaign |creative )?(?:brief|guidelines)(?: and [\w ]{2,30})? (?:over|to you|with you|into|in |on |via|across|separately)|(?:campaign |creative )?brief was sent\b|find (?:the|our) brief (?:at|via|in|on) (?:the |this )?(?:link|url)|shared the brief with you)\b/, /\b(?:not|n't|once|when|will|if|before|haven't)\b[^.!?\n]{0,40}$/],
   ['contract_sent', /\b(?:contract(?:'s| is) in your inbox|(?:agreement|contract) (?:as|is) a google doc|shared the (?:agreement|contract) (?:as|with|via|on)|(?:agreement|contract) (?:has |is )?(?:gone|went) out (?:through|via|on) (?:hello ?sign|docusign|pandadoc|adobe sign|dropbox sign))\b/],
   ['content_approved', /\b(?:(?:v\d|video \d|the (?:draft|cut|video|edit)) is spot on\b[^.!?\n]{0,80}(?:[.!]\s*)?(?:happy|fine|ok(?:ay)?) for it to go (?:up|live|out)|happy for (?:it|them|this) to go (?:up|live|out)|good to go from (?:our|my) (?:side|end)\b[^.!?\n]{0,20}[.!]\s*(?:the )?(?:draft|video|cut)|don't change a thing|(?:cleared|clear|free|good) to (?:publish|post)|post away|(?:is|are) a yes from (?:everyone|the team|us|all of us))\b/],
@@ -189,7 +190,7 @@ function readDetails(text: string): Details {
   if (signerName && new RegExp(`${signerName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}[ \\t]+(?:[A-Z][\\w&'-]*[ \\t]+){0,3}(?:${LEGAL_SUFFIX})\\b`).test(text)) signerName = undefined
   if (signerName && !/^(?:The|Our|My|We|I|It|Please|You|Your|This|That|Legal|Finance|Contract|Agreement|Docusign|DocuSign|I'll|I'm|I've|I'd|We'll|We're|We've|Not|No|Still|TBC|TBD|Unknown|Whoever|Someone|Details)$/.test(signerName.split(' ')[0]!)) d.signerName = signerName
 
-  const strict = /\b(1Z[0-9A-Z]{16}|9[2-5]\d{20,24}|[A-Z]{2}\d{9,11}[A-Z]{2})\b/.exec(text)
+  const strict = /\b(1Z[0-9A-Z]{8,16}|9[2-5]\d{20,24}|[A-Z]{2}\d{9,11}[A-Z]{2})\b/.exec(text)
   const loose = /tracking(?: (?:number|no\.?|#|code|id|info|link))?\s*(?:is|:|-|#)?\s*#?\s*((?:(?:DHL|UPS|USPS|FedEx|Royal Mail)\s)?[A-Z0-9]{2,30}(?:[ -][A-Z0-9]{2,12}){0,6})(?![\w])/i.exec(text)
   const spaced = loose?.[1]!.replace(/[\s.]+$/, '').replace(/(?:[ -](?:should|it|and|if|is|to|so|by|via|with|on|for|est\w*|arriv\w*|deliver\w*|expected)\b.*)$/i, '')
   const carried = /\b(?:fedex|ups|usps|dhl|royal mail|dpd|purolator|canada post|hermes|evri|gls)\b[^.\n]{0,40}?(?<![\w$])(\d{10,22})(?![\w])/i.exec(text)
@@ -224,9 +225,20 @@ export function readSignalsByRules(body: string, full: string, phase: 'negotiati
   body = despell(body)
   const signals = new Set<Signal>()
   const undenied = body.replace(/(?:\bnot|n't|\bnever)\s+(?:\w+\s+){0,4}?(?:cancel\w*|withdraw\w*|walk(?:ing)? away|pull(?:ing)? out|back(?:ing)? out|stop\b|pass\b|call(?:ing)? (?:it|this) off)[^.!?\n]{0,25}/gi, m => ' '.repeat(m.length))
+  // a clause that denies an event ("we did NOT send the product", "no content approved") or asks about one
+  // ("from the day we approve?") does not report it
+  const EVENTS = new Set<Signal>(['product_shipped', 'payment_sent', 'content_approved', 'contract_signed'])
+  const asserted = body.replace(/[^.!?\n]+[.!?]*/g, sentence => {
+    const asks = /\?\s*$/.test(sentence)
+    return sentence.replace(/[^,;:]+(?:[,;:]|$)/g, clause => {
+      const denied = /\b(?:did not|didn'?t|have not|haven'?t|has not|hasn'?t|not even|never|nobody|no (?:content|product|contract|payment|videos?|drafts?|parcel|money)|nothing (?:is|was|has been|got)|not (?:yet )?(?:been )?(?:approved?|shipped|sent|signed|paid|received))\b/i.test(clause) && !/\bnot only\b|\bno (?:changes?|notes?|edits?|problems?|worries|issues?|tweaks?)\b|\bnothing (?:to change|further|else|to add)\b/i.test(clause)
+      const asked = asks && /^\s*(?:\d+[.)]\s*)?(?:and |or |so |but |also )?(?:did|has|have|is|are|was|were|when|where|what|which|who|how|can|could|do|does|will|would|should|from|if|whether|once|after)\b/i.test(clause)
+      return denied || asked ? ' '.repeat(clause.length) : clause
+    })
+  })
   for (const [signal, re, veto] of [...RULES, ...MORE]) {
     const flags = re.flags.includes('g') ? re.flags : re.flags + 'g'
-    for (const m of (signal === 'cancel' ? undenied : body).matchAll(new RegExp(re.source, flags.includes('i') ? flags : flags + 'i'))) {
+    for (const m of (signal === 'cancel' ? undenied : EVENTS.has(signal) ? asserted : body).matchAll(new RegExp(re.source, flags.includes('i') ? flags : flags + 'i'))) {
       const lineStart = Math.max(body.lastIndexOf('\n', m.index), body.lastIndexOf('. ', m.index), body.lastIndexOf('? ', m.index)) + 1
       if (veto && veto.test(body.slice(lineStart, m.index).toLowerCase())) continue
       if (signal === 'cancel') {
@@ -264,6 +276,11 @@ export function readSignalsByRules(body: string, full: string, phase: 'negotiati
   // "that's not what we signed" refers to the contract, it does not report a signature
   if (signals.has('contract_signed') && /\bsigned nothing\b|\bnothing (?:is |has been |was )?signed\b|\b(?:not|n't|never|nobody|no one)(?: has| have)?(?: yet)? signed\b/i.test(body) && !/\b(?:countersigned|fully executed|signed (?:copy|and returned))\b/i.test(body)) signals.delete('contract_signed')
   if (signals.has('contract_signed') && /\b(?:to|of|in|under|per|with|from) the (?:already )?signed (?:agreement|contract)\b/i.test(body) && !/\b(?:countersigned|fully executed|signed (?:copy|and returned)|have signed|'ve signed|has signed|signed (?:it|today|yesterday|this morning))\b/i.test(body)) signals.delete('contract_signed')
+  {
+    // a signed copy asked for or thanked for, and a video "signed off", are not the brand signing the agreement
+    const rest = body.replace(/\b(?:return|send|sending|need|await\w*|thank(?:s| you) for|got|received|expect\w*)(?: (?:us|me|back|over))? (?:a|the|your|one) (?:counter)?signed (?:copy|version|agreement|contract)\b|\bsigned off\b|\bunterschrieben zur[uü]ck\b|\bfor (?:\w+\.? ){0,3}signature\b/gi, ' ')
+    if (signals.has('contract_signed') && rest !== body && !/\b(?:counter)?sign(?:ed|é|ée|iert)\b|\bfully executed\b|\bsignature on\b|\be-?signature to\b/i.test(rest)) signals.delete('contract_signed')
+  }
   if (signals.has('contract_signed') && /\b(?:what|than|as) we signed\b/i.test(body) && !/\b(?:countersigned|fully executed|signed (?:copy|and returned)|have signed|'ve signed|has signed)\b/i.test(body)) signals.delete('contract_signed')
   // a contract promised for later has not been sent
   if (signals.has('contract_sent') && /\b(?:send(?:ing)?|shar(?:e|ing))\b[^.!?\n]{0,50}\b(?:contract|agreement|paperwork)\b[^.!?\n]{0,30}\b(?:once|when|after|next week|as soon as)\b/i.test(body) && !/\b(?:attached|just sent|have sent|'ve sent|was sent|been sent|docusign|hellosign|pandadoc)\b/i.test(body)) signals.delete('contract_sent')
@@ -293,8 +310,10 @@ const CONDITIONAL_APPROVAL = /\bsubject to\b|\bpending (?:legal|client|final|com
 /** "Approved!! oh wait, one more thing: can she swap the song" asks for a change after all. */
 const ONE_MORE_CHANGE = /\b(?:oh wait|wait,? (?:one|actually)|one (?:more|last|final) (?:teeny |tiny |small |little |quick |wee )?(?:thing|tweak|change|note|edit|request|fix)|just (?:one|1) (?:more )?(?:thing|tweak|change|note|edit)|actually,? (?:can|could) (?:she|you|maya|we)|except (?:for )?(?:the|that|one))\b[^]{0,160}\b(?:can|could|would) (?:she|you|maya|we)\b|\b(?:oh wait|one (?:more|last) (?:teeny |tiny |small |little |quick )?(?:thing|tweak|change))\b[^]{0,160}\b(?:swap|change|redo|re-?record|re-?shoot|trim|cut|replace|remove|fix)\b/i
 /** "Scratch that, it did not go out. Ships tomorrow." takes back a shipping notice. */
-export const SHIP_RETRACTED = /\b(?:not shipped yet|not yet shipped|(?:hasn'?t|has not|haven'?t|didn'?t|did not|never) (?:actually )?(?:shipped|ship|gone? out|been (?:shipped|sent|dispatched)|left)|(?:it|they|that|the (?:parcel|package|box|order|product)) didn'?t go out|not (?:actually )?(?:shipped|dispatched|gone out|been sent)\b[^.!?\n]{0,20}\byet)\b/i
+export const SHIP_RETRACTED = /\b(?:(?:did not|didn'?t|have not|haven'?t|never) sen[dt] (?:the |any |a |you (?:the |a |any )?)?(?:product|parcel|package|box|samples?|anything)|not even (?:a |the )?(?:product|parcel|package) (?:was |has been )?(?:shipped|sent)|no (?:product|parcel|package) (?:was |has been |is )?(?:shipped|sent)|not shipped yet|not yet shipped|(?:hasn'?t|has not|haven'?t|didn'?t|did not|never) (?:actually )?(?:shipped|ship|gone? out|been (?:shipped|sent|dispatched)|left)|(?:it|they|that|the (?:parcel|package|box|order|product)) didn'?t go out|not (?:actually )?(?:shipped|dispatched|gone out|been sent)\b[^.!?\n]{0,20}\byet)\b/i
 function applyQualifiers(signals: Set<Signal>, body: string): void {
+  // a phone number for the courier is a shipping detail, not a wish to talk
+  if (signals.has('call_request') && /\b(?:phone|contact|mobile|telephone|tel\.?) (?:number|no\.?)\b[^.?!\n]{0,30}\b(?:courier|driver|delivery|carrier|dhl|ups|fedex|shipment|shipping|customs|parcel)\b|\b(?:courier|carrier|dhl|ups|fedex)\b[^.?!\n]{0,30}\b(?:phone|contact) (?:number|no\.?)\b/i.test(body) && !/\b(?:call|zoom|teams|meet(?:ing)?|video chat|hop on)\b/i.test(body)) signals.delete('call_request')
   // "forget the caption, leave it as is": a change asked for and then dropped is not a revision request
   if (signals.has('revision_request') && /\b(?:forget|never ?mind|nvm|scrap|drop|ignore|skip) (?:the|that|my|about the) (?:\w+ ){0,3}(?:caption|change|edit|revision|request|tweak|note|thing)\b|\b(?:leave|keep) it as (?:it )?is\b|\bnot a (?:whole )?(?:new )?revision\b[^.!?\n]{0,40}\b(?:forget|fine|leave)/i.test(body)) signals.delete('revision_request')
   // "will Maya sign our agreement template (attached again)?": the attachment is their contract, not a brief
@@ -348,6 +367,13 @@ export function readSignals(body: string, full: string, phase: 'negotiating' | '
       if (signals.has(s) ? prob < FINAL_KEEP : prob >= FINAL_SUSPECT) { signals.delete(s); contested.push(s) }
     } else if (prob >= ADD) signals.add(s)
     else if (prob < DROP && DROPPABLE.includes(s) && !STRONG_REVISION.test(body)) signals.delete(s)
+  }
+  // the trained reader alone may not report money as sent when no sentence says so outright
+  if (signals.has('payment_sent') && !rules.signals.includes('payment_sent')) {
+    const says = body.split(/(?<=[.!?])\s+|\n/).some(x => !/\?\s*$/.test(x) && !/\b(?:not|n't|never|nothing|without|until|no invoice|before we|once we|pays? only)\b/i.test(x)
+      && /\b(?:paid|sent|wired|transferred|remitted|settled|processed|released|initiated|went (?:out|through)|gone (?:out|through)|cleared|done|made|pushed|submitted|scheduled|approved|left (?:our|the|my) (?:account|bank)|has left|debited|pagad[oa]s?|pagamos|pagu[eé]|transferencia|transferido|bezahlt|[uü]berwiesen|pay[eé]e?|vir[eé]|pagato|bonifico|betaald|overgemaakt|on (?:its|the) way|in (?:today'?s|this week'?s|the next) (?:run|batch))\b/i.test(x))
+    const unpaid = /\b(?:not|n't|no|without|nothing|until|only against)\b[^.?!\n]{0,40}\b(?:invoice|paid|pays?|payment|received|money)\b|\b(?:invoice|payment|money)\b[^.?!\n]{0,30}\b(?:not|n't|never|nothing)\b/i.test(body)
+    if (!says && unpaid) signals.delete('payment_sent')
   }
   // the same consistency rules as the hand-written reader
   if (signals.has('hostile') || signals.has('unsubscribe')) { signals.delete('stall'); signals.delete('handoff'); signals.delete('revision_request') }

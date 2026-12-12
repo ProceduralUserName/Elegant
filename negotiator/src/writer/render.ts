@@ -26,9 +26,13 @@ function optionLine(o: Option, creator: Creator, withLabel: boolean): string {
 }
 
 let SPREAD: number | undefined
+let DATES: string[] | undefined
+let WHAT_IF = ''
+const listed = (xs: string[]) => xs.length === 1 ? xs[0]! : xs.slice(0, -1).join(', ') + ' and ' + xs.at(-1)
 function paymentLine(t: FullTerms, creator: Creator): string {
   const upfront = t.upfrontPct >= 100 ? 'Payment in full upfront' : t.upfrontPct <= 0 ? `Payment net ${t.netDays} after posting` : `${t.upfrontPct}% upfront, balance net ${t.netDays}`
   const rev = `${plural(t.revisions, 'round')} of revisions included${t.videos >= 2 ? ' per video' : ''}`
+  if (DATES?.length) return `${upfront}. Posting on ${listed(DATES)}, as you asked, provided the product arrives at least ${days(t.turnaroundDays)} before ${DATES.length === 1 ? 'then' : 'the first date'}. ${rev}.`
   if (SPREAD && t.videos >= 2) return `${upfront}. Posting: the first video within ${days(t.turnaroundDays)} of receiving the product and the rest spread out as you asked, the last within ${days(SPREAD)}. ${rev}.`
   return `${upfront}. Posting within ${days(t.turnaroundDays)} of receiving the product. ${rev}.`
 }
@@ -81,6 +85,7 @@ function noteLine(note: Note, who: string, pay?: Decision['money'], live = false
     case 'deposit_due': return pay
       ? `A quick note on payment: with the agreement signed, the upfront payment of ${money(pay.dep)} is now due. Let me know once it has been sent and I will confirm when it lands.`
       : 'A quick note on payment: with the agreement signed, the upfront payment is now due. Let me know once it has been sent.'
+    case 'not_approved': return 'You are right, and I have corrected the record: no content is marked as approved.'
     case 'not_shipped': return 'Understood, I have noted that the product has not gone out yet. Send the tracking details when it does.'
     case 'payment_terms': return `On payment, the schedule stays as we agreed it, including the upfront part. I have put your request to ${who}, and unless I confirm a change in writing the agreed payment terms apply.`
     case 'terms_stand': return 'Those are not quite the figures we agreed. The terms both sides confirmed earlier in this thread, and the ones the agreement is drawn up on, are:'
@@ -91,6 +96,8 @@ function noteLine(note: Note, who: string, pay?: Decision['money'], live = false
     case 'yes_check': return 'Thanks. Just so I do not assume: is that a yes to the terms in my last email? A one-word yes is all I need, and I will get the agreement ready.'
     case 'paused': return `Understood: on hold, not cancelled. I have let ${who} know not to start anything until you confirm the campaign is back on, and nothing in our agreement changes in the meantime.`
     case 'limit_stands': return ''
+    case 'what_if': return `For reference only, and without changing anything we have agreed, that would be:\n${WHAT_IF}\nNothing changes unless you ask me to change it.`
+    case 'no_change': return 'Understood: nothing changes, and the terms we agreed stay exactly as they are. No new agreement is needed.'
     case 'original_stands': return 'Understood. In that case the terms we originally agreed stay in place:'
     case 'contract_received': return `Thanks for sending the agreement. ${who} will review and sign, and I will let you know if anything needs changing.`
     case 'contract_signed': return 'Thanks for the signed copy, that is everything we need on the paperwork.'
@@ -172,7 +179,9 @@ export function render(decision: Decision, deal: Deal, creator: Creator, answers
   }
 
   SPREAD = decision.heard?.spread
-  const currencyLine = () => { if (decision.heard?.spreadNew) lines.push('I have set the posting schedule the way you asked: it is in the terms below.', ''); if (decision.heard?.fx && decision.heard.currency) lines.push(`A note on currency: ${decision.heard.fx.amount.toLocaleString('en-US')} ${decision.heard.currency} comes to roughly ${money(decision.heard.fx.usd)} at the rate I have on file, and all of my figures are in US dollars.`, ''); else if (decision.heard?.currency) lines.push(`A note on currency: you mentioned ${decision.heard.currency}, and all of my figures are in US dollars.`, '') }
+  DATES = decision.heard?.dates
+  WHAT_IF = decision.whatIf ? optionLine(decision.whatIf, creator, false) : ''
+  const currencyLine = () => { if (decision.heard?.spreadNew) lines.push('I have set the posting schedule the way you asked: it is in the terms below.', ''); if (decision.heard?.datesNew && decision.options.length) lines.push('The posting dates you asked for are now in the terms.', ''); if (decision.heard?.fx && decision.heard.currency) lines.push(`A note on currency: ${decision.heard.fx.amount.toLocaleString('en-US')} ${decision.heard.currency} comes to roughly ${money(decision.heard.fx.usd)} at the rate I have on file, and all of my figures are in US dollars.`, ''); else if (decision.heard?.currency) lines.push(`A note on currency: you mentioned ${decision.heard.currency}, and all of my figures are in US dollars.`, '') }
 
   switch (decision.action) {
     case 'INFO': {
@@ -217,6 +226,7 @@ export function render(decision: Decision, deal: Deal, creator: Creator, answers
         if (fits.length && fits.length < opts.length) lines.push(`On your budget of ${shown}: Option ${fits[fits.length - 1]!.label} is built to fit within it.`, '')
         else if (!fits.length) lines.push(`I know that is above the ${shown} you mentioned. If that figure is fixed, tell me and I will look at what I can fit to it.`, '')
       }
+      if (decision.heard?.offer !== undefined && !decision.amendment) lines.push(`I have your ${money(decision.heard.offer)} in mind. For this scope I cannot get all the way there${opts.length > 1 ? ', which is why there is a second option' : ''}; the above is the closest I can offer right now.`, '')
       currencyLine()
       answerBlock()
       lines.push(opts.length > 1 ? 'Let me know which option works and I will send the agreement over.' : 'If that works, reply to confirm and I will send the agreement over.')

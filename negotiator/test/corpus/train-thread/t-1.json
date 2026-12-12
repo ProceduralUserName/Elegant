@@ -1,0 +1,524 @@
+[
+ {
+  "email": "Hi Alex, thanks for the rate card. We can do $2,000 for one TikTok and one story set. Does that work?",
+  "phase": "negotiating",
+  "signals": []
+ },
+ {
+  "email": "Hi Alex, bumping this to the top of your inbox. We sent over the revised offer last Tuesday and haven't heard back. Are you still interested?\n\nMarcus\n\n---------- Forwarded message ---------\nFrom: Marcus Bell <marcus@stackd.example>\nDate: Mon, 25 Dec 2026 at 13:35\nSubject: FW: Stackd Meal Kits x @maya.cooks\n\nAlex,\nRevised offer after speaking to the team: $3,200, 3 videos, 30-day usage. Let me know.\nMarcus",
+  "phase": "negotiating",
+  "signals": [
+   "chase"
+  ]
+ },
+ {
+  "email": "Perfect, thank you so much - noted!\n\nKatie\n\nGet Outlook for Android",
+  "phase": "agreed",
+  "signals": [
+   "thanks"
+  ]
+ },
+ {
+  "email": "Lovely, thanks for confirming the address - that's all I needed.\n\nPriya",
+  "phase": "agreed",
+  "signals": [
+   "thanks"
+  ]
+ },
+ {
+  "email": "Hi Alex, video's approved - post whenever suits Maya. Also our accounts team paid the invoice yesterday, so you should see £1,950 shortly.\n\nKind regards,\n\nKATIE MORRISON\nInfluencer Executive\nBlendPro\nT +44 161 496 0108 | E katie@blendpro.example",
+  "phase": "agreed",
+  "signals": [
+   "content_approved",
+   "payment_sent"
+  ]
+ },
+ {
+  "email": "You should have a DocuSign envelope from us in your inbox - that's our standard creator agreement with the terms we settled yesterday. Needs Maya's signature.",
+  "phase": "agreed",
+  "signals": [
+   "contract_sent"
+  ]
+ },
+ {
+  "email": "Hi Alex, agreement attached for Maya's signature - it mirrors what we agreed (2 videos, $2,600). Page 3 is the usage clause.\n\nHannah\n\nSent from my iPad",
+  "phase": "agreed",
+  "signals": [
+   "contract_sent",
+   "attachment"
+  ]
+ },
+ {
+  "email": "Alex, can you confirm Maya's shipping address and whether she's left- or right-handed? We engrave the handle.\n\nThanks,\nTom\n\n-- \nTom Becker\nBrand Manager, KnifeWorks\nM: (503) 555-0176\nwww.knifeworks.example",
+  "phase": "agreed",
+  "signals": []
+ },
+ {
+  "email": "Alex, small ask on the signed deal: could we extend the paid usage window from 30 days to 90? Happy to discuss what that costs.\n\nRachel",
+  "phase": "agreed",
+  "signals": [
+   "change_terms"
+  ]
+ },
+ {
+  "email": "Hey! Courier collected the mixed case (12 bottles, ginger + yuzu) an hour ago, so it's on its way to Maya's address on file. Keep it upright when it arrives :)\n\nTanya",
+  "phase": "agreed",
+  "signals": [
+   "product_shipped"
+  ]
+ },
+ {
+  "email": "Alex, I've left two voicemails. Still waiting on your answer to our offer - can you call me back today on 020 7946 0133?\n\nYusuf\n\nSent from my mobile, excuse typos",
+  "phase": "negotiating",
+  "signals": [
+   "chase",
+   "call_request"
+  ]
+ },
+ {
+  "email": "Hallo Alex,\n\nkurze Frage: Wie viele Aufrufe erreichen Mayas Videos im Durchschnitt in Deutschland? Davon hängt ab, ob wir das Angebot erhöhen können.\n\nViele Grüße\n\nJonas",
+  "phase": "negotiating",
+  "signals": [
+   "non_english"
+  ]
+ },
+ {
+  "email": "Does Maya drink chai herself? We only work with people who'd actually use the stuff. Also what's her rate for a 3-video series?\n\nWarmly,\nRaj\n\n-- \nRaj Mehta\nEcommerce Director, ChaiBox\nM: +44 121 496 0144\nwww.chaibox.example\n\nThis message is confidential. ChaiBox accepts no liability for views expressed that are not those of the company. Please consider the environment before printing.",
+  "phase": "negotiating",
+  "signals": []
+ },
+ {
+  "email": "Hi Alex, client has come back at £2,200 all-in for one video, usage organic only. I think that's fair for the scope - can you check with Maya?\n\nAll the best,\nAisha Rahman\nCampaign Manager | Brightfield Agency (for OatWave)\n+44 20 7946 0155",
+  "phase": "negotiating",
+  "signals": []
+ },
+ {
+  "email": "Hola Alex:\n\nYa ha salido el paquete con las tres botellas de aceite. Lo lleva SEUR y debería llegar el jueves. Te paso el número de seguimiento en cuanto lo tenga.\n\nUn saludo,\n\nDiego",
+  "phase": "agreed",
+  "signals": [
+   "non_english",
+   "product_shipped"
+  ]
+ },
+ {
+  "email": "Would Maya be open to a gifted-plus-commission structure? 15% on her code for 90 days instead of a flat fee.",
+  "phase": "negotiating",
+  "signals": []
+ },
+ {
+  "email": "What's Maya's average watch-through on recipe videos over 40 seconds? And would she consider whitelisting?\n\nMei",
+  "phase": "negotiating",
+  "signals": []
+ },
+ {
+  "email": "Hi Alex, for the caption we need #SnapChillPartner and the discount code MAYA15. Does she usually put the tag at the start or end?\n\nDev",
+  "phase": "agreed",
+  "signals": []
+ },
+ {
+  "email": "Hi, invoice MC-0147 is approved and scheduled in Friday's payment run. Could you confirm the account ending 4471 is correct before then?\n\nKind regards,\n\nERIN WALSH\nAccounts Payable\nStackd Meal Kits\nT (646) 555-0190 | E erin@stackd.example",
+  "phase": "agreed",
+  "signals": []
+ },
+ {
+  "email": "Alex - finance (i.e. my wife) released the wire this morning, full $1,500. Shout if it hasn't landed by Monday.",
+  "phase": "agreed",
+  "signals": [
+   "payment_sent"
+  ]
+ },
+ {
+  "email": "Bonjour Alex,\n\nVous trouverez ci-joint le contrat de partenariat à faire signer par Maya. Les conditions sont celles convenues la semaine dernière : une vidéo, 2 000 €, publication avant le 15.\n\nMerci de nous le renvoyer signé dès que possible.\n\nLéa",
+  "phase": "agreed",
+  "signals": [
+   "non_english",
+   "contract_sent",
+   "attachment"
+  ]
+ },
+ {
+  "email": "Hi Alex,\n\nWatched Maya's draft twice. Lovely energy. Two things before it can go:\n(1) the basket is filled past the max line at 0:14 - that's a safety no for us, please reshoot that bit;\n(2) can she say \"CrispAir\" out loud once rather than just on-screen text?\n\nHannah\n\n---------- Forwarded message ---------\nFrom: Alex <alex@mayacooks.example>\nDate: Wed, 7 Dec 2026 at 15:11\nSubject: FW: CrispAir x @maya.cooks\n\nHannah - draft 1 is here: vid.example/mc-crispair-d1 (password: fries). Let us know!",
+  "phase": "agreed",
+  "signals": [
+   "revision_request"
+  ]
+ },
+ {
+  "email": "Hi Alex - countersigned copy is back with you via DocuSign, and the 50% deposit ($1,600) went out by bank transfer today.\n\nTalk soon,\nMarcus\n\n-- \nMarcus Bell\nHead of Growth, Stackd Meal Kits\nM: (646) 555-0183\nwww.stackd.example\n\nDISCLAIMER: Nothing in this email constitutes a binding offer or acceptance by Stackd Meal Kits unless confirmed in a written agreement signed by an authorised signatory.",
+  "phase": "agreed",
+  "signals": [
+   "contract_signed",
+   "payment_sent"
+  ]
+ },
+ {
+  "email": "Grazie Alex, received with thanks. All good on our side.\n\nGiulia",
+  "phase": "agreed",
+  "signals": [
+   "thanks"
+  ]
+ },
+ {
+  "email": "Hi Alex,\n\nChasing on the re-edit - we asked on the 2nd for the logo end-card to be added and the lid-click sound brought up, and haven't seen a new cut. Also, one more tweak please: trim the intro to under two seconds.\n\nRegards,\nDev\n\n-- \nDev Patel\nPaid Social Lead, SnapChill\nM: (408) 555-0157\nwww.snapchill.example\n\nThis message is confidential. SnapChill accepts no liability for views expressed that are not those of the company. Please consider the environment before printing.",
+  "phase": "agreed",
+  "signals": [
+   "chase",
+   "revision_request"
+  ]
+ },
+ {
+  "email": "Hi Alex, we accept $2,600 for the two videos with 60 days paid usage. Let's do it. What do you need from me next?\n\nHannah\n\n________________________________\nFrom: Alex <alex@mayacooks.example>\nSent: Thu, 25 Nov 2026 at 16:14\nSubject: RE: CrispAir x @maya.cooks\n\nHannah - Maya can do the two videos with 60 days of paid usage at $2,600. That's our best number.\nAlex",
+  "phase": "agreed",
+  "signals": []
+ },
+ {
+  "email": "Could we jump on the phone at some point this week? There's a couple of things about exclusivity I'd rather talk through live.\n\nYusuf\n\nSent from my iPhone",
+  "phase": "negotiating",
+  "signals": [
+   "call_request"
+  ]
+ },
+ {
+  "email": "Hi Alex, I don't need a call on this - email is fine. Can you just confirm in writing that Maya won't post for other cookware brands in March?\n\nRachel\n\nOn Wed, 7 Nov 2026 at 10:56, Alex <alex@mayacooks.example> wrote:\n> Rachel, happy to hop on a quick call about the exclusivity wording if easier?\n> Alex",
+  "phase": "agreed",
+  "signals": []
+ },
+ {
+  "email": "The team love it. Approved as is - no edits. Please go live Saturday as per the schedule and remember #ad in the first line.\n\nWarmly,\nNaomi Clarke\nSocial & Creator Lead | Greenleaf Grocers\n+44 20 7946 0191",
+  "phase": "agreed",
+  "signals": [
+   "content_approved"
+  ]
+ },
+ {
+  "email": "Hi Alex, re your note below - which platform will the cut be on, Frame.io or a plain link? Our client's firewall blocks some of them.\n\nMany thanks,\nAisha\n\n-- \nAisha Rahman\nCampaign Manager, Brightfield Agency (for OatWave)\nM: +44 20 7946 0155\nwww.brightfield.example\n\n---------- Forwarded message ---------\nFrom: Alex <alex@mayacooks.example>\nDate: Wed, 19 Dec 2026 at 15:51\nSubject: FW: Brightfield Agency x @maya.cooks\n\nAisha,\nMaya's draft will be with you Wednesday. I've attached her shot list in case it helps.\nThanks,\nAlex",
+  "phase": "agreed",
+  "signals": []
+ },
+ {
+  "email": "Alex?? Third email. Need to know if the draft is coming this week or not.\n\nBen\n\nSent from my iPhone",
+  "phase": "agreed",
+  "signals": [
+   "chase"
+  ]
+ },
+ {
+  "email": "Please address the invoice to Fresco Mercado Lda, NIF 514 222 019, and put PO 88213 on it. Net 30 from receipt.\n\nSpeak soon,\nSofia\n\n-- \nSofia Almeida\nInfluencer Lead, Fresco Mercado\nM: +351 21 555 0193\nwww.frescomercado.example\n\nDISCLAIMER: Nothing in this email constitutes a binding offer or acceptance by Fresco Mercado unless confirmed in a written agreement signed by an authorised signatory.",
+  "phase": "agreed",
+  "signals": []
+ },
+ {
+  "email": "Counter: $2,900, three videos, 30 days usage, no exclusivity. That's our ceiling.\n\nMarcus\n\nSent from my mobile, excuse typos",
+  "phase": "negotiating",
+  "signals": []
+ },
+ {
+  "email": "We're done. Pulling the campaign. Maya missed the posting date and frankly your handling of this has been a disgrace - expect a letter from our lawyers about the deposit.\n\nOmar",
+  "phase": "agreed",
+  "signals": [
+   "cancel",
+   "hostile"
+  ]
+ },
+ {
+  "email": "Bonjour Alex,\n\nMerci pour votre retour. Nous aimerions bien travailler avec Maya, mais 2 500 € pour une seule vidéo dépasse ce que nous avions prévu. Seriez-vous ouverts à 1 800 € avec deux stories en plus ?\n\nBien cordialement,\n\nLéa",
+  "phase": "negotiating",
+  "signals": [
+   "non_english"
+  ]
+ },
+ {
+  "email": "Not interested, stop emailing me.",
+  "phase": "negotiating",
+  "signals": [
+   "unsubscribe"
+  ]
+ },
+ {
+  "email": "Hi Alex, if we can't land on a number by the end of the month we'd have to cancel the slot we're holding for Maya, which I'd hate. Could she do $2,000 with product thrown in?\n\nDev",
+  "phase": "negotiating",
+  "signals": []
+ },
+ {
+  "email": "Hi Alex,\n\nClient is still mulling the fee so I've nothing concrete yet - give me till next week. In the meantime, could we put 20 mins in the diary on Monday so I can walk you through how their approvals work?",
+  "phase": "negotiating",
+  "signals": [
+   "stall",
+   "call_request"
+  ]
+ },
+ {
+  "email": "Hi Alex, green light on video 2 from the client. Maya can post any time from Thursday 9am.\n\nAisha",
+  "phase": "agreed",
+  "signals": [
+   "content_approved"
+  ]
+ },
+ {
+  "email": "Hi Alex, we'd need category exclusivity against other supermarkets for 8 weeks. Is that included in the $4,500 or separate?\n\nKind regards,\n\nNAOMI CLARKE\nSocial & Creator Lead\nGreenleaf Grocers\nT +44 20 7946 0191 | E naomi@greenleafgrocers.example",
+  "phase": "negotiating",
+  "signals": []
+ },
+ {
+  "email": "Alex, the brief is live in our creator portal - link: portal.frescomercado.example/briefs/maya-jan. Everything Maya needs on messaging and the do/don't list is in there.\n\nKind regards,\n\nSOFIA ALMEIDA\nInfluencer Lead\nFresco Mercado\nT +351 21 555 0193 | E sofia@frescomercado.example",
+  "phase": "agreed",
+  "signals": [
+   "brief_sent"
+  ]
+ },
+ {
+  "email": "Alex - agreement is in the shared Dropbox folder now (TableTap_Creator_Agreement_v3.pdf). Same numbers as we agreed on the call. Please sign by Wednesday so we can book the restaurant slots.\n\nYusuf",
+  "phase": "agreed",
+  "signals": [
+   "contract_sent"
+  ]
+ },
+ {
+  "email": "Please take me off your list. We are not running creator campaigns and I don't want further emails about this.\n\nWarmly,\nRaj Mehta\nEcommerce Director | ChaiBox\n+44 121 496 0144\n\n---------- Forwarded message ---------\nFrom: Alex <alex@mayacooks.example>\nDate: Fri, 16 Dec 2026 at 17:47\nSubject: FW: ChaiBox x @maya.cooks\n\nHi Raj, just floating this back up - would ChaiBox like to see Maya's winter rate card?\nAlex",
+  "phase": "negotiating",
+  "signals": [
+   "unsubscribe"
+  ]
+ },
+ {
+  "email": "Ciao Alex!\n\nQuick logistics: which day does Maya plan to film? Our chef can be available for a comment on the sauce if helpful.\n\nA presto,\n\nGiulia",
+  "phase": "agreed",
+  "signals": []
+ },
+ {
+  "email": "Signed on our end! Our MD put pen to paper last night so we're official.\n\nTalk soon,\nPriya\n\n-- \nPriya Nair\nInfluencer Partnerships Manager, Saffron & Stone\nM: +44 113 496 0127\nwww.saffronandstone.example",
+  "phase": "agreed",
+  "signals": [
+   "contract_signed"
+  ]
+ },
+ {
+  "email": "Hi Alex, did the contract come through from Lucas in legal? He said he'd send it Monday but I can't see you on copy of anything.\n\nKind regards,\n\nHANNAH KIM\nCreator Partnerships\nCrispAir\nT (312) 555-0119 | E hannah@crispair.example",
+  "phase": "agreed",
+  "signals": []
+ },
+ {
+  "email": "This is pathetic. Two weeks late and you send me excuses. If that video isn't up by Friday I will make sure every brand manager I know hears what a bunch of amateurs you are.\n\nOmar",
+  "phase": "agreed",
+  "signals": [
+   "hostile"
+  ]
+ },
+ {
+  "email": "Alex, I'm moving off the Fjord account at the end of the week. My colleague Henrik Olsen picks it up - please send your reply on the fee to him at henrik@northbite.example rather than me.\n\nCarla",
+  "phase": "negotiating",
+  "signals": [
+   "handoff"
+  ]
+ },
+ {
+  "email": "Alex, I'm out from tomorrow. Freya Lind (copied) is taking over delivery for Fjord. I've attached my handover note so you can see what she's been told about dates and fees.\n\nCarla",
+  "phase": "agreed",
+  "signals": [
+   "handoff",
+   "attachment"
+  ]
+ },
+ {
+  "email": "Hi Alex,\n\nI know we shook on three videos, but the launch has slipped and we now only have budget for two. Can we amend to 2 videos at $2,300 instead of 3 at $3,200?\n\nBest,\nMarcus\n\n-- \nMarcus Bell\nHead of Growth, Stackd Meal Kits\nM: (646) 555-0183\nwww.stackd.example",
+  "phase": "agreed",
+  "signals": [
+   "change_terms"
+  ]
+ },
+ {
+  "email": "Honestly Alex, that number made me wince. I'm not trying to be rude - we're a five-person hot sauce company. $900 and a case of sauce is the most I can do. Take it or leave it, no hard feelings either way.\n\nAll the best,\nBen O'Leary\nFounder | Hot Head Sauce Co.\n(512) 555-0102",
+  "phase": "negotiating",
+  "signals": []
+ },
+ {
+  "email": "Hi Alex, creative brief below as promised:\n\n- Product: Umami Lab Black Garlic Ramen\n- Format: 1 x TikTok, 30-45s\n- Must show: the 4-minute cook, the oil sachet going in last\n- Must say: \"restaurant ramen in four minutes\"\n- Don't: add egg brands, mention competitors\n- Tags: @umamilab #ad\n\nQuestions welcome.\n\nMei",
+  "phase": "agreed",
+  "signals": [
+   "brief_sent"
+  ]
+ },
+ {
+  "email": "Lose my address. I've told you twice we don't pay influencers and you keep spamming me with 'rate cards'. Clowns.",
+  "phase": "negotiating",
+  "signals": [
+   "hostile",
+   "unsubscribe"
+  ]
+ },
+ {
+  "email": "Hi Alex,\n\nJust to manage expectations: nothing has shipped yet. Our co-packer is behind on the yuzu batch. What's the latest date Maya could receive product and still hit the 20th?\n\nTanya\n\nSent from my mobile, excuse typos",
+  "phase": "agreed",
+  "signals": []
+ },
+ {
+  "email": "Hi Alex, to be clear we are not asking to change anything - fee, dates and the two-video count all stand. I only need Maya's W-9 for vendor setup.\n\nMany thanks,\nOmar\n\n-- \nOmar Haddad\nCMO, Zest Sparkling\nM: (415) 555-0142\nwww.zestsparkling.example",
+  "phase": "agreed",
+  "signals": []
+ },
+ {
+  "email": "Alex - budget committee meets on the 19th. Nothing I can tell you until they've sat. Will revert after.\n\nOmar\n\nSent from my iPhone",
+  "phase": "negotiating",
+  "signals": [
+   "stall"
+  ]
+ },
+ {
+  "email": "Hello,\n\nRemittance advice: invoice MC-0147 for $3,200.00 was paid by ACH today. Funds typically show in 1-2 business days.\n\nKind regards,\n\nERIN WALSH\nAccounts Payable\nStackd Meal Kits\nT (646) 555-0190 | E erin@stackd.example",
+  "phase": "agreed",
+  "signals": [
+   "payment_sent"
+  ]
+ },
+ {
+  "email": "Morning Alex,\n\nThe 8-inch chef's knife and the paring set left our warehouse yesterday afternoon. Tracking: 1Z 884 E2A 03 9921 4410 (UPS). Should land Friday.\n\nBest,\nTom\n\n-- \nTom Becker\nBrand Manager, KnifeWorks\nM: (503) 555-0176\nwww.knifeworks.example\n\nThis message is confidential. KnifeWorks accepts no liability for views expressed that are not those of the company. Please consider the environment before printing.",
+  "phase": "agreed",
+  "signals": [
+   "product_shipped"
+  ]
+ },
+ {
+  "email": "Alex, two things: the knife set went out by DHL this morning (tracking to follow from the warehouse), and I've attached the creative brief PDF. Have a read before the box turns up.\n\nMany thanks,\nTom Becker\nBrand Manager | KnifeWorks\n(503) 555-0176",
+  "phase": "agreed",
+  "signals": [
+   "product_shipped",
+   "brief_sent",
+   "attachment"
+  ]
+ },
+ {
+  "email": "Alex,\n\nI'm sorry to do this - the Q1 influencer budget was pulled this morning and we're withdrawing the offer to Maya. Nothing to do with her work. Hopefully we can revisit in the summer.\n\nBest,\nOmar Haddad\nCMO | Zest Sparkling\n(415) 555-0142\n\nDISCLAIMER: Nothing in this email constitutes a binding offer or acceptance by Zest Sparkling unless confirmed in a written agreement signed by an authorised signatory.",
+  "phase": "negotiating",
+  "signals": [
+   "cancel"
+  ]
+ },
+ {
+  "email": "Hi Alex, the knives will ship as soon as we have the signed agreement back - warehouse needs 48 hours' notice. Can you confirm the delivery address is still the Brooklyn one?\n\nSpeak soon,\nTom\n\n-- \nTom Becker\nBrand Manager, KnifeWorks\nM: (503) 555-0176\nwww.knifeworks.example",
+  "phase": "agreed",
+  "signals": []
+ },
+ {
+  "email": "Hi Alex,\n\nOur merchandising team wants to move the post dates forward by two weeks and add a fourth video, which I realise isn't what we signed. Can we get on a Teams call tomorrow to work out what's fair?\n\nMany thanks,\nNaomi Clarke\nSocial & Creator Lead | Greenleaf Grocers\n+44 20 7946 0191\n\n** External recipients: Greenleaf Grocers will never ask you to change bank details by email. If in doubt, phone us on a known number. **",
+  "phase": "agreed",
+  "signals": [
+   "change_terms",
+   "call_request"
+  ]
+ },
+ {
+  "email": "Alex - yes, agreed, Maya can keep the salmon recipe on her own channels indefinitely. We only care about the paid window.\n\nCarla",
+  "phase": "agreed",
+  "signals": []
+ },
+ {
+  "email": "Hi Alex, the offer is two restaurant visits filmed in London, £1,200 total plus meals covered. Would Maya travel for it?\n\nMany thanks,\nYusuf Demir\nPartnerships | TableTap\n+44 20 7946 0133",
+  "phase": "negotiating",
+  "signals": []
+ },
+ {
+  "email": "Hi Alex,\n\nQuick one - your counter at $2,400 for the two videos has gone up to our VP for sign-off. She's travelling until Thursday so I won't have an answer before then. Sit tight, I'll come back as soon as I hear.\n\nPriya\n\nSent from my iPad\n\n---------- Forwarded message ---------\nFrom: Alex <alex@mayacooks.example>\nDate: Tue, 13 Dec 2026 at 9:43\nSubject: FW: Saffron & Stone x @maya.cooks\n\nHi Priya,\nMaya loved the blends. For two TikToks with 30 days of paid usage we'd need $2,400 rather than the $1,800 offered.\nAlex",
+  "phase": "negotiating",
+  "signals": [
+   "stall"
+  ]
+ },
+ {
+  "email": "Thanks for the media kit, Alex. Before I take it upstairs - what's Maya's audience split US vs. rest of world, and does the $3,500 include a link in bio?\n\nMany thanks,\nMarcus Bell\nHead of Growth | Stackd Meal Kits\n(646) 555-0183",
+  "phase": "negotiating",
+  "signals": []
+ },
+ {
+  "email": "Alex, attached are both documents: the collaboration agreement for signature and the campaign brief (v2). Read the brief first - the contract refers to it in Schedule A.\n\nSofia",
+  "phase": "agreed",
+  "signals": [
+   "brief_sent",
+   "attachment",
+   "contract_sent"
+  ]
+ },
+ {
+  "email": "Hi Alex,\n\nSee attached our rate benchmark deck - slide 4 shows what we paid food creators in Maya's tier last quarter. That's why we're at $1,800, not $3k. Can you meet us nearer the middle?",
+  "phase": "negotiating",
+  "signals": [
+   "attachment"
+  ]
+ },
+ {
+  "email": "Hi Alex, we'll be able to approve once compliance has seen the nutrition claim at 0:22 - that review is on Thursday, so nothing from us before then.\n\nKind regards,\n\nNAOMI CLARKE\nSocial & Creator Lead\nGreenleaf Grocers\nT +44 20 7946 0191 | E naomi@greenleafgrocers.example\n\nDISCLAIMER: Nothing in this email constitutes a binding offer or acceptance by Greenleaf Grocers unless confirmed in a written agreement signed by an authorised signatory.",
+  "phase": "agreed",
+  "signals": [
+   "stall"
+  ]
+ },
+ {
+  "email": "Hi Alex,\n\nFrom next Monday I'm on maternity leave, so I'm looping in Dana Whitfield (cc'd) who will run point on the Saffron & Stone campaign from here. She has the full thread and the agreed terms. Dana, meet Alex.",
+  "phase": "agreed",
+  "signals": [
+   "handoff"
+  ]
+ },
+ {
+  "email": "$4k for a 30 second clip of someone stirring a pot? You people are delusional. Absolute joke of an 'agency'.\n\nBen\n\nSent from my mobile, excuse typos",
+  "phase": "negotiating",
+  "signals": [
+   "hostile"
+  ]
+ },
+ {
+  "email": "Hi Alex, I've passed your proposal to our regional director, Imran Shah, who will take the conversation from here - he needs a week or so to review the numbers before he reaches out.",
+  "phase": "negotiating",
+  "signals": [
+   "stall",
+   "handoff"
+  ]
+ },
+ {
+  "email": "Hi Alex, the brief is nearly done - our creative lead is finalising the key messages and I should have it to you early next week. Does Maya need it before the product arrives?\n\nBest,\nMei\n\n-- \nMei Lin Tan\nBrand Partnerships, Umami Lab\nM: +65 6555 0148\nwww.umamilab.example",
+  "phase": "agreed",
+  "signals": []
+ },
+ {
+  "email": "Hi Alex, quick question - is Maya happy with the draft herself, or is she planning changes before she sends it to us? Just want to know which version to review.",
+  "phase": "agreed",
+  "signals": []
+ },
+ {
+  "email": "Hi Alex, our MD will sign once Maya's signature is on the document, not before - house rule. Which email should the signing link go to for her?\n\nPriya\n\nGet Outlook for Android",
+  "phase": "agreed",
+  "signals": []
+ },
+ {
+  "email": "Hi Alex,\n\nBad news. Leadership has scrapped the whole back-to-school push, which means the SnapChill collab with Maya is off. I know we'd agreed everything. We will honour the kill fee in clause 9.\n\nAll the best,\nDev\n\n-- \nDev Patel\nPaid Social Lead, SnapChill\nM: (408) 555-0157\nwww.snapchill.example",
+  "phase": "agreed",
+  "signals": [
+   "cancel"
+  ]
+ },
+ {
+  "email": "Dear Alex,\n\nLegal countersigned this morning. The agreement is now fully executed.\n\nKind regards,\n\nLUCAS MOREAU\nLegal Affairs\nCrispAir\nT (312) 555-0111 | E lucas@crispair.example\n\nDISCLAIMER: Nothing in this email constitutes a binding offer or acceptance by CrispAir unless confirmed in a written agreement signed by an authorised signatory.",
+  "phase": "agreed",
+  "signals": [
+   "contract_signed"
+  ]
+ },
+ {
+  "email": "Hi Alex,\n\nI think we'd get further in 15 minutes on Zoom than in another five emails. Are you free tomorrow between 2 and 4 UK time? I'll send an invite.\n\nKind regards,\n\nAISHA RAHMAN\nCampaign Manager\nBrightfield Agency (for OatWave)\nT +44 20 7946 0155 | E aisha@brightfield.example",
+  "phase": "negotiating",
+  "signals": [
+   "call_request"
+  ]
+ },
+ {
+  "email": "Posting date: could Maya go live on the 14th at around 6pm ET? That's when our sale starts.\n\nKatie\n\nSent from my iPad",
+  "phase": "agreed",
+  "signals": []
+ },
+ {
+  "email": "Draft 1 notes: the hook is too slow, we lose the first 3 seconds on the kettle. Please cut straight to the noodle pull, and swap the track - we can't clear that song for paid.\n\nKind regards,\n\nMEI LIN TAN\nBrand Partnerships\nUmami Lab\nT +65 6555 0148 | E mei@umamilab.example",
+  "phase": "agreed",
+  "signals": [
+   "revision_request"
+  ]
+ }
+]

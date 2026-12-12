@@ -1251,3 +1251,114 @@ describe('contract clauses, named dates and long lists of questions', () => {
     expect(t.escalations.length).toBeGreaterThan(0)
   })
 })
+
+describe('round eleven: a start-up that jokes, denies and asks what-ifs, and an exporter quoting in euros', () => {
+  const open = () => say(newDeal('p'), 'hey! we want 2 vids for our snack launch, whats the rate\n\nDre')
+
+  it('prices a what-if beside the current request without committing to it', () => {
+    const first = open()
+    const t = say(first.deal, 'random thought, not commiting to anything - what if we did 4 videos instead of 2?? just curious, still planning on 2 for now')
+    expect(t.decision.action).toBe('COUNTER')
+    expect(t.decision.options.map(o => o.terms.videos).sort()).toEqual([2, 4])
+    expect(t.deal.status).toBe('open')
+  })
+
+  it('does not take a conditional yes as a yes', () => {
+    const t = say(confirming().deal, 'Almost. If the posting dates are in, I confirm. Two things are not right yet.')
+    expect(t.decision.action).not.toBe('ACCEPT')
+    expect(t.deal.status).toBe('open')
+  })
+
+  it('writes fixed posting dates into the terms', () => {
+    const t = say(open().deal, 'ok 2 videos. We need fixed posting dates: Video 1 on March 3, Video 2 on March 10.')
+    expect(t.deal.postDates).toEqual(['March 3', 'March 10'])
+    expect(t.email).toMatch(/Posting on March 3 and March 10, as you asked/)
+  })
+
+  it('a joke about cancelling cancels nothing', () => {
+    const t = say(agreed().deal, "sry was at a trade show all week. so bad news, deal's off... kidding lol. can u remind me what you still need from us")
+    expect(t.deal.status).toBe('agreed')
+    expect(t.decision.events).not.toContain('deal_cancelled')
+  })
+
+  it('a denial or a question is not a report that something happened', () => {
+    let t = say(agreed().deal, 'Net 30: from which day does it start counting? From the invoice date, from the day the video is posted, or from the day we approve?')
+    expect(t.deal.closing?.contentApproved).toBeFalsy()
+    t = say(t.deal, 'To be clear: we did NOT send the product, no content approved, no contract received.')
+    expect(t.deal.closing?.productShipped).toBeFalsy()
+    expect(t.deal.closing?.contentApproved).toBeFalsy()
+    expect(t.decision.events).not.toContain('product_shipped')
+  })
+
+  it('"maya crushed it" is praise, not a damaged parcel', () => {
+    const t = say(agreed().deal, 'dre here. thx for everything, maya crushed it')
+    expect(t.email ?? '').not.toMatch(/parcel|damaged|replacement/i)
+    expect(t.escalations.join(' ')).not.toMatch(/parcel|damaged/i)
+  })
+
+  it('a hypothetical price after agreement is quoted for reference and changes nothing', () => {
+    const before = agreed()
+    const t = say(before.deal, 'q: what wld it cost to extend usage to 60 days later if the videos pop off? just curious')
+    expect(t.decision.action).toBe('FOLLOWUP')
+    expect(t.email).toMatch(/For reference only, and without changing anything we have agreed/)
+    expect(t.email).toMatch(/usage rights for 60 days: \$[\d,]+/)
+    expect(t.deal.amendFloor).toBeNull()
+    expect(t.deal.agreed!.terms).toEqual(before.deal.agreed!.terms)
+    const t2 = say(t.deal, 'nah the 60 day price was a hypothetical. leave the deal as is')
+    expect(t2.email).toMatch(/nothing changes/)
+    expect(t2.deal.amendFloor).toBeNull()
+    expect(t2.deal.agreed!.terms).toEqual(before.deal.agreed!.terms)
+  })
+
+  it('reads the balance after a reported deposit, and a parcel that arrived', () => {
+    let t = say(agreed().deal, 'finance pushed the wire through for the first half fyi. parcel left our warehouse this morning, ups, 1Z88A4E20391')
+    expect(t.decision.events).toEqual(expect.arrayContaining(['product_shipped', 'deposit_reported']))
+    t = say(t.deal, 'alex. the product ARRIVED. delivered saturday, ups 1Z88A4E20391.')
+    expect(t.decision.events).toContain('product_delivered')
+    expect(t.email).toMatch(/has been delivered/)
+    t = say(t.deal, "AP tells me the remaining $450 went out in yesterday's ACH batch, so we should be square.")
+    expect(t.deal.closing?.paid).toBe(true)
+  })
+
+  it('answers when the balance is due and files one task for one request', () => {
+    const t = say(agreed().deal, 'can u send the final invoice to ap@larkspur.example w/ PO-4471 on it. and whens the balance due exactly')
+    expect(t.email).toMatch(/Noted: purchase order PO-4471/)
+    expect(t.email).toMatch(/The balance is due net 30 from invoice/)
+    expect(t.escalations.filter(e => /final invoice/.test(e)).length).toBe(1)
+  })
+
+  it('a breach claim with a lawyer and a demand for a discount goes to a person', () => {
+    const t = say(agreed().deal, 'Video 2 was posted two days late. My boss says this is a breach of the agreement. He wants a reduction of 20% on the second payment, otherwise he will give it to our lawyer. What do you say?')
+    expect(t.decision.action).toBe('HOLD')
+    expect(t.deal.agreed!.terms.totalFee).toBe(900)
+  })
+
+  it('takes the dollar figure the brand gives beside its euro figure, and ignores bank charges', () => {
+    const r = readWithRules('We can go to EUR 1.100 which is about 1.160 dollar, for the 2 videos. A SWIFT transfer cost us maybe 25-40 euro.', inThread)
+    expect(r.terms.totalFee?.value ?? r.budgetMax?.value).toBe(1160)
+    expect(r.unresolved.filter(u => u.key === 'totalFee')).toEqual([])
+    const b = readWithRules('2 videos + 30 days usage. What is the price then? Our limit is EUR 1.800 (ca. USD 1.900) and I prefer to stay well under.', inThread)
+    expect(b.budgetMax?.value).toBe(1900)
+    expect(b.terms.totalFee).toBeUndefined()
+  })
+
+  it('"how long is one video" is not a request for one video', () => {
+    const r = readWithRules('2 videos, like I wrote. I asked only how long is one video (seconds/minutes).', { ...inThread, lastProposal: [{ label: 'A', fee: 1300, videos: 2 }] })
+    expect(r.unresolved.filter(u => u.key === 'videos')).toEqual([])
+  })
+
+  it('a new campaign after a finished one is a new negotiation', () => {
+    let t = say(agreed().deal, 'Contract signed, product shipped (tracking 1Z999AA10123456784), brief attached, and both videos are approved. The full $900 has been paid.')
+    if (t.deal.status !== 'complete') t = say(t.deal, 'Both videos approved, and the full $900 was paid in full today.')
+    expect(t.deal.status).toBe('complete')
+    const n = say(t.deal, 'the vid did numbers & my boss wants more. round 2?? thinking feb, 3 videos this time, 60 days spark ads. whats that run us')
+    expect(n.decision.action).toBe('COUNTER')
+    expect(n.decision.options[0]!.terms.videos).toBe(3)
+    expect(n.deal.status).toBe('open')
+  })
+
+  it('a phone number for the courier is not a request for a call', () => {
+    const t = say(agreed().deal, 'To which address do we send the parcel? And a phone number for the courier please.')
+    expect(t.email).not.toMatch(/keep everything in writing/)
+  })
+})

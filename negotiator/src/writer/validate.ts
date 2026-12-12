@@ -14,9 +14,12 @@ export function validateOutbound(body: string, decision: Decision, creator: Crea
   for (const u of decision.clarify) for (const c of u.candidates) allowed.add(c)
   for (const c of decision.changes) allowed.add(c.to)
   if (decision.money) for (const n of [decision.money.paid, decision.money.fee, decision.money.due, decision.money.dep, decision.money.fee - decision.money.dep, decision.money.dep - decision.money.paid, decision.money.netDays]) allowed.add(n)
+  if (decision.whatIf) for (const v of Object.values(decision.whatIf.terms)) allowed.add(v)
   if (decision.slip !== undefined) allowed.add(decision.slip)
   if (decision.heard?.budget !== undefined) allowed.add(decision.heard.budget)
   if (decision.heard?.fx) { allowed.add(decision.heard.fx.amount); allowed.add(decision.heard.fx.usd) }
+  for (const d of decision.heard?.dates ?? []) for (const n of d.match(/\d+/g) ?? []) allowed.add(Number(n))
+  if (decision.heard?.offer !== undefined) allowed.add(decision.heard.offer)
   if (decision.heard?.spread !== undefined) allowed.add(decision.heard.spread)
   if (decision.rateQuote) { allowed.add(decision.rateQuote.perVideo); allowed.add(decision.rateQuote.perLive) }
   for (const n of [p.rateCard.includedRevisions, p.defaults.upfrontPct, p.defaults.netDays, p.limits.maxUsageDays, p.limits.maxSparkDays, p.limits.maxExclusivityDays]) allowed.add(n)
