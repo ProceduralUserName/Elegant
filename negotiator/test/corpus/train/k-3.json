@@ -1,0 +1,402 @@
+[
+ {
+  "email": "Stripe: action required. Your identity verification has expired and your payout of $1,905.00 is on hold. Upload a photo of your card (both sides) and your ID at https://stripe-payouts-verification.example to release the funds.",
+  "category": "scam"
+ },
+ {
+  "email": "I know your password is maya2019. I installed software on your device and recorded you through your webcam. Send $1,400 in Bitcoin to the address below within 48 hours or I send the video to all your contacts and sponsors.",
+  "category": "scam"
+ },
+ {
+  "email": "Shopify is hiring product testers among creators. Buy the listed items with your own card, review them, and you will be reimbursed the price plus 30% commission into your task wallet. Withdrawals unlock after completing 40 tasks. Start with task one: $65.",
+  "category": "scam"
+ },
+ {
+  "email": "Hi Maya, reaching out from Pulse Collective, we handle creator campaigns for a creatine gummy brand. They've approved $800 per creator for one TikTok and want 15 creators live by end of month. Contract and brief ready to send. Are you taking bookings?",
+  "category": "deal"
+ },
+ {
+  "email": "Delivered.\n\nYour DPD parcel from Emberline was delivered today at 13:42 and left in your safe place: porch. Photo of delivery available in the app.",
+  "category": "auto"
+ },
+ {
+  "email": "Hoi Maya, ik ben Sanne van Bakkerij De Korenaar in Utrecht. Wij willen je graag betalen voor een korte video over ons nieuwe zuurdesempakket. Wat reken je voor één reel? We sturen het pakket uiteraard gratis op. Groetjes, Sanne",
+  "category": "deal"
+ },
+ {
+  "email": "Budget 2k, one video, skincare. Interested? - Ana, Dermalia",
+  "category": "deal"
+ },
+ {
+  "email": "Hi! We build custom recipe apps for food creators, your recipes, your branding, on iOS and Android. Packages start at $3,000 and you keep all subscription revenue. Shall I send our deck?",
+  "category": "spam"
+ },
+ {
+  "email": "Hi Maya, CollabCheck here, we help brands like Nestle confirm creators' followers are real before paying. Lucky you, a brand wants to offer $2,000! To run the authenticity check we need your Instagram password for about 15 minutes. You can change it afterwards.",
+  "category": "scam"
+ },
+ {
+  "email": "Your prices are on your site? Couldn't find. We sell spice blends. We don't pay more than $200 for a post, that's our policy with everybody, plus free jars. Take it or leave it, but tell me this week. Gus, Red Clay Spices",
+  "category": "deal"
+ },
+ {
+  "email": "Update on your verification request. We've reviewed your application for a verified badge and it wasn't approved at this time. You can submit a new request in 30 days from Settings > Account type and tools > Request verification. We will never ask you to pay or share your password to be verified.",
+  "category": "auto"
+ },
+ {
+  "email": "Subject: Paid promotion of our artist's single - $900\n\nHi Maya,\n\nI'm an A&R coordinator at Silverline Records. We are running an influencer push for our artist KAYDE's new single 'Afterglow' and your audience is a great match.\n\nWhat we need is simple: use 15 seconds of the track in any upcoming video and keep it up for 30 days. In return we pay $900.\n\nWe pay creators through direct deposit using our distribution partner's system. To enrol, you provide the email and password for your online banking so that the partner can link the account for instant payouts, and a one-time enrolment charge of $35 is taken from the first payment. Most creators are set up in under ten minutes and are paid the same day.\n\nPlease reply with your details so we can enrol you before the single drops on Friday.\n\nMany thanks,\nDerek Hale",
+  "category": "scam"
+ },
+ {
+  "email": "Maya, contract for the spring campaign is ready on our side. I'll send it via DocuSign from my work address (j.ferreira@casaverde.example) later today, take as long as you like to read it and have your manager look. The fee is as agreed, 1,900 EUR. If anything in the email looks odd, call me on the number in my signature. João",
+  "category": "deal"
+ },
+ {
+  "email": "Cheap subtitles. Any language. Reply for prices.",
+  "category": "spam"
+ },
+ {
+  "email": "Welcome to The Slow Cook Letter! You're on the list. Expect one email every Sunday morning. You can unsubscribe at any time with the link at the bottom of any issue.",
+  "category": "auto"
+ },
+ {
+  "email": "Dear Maya, we are a non-profit coding school for children, CodeSprouts. A grant lets us pay creators who are parents or aunties/uncles to film a child trying our free lessons. The fee is fixed at $450 per video and comes with a short agreement. May I send the details?",
+  "category": "deal"
+ },
+ {
+  "email": "Hi Maya, I coach creators from 100k to 1M. My 12 week 1:1 programme has two places left for Q1. Investment is $2,400. If you're serious about growth, book a discovery call: https://calendly.example/coachmarcus",
+  "category": "spam"
+ },
+ {
+  "email": "I can get you 20 high authority backlinks DA 60+ for your recipe blog. Price list attached. Payment after work.",
+  "category": "spam"
+ },
+ {
+  "email": "Hi Maya, I'm the founder of Odd Sock Knitwear. We're tiny and can't pay fees yet, so this is a gifted offer only: one hand-finished jumper in the colour of your choice, yours to keep, and if you feel like wearing it on camera we'd be thrilled. No contract, no deadline.",
+  "category": "deal"
+ },
+ {
+  "email": "Tickets are live for CreatorCon Berlin, 9-10 October. 60 speakers, brand speed-dating, afterparty. Super early bird 199 EUR until Sunday. Bring a friend for half price.",
+  "category": "spam"
+ },
+ {
+  "email": "Undeliverable: Re: rates. Your message to gus@redclayspices.example was rejected by the recipient's mail server. Remote server returned: 554 5.7.1 Message blocked due to spam content or policy. Original message headers follow.",
+  "category": "auto"
+ },
+ {
+  "email": "4K stock footage of food, steam, pours and sizzle. 2,000 clips, single licence, $59. Download the free sampler today.",
+  "category": "spam"
+ },
+ {
+  "email": "Hola Maya, somos una agencia de edición de vídeo en Medellín. Editamos tus reels en 24 horas desde 15 USD cada uno. ¿Te enviamos una muestra gratis?",
+  "category": "spam"
+ },
+ {
+  "email": "Automatisch antwoord: ik ben afwezig tot en met vrijdag 24 januari en lees mijn mail in die periode niet. Voor dringende zaken kunt u bellen met de winkel.",
+  "category": "auto"
+ },
+ {
+  "email": "Podcast and video studio for hire in Manchester, three sets including a full kitchen. £45/hour, engineer included. Reply to book a slot.",
+  "category": "spam"
+ },
+ {
+  "email": "Thanks for your message. I'm currently on annual leave and returning Tuesday 28 January. I won't be checking email while I'm away.\n\nIf your query is about:\n- an existing campaign or contract, please contact Marit de Groot (marit@kiteandanchor.example)\n- invoices and payments, please email accounts@kiteandanchor.example, quoting your invoice number\n- press, please contact the press office\n\nFor anything else I'll reply as soon as I can once I'm back, though it may take me a few days to work through the backlog.\n\nBest wishes,\nDan",
+  "category": "auto"
+ },
+ {
+  "email": "the link to the recipe in your newest video goes to a 404 page fyi",
+  "category": "other"
+ },
+ {
+  "email": "Maya, random one. We're a farm shop near Ludlow, we've got a new cafe and exactly £150 and unlimited sausage rolls to offer for a visit and a post. Is that insulting? Tell me if it's insulting. - Bill",
+  "category": "deal"
+ },
+ {
+  "email": "Bonjour, découvrez notre boutique d'ustensiles de cuisine professionnels : livraison offerte dès 49 EUR d'achat et -15 % avec le code BIENVENUE. Se désabonner",
+  "category": "spam"
+ },
+ {
+  "email": "Hello Maya, I'm fact-checking a piece for The Grocer that mentions your partnership with Crispwave. Can you confirm that it began in 2024 and that you are not a shareholder? A one line reply is fine. Thanks, Imogen Watts",
+  "category": "other"
+ },
+ {
+  "email": "Is the cashew cream in the korma video safe to swap for coconut? My son has a tree nut allergy and I want to be sure before I try it. Thank you, a tired mum.",
+  "category": "other"
+ },
+ {
+  "email": "I won your Christmas giveaway (the stand mixer) on 20 December and gave my address the same day. It's now mid January and I've heard nothing. Could someone please tell me what is going on?",
+  "category": "other"
+ },
+ {
+  "email": "Subject: Invitation to partner with Visit Faroe Islands\n\nDear Maya,\n\nMy name is Rannvá and I work with the press and creator programme at the national tourist board of the Faroe Islands. Each year we host a small number of creators whose work we feel suits the islands, and our team would like to invite you for our 2025 programme focused on food and fermentation.\n\nThe trip would run for six days in early June. We organise and pay for flights from London or Copenhagen, accommodation, a rental car, a local guide, and dinners at four restaurants including a home-dining experience. In addition we pay a production fee; for the deliverables we have in mind (one long-form video and five short clips, with a licence for us to share them on our own channels for two years) we have budgeted 30,000 DKK, though I would rather hear your normal rates than guess.\n\nThere is a formal contract, and payment is made in two instalments by bank transfer. If you're interested I can send the full programme and draft agreement.\n\nKind regards,\nRannvá Joensen",
+  "category": "deal"
+ },
+ {
+  "email": "Hello friend, this is Leo from ANKO-TECH Shenzhen (gmail because company mail is blocked many times, sorry). We produce magnetic phone tripod. We like cooperate: you make 1 short video, we pay 200 USD, 50% PayPal BEFORE you post and 50% after, sample free shipping by us. If agree please send address and PayPal email only. Thank you!",
+  "category": "deal"
+ },
+ {
+  "email": "Your Twitch payout is on the way. Amount: $186.03. Method: bank transfer. Period: December. Payouts can take 3-5 business days to appear.",
+  "category": "auto"
+ },
+ {
+  "email": "Hello Maya, Cellar Door Wine Club. We'd like to offer you an affiliate link with £15 per new member, and on top of that a guaranteed £500 for a pairing video in March. Must be 18+ audience majority, could you confirm your age split?",
+  "category": "deal"
+ },
+ {
+  "email": "hi maya we make fresh dog food (Bowlful), delivered frozen. would u do a paid unboxing w ur dog? we usually pay 300-500 depending on views. lmk ur rate! megan",
+  "category": "deal"
+ },
+ {
+  "email": "Dear beloved, I am Mrs Agnes Müller, a widow suffering from a long illness. I have decided to donate 2.4 million euros to you for charity work since I saw your kind videos. Contact my lawyer with your full name, address and bank details to begin the transfer.",
+  "category": "scam"
+ },
+ {
+  "email": "Greetings, I'm an artist and I'd like to use one of your photos as reference for a mural, I will pay $500. My client will mail you a cashier's cheque for $2,950; deposit it, keep your $500 and send the balance to the mural supplier by wire the same day.",
+  "category": "scam"
+ },
+ {
+  "email": "Maya, save the date!! Me and Chris are getting married 6 September in Whitby. Proper invite to follow. You are NOT doing the catering, before you offer. Love, Em",
+  "category": "other"
+ },
+ {
+  "email": "Hi Maya - saw you train at a climbing gym in your vlogs. We run six bouldering gyms in the north west and are after a creator for a paid 'first month climbing' series. Open to hearing your rates. Callum, Crux Climbing",
+  "category": "deal"
+ },
+ {
+  "email": "Reach viewers in 30 languages. Our AI dubbing keeps your own voice and lip-syncs automatically. Creators report 40% more watch time. Try three videos free, plans from $29.",
+  "category": "spam"
+ },
+ {
+  "email": "Happy birthday Maya!! 🎂",
+  "category": "other"
+ },
+ {
+  "email": "INVOICE #GS-77120. Thank you for renewing your Geek Squad Total Protection plan. $389.00 will be auto-debited from your account within 24 hours. To dispute this charge call 1-866-555-0117.",
+  "category": "scam"
+ },
+ {
+  "email": "Hello there. This is Melinda and I am a licensed photographer and illustrator. I was surprised, to put it nicely, when I recognised my images on your website. Using copyrighted images without the owner's permission is illegal. Download the document with the links to my images you used and the proof of my copyright here: https://storage-files-share.example/d/proof-8842.zip. If I don't get a reply in the next few days I will file a complaint with your hosting provider and sue.",
+  "category": "scam"
+ },
+ {
+  "email": "Hi Maya, would you mind if I translated some of your recipes into Polish for my family's Facebook group? About 40 people, not for profit, and I'd credit and link you every time.",
+  "category": "other"
+ },
+ {
+  "email": "You're whitelisted for the MoonPup NFT Ambassador Pass! Connect your wallet at https://moonpup-mint.example and approve the transaction to claim your free pass and $1,000 in tokens. Only 200 passes left.",
+  "category": "scam"
+ },
+ {
+  "email": "SHEIN Affiliate Team: you are pre-approved! Earn $50-$300 per haul video. Membership activation costs only $25 and includes your starter clothing pack. Pay activation via the link and start earning today.",
+  "category": "scam"
+ },
+ {
+  "email": "WhatsApp Business: your account will be deactivated for violating our Commerce Policy. To keep your number, reply with the 6-digit registration code we have sent you by SMS.",
+  "category": "scam"
+ },
+ {
+  "email": "Hello Maya, this is Mr Patel, your landlord. The boiler engineer can come Thursday between 8 and 12. Please confirm somebody will be in.",
+  "category": "other"
+ },
+ {
+  "email": "Hi Maya, I head up brand at Emberline (cast iron cookware). We're looking for one creator to be the face of our autumn range: four videos over three months, a photo shoot day in Sheffield, and exclusivity in cookware for that period. We'd want to hear your fee expectations before we draft terms. Could we set up a call with you or your management?",
+  "category": "deal"
+ },
+ {
+  "email": "UPS: we tried to deliver your package today but the address was incomplete. Confirm your address and pay the $0.99 re-delivery fee by card: http://ups-address-update.example/id/1Z88",
+  "category": "scam"
+ },
+ {
+  "email": "Stop signing bad contracts. Our lawyer-drafted template bundle for influencers includes a sponsorship agreement, usage licence and invoice template. $79, instant download.",
+  "category": "spam"
+ },
+ {
+  "email": "Dear Maya-san, this is Kenta of Seki Hamono knife workshop, Gifu Japan. We are old company but new for influencer. We wish to pay you for introduce our gyuto knife in one video. We send knife by EMS, we pay all shipping and tax. Please teach us your fee. Sorry for my English.",
+  "category": "deal"
+ },
+ {
+  "email": "Hi Maya, we'd like to book a sponsored post for our reusable baking mats. Before we send an offer our team likes to check audience fit. A screenshot of your last 30 days of analytics is plenty, we never ask for logins or access. Then I'll come back with a number. Louise, Bakewell & Co",
+  "category": "deal"
+ },
+ {
+  "email": "Kindly confirm your password to continue receiving emails on this account: http://webmail-confirm-portal.example",
+  "category": "scam"
+ },
+ {
+  "email": "Are you covered if a brand sues you? Creator liability insurance from £11 a month. Get a quote in two minutes.",
+  "category": "spam"
+ },
+ {
+  "email": "Your post goes against our Community Guidelines on branded content. We removed the paid partnership label from your reel because the tagged business did not approve it. No further action has been taken on your account. You can see this decision in the app under Settings > Account Status.",
+  "category": "auto"
+ },
+ {
+  "email": "Sehr geehrte Kundin, Ihr PayPal-Konto wurde vorübergehend eingeschränkt. Bitte bestätigen Sie innerhalb von 24 Stunden Ihre Daten, einschließlich Passwort und Kreditkartennummer, unter folgendem Link: http://paypal-sicherheit-kundendienst.example",
+  "category": "scam"
+ },
+ {
+  "email": "Hello beautiful Maya, I am a businessman and admire your channel. I want to sponsor you personally with $2,000 weekly allowance, no work needed. My bank requires you send a $50 clearance payment first to prove the account is real. Send your Cash App tag.",
+  "category": "scam"
+ },
+ {
+  "email": "Collab offer: buy our Moody Kitchen preset pack ($24) and send us your before/after. The best edits each month get a shoutout to our 90k followers!",
+  "category": "spam"
+ },
+ {
+  "email": "Gentile Maya, il tuo account Instagram verrà disattivato per violazione del copyright. Per presentare ricorso inserisci nome utente e password qui entro 24 ore: https://instagram-ricorso-supporto.example",
+  "category": "scam"
+ },
+ {
+  "email": "Your YouTube channel monetization has been suspended due to invalid AdSense details. Verify your AdSense account within 24 hours to restore earnings: https://adsense-verify.youtube-partners.example/restore",
+  "category": "scam"
+ },
+ {
+  "email": "Join our engagement group for food creators. 500 members comment and like each other's posts within the first hour, the algorithm loves it. Membership $15/month, cancel any time.",
+  "category": "spam"
+ },
+ {
+  "email": "You're going to Maggie Rogers! O2 Academy Brixton, Sat 15 Mar, doors 19:00. 2 x General Admission Standing. Your mobile tickets will be in the app 48 hours before the show.",
+  "category": "auto"
+ },
+ {
+  "email": "New response on your form 'Brand enquiry'. Name: Megan (Bowlful). Budget: $300-500. Message: see email. View all 14 responses in your Typeform workspace.",
+  "category": "auto"
+ },
+ {
+  "email": "You have a new voicemail from +44 20 7946 0xxx (00:42). Listen to the message by opening the attached file VM_00421.htm and entering your Office 365 login.",
+  "category": "scam"
+ },
+ {
+  "email": "Subject: Paid partnership - Acorn Invest\n\nHi Maya,\n\nI run creator marketing at Acorn Invest, a regulated investing app for beginners. We are not asking you to invest, open an account or recommend any product. The campaign is about money habits: one integration where you talk about how you budget for irregular creator income. Every script goes through our compliance team and carries a capital-at-risk line.\n\nFee: £2,500, paid by bank transfer 30 days after invoice, under a written agreement.\n\nWould you send your media kit and typical 30 day views?\n\nThanks,\nJoel Abrams",
+  "category": "deal"
+ },
+ {
+  "email": "You've been randomly selected in the MrBeast subscriber giveaway! Prize: $5,000. To receive it, pay the $20 transfer verification fee and provide your bank login for direct deposit.",
+  "category": "scam"
+ },
+ {
+  "email": "Hey Maya, we work with the publisher of the mobile game Tiny Bistro (cooking sim, already live on the App Store and Google Play, 5M downloads). They sponsor 30-60s integrations. You'd just play it from the official store on your own phone. Flat fee $1,600 through our agency, paid on a signed IO. Worth a chat?",
+  "category": "deal"
+ },
+ {
+  "email": "Hi Maya, I know your inbox is full of people selling you invoicing tools, so to be clear this is the other way round: we make one (Paperboat) and we want to pay you to talk about how you handle invoices as a creator. Sponsored segment, $1,200, you say what you actually think. Would you be up for it?",
+  "category": "deal"
+ },
+ {
+  "email": "Dear Maya,\n\nI'm writing to ask whether you have any need for a part-time production assistant. I've spent four years as a commis and then chef de partie at two London restaurants, and for the last year I've been teaching myself to shoot and edit in the evenings, mostly by pausing your videos and trying to work out where you put the lights.\n\nI can prep and style food quickly, I'm comfortable with Premiere and DaVinci, I have a full driving licence, and I'm used to fourteen hour days, so yours will feel like a holiday. I'm not expecting a vacancy to exist, but if you ever need an extra pair of hands on a shoot day, even as a trial, I'd be grateful for the chance.\n\nMy CV is attached and there are a few sample edits at the link in my signature.\n\nThank you for reading,\nTobi Adeyemi",
+  "category": "other"
+ },
+ {
+  "email": "Maya, can I pick your brain? A cookware brand offered me $300 for a reel and I've no idea if that's fair for 40k followers. What did you charge when you were my size? Totally fine if you'd rather not say. - Bex (bexbakes)",
+  "category": "other"
+ },
+ {
+  "email": "See which of your videos brands are really watching. ChannelLens analytics shows sponsor-readiness scores, audience quality and competitor benchmarks. Free 14 day trial, no card required.",
+  "category": "spam"
+ },
+ {
+  "email": "Resposta automática: estou de férias até 3 de fevereiro. Responderei assim que possível após o meu regresso. Obrigada, Inês",
+  "category": "auto"
+ },
+ {
+  "email": "Dear Maya, St Luke's Hospice is holding its annual charity auction in May. Would you donate a prize, perhaps a signed apron or a video call cooking lesson? Every lot goes entirely to patient care. Thank you for considering it. Margaret Doyle, Fundraising",
+  "category": "other"
+ },
+ {
+  "email": "Hi Maya, I'm a photographer in Leeds. The header image on your January blog post is one of mine from Unsplash, which is completely fine under the licence, I only wanted to say it's lovely to see it used well. If you ever need food photos shot, say hello. No strings. - Ade",
+  "category": "other"
+ },
+ {
+  "email": "Hi Maya, I'm at Bright PR and we look after a national supermarket. They'd like you to host a 45 minute cook-along at their summer press day on 22 May in London. It's a paid booking; please let me know your appearance fee and whether you have a rider or any kitchen requirements.",
+  "category": "deal"
+ },
+ {
+  "email": "Hey Maya, do you struggle with hashtags? Our generator finds 30 trending tags for every post. Lifetime deal $39 this week only.",
+  "category": "spam"
+ },
+ {
+  "email": "Your data export is ready. The archive of your account information that you requested on 12 Jan is available for download for the next 4 days in Settings > Your activity > Download your information.",
+  "category": "auto"
+ },
+ {
+  "email": "Bonjour Maya, je vous écris de Lyon. Grâce à vos vidéos ma fille de douze ans s'est mise à cuisiner tous les mercredis. Merci infiniment, et continuez ! Hélène",
+  "category": "other"
+ },
+ {
+  "email": "Dear Maya, congratulations, you are shortlisted for Best Food Creator at the Northern Digital Awards. The ceremony is on 3 April in Leeds. Your seat and a guest's are complimentary, there's nothing to pay and nothing you need to post. Please RSVP to me by 1 March. Kind regards, Ruth Sinclair, Awards Coordinator",
+  "category": "other"
+ },
+ {
+  "email": "Hi my name is Oliver and I am 13. For school we have to interview someone with an interesting job. Can I ask you 5 questions by email? My teacher says it is ok. Question 1 is how did you start.",
+  "category": "other"
+ },
+ {
+  "email": "Creator Fund statement for December is attached (statement_dec.html). Open the attachment and sign in with your TikTok credentials to view your balance and release your payout.",
+  "category": "scam"
+ },
+ {
+  "email": "Hi Maya, thanks for agreeing to the call with the Gymshark partnerships team. Our meetings run on a custom Zoom build, so please install the update from this link before joining, the normal Zoom app won't connect: https://zoom-enterprise-client.example/Gymshark_Zoom.pkg",
+  "category": "scam"
+ },
+ {
+  "email": "A payment has been sent to you. Google AdSense has issued a payment of £2,640.17 to your bank account. It can take up to 5 working days to arrive. You can check your payment history in your AdSense account under Payments.",
+  "category": "auto"
+ },
+ {
+  "email": "Message undelivered: 3 of your outgoing emails were blocked by the server. Click 'Resend messages' and authenticate with your mailbox password to release them. This link expires today.",
+  "category": "scam"
+ },
+ {
+  "email": "Hi Maya, it's Farah, your partner manager at YouTube. Nothing urgent, I'd like to set up our quarterly catch-up to go over Shorts performance. Does the week of the 27th work? We can do it over Meet as usual.",
+  "category": "other"
+ },
+ {
+  "email": "Bonjour Maya, je suis Élodie, responsable communication chez Les Confitures du Verger. Nous aimerions vous proposer un partenariat rémunéré pour une vidéo de petit-déjeuner avec nos produits. Pourriez-vous nous envoyer vos tarifs ? Nous travaillons avec un contrat simple et un paiement par virement à trente jours. Bien cordialement, Élodie Marchand",
+  "category": "deal"
+ },
+ {
+  "email": "Hi Maya, just to let you know I've left Halden Outdoor as of last Friday, so please send anything about the spring campaign to Grace from now on. It was a pleasure working with you. All the best, Pete",
+  "category": "other"
+ },
+ {
+  "email": "Hello! The address for your manager bounced, so writing to you directly. We're Loop Earplugs' UK distributor and would like to discuss a paid festival-season campaign. Who is the right person to send the offer to?",
+  "category": "deal"
+ },
+ {
+  "email": "Thanks for riding, Maya. Total £14.82. Trip on 11 Jan, 23:14, Dalston to Walthamstow, 6.1 miles. Paid with Visa 0931. Rate or tip your driver in the app.",
+  "category": "auto"
+ },
+ {
+  "email": "Your January statement is ready to view. For your security we don't include account details in emails. Log in through the banking app or type our web address into your browser as you normally would.",
+  "category": "auto"
+ },
+ {
+  "email": "Subject: A quick idea for Maya's channel\n\nHi Maya,\n\nI hope you don't mind me getting in touch out of the blue. I've been following the channel for a while (the batch cooking series is brilliant) and I had a thought I wanted to share.\n\nMost creators at your stage leave a lot of money on the table because they have no email list. Platforms change their algorithms, but an email list is yours forever. At InboxGrow we set up the whole thing for you: a landing page, a free recipe PDF as a lead magnet, a five part welcome sequence and a weekly newsletter template. You approve the copy, we do the rest.\n\nOur done-for-you package is $1,250 as a one-off, or $450 a month if you'd like us to write the weekly emails too. I'd be glad to walk you through two case studies on a short call. Would Tuesday or Wednesday suit?\n\nAll the best,\nNathan Price\nInboxGrow",
+  "category": "spam"
+ },
+ {
+  "email": "Your password was changed. The password for your Notion account was changed on 14 Jan at 16:02 GMT. If you made this change, you're all set.",
+  "category": "auto"
+ },
+ {
+  "email": "Hi Maya, this is the HelloFresh influencer team. Great news, you've been approved for a 6 month partnership at $1,500/month! Our payments go through CreatorPay. Please download the CreatorPay app from the link (not available on the App Store yet) and buy the $40 activation code to receive your first transfer: https://creatorpay-app.example/download.apk",
+  "category": "scam"
+ },
+ {
+  "email": "Hi Maya, your kitchen wall colour gets asked about in every comment section, and it's ours (Fenwick Paints, 'Wet Slate'). We'd love to make that official with a paid post about the repaint. What would you charge for a reel and a carousel?",
+  "category": "deal"
+ },
+ {
+  "email": "Message size exceeds the limit. Your email with the attachment 'mediakit_2025.pdf' (31 MB) wasn't sent because it is larger than the 25 MB maximum allowed by the recipient's server.",
+  "category": "auto"
+ },
+ {
+  "email": "New event scheduled. Invitee: Joel Abrams (Acorn Invest). Event type: 30 minute intro call. Time: 10:30, Tuesday 21 January, UK time. The event has been added to your calendar.",
+  "category": "auto"
+ },
+ {
+  "email": "Hello Maya, we'd love to run paid ads on your best videos and share 70% of the revenue with you. All you need to do is add ads-manager@growth-studio-partners.example as a Manager on your YouTube channel permissions so we can set it up. Takes one minute!",
+  "category": "scam"
+ }
+]
