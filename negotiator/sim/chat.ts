@@ -1,6 +1,7 @@
 /**
  * Talk to the service by hand, one email at a time, as a brand would:
  *   npx tsx sim/chat.ts <session-name> "<email body>" [--subject="..."] [--from=someone@brand.example]
+ *   npx tsx sim/chat.ts <session-name> - <<'EOF' ... EOF   the same, with the email read from standard input
  *   npx tsx sim/chat.ts <session-name> --tick        move the clock five days on and send any reminder
  *   npx tsx sim/chat.ts <session-name> --state       show the deal as the engine sees it
  * State is kept in .chat/<session-name>. No model reader is used; a first email that is held is released
@@ -15,7 +16,9 @@ import { creator } from './run.ts'
 const [session, ...rest] = process.argv.slice(2)
 if (!session) { console.error('usage: chat.ts <session> "<email>"'); process.exit(1) }
 const flag = (k: string) => rest.find(a => a.startsWith(`--${k}=`))?.slice(k.length + 3)
-const text = rest.find(a => !a.startsWith('--'))
+// the body comes from the argument, or from standard input when the argument is '-' (so no shared helper file is needed)
+const arg = rest.find(a => !a.startsWith('--'))
+const text = arg === '-' ? readFileSync(0, 'utf8').trim() : arg
 const dir = `.chat/${session.replace(/[^\w-]/g, '_')}`
 mkdirSync(dir, { recursive: true })
 const clockFile = `${dir}/clock.json`
