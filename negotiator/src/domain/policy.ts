@@ -15,6 +15,8 @@ export interface Policy {
     extraRevisionFee: number
   }
   limits: {
+    /** The longest period the videos of one deal may be spread over at the brand's request. Default 90 days. */
+    maxSpreadDays?: number
     minVideos: number
     maxVideos: number
     maxLiveStreams: number

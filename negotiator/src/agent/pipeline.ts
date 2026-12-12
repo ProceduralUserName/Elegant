@@ -30,7 +30,7 @@ function ourNames(creator: Creator): string[] {
 export function readContext(deal: Deal, creator?: Creator): ReadContext {
   const lastProposal = deal.lastProposal?.map(o => ({ label: o.label, fee: o.terms.totalFee, videos: o.terms.videos })) ?? null
   const agreed = deal.status === 'agreed' || deal.status === 'complete' || deal.status === 'cancelled'
-  return { lastProposal, knownVideos: lastProposal ? null : deal.position.videos, inThread: deal.turns > 0 || lastProposal !== null, phase: agreed ? 'agreed' : 'negotiating', agreedFee: deal.agreed?.terms.totalFee, ...(creator ? { ourNames: ourNames(creator) } : {}) }
+  return { lastProposal, knownVideos: lastProposal ? null : deal.position.videos, inThread: deal.turns > 0 || lastProposal !== null, phase: agreed ? 'agreed' : 'negotiating', complete: deal.status === 'complete', agreedFee: deal.agreed?.terms.totalFee, ...(creator ? { ourNames: ourNames(creator) } : {}) }
 }
 
 /** `second` is the model reader's output when there is one; without it the rules reader stands alone. */
@@ -73,12 +73,25 @@ export function handleInbound(deal: Deal, emailText: string, creator: Creator, s
   const result = decide(deal, reading, creator.policy)
   let { decision } = result
   const next = result.deal
-  const cur = /(?:€|\beur(?:os?)?\b)\s?\d|\d[\d,.]*k?\s?(?:€|eur\b|euros?\b)/i.test(emailText) ? 'euros' : /(?:£|\bgbp\b)\s?\d|\d[\d,.]*k?\s?(?:£|gbp\b|pounds\b|quid\b)/i.test(emailText) ? 'pounds' : /\b(?:cad|aud|chf|pln|sek|nok|dkk|inr|jpy)\s?\d|\d[\d,.]*k?\s?(?:cad|aud|chf|pln|sek|nok|dkk|inr|jpy|zł)\b/i.test(emailText) ? 'another currency' : undefined
+  const cur = /(?:€|\beur(?:os?)?\b)\s?\d|\d[\d,.]*k?\s?(?:€|eur\b|euros?\b)/i.test(emailText) ? 'euros' : /(?:£|\bgbp\b)\s?\d|\d[\d,.]*k?\s?(?:£|gbp\b|pounds\b|quid\b)/i.test(emailText) ? 'pounds' : /¥\s?\d|\d[\d,.]*k?\s?(?:yen|円)|\bjpy\b/i.test(emailText) ? 'yen' : /\b(?:cad|aud|chf|pln|sek|nok|dkk|inr|jpy)\s?\d|\d[\d,.]*k?\s?(?:cad|aud|chf|pln|sek|nok|dkk|inr|jpy|zł)\b/i.test(emailText) ? 'another currency' : undefined
   const heard: NonNullable<typeof decision.heard> = {}
   if (reading.budgetMax && decision.options.length && !next.agreed) heard.budget = reading.budgetMax.value
   else if (reading.terms.totalFee && /\bbudget\b/i.test(reading.terms.totalFee.evidence) && decision.action === 'COUNTER' && !next.agreed) heard.budget = reading.terms.totalFee.value
   if (cur && !next.log.includes(`currency noted: ${cur}`)) { heard.currency = cur; next.log.push(`currency noted: ${cur}`) }
   if (emailText.split(/(?<=[.!?\n])\s+/).some(s => /\b(?:went|gone|(?:is|are) (?:both |all )?(?:now|already)|are (?:both |all )?) ?live\b|\blive (?:now|since|already)\b|\b(?:is|are) (?:both |all )?(?:now |already )(?:up|posted|published|online)\b|\b(?:both|all|videos?) (?:\w+ ){0,2}(?:is|are) (?:online|posted|published) now\b/i.test(s) && !/\b(?:once|when|after|before|until|if|as soon as)\b/i.test(s))) heard.live = true
+  {
+    // a posting schedule the brand asked for is written into the terms, within the limit the creator allows
+    const vids = decision.options[0]?.terms.videos ?? next.agreed?.terms.videos ?? next.position.videos ?? 0
+    const window = decision.options[0]?.terms.turnaroundDays ?? next.agreed?.terms.turnaroundDays ?? 14
+    const loose = reading.spreadEvery && vids ? reading.spreadEvery * vids : undefined
+    const sp = reading.spreadDays ?? (loose && next.spreadDays && Math.abs(loose - next.spreadDays) <= next.spreadDays * 0.25 ? next.spreadDays : loose)
+    const live = next.status !== 'complete' && !['IGNORE', 'HOLD', 'CLOSE', 'DECLINE', 'WAIT'].includes(decision.action)
+    if (sp && live && vids >= 2 && sp > window && sp <= (creator.policy.limits.maxSpreadDays ?? 90)) {
+      if (next.spreadDays !== sp) { heard.spreadNew = true; next.log.push(`posting schedule: over ${sp} days`) }
+      next.spreadDays = sp
+    }
+    if (next.spreadDays && live && vids >= 2 && (decision.options.length || next.agreed)) heard.spread = next.spreadDays
+  }
   if (Object.keys(heard).length) decision = { ...decision, heard }
   const ratesCovered = decision.options.length > 0 || decision.rateQuote !== null
   const onTable = next.agreed?.terms ?? decision.options[0]?.terms ?? next.lastProposal?.[0]?.terms ?? null
@@ -94,7 +107,7 @@ export function handleInbound(deal: Deal, emailText: string, creator: Creator, s
   const po = next.agreed ? emailText.split(/(?<=[.!?\n])\s+/).find(s => /\b(?:PO|P\.O\.|purchase order)\b[^?]*$/i.test(s) && /\d/.test(s) && !/\?/.test(s)) : undefined
   const poRef = po ? /\b(?:PO|P\.O\.)[\s#:.-]*(?:number|no\.?|ref(?:erence)?)?[\s#:.-]*(?:is\s+)?([A-Z0-9][A-Z0-9-]{2,})/i.exec(po)?.[1]?.toUpperCase() ?? po.trim().toLowerCase() : null
   if (po && poRef && !next.log.includes(`po reference: ${poRef}`)) { next.log.push(`po reference: ${poRef}`); asked = [...asked, { text: po.trim().slice(0, 200), category: 'payment' }] }
-  const answers = ['IGNORE', 'WAIT', 'CLOSE', 'DECLINE', 'HOLD'].includes(decision.action) ? [] : answerQuestions(asked, creator, ratesCovered, onTable, !!next.agreed, { detailsComplete: !!(next.details.legalName && next.details.signerName && next.details.signerEmail), status: statusText(next, creator), revisionsUsed: next.closing?.revisionsUsed, depositPaid: next.closing?.depositPaid, final: decision.final })
+  const answers = ['IGNORE', 'WAIT', 'CLOSE', 'DECLINE', 'HOLD'].includes(decision.action) ? [] : answerQuestions(asked, creator, ratesCovered, onTable, !!next.agreed, { detailsComplete: !!(next.details.legalName && next.details.signerName && next.details.signerEmail), status: statusText(next, creator), revisionsUsed: next.closing?.revisionsUsed, depositPaid: next.closing?.depositPaid, final: decision.final, spread: decision.heard?.spread, legalName: next.details.legalName })
   // a question the creator already has is not raised again; the reply still says it is being checked
   const key = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
   const waiting = new Set(next.openQuestions.map(key))

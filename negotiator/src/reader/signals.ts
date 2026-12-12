@@ -42,6 +42,7 @@ const MORE: Rule[] = [
   ['content_approved', /\b(?:both|all|the) (?:\w+ )?(?:reels?|videos?|clips?|posts?|tiktoks?) (?:are|is|were|have been|has been) (?:now |all |both |already )?(?:fully |formally )?approved\b|\b(?:reels?|videos?|clips?|posts?|tiktoks?) (?:\d )?(?:went |have gone |has gone |are (?:now |already |both |all )?|is (?:now |already )?)live\b(?! (?:by|before|on or before))|\b(?:maya|she) may post\b|\bapproved,? (?:both|all) (?:\w+ )?(?:videos?|vids?|reels?|clips?) (?:are |r )?(?:now )?good to go\b|\b(?:both|all) (?:\w+ )?(?:videos?|vids?|reels?|clips?) (?:are |r )?(?:now )?(?:good to go|up)\b(?! (?:by|before|for))/i, NOT_YET],
   ['content_approved', /\b(?:videos?|clips?|drafts?|cuts?) ?\d?(?: (?:and|&) \d)?(?: \([^)\n]{0,40}\))?\s*[:\u2013-]\s*approved\b/i],
   ['payment_sent', /\b(?:released|made|sent|issued|processed|remitted|initiated|paid|wired|transferred) (?:you )?(?:a |an |the |another |our )?(?:first |second |third |fourth |further |final |last |partial |additional )?(?:payment|instal+ment|transfer|wire) of \$\s?\d|\b(?:wired|paid|sent|transferred) (?:you )?(?:the |a |our )?\$?\d{2,6}(?:[.,]\d+)? (?:deposit|balance|upfront|advance)\b|\b(?:paid|wired|transferred) (?:the |a |another |an additional )?(?:last |final |remaining |further )?\$\s?\d/i, NOT_YET],
+  ['payment_sent', /\b(?:deposit|payment|balance|remainder|rest|second half|first half|instal+ment) of \$\s?[\d,.]+ (?:was|has been|is now|got) (?:\w+ )?(?:paid|sent|wired|settled|transferred|released|processed)\b/i, NOT_YET],
   ['payment_sent', /\b(?:deposit|payment|balance|transfer|funds|remaining|rest)\b(?: of \$?\s?[\d,.]+)?\s(?:\w+\s){0,2}?(?:went out|has gone out|have gone out|has been released|was released|has cleared|has left)\b/i, NOT_YET],
   ['payment_sent', /\bmade (?:today )?(?:the |a |our )?(?:bank |wire |swift )?(?:transfer|payment)\b|\b(?:transfer|payment) of the (?:advance|deposit|balance|rest|remaining)\b/i, NOT_YET],
   ['contract_signed', /(?:^|[.!\n]\s*)signed\b(?! (?:up|off|in)\b)(?=\s*(?:[.!,]|\u{1F44D}|\u2705|$|and\b|btw\b))/iu, NOT_YET],
@@ -85,7 +86,7 @@ const DATE = `(?:(?:${MONTH})\\.?\\s+\\d{1,2}(?:st|nd|rd|th)?(?:,?\\s+20\\d{2})?
 function afterCue(text: string, cue: RegExp, value: RegExp): string | null {
   for (const m of text.matchAll(new RegExp(cue.source, 'gi'))) {
     const rest = text.slice(m.index + m[0].length, m.index + m[0].length + 160)
-    const v = new RegExp(`^(?:[ \\t][a-z][a-z \\t]{0,28}(?=:))?[ \\t]*(?:is|was|:|-|=|as|will be|would be)?[ \\t]*(?:"|')?${value.source}`).exec(rest)
+    const v = new RegExp(`^(?:[ \\t][a-z][a-z \\t]{0,28}(?=:))?[ \\t]*(?:is now|is|was|:|-|=|as|will be|would be)?[ \\t]*(?:"|')?${value.source}`).exec(rest)
     if (v) return v[1]!.replace(/\s+/g, ' ').trim()
   }
   return null
@@ -94,7 +95,7 @@ function afterCue(text: string, cue: RegExp, value: RegExp): string | null {
 const LEGAL_VALUE = new RegExp(`((?:[A-Z0-9][\\w&'.-]*,?[ \\t]|(?:\\b(?:and|of|the|y|et|und|de)|&)[ \\t]){1,7}?${LEGAL_SUFFIX}(?:,?[ \\t]${LEGAL_SUFFIX})*)(?![\\w])`)
 const LEGAL_CUE = /(?:(?:^|\n)[ \t]*(?:company|empresa|firma|entity)(?=[ \t]*:)|legal (?:entity name|entity|name|company name|business name)(?: for the (?:contract|agreement))?|entity name|registered (?:name|as)|company name|contracting (?:entity|party)|contract party|raz[oó]n social|(?:contract|agreement) (?:should be|is|will be) (?:with|under|made out to)|make (?:the|it) (?:contract|agreement)? ?out to|made out to|d\/b\/a|doing business as|our entity|must be signed by|(?:contract|agreement) (?:must|should|will|has to) be (?:signed|entered into) by|it'?s actually|(?:full|proper|correct|official) (?:company |legal )?name is)/
 const SIGNER_CUE = /(?:the person signing(?: (?:on our (?:end|side)|for us))?(?: is| will be)?(?: me,| myself,)?|(?:the |our )?(?:authori[sz]ed )?(?:signer|signatory|signing party)(?:'s)?(?: full)?(?: name)?(?: (?:on our (?:end|side)))?(?: therefore)?(?: changes(?: too)?)?(?: is| will be)?(?: me,| myself,)?|signed by|will be signed by|send (?:it|the (?:contract|agreement)) to|(?:contract|agreement) (?:goes|should go|can go) to|address (?:it|the (?:contract|agreement)) to)/
-const NAME_VALUE = new RegExp(`(?:(?:our|the|my) (?:[\\w-]+,? ){1,5}?(?=[${UP}][${LET}'-]+ [${UP}][${LET}'-]+(?![${LET}])(?! of\\b))|me,? |it is |(?:Ms|Mr|Mrs|Dr|Mx|Mme|M)\\.? )*${NAME}`)
+const NAME_VALUE = new RegExp(`(?:(?:our|the|my|their|his|her) (?:[\\w-]+,? ){1,5}?(?=[${UP}][${LET}'-]+ [${UP}][${LET}'-]+(?![${LET}])(?! of\\b))|me,? |it is |(?:Ms|Mr|Mrs|Dr|Mx|Mme|M)\\.? )*${NAME}`)
 
 function readDetails(text: string): Details {
   const d: Details = {}
@@ -128,7 +129,7 @@ function readDetails(text: string): Details {
   const cued = afterCue(text.replace(new RegExp(`signed by (?:[A-Z][\\w&'-]*[ \\t]+){1,5}${LEGAL_SUFFIX}`, 'g'), ' '), SIGNER_CUE, NAME_VALUE)
   const signer = (cued ? [cued, cued] : null)
     ?? new RegExp(`${NAME}(?:,? (?:our|my|the) [\\w ]{2,30})?,? (?:will|would|can|is going to|is the one (?:who will|to)|signs?|will be the one) (?:be )?(?:sign(?:ing)?|countersign(?:ing)?|the signer|the signatory|execute|executing)`).exec(text)
-  let signerName = signer?.[1]!.replace(/^(?:LLC|Inc\.?|Ltd\.?|GmbH|Corp\.?|Limited|Co\.?)\s+/, '').replace(/[.,]+$/, '').trim()
+  let signerName = signer?.[1]!.replace(/^(?:LLC|Inc\.?|Ltd\.?|GmbH|Corp\.?|Limited|Co\.?)\s+/, '').split(/\.\s/)[0]!.replace(/[.,]+$/, '').trim()
   // written from a phone, with no capitals and no labels: "scorch mama llc, jess okafor. jess@scorchmama.co"
   const cap = (x: string) => x.replace(/\b[a-z]/g, c => c.toUpperCase()).replace(/\b(Llc|Gmbh|Plc)\b/g, m => m.toUpperCase())
   const plain = /\b((?:[a-z0-9&'-]+ ){1,3}(?:llc|inc|ltd|gmbh|corp|plc))\b\.?(?:,\s*([a-z][a-z'-]+ [a-z][a-z'-]+)\s*(?=[.,\n]|$))?/m.exec(text.replace(/[^\x00-\x7F]/g, ' ').toLowerCase())
@@ -146,7 +147,7 @@ function readDetails(text: string): Details {
   }
   if (!d.legalName && /\bsign(?:s|er|ing|atory)?\b|\blegal\b/i.test(text)) {
     // a company name standing as a sentence of its own next to the signer: "Copperline Cookware Inc. Kat Brandt signs."
-    const own = new RegExp(`(?:^|[\\n.:]\\s*)${LEGAL_VALUE.source}(?=\\s*(?:$|\\n|[A-Z]))`, 'm').exec(text)
+    const own = new RegExp(`(?:^|[\\n.:]\\s*)${LEGAL_VALUE.source}(?=\\s*(?:$|\\n|[A-Z]|,\\s*I\\b))`, 'm').exec(text)
     if (own && own[1]!.split(/\s+/).length >= 2 && !/^(?:The|Our|We|Is|It|With|To|For|And|Please|Thanks|Hi|Hello)\b/.test(own[1]!)) d.legalName = own[1]!.replace(/\s+/g, ' ').trim()
     // a signature line "Procurement Lead, Fjellkjokken AS" gives a job title first
     if (d.legalName && /^[^,]*\b(?:Lead|Manager|Director|Officer|Head|Founder|Owner|Coordinator|Specialist|Executive|President|Partner|CEO|CMO|COO|CFO|VP|Marketing|Procurement|Partnerships)\b[^,]*,\s+\S+\s+\S/.test(d.legalName)) d.legalName = d.legalName.replace(/^[^,]*,\s+/, '')

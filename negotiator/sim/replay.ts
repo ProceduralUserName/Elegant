@@ -22,6 +22,8 @@ export async function replay(emails: string[]): Promise<{ steps: Step[], store: 
   const steps: Step[] = []
   let n = 0
   for (const text of emails) {
+    // a recorded pause: five days pass and any reminder goes out
+    if (text.trim() === '--tick') { t += 5 * 86_400_000; await service.tick(); steps.push({ text, action: 'TICK', events: [], tasks: [], reply: mailer.sent.map(m => m.text).join('\n---\n') || null, status: store.deals()[0]?.deal.status ?? '', offers: [] }); mailer.sent.length = 0; continue }
     t += 3 * 3_600_000
     n++
     const last = store.deals()[0]?.messageIds.at(-1)

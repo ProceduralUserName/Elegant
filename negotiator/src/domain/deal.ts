@@ -69,6 +69,8 @@ export interface Deal {
   quoted?: Record<string, number>
   /** Our own figure that a confirmation at the brand's slightly different figure replaced. */
   confirmOver?: number | null
+  /** Days over which the videos are posted, when the brand asked for a schedule rather than one window. */
+  spreadDays?: number | null
   /** The brand has ruled out commission; no commission option is offered again. */
   noCommission?: boolean
   lastProposal: Option[] | null

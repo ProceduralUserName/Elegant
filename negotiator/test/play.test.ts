@@ -1018,3 +1018,137 @@ describe('round eight, continued', () => {
     expect(t.email).toMatch(/The upfront payment is \$450, which is 50% of the \$900 fee/)
   })
 })
+
+describe('round nine: a returning customer, an impatient founder and an agency account lead', () => {
+  it('a threat to go to another creator is not a yes to our price', () => {
+    let t = say(newDeal('p'), 'Hi, we want 1 video. What do you charge?\n\nDmitri')
+    const fee = t.decision.options[0]!.terms.totalFee
+    t = say(t.deal, `$${fee}? That's ridiculous. I have another creator who'll do it for $200 and I'm about ready to go with him.`)
+    expect(t.decision.action).not.toBe('ACCEPT')
+    expect(t.deal.status).toBe('open')
+  })
+
+  it('"not quite a yes yet" is not a yes, and saying so again in quotes is not a fresh hold', () => {
+    const t = say(confirming().deal, 'Lovely, thank you, $900 is great. Not quite a yes yet though: can you change that line first? Once that\'s right I\'ll confirm.')
+    expect(t.decision.action).not.toBe('ACCEPT')
+    expect(t.deal.status).toBe('open')
+    const r = readWithRules('Hold on, I said "not quite a yes yet". I\'m happy with 1 video, $900.', inThread)
+    expect(r.pending).toBe(false)
+  })
+
+  it('writes a posting schedule the brand asks for into the terms', () => {
+    let t = say(newDeal('p'), 'Hi, we would like 4 videos, posted over two months, with 30 days of usage rights. What would the fee be?\n\nHannah')
+    expect(t.email).toMatch(/the rest spread out as you asked, the last within 60 days/)
+    expect(t.email).not.toMatch(/usage rights for 60 days/)
+    t = say(t.deal, 'Is Maya saying no to spreading the videos over two months?')
+    expect(t.email).toMatch(/On the schedule: yes, the videos are spread out as you asked/)
+  })
+
+  it('says the revision rounds are per video when there are several videos', () => {
+    const t = say(newDeal('p'), 'Hi, we would like 3 videos for $2,400 total.\n\nJess')
+    expect(t.email).toMatch(/1 round of revisions included per video/)
+    expect(confirming().email).not.toMatch(/per video/)
+  })
+
+  it('answers a change that is past a limit with a plain no, and the agreement stands', () => {
+    let t = say(agreed().deal, 'One wrinkle from finance: their standard vendor terms are net 45, not net 30. Can we change the balance to net 45? Everything else stays as agreed.')
+    expect(t.decision.action).toBe('FOLLOWUP')
+    expect(t.email).toMatch(/that is one I cannot change: the most I can offer on payment terms is 30 days/)
+    expect(t.deal.agreed!.terms.netDays).toBe(30)
+    t = say(t.deal, 'Fine, finance has agreed to stay at net 30, so no change needed. Terms as confirmed.')
+    expect(t.email ?? '').not.toMatch(/change is agreed|updated agreement/)
+    expect(t.deal.agreed!.terms.netDays).toBe(30)
+  })
+
+  it('takes "on hold, NOT cancelled" as a pause and says so', () => {
+    const t = say(agreed().deal, 'Heads up. We have had a stock delay, so the campaign is on hold for a week. To be clear: on hold, NOT cancelled. Please ask Maya not to start anything yet.')
+    expect(t.decision.action).toBe('FOLLOWUP')
+    expect(t.deal.status).toBe('agreed')
+    expect(t.email).toMatch(/Understood: on hold, not cancelled/)
+  })
+
+  it('recognises a brief set out as a document with do\'s and don\'ts', () => {
+    const t = say(agreed().deal, 'Alex,\n\nBrief for the campaign below. Please pass to Maya.\n\nCAMPAIGN: Built to be handed down\nDELIVERABLES: 1 x TikTok video, 30-45 sec\n\nDO:\n- Say the brand name in the first 5 seconds\n- Mention the lifetime warranty\n\nDON\'T:\n- Don\'t show competitor cookware\n- Don\'t quote a price\n- No licensed music\n\nDana')
+    expect(t.deal.closing!.briefReceived).toBe(true)
+    expect(t.deal.agreed!.terms.totalFee).toBe(900)
+    expect(t.email).toMatch(/Thanks for the brief/)
+  })
+
+  it('reads "the balance of $450 was paid" as the last payment, and an invoice question as no payment', () => {
+    let t = say(agreed().deal, 'We sent the deposit of $450 by bank transfer this morning.')
+    expect(t.deal.closing!.depositPaid).toBe(true)
+    const r = readWithRules('The final invoice reached AP and the balance of $450 was paid by ACH today. That\'s the full $900 fee settled.', { ...inThread, phase: 'agreed' as const, agreedFee: 900 })
+    expect(r.signals).toContain('payment_sent')
+    expect(r.ledger.outstanding).toBeNull()
+    const q = readWithRules('Can you confirm which company name is on the agreement and where the deposit invoice is being sent?', { ...inThread, phase: 'agreed' as const, agreedFee: 900 })
+    expect(q.signals).not.toContain('payment_sent')
+  })
+
+  it('answers a different total put on the agreement with the terms as agreed', () => {
+    const t = say(agreed().deal, 'The invoice is wrong. We agreed $800 total, so please fix the invoice.')
+    expect(t.email).toMatch(/Those are not quite the figures we agreed/)
+    expect(t.deal.agreed!.terms.totalFee).toBe(900)
+  })
+
+  it('reads a second video after a finished deal as one new video, and "I sign" as the writer signing', () => {
+    const done = { ...inThread, phase: 'agreed' as const, agreedFee: 425, complete: true }
+    const r = readWithRules('It sold a few units, I will admit. I\'d do a second video, but as a repeat customer I want a discount. $300?', done)
+    expect(r.terms.videos?.value).toBe(1)
+    const s = readWithRules('Forget that, we\'re on. EdgeCraft Tools LLC, I sign, dmitri@edgecrafttools.example, bills go to ap@edgecrafttools.example.\n\nDmitri Kovalenko', { ...inThread, phase: 'agreed' as const, agreedFee: 425 })
+    expect(s.provides.signerName).toBe('Dmitri Kovalenko')
+  })
+})
+
+describe('round ten: an overseas maker writing in yen, a founder typing on a phone and a procurement lead', () => {
+  const ag = { ...inThread, phase: 'agreed' as const, agreedFee: 900 }
+
+  it('"might have to cancel" cancels nothing, and gets an answer', () => {
+    const t = say(agreed().deal, 'ugh might have to cancel, cash is tight')
+    expect(t.deal.status).toBe('agreed')
+    expect(t.email).toMatch(/Nothing is cancelled/)
+  })
+
+  it('a cancellation the brand takes back puts the deal on again', () => {
+    let t = say(agreed().deal, 'Sorry, we have decided to cancel the campaign.')
+    expect(t.deal.status).toBe('cancelled')
+    t = say(t.deal, 'hello?? we r NOT cancelling. deal is on.')
+    expect(t.deal.status).toBe('agreed')
+    expect(t.email).toMatch(/nothing is cancelled and the deal is on/)
+  })
+
+  it('asks whether a bare "k" is a yes, once, and takes the yes that follows', () => {
+    let t = say(confirming().deal, 'k')
+    expect(t.decision.action).toBe('REPLY')
+    expect(t.email).toMatch(/is that a yes to the terms in my last email/)
+    expect(t.deal.status).toBe('open')
+    t = say(t.deal, 'yes')
+    expect(t.deal.status).toBe('agreed')
+  })
+
+  it('takes a bare "sent" as the deposit when a deposit is due first', () => {
+    const t = say(agreed().deal, 'sent')
+    expect(t.deal.closing!.depositPaid).toBe(true)
+    expect(t.deal.closing!.paid).toBe(false)
+  })
+
+  it('"Is $700 in US dollar?" is a question about our price, not an offer', () => {
+    const r = readWithRules('2. Is $700 in US dollar? Our budget is in yen. We were thinking about 150,000 yen for 1 video.', inThread)
+    expect(r.terms.totalFee).toBeUndefined()
+  })
+
+  it('details sent "for the agreement" are not a contract, and "the agreement arrived" is not a parcel', () => {
+    const r = readWithRules('Here is the information for agreement: Legal name: Sakai Hagane Knives K.K. Signer: Hiroshi Sakai, h.sakai@sakaihagane.example', ag)
+    expect(r.signals).not.toContain('contract_sent')
+    expect(r.provides.legalName).toBe('Sakai Hagane Knives K.K.')
+    const d = readWithRules('Good news: the agreement arrived this morning and Thomas has signed it. Also the two units shipped today via UPS.', ag)
+    expect(d.delivered).toBe(false)
+    expect(readWithRules('Video 2: we approve. No change.', ag).signals).toContain('content_approved')
+  })
+
+  it('an enquiry about next quarter after a finished deal books nothing', () => {
+    const r = readWithRules('Halden is planning a second campaign next quarter, likely the same scope (3 videos and 1 live stream). Is Maya available in Q2, and would the same rate of $8,750 apply?', { ...ag, agreedFee: 8750, complete: true })
+    expect(r.enquiry).toBe(true)
+    expect(r.newWork).toBe(false)
+    expect(r.terms).toEqual({})
+  })
+})

@@ -25,9 +25,11 @@ function optionLine(o: Option, creator: Creator, withLabel: boolean): string {
   return `${withLabel ? `Option ${o.label}: ` : ''}${what}: ${pay}`
 }
 
+let SPREAD: number | undefined
 function paymentLine(t: FullTerms, creator: Creator): string {
   const upfront = t.upfrontPct >= 100 ? 'Payment in full upfront' : t.upfrontPct <= 0 ? `Payment net ${t.netDays} after posting` : `${t.upfrontPct}% upfront, balance net ${t.netDays}`
-  const rev = `${plural(t.revisions, 'round')} of revisions included`
+  const rev = `${plural(t.revisions, 'round')} of revisions included${t.videos >= 2 ? ' per video' : ''}`
+  if (SPREAD && t.videos >= 2) return `${upfront}. Posting: the first video within ${days(t.turnaroundDays)} of receiving the product and the rest spread out as you asked, the last within ${days(SPREAD)}. ${rev}.`
   return `${upfront}. Posting within ${days(t.turnaroundDays)} of receiving the product. ${rev}.`
 }
 
@@ -82,6 +84,13 @@ function noteLine(note: Note, who: string, pay?: Decision['money'], live = false
     case 'not_shipped': return 'Understood, I have noted that the product has not gone out yet. Send the tracking details when it does.'
     case 'payment_terms': return `On payment, the schedule stays as we agreed it, including the upfront part. I have put your request to ${who}, and unless I confirm a change in writing the agreed payment terms apply.`
     case 'terms_stand': return 'Those are not quite the figures we agreed. The terms both sides confirmed earlier in this thread, and the ones the agreement is drawn up on, are:'
+    case 'cancel_check': return 'Sorry to hear things are tight. Nothing is cancelled: the deal stays exactly as agreed unless you tell me you are cancelling. If there is something that would make it easier, such as timing, tell me and I will see what can be done.'
+    case 'reinstated': return `Good to hear, and understood: nothing is cancelled and the deal is on, on the terms we agreed. I have let ${who} know.`
+    case 'next_enquiry': return `On a further campaign: yes, I would be glad to look at it, and I have let ${who} know it may be coming. The fee depends on the final scope, so send me the deliverables and dates once it is approved on your side and I will quote it then. Nothing is booked or agreed until we have both confirmed terms.`
+    case 'nothing_booked': return 'Understood, and apologies for running ahead. Nothing new is agreed and no agreement will go out for it. When you want to pick the idea up again, just write to me here.'
+    case 'yes_check': return 'Thanks. Just so I do not assume: is that a yes to the terms in my last email? A one-word yes is all I need, and I will get the agreement ready.'
+    case 'paused': return `Understood: on hold, not cancelled. I have let ${who} know not to start anything until you confirm the campaign is back on, and nothing in our agreement changes in the meantime.`
+    case 'limit_stands': return ''
     case 'original_stands': return 'Understood. In that case the terms we originally agreed stay in place:'
     case 'contract_received': return `Thanks for sending the agreement. ${who} will review and sign, and I will let you know if anything needs changing.`
     case 'contract_signed': return 'Thanks for the signed copy, that is everything we need on the paperwork.'
@@ -160,7 +169,8 @@ export function render(decision: Decision, deal: Deal, creator: Creator, answers
       : `I'm checking your ${pending.length > 1 ? 'questions' : 'question'} with ${who} and will follow up on that separately.`, '')
   }
 
-  const currencyLine = () => { if (decision.heard?.currency) lines.push(`A note on currency: you mentioned ${decision.heard.currency}, and all of my figures are in US dollars.`, '') }
+  SPREAD = decision.heard?.spread
+  const currencyLine = () => { if (decision.heard?.spreadNew) lines.push('I have set the posting schedule the way you asked: it is in the terms below.', ''); if (decision.heard?.currency) lines.push(`A note on currency: you mentioned ${decision.heard.currency}, and all of my figures are in US dollars.`, '') }
 
   switch (decision.action) {
     case 'INFO': {
@@ -262,12 +272,17 @@ export function render(decision: Decision, deal: Deal, creator: Creator, answers
       noteBlock()
       break
     case 'FOLLOWUP': {
-      const tail: Note[] = ['restate', 'original_stands', 'terms_stand']
+      const tail: Note[] = ['restate', 'original_stands', 'terms_stand', 'limit_stands']
       noteBlock(tail)
       answerBlock()
       for (const n of decision.notes) {
         if (!tail.includes(n)) continue
         const o = decision.options[0]!
+        if (n === 'limit_stands') {
+          const said = decision.changes.map(c => `the ${typeof c.from === 'number' && typeof c.to === 'number' && c.to > c.from ? 'least I can work with' : 'most I can offer'} on ${TERM_LABEL[c.key]} is ${c.key.endsWith('Days') ? days(c.to) : c.key.endsWith('Pct') ? c.to + '%' : String(c.to)}`).join(', and ')
+          lines.push(`I am sorry, that is one I cannot change: ${said}. So the terms we agreed stay as they are:`, optionLine(o, creator, false), paymentLine(o.terms, creator), '')
+          continue
+        }
         lines.push(noteLine(n, who), optionLine(o, creator, false), paymentLine(o.terms, creator), '')
         if (n === 'restate' || n === 'terms_stand') lines.push('If you would like to change any of them, tell me exactly what and I will look at it.', '')
       }

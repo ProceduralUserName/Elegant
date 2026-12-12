@@ -33,7 +33,7 @@ export type Note =
   | 'date_check' | 'checking' | 'original_stands' | 'contract_received' | 'contract_signed' | 'shipped' | 'paid'
   | 'brief' | 'revision' | 'revision_extra' | 'approved' | 'status' | 'details_thanks' | 'reminder'
   | 'agreed_ack' | 'deposit' | 'final_stands' | 'not_agreed' | 'parked' | 'passed_on' | 'signed' | 'refinal' | 'contract_differs' | 'misaddressed' | 'product_problem'
-  | 'frustrated' | 'no_worries' | 'pending' | 'delivered' | 'payment_check' | 'farewell' | 'misquote' | 'our_price' | 'next_campaign' | 'terms_stand' | 'payment_terms' | 'part_paid' | 'not_shipped' | 'deposit_due'
+  | 'paused' | 'limit_stands' | 'yes_check' | 'next_enquiry' | 'nothing_booked' | 'cancel_check' | 'reinstated' | 'frustrated' | 'no_worries' | 'pending' | 'delivered' | 'payment_check' | 'farewell' | 'misquote' | 'our_price' | 'next_campaign' | 'terms_stand' | 'payment_terms' | 'part_paid' | 'not_shipped' | 'deposit_due'
 
 /** What we need from the brand to write the agreement. */
 export const REQUIRED_DETAILS: (keyof Details)[] = ['legalName', 'signerName', 'signerEmail']
@@ -60,7 +60,7 @@ export interface Decision {
   /** Payments reported so far against the fee, for replies that state them. */
   money?: { paid: number, fee: number, due: number, dep: number, netDays: number }
   /** What this email said that the reply should acknowledge: a budget, a currency other than dollars, content already live. */
-  heard?: { budget?: number, currency?: string, live?: boolean }
+  heard?: { budget?: number, currency?: string, live?: boolean, spread?: number, spreadNew?: boolean }
   /** Our own last figure, when the brand's yes quotes one that looks like a slip of it (two digits swapped). */
   slip?: number
 }
@@ -120,6 +120,14 @@ export function decide(dealIn: Deal, reading: Reading, policy: Policy): { decisi
   }
   const hold = (why: string) => out('HOLD', { reasons: [why], escalate: [why] })
 
+  // a repeat booking under discussion: "what would TWO more videos cost?" is a count for the new deal
+  if (deal.past && deal.status === 'open' && !reading.terms.videos) {
+    const m = reading.unresolved.find(u => u.key === 'videos' && u.kind === 'ambiguous' && u.candidates.length === 1 && /\b(?:more|new|additional|further)\b/i.test(u.evidence))
+    if (m) {
+      reading.terms.videos = { value: m.candidates[0]!, evidence: m.evidence, basis: 'explicit' }
+      reading.unresolved = reading.unresolved.filter(u => u !== m)
+    }
+  }
   // a repeat booking that the brand sets aside: the finished deal it grew out of is the deal again
   const untouched = !deal.closing || !(deal.closing.contractSigned || deal.closing.productShipped || deal.closing.paid || deal.closing.depositPaid || deal.closing.contentApproved || deal.closing.paidSoFar)
   if (deal.past && (deal.status === 'open' || deal.status === 'agreed') && untouched && (reading.parks || reading.notAgreed) && reading.intent !== 'accept') {
@@ -132,6 +140,11 @@ export function decide(dealIn: Deal, reading: Reading, policy: Policy): { decisi
   }
   const fresh = dealIn.turns === 0 && !dealIn.lastProposal
   deal.nudges = 0
+  if (deal.status === 'cancelled' && deal.agreed && deal.closing && reading.retractsCancel && deal.log.at(-1) !== 'cancellation closed') {
+    // the brand takes its cancellation back: the agreed deal is the deal again, and the creator is told
+    deal.status = 'agreed'
+    deal.log.push('cancellation withdrawn by the brand: deal reinstated')
+  }
   const running = deal.status === 'agreed' || deal.status === 'complete'
   const sig = new Set<Signal>(reading.signals)
   const sure = reading.categoryConfidence === 'high'
@@ -373,7 +386,7 @@ export function decide(dealIn: Deal, reading: Reading, policy: Policy): { decisi
   }
 
   // Signing details sent in answer to "reply to confirm and I will send the agreement" are the confirmation.
-  if (!picked && proposal?.length === 1 && !clarify.length && TERM_KEYS.every(k => stated[k] === undefined || stated[k] === proposal[0]!.terms[k]) && !feeStated && !reading.budgetMax
+  if (!picked && proposal?.length === 1 && !clarify.length && TERM_KEYS.every(k => stated[k] === undefined || stated[k] === proposal[0]!.terms[k]) && (!feeStated || (reading.feePerVideo === null && stated.totalFee === proposal[0]!.terms.totalFee && !/\?/.test(reading.terms.totalFee?.evidence ?? ''))) && !reading.budgetMax
     && reading.provides.legalName && reading.provides.signerName && !reading.pending && !reading.notAgreed
     && reading.intent !== 'reject' && !sig.has('stall')) picked = proposal[0]!
 
@@ -396,6 +409,8 @@ export function decide(dealIn: Deal, reading: Reading, policy: Policy): { decisi
     if (frustrated) notes.push('frustrated')
     if (reading.apology && proposal) notes.push('no_worries')
     const asked = reading.questions.length > 0
+    // "k" after we asked for a yes: ask once, rather than assume or go quiet
+    if (!notes.length && !asked && reading.bareOk && proposal?.length === 1 && deal.confirmCount > 0 && !deal.log.includes('asked: is that a yes')) { deal.log.push('asked: is that a yes'); return out('REPLY', { notes: ['yes_check'], reasons: ['a bare ok after a confirmation: asked whether it is a yes'] }) }
     if (!notes.length && !asked && (sig.has('stall') || sig.has('thanks'))) return out('WAIT', { reasons: ['nothing to answer yet'] })
     if (proposal) {
       // our proposal is on the table: never bid against ourselves, but do not go silent either
@@ -537,6 +552,14 @@ export function decide(dealIn: Deal, reading: Reading, policy: Policy): { decisi
   deal.lastProposal = options
   deal.finalSent = final
   if (cashOffered) deal.lastBrandRatio = r
+  // the change asked for runs into a limit and nothing else moves: the answer is no, and the agreement stands
+  if (amending && deal.agreed && changes.length && options.length === 1 && TERM_KEYS.every(k => options[0]!.terms[k] === deal.agreed!.terms[k])) {
+    deal.position = { ...deal.agreed.terms }
+    deal.amendFloor = null
+    deal.lastProposal = [deal.agreed]
+    deal.finalSent = false
+    return out('FOLLOWUP', { notes: ['limit_stands'], changes, options: [deal.agreed], reasons: ['the change asked for is past a limit: the agreement stands'] })
+  }
   return out('COUNTER', { options, final, changes, ask, notes, reasons: [cashOffered ? `offer at ${r.toFixed(2)}, asking ${ask.toFixed(2)}` : `opening at ${ask.toFixed(2)}`] })
 }
 
@@ -560,6 +583,23 @@ function after(
   const events: string[] = []
   const escalate: string[] = []
 
+  if (reading.mayCancel && deal.status === 'agreed') {
+    notes.push('cancel_check')
+    escalate.push('The brand says it might have to cancel. Nothing has been cancelled; the deal stays in place unless they say so.')
+  }
+  if (reading.retractsCancel && (before.status === 'cancelled' || (deal.status === 'agreed' && sig.size === 0 && !reading.questions.length))) {
+    notes.push('reinstated')
+    escalate.push('The brand withdrew its cancellation. The deal is back on, on the agreed terms.')
+  }
+  if (reading.enquiry && deal.status === 'complete' && !reading.parks) {
+    notes.push('next_enquiry')
+    escalate.push('The brand asks whether a further campaign would be possible. Nothing is booked.')
+  }
+  if (reading.enquiry && reading.parks && deal.status === 'complete') notes.push('nothing_booked')
+  if (reading.onHold && deal.status === 'agreed') {
+    notes.push('paused')
+    escalate.push('The brand has put the campaign on hold and says it is not cancelled. Do not start work until they confirm it is back on.')
+  }
   if (sig.has('cancel') && !sig.has('change_terms')) {
     deal.status = 'cancelled'
     return out('FOLLOWUP', { notes: ['cancelled'], events: ['deal_cancelled'], escalate: ['The brand cancelled after terms were agreed. Decide whether a kill fee applies.'] })
@@ -589,7 +629,7 @@ function after(
   if (deal.status === 'complete' && (reading.terms.videos || (reading.newWork && reading.unresolved.some(u => u.key === 'videos'))) && (reading.newWork || freshOffer) && (!sig.has('change_terms') || reading.newWork) && reading.intent !== 'accept') {
     deal.history.push(agreed)
     deal.past = { agreed, closing: deal.closing! }
-    Object.assign(deal, { status: 'open', agreed: null, closing: null, round: 0, lastAsk: null, lastBrandRatio: null, lastProposal: null, finalSent: false, clarifyCount: 0, confirmCount: 0, budgetMax: null, amendments: 0, quoted: {} })
+    Object.assign(deal, { status: 'open', agreed: null, closing: null, round: 0, lastAsk: null, lastBrandRatio: null, lastProposal: null, finalSent: false, clarifyCount: 0, confirmCount: 0, budgetMax: null, amendments: 0, spreadDays: null, quoted: { [packageKey(agreed.terms)]: agreed.terms.totalFee } })
     deal.position = Object.fromEntries(TERM_KEYS.map(k => [k, null])) as Terms
     deal.log.push('repeat booking: new negotiation')
     return null
@@ -678,6 +718,8 @@ function after(
     else if (amount !== null && had > 0 && near(amount, fee)) total = fee
     else if (amount !== null) total = had + amount
     else if (reading.partialPayment && agreed.terms.upfrontPct < 100) total = Math.max(had, dep)
+    // "sent" with nothing paid so far and a deposit due first is the deposit
+    else if (agreed.terms.upfrontPct > 0 && agreed.terms.upfrontPct < 100 && had < dep - 1 && !reading.paidInFull && !c.contentApproved && reading.bareSent) total = dep
     else total = fee
     if (amount !== null && !again) c.lastPayment = amount
     if (total !== had) c.lastTotal = had
@@ -718,10 +760,14 @@ function after(
     notes.push('brief')
     events.push('brief_received')
   }
-  if (sig.has('revision_request')) {
+  if (sig.has('revision_request') && reading.repeatsRevision && c.revisionsUsed > 0) {
+    // the same request again: it is passed on again, and no further round is counted
+    notes.push(c.revisionsUsed > agreed.terms.revisions * Math.max(1, agreed.terms.videos) ? 'revision_extra' : 'revision')
+  } else if (sig.has('revision_request')) {
     c.revisionsUsed++
     events.push('revision_requested')
-    if (c.revisionsUsed > agreed.terms.revisions) {
+    // the rounds are per video
+    if (c.revisionsUsed > agreed.terms.revisions * Math.max(1, agreed.terms.videos)) {
       notes.push('revision_extra')
       escalate.push('The brand asks for a revision beyond the agreed rounds.')
     } else notes.push('revision')
@@ -752,7 +798,7 @@ function after(
   }
   if (!notes.length && !reading.questions.length && reading.gratitude && deal.status === 'complete' && !sig.has('thanks') && !sig.has('stall')) return out('FOLLOWUP', { notes: ['farewell'] })
   // an add-on that was quoted and is now turned down: the agreement stays as it was, and we say so
-  if (!notes.length && reading.keepOriginal && deal.amendFloor !== null && deal.agreed) {
+  if (notes.every(n => n === 'status' || n === 'chase') && reading.keepOriginal && deal.amendFloor !== null && deal.agreed) {
     deal.position = { ...deal.agreed.terms }
     deal.amendFloor = null
     deal.lastProposal = [deal.agreed]

@@ -70,6 +70,10 @@ export interface Reading {
   scam: string[]
   injection: boolean
   contactName: string | null
+  /** A total the brand says was agreed that differs from the agreement. */
+  claimsFee?: number
+  /** A revision request that repeats one already made ("third time: please shorten it"), not a new round. */
+  repeatsRevision?: boolean
   /** Packages the brand set out side by side to have each priced ("A: 2 videos with 60 days usage. B: 3 videos ..."). */
   packages?: Partial<Record<TermKey, number>>[]
   /** True when a second reader confirmed this reading. */
@@ -106,6 +110,22 @@ export interface Reading {
   misquote: boolean
   /** they drop a requested change and keep what was agreed */
   keepOriginal: boolean
+  /** The whole message is "k" or "ok": an acknowledgement that may or may not be a yes. */
+  bareOk?: boolean
+  /** The whole message is "sent" or "paid". */
+  bareSent?: boolean
+  /** After a finished deal: asks whether more work would be possible, without booking it. */
+  enquiry?: boolean
+  /** "might have to cancel": a worry, not a cancellation. */
+  mayCancel?: boolean
+  /** The brand takes back a cancellation: "we are NOT cancelling, the deal is on". */
+  retractsCancel?: boolean
+  /** The brand pauses an agreed deal and says it is not cancelled. */
+  onHold?: boolean
+  /** The brand wants the videos posted over this many days in all, rather than together. */
+  spreadDays?: number
+  /** ...or one video every this many days. */
+  spreadEvery?: number
   /** The brand has ruled out commission: "we do not do commission", "flat fee only". */
   noCommission: boolean
   /** The brand asks for prices on more than one package to compare. */
@@ -144,6 +164,8 @@ export interface ReadContext {
   phase?: 'negotiating' | 'agreed'
   /** The fee of the agreed deal, when there is one. */
   agreedFee?: number
+  /** The agreed deal is delivered and paid: a request for more videos is a new booking. */
+  complete?: boolean
   /** First names the brand may address: the creator and the agent. */
   ourNames?: string[]
 }

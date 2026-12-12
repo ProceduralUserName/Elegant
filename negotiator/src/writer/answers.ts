@@ -63,17 +63,31 @@ export function statusText(deal: Deal, creator: Creator): string | null {
 }
 
 /** Questions about progress that the recorded state of the deal answers. */
-export const STATUS_Q = /\bwhere (?:are|do) we (?:at|stand|up to)?\b|\bwhere (?:are things|is (?:this|it) (?:at|up to))\b|\bwhat(?:'s| is) the (?:status|latest|state of play)\b|\bwhat (?:exactly )?are we (?:still )?waiting (?:on|for)\b|\bwhat (?:else |exactly )?do you (?:still )?need\b|\bwhat(?:'s| is) (?:still |else )?(?:missing|outstanding|left|needed|open)\b|\banything (?:else |still |more )?(?:you need|outstanding|missing|needed|open|to pay|owing)\b|\b(?:closing |full |quick )?status (?:summary|update|report)\b|\bare we (?:all )?(?:square|set|good|done)\b|\bhow much is (?:still )?(?:outstanding|left|owed|due)\b|\bdo your records agree\b|\bwhat (?:exactly |else )?are you (?:still )?missing\b|\b(?:fully |all )?closed out\b|\b(?:is|are|deal is|that) (?:\w+ ){0,4}(?:complete|finished|wrapped up)\b[^.?!]{0,30}\bpaid\b|\bboth payments received\b|\bstatement of account\b|\baccount statement\b|\b(?:payment|account) summary\b|\bsummary of (?:payments|the account|what (?:has been|is) paid)\b|\bwhat(?:'s| is) (?:the )?next step|\bwhat happens next\b|\bnothing is outstanding\b|\bstill (?:need|waiting on) (?:anything|something) from (?:us|me|our side)\b/
+export const STATUS_Q = /\bsummary of (?:all |the )?(?:amounts?|payments?|everything)\b[^?]{0,40}\bpaid\b|\bbalance (?:owed |due |outstanding )?(?:is )?(?:now )?zero\b|\bnothing (?:further|else|more) is (?:owed|outstanding|due)\b|\bhas \w+ paid the full\b|\b(?:have|has) both payments\b[^?]{0,30}\breceived\b|\bconfirm receipt of both payments\b|\b(?:are )?we(?:'re| are)? all square\b|\ball squared? (?:up|away)\b|\bwhere (?:are|do) we (?:at|stand|up to)?\b|\bwhere (?:are things|is (?:this|it) (?:at|up to))\b|\bwhat(?:'s| is) the (?:status|latest|state of play)\b|\bwhat (?:exactly )?are we (?:still )?waiting (?:on|for)\b|\bwhat (?:else |exactly )?do you (?:still )?need\b|\bwhat(?:'s| is) (?:still |else )?(?:missing|outstanding|left|needed|open)\b|\banything (?:else |still |more )?(?:you need|outstanding|missing|needed|open|to pay|owing)\b|\b(?:closing |full |quick )?status (?:summary|update|report)\b|\bare we (?:all )?(?:square|set|good|done)\b|\bhow much is (?:still )?(?:outstanding|left|owed|due)\b|\bdo your records agree\b|\bwhat (?:exactly |else )?are you (?:still )?missing\b|\b(?:fully |all )?closed out\b|\b(?:is|are|deal is|that) (?:\w+ ){0,4}(?:complete|finished|wrapped up)\b[^.?!]{0,30}\bpaid\b|\bboth payments received\b|\bstatement of account\b|\baccount statement\b|\b(?:payment|account) summary\b|\bsummary of (?:payments|the account|what (?:has been|is) paid)\b|\bwhat(?:'s| is) (?:the )?next step|\bwhat happens next\b|\bnothing is outstanding\b|\bstill (?:need|waiting on) (?:anything|something) from (?:us|me|our side)\b/
 
-export function answerQuestions(questions: Question[], creator: Creator, ratesCovered: boolean, terms: FullTerms | null = null, agreed = false, progress: { detailsComplete?: boolean, revisionsUsed?: number, depositPaid?: boolean, status?: string | null, final?: boolean } = {}): Answer[] {
+export function answerQuestions(questions: Question[], creator: Creator, ratesCovered: boolean, terms: FullTerms | null = null, agreed = false, progress: { detailsComplete?: boolean, revisionsUsed?: number, depositPaid?: boolean, status?: string | null, final?: boolean, spread?: number, legalName?: string } = {}): Answer[] {
   const l = creator.policy.limits
   const d = creator.policy.defaults
   const r = creator.policy.rateCard
   return questions.map((question) => {
+    {
+      const ql = question.text.toLowerCase()
+      if (/\bwhat(?:'?s| is| does)? (?:a |the )?net ?\d+\b(?: mean| stand for)?|\bnet ?\d+ mean/.test(ql)) {
+        const n = terms?.netDays ?? d.netDays
+        return { question, text: `Net ${n} means the balance is due within ${n} days of the invoice date.` }
+      }
+      if (progress.spread && /\b(?:spread|spac|stagger|schedule|over (?:two|three|\d+) (?:months|weeks)|one every|all (?:four|three|two|\d+)? ?(?:post|go (?:up|live)) (?:within|at once|together))/.test(ql))
+        return { question, text: `On the schedule: yes, the videos are spread out as you asked. The first goes up within ${days(terms?.turnaroundDays ?? 14)} of the product arriving and the last within ${days(progress.spread)}, and that is how the agreement will read.` }
+      if (progress.legalName && /\b(?:which|what) (?:legal |company )?(?:name|entity)\b[^?]{0,60}\b(?:agreement|contract|invoice)\b|\b(?:agreement|contract|invoice)\b[^?]{0,60}\b(?:addressed|made out|issued|in the name|under) (?:to|of)?\b/.test(ql))
+        return { question, text: `The agreement and the invoices are made out to ${progress.legalName}, the legal name I have on file. If that should be different, send me the name to use.` }
+    }
     const q = question.text.toLowerCase()
     if (agreed && progress.status && STATUS_Q.test(q)) return { question, text: progress.status }
     if (terms && agreed && /(?:revision|rounds?|edits)[^?]{0,40}\b(?:left|remaining|still (?:have|open))\b|(?:left|remaining)[^?]{0,20}(?:revision|rounds?)/.test(q)) {
-      const left = Math.max(0, terms.revisions - (progress.revisionsUsed ?? 0))
+      const left = Math.max(0, terms.revisions * Math.max(1, terms.videos) - (progress.revisionsUsed ?? 0))
+      if (terms.videos >= 2) return { question, text: left > 0
+        ? `The agreement includes ${terms.revisions === 1 ? 'one round' : terms.revisions + ' rounds'} of revisions per video, and ${left === 1 ? 'one round is' : left + ' rounds are'} still open across the videos.`
+        : `The agreement includes ${terms.revisions === 1 ? 'one round' : terms.revisions + ' rounds'} of revisions per video, and they have all been used. Anything further I would need to check with ${creator.handle}.` }
       return { question, text: left > 0
         ? `The agreement includes ${terms.revisions === 1 ? 'one round' : terms.revisions + ' rounds'} of revisions, and ${left === 1 ? 'one is' : left + ' are'} still open.`
         : `The agreement includes ${terms.revisions === 1 ? 'one round' : terms.revisions + ' rounds'} of revisions, and ${terms.revisions === 1 ? 'it has' : 'they have'} been used. Anything further I would need to check with ${creator.handle}.` }
@@ -132,11 +146,23 @@ export function answerQuestions(questions: Question[], creator: Creator, ratesCo
     if (terms && /\b(?:\d+ days|turnaround|posting|deadline|clock)\b[^?]{0,50}\b(?:start|begin|count|run)\b[^?]{0,50}\b(?:receiv|arriv|box|parcel|product|unit|today|sign)/.test(q)) {
       return { question, text: `The ${days(terms.turnaroundDays)} for posting count from the day the product arrives.` }
     }
+    if (terms && agreed && /\bexclusiv\w*\b/.test(q) && /\b(?:is there|any|did we|do we have|includ|yes or no|part of)\b/.test(q) && !/\badd\b|\bextend|how much|cost|price/.test(q)) {
+      return { question, text: terms.exclusivityDays ? `Yes: the agreement includes category exclusivity for ${days(terms.exclusivityDays)}.` : 'No: there is no exclusivity in the agreement.' }
+    }
+    if (terms && /\b(?:use|run|put|post)\b[^?]{0,40}\b(?:in|as|for) (?:my|our) (?:own )?(?:paid )?ads?\b|\b(?:my|our) own ads\b/.test(q)) {
+      return { question, text: terms.sparkAdsDays
+        ? `Yes: the ${agreed ? 'agreement' : 'offer'} includes Spark Ads access for ${days(terms.sparkAdsDays)}, which lets you run the video as a paid ad.`
+        : `Running the video as a paid ad needs Spark Ads access, and using it on your own site or channels needs usage rights. Neither is part of ${agreed ? 'what we agreed' : 'the current offer'}; both are available and priced by duration, so tell me which you want and for how long and I will quote it.` }
+    }
     if (/\bcompetitors?\b|\bcompeting\b/.test(q) && /\bdefin|what counts|count as|mean by|scope|which (?:brands|products|categor)|cover/.test(q)) {
       return { question, text: `Exclusivity covers competing products in the same category as yours. If you need a narrower or wider definition written in, send me the wording and I will put it to ${creator.handle}.` }
     }
+    if (terms && agreed && /\b(?:revision|re-?edit|change|edit|round)s?\b/.test(q) && /\bcost\b|\bextra\b|\bcharge|\bfee\b|\bprice|how much/.test(q) && !/usage|spark|exclusiv|video(?:s)? (?:more|extra)|extra video/.test(q)) {
+      return { question, text: `The agreement includes ${terms.revisions === 1 ? 'one round' : terms.revisions + ' rounds'} of revisions. A further round is charged at ${usd(r.extraRevisionFee)}, once ${creator.handle} has confirmed she can take it on.` }
+    }
     if (terms && agreed && /\brevision\b[^?]{0,30}\bused\b|\buse(?:s|d)? up\b[^?]{0,30}\brevision|\bcount(?:s)? as (?:a|our|the|one) revision/.test(q)) {
       const used = progress.revisionsUsed ?? 0
+      if (terms.videos >= 2) return { question, text: `The revisions are per video: ${terms.revisions === 1 ? 'one round' : terms.revisions + ' rounds'} for each. A change to one video uses that video's round only, and the others keep theirs.` }
       return { question, text: used > 0
         ? `Yes: that is ${used === 1 ? 'one round' : used + ' rounds'} of the ${terms.revisions === 1 ? 'one round' : terms.revisions + ' rounds'} of revisions in the agreement.`
         : `The agreement includes ${terms.revisions === 1 ? 'one round' : terms.revisions + ' rounds'} of revisions, and none has been used so far.` }
