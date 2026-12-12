@@ -447,3 +447,99 @@ describe('third round: a terse director, an indecisive manager, a detailed one',
     expect(t.email).not.toMatch(/214,000 followers/)
   })
 })
+
+describe('fourth round: a rambler, a hard bargainer, a non-native writer, a long tail after the deal', () => {
+  const open = (text: string): Turn => say(newDeal('r4'), text)
+  const fee = (t: Turn): number => t.decision.options[0]!.terms.totalFee
+  const ctx = (f: number, videos: number, phase: 'negotiating' | 'agreed' = 'negotiating') => ({ lastProposal: [{ label: 'A', fee: f, videos }], knownVideos: videos, inThread: true, phase })
+
+  it('does not close a thread as fraud over "you get what you pay for"', () => {
+    const c = open('We would like 2 videos, budget $700 total.')
+    const t = say(c.deal, 'My sister says you get what you pay for, and I suppose she is right. Could you do $850 for the two videos?')
+    expect(t.deal.status).toBe('open')
+    expect(t.decision.action).not.toBe('CLOSE')
+  })
+
+  it('does not take background figures for an offer', () => {
+    const r = readWithRules('For context, we booked @thepanhandler at $350 per video last quarter and another creator at $300. My offer is $400 for one video.', ctx(650, 1))
+    expect(r.terms.totalFee?.value).toBe(400)
+    const jar = readWithRules('The $11 is just what a jar costs and the $150 is what we paid that blogger. The $700 is what I have for Maya, for the two videos together, not each.', { lastProposal: null, knownVideos: null, inThread: true, phase: 'negotiating' })
+    expect(jar.terms.totalFee?.value).toBe(700)
+    expect(jar.unresolved).toEqual([])
+  })
+
+  it('reads figures written the European way', () => {
+    for (const [text, value] of [
+      ['Our proposition is 1.000 USD for two videos.', 1000],
+      ['Price 1 000$ together for the 2 videos.', 1000],
+      ['We can go up to USD 1.100,- for the 2 videos, with 50 proc. advance.', 1100],
+      ['I mean one thousand one hundred dollars (1100 USD) for everything, it means for both videos.', 1100]
+    ] as const) {
+      const r = readWithRules(text, ctx(1300, 2))
+      expect(r.terms.totalFee?.value, text).toBe(value)
+    }
+  })
+
+  it('never takes more than a price it has put in writing, and closes on a repeated yes', () => {
+    let t = open('We would like 2 videos and can pay $1,300 in total.')
+    expect(t.decision.action).toBe('CONFIRM')
+    const ours = fee(t)
+    t = say(t.deal, 'Did you get my acceptance? 2 videos, $1,500, as you quoted.')
+    expect(t.deal.status).toBe('agreed')
+    expect(t.deal.agreed!.terms.totalFee).toBe(ours)
+  })
+
+  it('drops a requested change when the brand says to leave things as agreed', () => {
+    const a = agreed()
+    let t = say(a.deal, 'Before we sign: we need to change the usage rights to 180 days, fee unchanged at $900. Yes or no?')
+    expect(t.decision.action).toBe('COUNTER')
+    t = say(t.deal, `No, $${fee(t).toLocaleString('en-US')} does not work. Leave it at $900 as agreed.`)
+    expect(t.email).toMatch(/originally agreed stay in place/)
+    expect(t.deal.agreed!.terms.totalFee).toBe(900)
+    expect(t.deal.amendFloor).toBeNull()
+  })
+
+  it('checks a payment that does not match what is due, and does not close on it', () => {
+    const a = agreed()
+    let t = say(a.deal, 'Our finance team sent the 50% deposit today, $400 by wire.')
+    expect(t.email).toMatch(/does not match/)
+    expect(t.escalations.join(' ')).toMatch(/\$400/)
+    t = say(t.deal, 'The videos are approved. We have now paid the remaining balance of $450 by wire.')
+    expect(t.deal.status).not.toBe('complete')
+  })
+
+  it('does not read "I signed nothing yet" as a signature', () => {
+    const t = say(agreed().deal, 'Any news on the contract? I signed nothing yet and I do not like sending money without paper. When will the agreement come?')
+    expect(t.events).not.toContain('contract_signed')
+    expect(t.email).toMatch(/I have the signing details/)
+  })
+
+  it('says how many revision rounds are left', () => {
+    const t = say(agreed().deal, 'How many revision rounds do we have left?')
+    expect(t.email).toMatch(/one round of revisions, and one is still open/i)
+  })
+
+  it('reads a legal name with a foreign company form, and a signer with Polish letters', () => {
+    const t = say(confirming().deal, 'Yes, confirmed. Legal name of company: Kuchnia Nova sp. z o.o. Signer name: Małgorzata Wiśniewska, m.wisniewska@kuchnianova.example')
+    expect(t.deal.details.legalName).toBe('Kuchnia Nova sp. z o.o.')
+    expect(t.deal.details.signerName).toBe('Małgorzata Wiśniewska')
+  })
+
+  it('takes the total when a term is extended "by a further 60 days, 90 in total"', () => {
+    const r = readWithRules('We would like to extend the usage rights by a further 60 days, i.e. 90 days in total instead of 30.', ctx(2200, 3, 'agreed'))
+    expect(r.terms.usageRightsDays?.value).toBe(90)
+  })
+
+  it('parks a request for more work until the running deal is finished', () => {
+    const t = say(agreed().deal, 'Could we also talk about 3 more videos for spring? I could do $1,800 for the three.')
+    expect(t.email).toMatch(/get this campaign finished first/)
+    expect(t.deal.agreed!.terms.videos).toBe(1)
+    expect(t.escalations.join(' ')).toMatch(/further work/)
+  })
+
+  it('leaves invoice and VAT questions to the creator', () => {
+    const t = say(confirming().deal, 'Can Maya give us an invoice with our VAT number on it?')
+    expect(t.escalations.length).toBeGreaterThan(0)
+    expect(t.email).not.toMatch(/net 30/)
+  })
+})

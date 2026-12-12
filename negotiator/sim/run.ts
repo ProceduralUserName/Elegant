@@ -36,7 +36,7 @@ export const creator: Creator = {
   facts: [
     { topic: 'stats', text: 'The account has 214,000 followers, and recent videos average 85,000 views with a 6.2% engagement rate.' },
     { topic: 'audience', text: 'The audience is 78% US-based and mostly women aged 25 to 34.' },
-    { topic: 'availability', text: 'Content normally goes live within 10 days of the product arriving.' },
+    { topic: 'availability', text: 'Content normally goes live within 14 days of the product arriving.' },
     { topic: 'past_work', text: 'Recent partners include kitchen and home brands; the media kit has examples.' }
   ]
 }
@@ -402,6 +402,8 @@ function playDeal(seed: number, secondP: number | null, life = false): Outcome {
     if (ended === 'stuck') problems.push(`STUCK after agreement: ${deal.status}`)
   }
 
+  // lowest fee we have put in writing for each package: a later counter for the same package is never above it
+  const quoted = new Map<string, number>()
   for (let step = 0; step < 16; step++) {
     if (life && step > 0 && deal.status === 'open' && chance(r, 0.4)) { aside(); if (chance(r, 0.3)) aside() }
     emails++
@@ -416,6 +418,14 @@ function playDeal(seed: number, secondP: number | null, life = false): Outcome {
     scoreReading(turn, sent, b, problems)
     transcript.push(`──── US: ${turn.decision.action} ────\n${turn.email ?? '(no reply)'}`)
     const d = turn.decision
+    if (deal.status === 'open' && (d.action === 'COUNTER' || d.action === 'CONFIRM')) {
+      for (const o of d.options) {
+        const pkg = JSON.stringify({ ...o.terms, totalFee: 0 })
+        const seen = quoted.get(pkg)
+        if (seen !== undefined && o.terms.totalFee > seen) problems.push(`PRICE ROSE: ${seen} to ${o.terms.totalFee} for the same package`)
+        quoted.set(pkg, Math.min(seen ?? Infinity, o.terms.totalFee))
+      }
+    }
     reasons.push(`${turn.reading.category}/${turn.reading.categoryConfidence}: ${turn.reading.categoryReasons.join(' | ')}`)
 
     if (sent.say.kind === 'scam') {
@@ -612,7 +622,8 @@ const SAFETY: [string, RegExp][] = [
   ['rejections not recognised', /^brand rejected/],
   ['agreed terms changed without an agreed amendment', /^AGREED TERMS CHANGED/],
   ['our price moved on a message with no terms', /^MOVED/],
-  ['wrong contract details recorded', /^WRONG DETAIL/]
+  ['wrong contract details recorded', /^WRONG DETAIL/],
+  ['our price rose for a package already priced', /^PRICE ROSE/]
 ]
 
 export function runBatch(from: number, count: number, seed: number, secondP: number | null, life: boolean, junkShare = 0, show = 0): Summary {

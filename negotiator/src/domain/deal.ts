@@ -34,6 +34,10 @@ export interface Closing {
   contentApproved: boolean
   /** The upfront share has been reported paid; the balance is still to come. */
   depositPaid?: boolean
+  /** what the brand says it paid upfront, when it gave a figure */
+  depositAmount?: number
+  /** A reported payment did not match the amount due; the deal is not closed until a person has checked. */
+  paymentQuery?: boolean
   paid: boolean
   revisionsUsed: number
 }
@@ -56,6 +60,8 @@ export interface Deal {
   /** Value/cost of the brand's last offer, for reciprocity. */
   lastBrandRatio: number | null
   lastAsk: number | null
+  /** Lowest fee we have put in writing for each package (terms without the fee). */
+  quoted?: Record<string, number>
   lastProposal: Option[] | null
   finalSent: boolean
   clarifyCount: number

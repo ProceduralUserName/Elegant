@@ -10,7 +10,7 @@ import { Service } from '../src/service/service.ts'
 import { MemoryStore } from '../src/service/store.ts'
 import { creator } from './run.ts'
 
-export interface Step { text: string, action: string, events: string[], tasks: string[], reply: string | null, status: string }
+export interface Step { text: string, action: string, events: string[], tasks: string[], reply: string | null, status: string, offers: { pkg: string, fee: number, kind: string }[] }
 
 export async function replay(emails: string[]): Promise<{ steps: Step[], store: MemoryStore }> {
   let t = Date.parse('2026-03-02T09:00:00Z')
@@ -27,7 +27,7 @@ export async function replay(emails: string[]): Promise<{ steps: Step[], store: 
     const last = store.deals()[0]?.messageIds.at(-1)
     let r = await service.receive({ messageId: `<m${n}@brand.example>`, from: 'contact@brand.example', fromName: null, to: [INBOX], subject: n === 1 ? 'Collaboration' : 'Re: Collaboration', text, inReplyTo: last ?? null, references: last ? [last] : [], receivedAt: new Date(t).toISOString(), automatic: false, bulk: false })
     if (r.action === 'HOLD' && r.dealId && n === 1) r = (await service.release(r.dealId, 'deal')) ?? r
-    steps.push({ text, action: r.action ?? "", events: r.events, tasks: r.tasks.map(x => `${x.kind}: ${x.text}`), reply: mailer.sent.map(m => m.text).join('\n---\n') || null, status: store.deals()[0]?.deal.status ?? '' })
+    steps.push({ text, action: r.action ?? "", events: r.events, tasks: r.tasks.map(x => `${x.kind}: ${x.text}`), reply: mailer.sent.map(m => m.text).join('\n---\n') || null, status: store.deals()[0]?.deal.status ?? '', offers: (r.action === 'COUNTER' || r.action === 'CONFIRM' ? store.deals()[0]?.deal.lastProposal ?? [] : []).map(o => ({ pkg: JSON.stringify({ ...o.terms, totalFee: 0 }), fee: o.terms.totalFee, kind: o.kind })) })
     mailer.sent.length = 0
   }
   return { steps, store }

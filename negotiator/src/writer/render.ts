@@ -86,7 +86,7 @@ function noteLine(note: Note, who: string): string {
     case 'details_thanks': return 'Thanks for the details, noted.'
     case 'reminder': return 'Just checking in on this, in case my last note got buried.'
     case 'deposit': return 'Thanks for sending the upfront payment. I will confirm once it has landed; the balance follows on the agreed terms.'
-    case 'final_stands': return 'Thank you for coming back to me. I understand the budget is tight, but I have gone as far as I can on this one, so the offer below is where I have to stay. It remains open if you would like to go ahead.'
+    case 'final_stands': return 'Thank you for coming back to me. I have gone as far as I can on this one, so the terms below are where I have to stay. They remain open if you would like to go ahead.'
     case 'not_agreed': return 'Apologies, I read your last note as a yes. Nothing is agreed until you confirm, and no agreement will go out before then. For when you are ready, the offer on the table is:'
     case 'passed_on': return `Thanks for this. I have passed it on to ${who} and will come back to you.`
     case 'agreed_ack': return 'Yes, we are agreed on the terms above in this thread, thank you. The agreement for signature is the next step.'
@@ -97,6 +97,12 @@ function noteLine(note: Note, who: string): string {
     case 'frustrated': return 'I am sorry for the frustration, and I do want to make this work.'
     case 'no_worries': return 'No problem at all, and thank you for the note.'
     case 'pending': return ''
+    case 'delivered': return 'Thanks, noted that the parcel has been delivered.'
+    case 'payment_check': return `Thanks for the payment update. The amount does not match what I have for this stage of the agreement, so I am checking it with ${who} and will come back to you.`
+    case 'next_campaign': return `Thank you, I would be glad to look at more work together. Let us get this campaign finished first, and I am raising the next one with ${who} so that it can be planned properly.`
+    case 'farewell': return 'Thank you, it has been a pleasure working together. Whenever you would like to plan the next one, just reply here.'
+    case 'misquote': return 'One correction first: the figure you quote back is not the one in my last offer. The numbers below are the current ones.'
+    case 'our_price': return 'My quote for this package still stands, so I have kept the fee at that figure.'
     case 'signed': return 'Thanks for signing, that is everything we need on the paperwork.'
   }
 }
@@ -124,7 +130,7 @@ export function render(decision: Decision, deal: Deal, creator: Creator, answers
   if (decision.action === 'IGNORE' || decision.action === 'WAIT' || (decision.action === 'HOLD' && !decision.notes.length)) return null
   const seed = deal.id + deal.round + decision.action
   const who = creator.handle
-  const noteBlock = (skip: Note[] = []) => { for (const n of decision.notes) if (!skip.includes(n)) lines.push(noteLine(n, who), '') }
+  const noteBlock = (skip: Note[] = []) => { const ls = decision.notes.filter(n => !skip.includes(n)).map(n => noteLine(n, who)); for (const l of [...ls.filter(l => !l.endsWith(':')), ...ls.filter(l => l.endsWith(':'))]) lines.push(l, '') }
   const lines: string[] = [`Hi${deal.contactName ? ' ' + deal.contactName : ''},`, '']
 
   // one answer can cover several questions; it is said once
@@ -163,7 +169,7 @@ export function render(decision: Decision, deal: Deal, creator: Creator, answers
       if (!decision.notes.includes('refinal')) lines.push(decision.amendment
         ? 'Thanks for flagging the change. Keeping everything else as we agreed, this is what I can do:'
         : decision.final
-        ? 'Thanks for coming back on this. I have gone as far as I can, so this is my best and final:'
+        ? 'Thanks for coming back on this. I have very little room left, so this is the best I can put forward:'
         : opening
           ? pick(['Thanks for the details. Here is what I can do:', 'Thanks for sending this over. Based on what you have outlined:', 'Appreciate the detail. Here is how I can make this work:'], seed)
           : pick(['Thanks for coming back to me. I have sharpened the numbers:', 'Understood. Here is where I can get to:', 'Thanks. I have looked at this again and can do the following:'], seed), '')

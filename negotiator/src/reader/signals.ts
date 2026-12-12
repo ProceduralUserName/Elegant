@@ -40,10 +40,11 @@ const MORE: Rule[] = [
   ['payment_sent', /(?:^|[.!\n]\s*)(?:all |now |just |invoice |it's |its |that's )?paid\b(?=\s*(?:[.!,]|\u{1F44D}|\u2705|$|today\b|yesterday\b|just now\b|this (?:morning|afternoon)\b|btw\b))/iu, NOT_YET],
   ['revision_request', /\b(?:hook|intro|opening|ending|outro|caption|audio|voice ?over|music|pacing|lighting|thumbnail|first (?:few )?seconds?|cta) (?:is|was|feels|seems|looks|sounds|needs|falls) (?:\w+ ){0,2}?(?:weak|off|flat|slow|too (?:long|short|quiet|loud|dark|fast|slow|busy)|wrong|missing|boring|not (?:working|right|great|there|strong)|work|a (?:change|fix|tweak))|\b(?:video|clip|draft|cut) ?\d?:? needs? (?:a |one |another |some )?(?:change|fix|edit|tweak|correction)|\bopen (?:on|with) the \w+,? (?:not|instead)/i],
   ['content_approved', /\b(?:videos?|clips?|drafts?|cuts?) ?\d?(?: (?:and|&) \d)?(?: \([^)\n]{0,40}\))?\s*[:\u2013-]\s*approved\b/i],
+  ['payment_sent', /\bmade (?:today )?(?:the |a |our )?(?:bank |wire |swift )?(?:transfer|payment)\b|\b(?:transfer|payment) of the (?:advance|deposit|balance|rest|remaining)\b/i, NOT_YET],
   ['contract_signed', /(?:^|[.!\n]\s*)signed\b(?! (?:up|off|in)\b)(?=\s*(?:[.!,]|\u{1F44D}|\u2705|$|and\b|btw\b))/iu, NOT_YET],
   ['product_shipped', /\bsent (?:it|them)\b[^.\n]{0,12}\u{1F4E6}/iu],
   ['payment_sent', /\b(?:(?:wired|paid|released|sent|transferred) (?:you )?(?:the |our |your )?(?:first |final |remaining |outstanding |upfront |full )?(?:\d+ ?(?:%|percent) )?(?:upfront )?(?:deposit|balance|invoice|payment|first half|second half|half|fee)|payment sent\b|(?:sent|paid|wired|transferred) (?:you )?(?:the )?(?:first |remaining |other |last |final )?\d+ ?(?:%|percent)|(?:has|have) (?:now |all |also )?been paid|is (?:now )?paid\b|payment of [^.\n]{0,40}\b(?:went out|was sent|has (?:also )?been sent|is on its way)|balance paid|invoice paid|payment [^.\n]{0,30}has (?:also )?been sent|pagamento foi feito|pago (?:fue )?realizado|paiement (?:a [ée]t[ée] )?effectu[ée]|zahlung (?:ist )?(?:raus|erfolgt))\b/i, NOT_YET],
-  ['brief_sent', /\b(?:brief time\b|here is (?:the|our) brief|(?:the|our) (?:creative )?brief (?:for|is) (?:maya|the|below|as follows)|key things:|(?:please find|find) (?:the|our) (?:creative )?brief below|creative brief\b[^\n]{0,80}key points|talking points (?:for|i promised|below)|brief below|key points:)/i],
+  ['brief_sent', /\b(?:brief time\b|here is (?:the|our) brief|call it the brief\b|(?:this|that|below) is (?:the|our) brief\b|(?:the|our) (?:creative )?brief (?:for|is) (?:maya|the|below|as follows)|key things:|(?:please find|find) (?:the|our) (?:creative )?brief below|creative brief\b[^\n]{0,80}key points|talking points (?:for|i promised|below)|brief below|key points:)/i],
   ['revision_request', /\b(?:(?:one|a|another|just one|only one) (?:small |minor |quick |tiny |little |last )?(?:change|tweak|edit|revision|adjustment|fix|thing|request|note)\b(?! (?:to|on|in) (?:the|our) (?:terms|deal|agreement|contract|scope|fee|payment))|(?:only |just )?(?:a few |some )?small things?:|(?:could|can|would) (?:you|she|maya|we) (?:please )?(?:redo|re-?do|trim|show|move|make|have|get)\s(?:\w+\s){0,8}?(?:intro|video|clip|logo|bottle|product|tin|code|music|caption|start|end|frame|screen|camera)|re-?shoot|re-?record|re-?shot|can (?:we|you) trim|please (?:remove|add|change|fix|avoid|cut)\b|can you (?:fix|edit|change|re-?do)|needs to come out|two requests|feedback from our team|edit the caption)\b/i],
   ['content_approved', /(?:\bapproves? (?:the |this |both |all |your )?(?:final |revised |new )?(?:video|videos|content|cut|draft|edit)\b|approved for posting|(?:video|cut|content|draft) is approved|go ahead and post|(?:she|maya|you) can post(?: it)?\b(?!\s*(?:\?|once|after|when|if))|\b(?:we|i|the team|our team|the founder|both of us) (?:all |both |now |have |has |happily )?approved? (?:it|this|them|both|the (?:final|revised|new|second|first|video|videos|cut|draft|content)|all)\b|\b(?:is|are) approved (?:for posting|to post|by us|from our side|on our end)|\bapproved,? (?:go ahead|please post|post it|you can post)|\bapproved by us\b|\bcontent approved\b|no (?:more|further) changes (?:needed|required)|\bapproved!|\bpost away\b|\bapproved from my side|\bcontent is approved|nous l'approuvons|\bsigned off on the (?:cut|video|draft)|\bfreigegeben\b|\baprobado\b)/i],
   ['change_terms', /\b(?:from (?:\$\s?[\d,]+|net ?\d+|\d+ videos?|\d+ ?%|\w+ \d{1,2})\b[^.\n]{0,12} to (?:\$\s?[\d,]+|net ?\d+|\d+\b|\w+ \d{1,2})|needs? to be net ?\d+|reducing the (?:commission|fee|rate)|(?:we'd|we would) (?:also )?like to (?:also )?have rights|push the (?:posting|post|go-?live) date|not what we agreed)/i],
@@ -68,9 +69,11 @@ export function isNonEnglish(body: string): boolean {
 const THANKS_ONLY = /^(?:\W|\b(?:hi|hey|hello|dear|there|team|good (?:morning|afternoon|evening)|morning|alex|maya|ok|okay|okey|k|great|perfect|awesome|amazing|wonderful|fantastic|lovely|brilliant|cool|nice|super|excellent|sweet|fab|fabulous|thanks?|thank you|thx|ty|cheers|much appreciated|appreciate(?:d)? (?:it|that|this|you|the (?:quick )?(?:reply|response|update|info))?|so much|a lot|a ton|a bunch|again|got it|noted|understood|received|sounds? (?:good|great|perfect)|will do|all good|no worries|no problem|talk soon|speak soon|chat soon|looking forward(?: to (?:it|this|working (?:together|with you)|the (?:video|videos|content|collab))?)?|have a (?:great|good|nice|lovely) (?:day|weekend|week|one|evening)|you too|very|really|that'?s|this is|is|it|for|the|and|so|we|i|are|am|excited|to|get|started|working|together|with|you|on|this|well|received|confirming receipt|confirmed|yes|yep|yup|sure|of course|absolutely|happy|glad|all|set|here|in|touch|best|kind|regards|warm|warmly|sincerely|stay)\b)*$/i
 
 const EMAIL = /\b[\w.+-]+@[\w-]+(?:\.[\w-]+)+\b/g
-const LEGAL_SUFFIX = '(?:LLC|L\\.L\\.C\\.|Inc\\.?|Incorporated|Corp\\.?|Corporation|Ltd\\.?|Limited|GmbH|LLP|L\\.P\\.|PLC|Pty\\.? Ltd\\.?|Co\\.|Company|S\\.A\\.|S\\.L\\.|SAS|B\\.V\\.|AG|PBC)'
+const LEGAL_SUFFIX = '(?:[Ss]p\\. z o\\.o\\.|S\\.r\\.l\\.|s\\.r\\.o\\.|d\\.o\\.o\\.|SARL|S\\.A\\.S\\.|ApS|A\\/S|Oy|N\\.V\\.|Kft\\.|LLC|L\\.L\\.C\\.|Inc\\.?|Incorporated|Corp\\.?|Corporation|Ltd\\.?|Limited|GmbH|LLP|L\\.P\\.|PLC|Pty\\.? Ltd\\.?|Co\\.|Company|S\\.A\\.|S\\.L\\.|SAS|B\\.V\\.|AG|PBC)'
 const LEGAL_NAME = new RegExp(`((?:[A-Z0-9][\\w&'.-]*,?\\s){1,6}${LEGAL_SUFFIX})(?![\\w])`)
-const NAME = '([A-ZÀ-Ý][a-zA-ZÀ-ÿ\'-]+(?:[ \\t][A-ZÀ-Ý][a-zA-ZÀ-ÿ\'.-]+){0,2})'
+const UP = 'A-ZÀ-ÝŁŚŻŹĆŃŠŽČŘĐŐŰĞİŞ'
+const LET = 'a-zA-ZÀ-ÿĀ-ſ'
+const NAME = `([${UP}][${LET}'-]+(?:[ \\t][${UP}][${LET}'.-]+){0,2})`
 const MONTH = '(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|June?|July?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)'
 const DATE = `(?:(?:${MONTH})\\.?\\s+\\d{1,2}(?:st|nd|rd|th)?(?:,?\\s+20\\d{2})?|\\d{1,2}(?:st|nd|rd|th)?\\s+(?:of\\s+)?(?:${MONTH})(?:,?\\s+20\\d{2})?|\\d{1,2}\\/\\d{1,2}(?:\\/(?:20)?\\d{2})?)`
 
@@ -86,13 +89,16 @@ function afterCue(text: string, cue: RegExp, value: RegExp): string | null {
 
 const LEGAL_VALUE = new RegExp(`((?:[A-Z0-9][\\w&'.-]*,?[ \\t]|(?:and|of|the|&|y|et|und|de)[ \\t]){1,7}?${LEGAL_SUFFIX}(?:,?[ \\t]${LEGAL_SUFFIX})*)(?![\\w])`)
 const LEGAL_CUE = /(?:legal (?:entity name|entity|name|company name|business name)(?: for the (?:contract|agreement))?|entity name|registered (?:name|as)|company name|contracting (?:entity|party)|contract party|raz[oó]n social|(?:contract|agreement) (?:should be|is|will be) (?:with|under|made out to)|make (?:the|it) (?:contract|agreement)? ?out to|made out to|d\/b\/a|doing business as|our entity)/
-const SIGNER_CUE = /(?:the person signing(?: (?:on our (?:end|side)|for us))?(?: is| will be)?(?: me,| myself,)?|(?:the |our )?(?:authori[sz]ed )?(?:signer|signatory|signing party)(?: (?:on our (?:end|side)))?(?: is| will be)?(?: me,| myself,)?|signed by|will be signed by|send (?:it|the (?:contract|agreement)) to|(?:contract|agreement) (?:goes|should go|can go) to|address (?:it|the (?:contract|agreement)) to)/
-const NAME_VALUE = new RegExp(`(?:(?:our|the|my) (?:[\\w-]+,? ){1,5}?(?=[A-ZÀ-Ý][a-zÀ-ÿ'-]+ [A-ZÀ-Ý][a-zÀ-ÿ'-]+\\b(?! of\\b))|me,? )?${NAME}`)
+const SIGNER_CUE = /(?:the person signing(?: (?:on our (?:end|side)|for us))?(?: is| will be)?(?: me,| myself,)?|(?:the |our )?(?:authori[sz]ed )?(?:signer|signatory|signing party)(?:'s)?(?: full)?(?: name)?(?: (?:on our (?:end|side)))?(?: is| will be)?(?: me,| myself,)?|signed by|will be signed by|send (?:it|the (?:contract|agreement)) to|(?:contract|agreement) (?:goes|should go|can go) to|address (?:it|the (?:contract|agreement)) to)/
+const NAME_VALUE = new RegExp(`(?:(?:our|the|my) (?:[\\w-]+,? ){1,5}?(?=[${UP}][${LET}'-]+ [${UP}][${LET}'-]+(?![${LET}])(?! of\\b))|me,? )?${NAME}`)
 
 function readDetails(text: string): Details {
   const d: Details = {}
   const legal = afterCue(text, LEGAL_CUE, LEGAL_VALUE)
-  if (legal) d.legalName = legal.replace(/^(?:The|Our|We|Is|It|With|To|For|And)\s+(?=[A-Z])/, '')
+  // "Kuchnia Nova LLC in translation, but on the agreement must stand the Polish one: Kuchnia Nova sp. z o.o."
+  const allLegal = [...text.matchAll(new RegExp(LEGAL_VALUE.source, 'g'))].map(m => m[1]!.replace(/\s+/g, ' ').trim())
+  if (legal && allLegal.length > 1 && /\b(?:but|must|should be|correct(?:ion)?|officially|not)\b/i.test(text) && allLegal.at(-1) !== legal) d.legalName = allLegal.at(-1)!.replace(/^(?:The|Our|We|Is|It|With|To|For|And|One)\s+(?=[A-Z])/, '')
+  else if (legal) d.legalName = legal.replace(/^(?:The|Our|We|Is|It|With|To|For|And)\s+(?=[A-Z])/, '')
 
   const signerCue = /(?:sign(?:er|atory|ing|ed by|s)?|signature|authori[sz]ed (?:rep|representative|signatory)|countersign\w*|will be signing|to sign|sign(?:s|ing)? (?:on our (?:end|side|behalf)|for us))/i
   const billingCue = /(?:invoice|invoices|invoicing|billing|accounts? payable|\bap\b|finance|payment|remittance|accounting)/i
@@ -148,14 +154,16 @@ function readDetails(text: string): Details {
 
   const post = new RegExp(`(?:go(?:es|ing)? live|live|post(?:ed|ing)?|publish(?:ed|ing)?|content (?:due|by))\\s(?:\\w+\\s){0,5}?(?:on|by|before|for|around|:|the week of|no later than|is|to|le)\\s(?:the\\s)?(?:\\w+day,?\\s)?(${DATE})`, 'i').exec(text)
     ?? new RegExp(`(?:post|live|go-?live|posting) date:?\\s(?:is\\s)?(${DATE})|(?:go live|goes live|approved for|go-live on)\\s(${DATE})`, 'i').exec(text)
-  if (post) d.postDate = (post[1] ?? post[2])!
+  const moved = new RegExp(`(?:on|to|for|until|till)\\s(?:the\\s)?(?:\\w+day,?\\s)?(${DATE})\\s+instead\\b|(?:instead|rather)[^.\\n]{0,20}\\b(?:on|to)\\s(?:the\\s)?(?:\\w+day,?\\s)?(${DATE})|(?:move|push|shift|change)[^.\\n]{0,40}\\bto\\s(?:the\\s)?(?:\\w+day,?\\s)?(${DATE})`, 'i').exec(text)
+  if (moved) d.postDate = (moved[1] ?? moved[2] ?? moved[3])!
+  else if (post) d.postDate = (post[1] ?? post[2])!
   return d
 }
 
 export interface SignalRead { signals: Signal[], provides: Details, partialPayment?: boolean }
 
 /** A payment report that covers only part of the fee: the upfront share, with the balance still to come. */
-const PART_PAID = /\bone[- ]third\b|\ba third\b|\b1\/3\b|\bfirst (?:invoice|of (?:two|three|2|3))\b|\bpart(?:ial)? payment\b|\bpaid (?:the )?half\b|\bhalf (?:is |was )?(?:paid|sent)\b|\b(?:first|upfront|up-front|initial) (?:\d+ ?(?:%|percent)|half|payment|instal?lment|deposit)|\b(?:\d+ ?(?:%|percent)|half) (?:upfront|up front|deposit|now)|\bdeposit\b|(?:balance|the rest|remainder|remaining|second half)\b[^.!?\n]{0,40}\b(?:will|to follow|follows?|later|after|in \d+ days|net ?\d+|once|when)\b/i
+const PART_PAID = /\badvance\b|\bone[- ]third\b|\ba third\b|\b1\/3\b|\bfirst (?:invoice|of (?:two|three|2|3))\b|\bpart(?:ial)? payment\b|\bpaid (?:the )?half\b|\bhalf (?:is |was )?(?:paid|sent)\b|\b(?:first|upfront|up-front|initial) (?:\d+ ?(?:%|percent)|half|payment|instal?lment|deposit)|\b(?:\d+ ?(?:%|percent)|half) (?:upfront|up front|deposit|now)|\bdeposit\b|(?:balance|the rest|remainder|remaining|second half)\b[^.!?\n]{0,40}\b(?:will|to follow|follows?|later|after|in \d+ days|net ?\d+|once|when)\b/i
 const ALL_PAID = /\b(?:the other (?:half|\$?\d)|the rest\b(?! (?:will|to follow|follows|later|after|in\b|within|net|on\b|when|once))|squared up|settled up|total paid|paid in full|in full|full (?:amount|fee|payment|\$|usd)|final (?:balance|payment|instal?lment)|(?:remaining|outstanding) (?:balance|amount|\$?\d)|balance (?:as well|too|has|is|was)|second half (?:has|is|was)|everything is paid|all paid|fully paid)\b/i
 export const isPartialPayment = (body: string): boolean => PART_PAID.test(body) && !ALL_PAID.test(body)
 
@@ -201,6 +209,7 @@ export function readSignalsByRules(body: string, full: string, phase: 'negotiati
     if (!real.length) signals.delete('product_shipped')
   }
   // "that's not what we signed" refers to the contract, it does not report a signature
+  if (signals.has('contract_signed') && /\bsigned nothing\b|\bnothing (?:is |has been |was )?signed\b|\b(?:not|n't|never|nobody|no one)(?: has| have)?(?: yet)? signed\b/i.test(body) && !/\b(?:countersigned|fully executed|signed (?:copy|and returned))\b/i.test(body)) signals.delete('contract_signed')
   if (signals.has('contract_signed') && /\b(?:what|than|as) we signed\b/i.test(body) && !/\b(?:countersigned|fully executed|signed (?:copy|and returned)|have signed|'ve signed|has signed)\b/i.test(body)) signals.delete('contract_signed')
   // a contract promised for later has not been sent
   if (signals.has('contract_sent') && /\b(?:send(?:ing)?|shar(?:e|ing))\b[^.!?\n]{0,50}\b(?:contract|agreement|paperwork)\b[^.!?\n]{0,30}\b(?:once|when|after|next week|as soon as)\b/i.test(body) && !/\b(?:attached|just sent|have sent|'ve sent|was sent|been sent|docusign|hellosign|pandadoc)\b/i.test(body)) signals.delete('contract_sent')

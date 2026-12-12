@@ -123,22 +123,22 @@ Signals inside a thread, 150 emails (`test/corpus/thread-test.json`):
 | Reader | Precision | Recall | Contract details right / missed / wrong |
 | --- | --- | --- | --- |
 | Hand-written rules only (before the trained signal reader) | 0.82 | 0.47 | 19 / 12 / 1 |
-| Rules and trained signal reader, no model | 0.93 | 0.53 | 19 / 12 / 1 |
+| Rules and trained signal reader, no model | 0.88 | 0.58 | 21 / 10 / 1 |
 | Model alone | 0.95 | 0.95 | 31 / 1 / 0 |
 | Rules, trained reader and model merged | 0.96 | 0.94 | 30 / 2 / 0 |
 
-In the merged row, 14 deal-ending signals were seen by one reader only and held for the creator; 13 of them were real. The trained signal reader (`npm run train-signals`, 1,810 emails from six authors plus the tuning sets) adds signals the rules miss and drops ones it is sure are absent. Without the model it still misses about half the signals on unseen wording, so a thread needs the model reader to run unattended.
+In the merged row, 14 deal-ending signals were seen by one reader only and held for the creator; 13 of them were real. The trained signal reader (`npm run train-signals`, 1,810 emails from six authors plus the tuning sets) adds signals the rules miss and drops ones it is sure are absent. Without the model it still misses about four in ten signals on unseen wording, so a thread needs the model reader to run unattended.
 
 Terms, 60 emails (`test/corpus/final.json`):
 
 | Reader | Right | Asked | Missed | Wrong | Invented |
 | --- | --- | --- | --- | --- | --- |
-| Rules alone | 123 | 8 | 9 | 5 | 6 |
+| Rules alone | 128 | 6 | 8 | 3 | 6 |
 | Rules and model merged | 120 | 10 | 4 | 0 | 0 |
 
 Read these honestly:
 
-- **Run it with the model reader.** Without it, sorting is now good (91 to 93%), but inside a thread it still misses half the signals on unseen wording and misreads some terms. Merged with the model no term was misread and no scam answered on these sets. The service therefore holds every first email for the creator when no model checked it.
+- **Run it with the model reader.** Without it, sorting is now good (91 to 93%), but inside a thread it still misses about four in ten signals on unseen wording and misreads some terms. Merged with the model no term was misread and no scam answered on these sets. The service therefore holds every first email for the creator when no model checked it.
 - **The "model" rows come from stand-ins.** No API key was available here, so small-model agents were given the production prompt and the emails, blind to the labels. The real request path (prompt, schema, parsing, failure handling) is covered by tests with a stubbed client, but the reader has not been run against the live API from this repository. `npm run live` does that in one command once a key is set: it runs both frozen inbox sets through the real model (400 calls, roughly 12 cents) and prints the same tables. The stand-in answers used for the tables above are saved in `sim/results/standin-*.json`.
 - **The simulator proves the safety logic and the negotiation behaviour**, not the reader.
 - Do not tune on `final.json`, `classify-test.json`, `classify-test2.json` or `thread-test.json`. Add new emails to the `dev` sets or the training folders instead.
@@ -223,6 +223,26 @@ npm run sim -- 200 1 --life --show=3
 ```
 
 The first number is the deal count and the second the seed. `--life` plays each deal past agreement to completion. `--junk` sets the share of standalone junk mail, `--second` adds a second reader that is wrong on that share of what it reads, `--fuzz` misspells that share of words, `--set=beta:0.6,maxRounds:4` overrides strategy settings, and `--show` prints transcripts.
+
+## Play-testing by hand
+
+The simulator's brands write from templates. To find what templates miss, agents were given a persona (a founder writing from a phone, a procurement officer, an agency, a terse director, a manager who keeps changing their mind, and others) and played whole deals against the running service, one email at a time, judging every reply.
+
+```bash
+npx tsx sim/chat.ts my-session "Hi, we would like 2 videos for $900 total."
+```
+
+```bash
+npx tsx sim/chat.ts my-session --state
+```
+
+```bash
+npx tsx sim/replay.ts test/corpus/play/r3-terse.json
+```
+
+`sim/chat.ts` keeps a session in `.chat/<name>`; pass `-` as the body to read the email from standard input, `--tick` to move the clock on five days, and `--state` to see the deal as the engine holds it. The brand side of each played thread is saved in `test/corpus/play`, and `sim/replay.ts` runs one through the current code. Each fault found is pinned by a test in `test/play.test.ts` using the brand's own words.
+
+Faults these rounds found and the simulator had not: a confirmed price quoted higher two emails later; "let me check with my boss" taken as a yes; our own price, quoted back in a complaint, taken as the brand's offer; "video 1" and "one revision request" read as terms on a running deal; signing details typed without capitals or labels; and exasperated messages held as abuse. The engine now answers "are you a bot?" truthfully: it says it is an automated assistant and that the creator approves every agreement.
 
 ## Not built yet
 

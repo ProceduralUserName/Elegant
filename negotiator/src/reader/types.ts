@@ -92,6 +92,16 @@ export interface Reading {
   pending: boolean
   /** An apology with nothing else in it. */
   apology: boolean
+  /** The amount a payment report names, when it names one. */
+  paidAmount: number | null
+  /** The parcel is reported as delivered, not just sent. */
+  delivered: boolean
+  /** Nothing but thanks or a goodbye. */
+  gratitude: boolean
+  /** Quotes back a price of ours that is not in our last offer. */
+  misquote: boolean
+  /** they drop a requested change and keep what was agreed */
+  keepOriginal: boolean
 }
 
 export interface ProposalRef {
@@ -141,6 +151,11 @@ export function emptyReading(): Reading {
     rude: false,
     splitDifference: false,
     pending: false,
-    apology: false
+    apology: false,
+    paidAmount: null,
+    delivered: false,
+    gratitude: false,
+    misquote: false,
+    keepOriginal: false
   }
 }
