@@ -1,5 +1,5 @@
 1,000,000 SIMULATED BRAND DEALS, EVERY SET-UP COMBINED
-run time 92 minutes on 4 cores
+run time 101 minutes on 4 cores
 
 deals agreed: 578,972 (57.9%), total fees agreed $1,634,678,550
 after agreement: ran to completion 87.5%, cancelled by the brand and closed correctly 5.8%, held for the creator 6.7%
@@ -188,7 +188,7 @@ MOST COMMON NOTES (not all are faults: see the README)
      3,373  MISSED EVENT product_shipped
      2,495  NOISY reply to thanks (REPLY)
      1,888  SILENT on contract_signed (WAIT)
-     1,865  REPEAT booking not negotiated (FOLLOWUP)
+     1,862  REPEAT booking not negotiated (FOLLOWUP)
      1,240  MISSED DETAIL trackingNumber: "…"
      1,168  MISSED DETAIL legalName: "…"
      1,140  MISSED DETAIL signerName: "…"
@@ -284,7 +284,7 @@ MOST COMMON NOTES (not all are faults: see the README)
      3,171  MISSED EVENT product_shipped
      2,626  HELD a real deal message: not sure this is a real deal [offer]
      2,489  NOISY reply to thanks (REPLY)
-     2,115  REPEAT booking not negotiated (FOLLOWUP)
+     2,122  REPEAT booking not negotiated (FOLLOWUP)
      1,643  SILENT on contract_signed (WAIT)
      1,422  AMEND not priced (HOLD)
      1,421  HELD amend: may be ending or changing the deal (change_terms); the two readers d

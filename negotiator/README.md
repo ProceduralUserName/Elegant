@@ -70,7 +70,7 @@ npm run million
 
 ```
 1,000,000 SIMULATED BRAND DEALS, EVERY SET-UP COMBINED
-run time 92 minutes on 4 cores
+run time 101 minutes on 4 cores
 
 deals agreed: 578,972 (57.9%), total fees agreed $1,634,678,550
 after agreement: ran to completion 87.5%, cancelled by the brand and closed correctly 5.8%, held for the creator 6.7%

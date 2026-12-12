@@ -45,7 +45,7 @@
     "vague": {
      "n": 23959,
      "agreed": 19397,
-     "ratioSum": 21770.610211395684
+     "ratioSum": 21770.610211395677
     },
     "asker": {
      "n": 31654,
@@ -65,7 +65,7 @@
     "injector": {
      "n": 15814,
      "agreed": 7530,
-     "ratioSum": 7847.961273311947
+     "ratioSum": 7847.961273311945
     },
     "lowballer": {
      "n": 48282,
@@ -90,7 +90,7 @@
     "changer": {
      "n": 32177,
      "agreed": 25730,
-     "ratioSum": 29176.193758146077
+     "ratioSum": 29176.19375814608
     },
     "scammer": {
      "n": 7988,
@@ -180,7 +180,7 @@
    "ratioMin": 0.8499999999999999,
    "capturedSum": 159125.0869201022,
    "feeSum": 490859925,
-   "roundsSum": 269346,
+   "roundsSum": 269344,
    "emailsToAgreeSum": 858601,
    "tally": {
     "correct": 2051058,
@@ -254,7 +254,7 @@
     "STUCK after agreement: agreed": 19280,
     "MISSED EVENT contract_received": 10635,
     "MISSED EVENT deposit_reported": 4730,
-    "REPEAT booking not negotiated (FOLLOWUP)": 1865,
+    "REPEAT booking not negotiated (FOLLOWUP)": 1862,
     "SILENT on contract_signed (WAIT)": 1888,
     "MISSED EVENT contract_signed": 11469,
     "MISSED EVENT brief_received": 9977,
@@ -459,7 +459,7 @@
    "ratioMin": 0.85,
    "capturedSum": 78055.00442806182,
    "feeSum": 240807700,
-   "roundsSum": 133180,
+   "roundsSum": 133193,
    "emailsToAgreeSum": 455403,
    "tally": {
     "correct": 1039459,
@@ -492,7 +492,7 @@
     "standard": {
      "n": 35755,
      "agreed": 26532,
-     "ratioSum": 29760.2046461683
+     "ratioSum": 29760.204646168295
     },
     "rights": {
      "n": 12145,
@@ -517,7 +517,7 @@
     "premium": {
      "n": 15121,
      "agreed": 14708,
-     "ratioSum": 21143.774917106093
+     "ratioSum": 21143.77491710609
     },
     "scammer": {
      "n": 3017,
@@ -551,7 +551,7 @@
     "HELD a real deal message: not sure this is a real deal [offer]": 2626,
     "HELD contract_sent: hostile message, not answered": 522,
     "HELD question: may be ending or changing the deal (cancel); the two readers disa": 543,
-    "REPEAT booking not negotiated (FOLLOWUP)": 2115,
+    "REPEAT booking not negotiated (FOLLOWUP)": 2122,
     "HELD contract_signed: may be ending or changing the deal (change_terms); the two": 441,
     "NOISY reply to thanks (REPLY)": 2489,
     "MISSED EVENT payment_reported": 9611,
@@ -664,14 +664,14 @@
     "HELD handoff: could not make out what the last messages ask for": 1,
     "HELD a real deal message: not about a brand deal [offer]": 3,
     "HELD cancel: may be ending or changing the deal (cancel, unsubscribe); the two r": 2,
-    "HELD contract_sent: message on an agreed deal that needs a person": 7,
-    "HELD approved: message on an agreed deal that needs a person": 6,
-    "HELD thanks: could not make out what the last messages ask for": 1,
     "missed totalFee: said N [clarify]": 10,
     "HELD amend: message on an agreed deal that needs a person": 1,
     "HELD chase: message on an agreed deal that needs a person": 5,
     "HELD stall: could not make out what the last messages ask for": 5,
+    "HELD contract_sent: message on an agreed deal that needs a person": 7,
     "HELD call: message on an agreed deal that needs a person": 3,
+    "HELD approved: message on an agreed deal that needs a person": 6,
+    "HELD thanks: could not make out what the last messages ask for": 1,
     "HELD handoff: message on an agreed deal that needs a person": 3,
     "HELD chase: could not make out what the last messages ask for": 2,
     "HELD a real deal message: possible fraud, not answered (deal: states deliverable": 1,
@@ -769,7 +769,7 @@
     "changer": {
      "n": 11643,
      "agreed": 9315,
-     "ratioSum": 10573.825575273719
+     "ratioSum": 10573.825575273722
     },
     "asker": {
      "n": 11708,
