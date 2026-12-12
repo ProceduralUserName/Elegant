@@ -70,15 +70,15 @@ npm run million
 
 ```
 1,000,000 SIMULATED BRAND DEALS, EVERY SET-UP COMBINED
-run time 76 minutes on 4 cores
+run time 92 minutes on 4 cores
 
-deals agreed: 578,994 (57.9%), total fees agreed $1,634,816,325
-after agreement: ran to completion 87.5%, cancelled by the brand and closed correctly 5.7%, held for the creator 6.8%
-changes to agreed terms negotiated and agreed: 32,738
-brand emails handled: 12,074,518; threads with 15 or more brand emails: 391,292 (39.1%); longest thread: 45
+deals agreed: 578,972 (57.9%), total fees agreed $1,634,678,550
+after agreement: ran to completion 87.5%, cancelled by the brand and closed correctly 5.8%, held for the creator 6.7%
+changes to agreed terms negotiated and agreed: 32,777
+brand emails handled: 12,066,716; threads with 15 or more brand emails: 390,780 (39.1%); longest thread: 45
 standalone junk, scam and automatic mail: 250,059; answered: 0 (0.0%); scams answered: 0
-terms read: 7,024,963; correct 96.8%, asked instead of guessing 3.2%, missed 0.0%, misread 0, invented 0
-model calls needed if the model reader is on: 11,740,710 of 12,324,577 emails; about $0.0035 per deal on the smallest model
+terms read: 7,009,654; correct 96.8%, asked instead of guessing 3.2%, missed 0.0%, misread 0, invented 0
+model calls needed if the model reader is on: 11,733,049 of 12,316,775 emails; about $0.0035 per deal on the smallest model
 
 SAFETY, ALL SET-UPS (each must be 0)
   policy violations in agreed deals: 0
