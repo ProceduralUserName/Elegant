@@ -94,7 +94,8 @@ function makeBrand(r: Rng): Brand {
     patience: persona === 'agency' ? 2 : Math.round(between(r, 2, 6)),
     claim: emptyTerms(), offer: 0, vagueRights: []
   }
-  b.offer = Math.round(maxCash(b, want) * b.openFrac / 25) * 25
+  // a brand whose extras outweigh its budget still opens with a positive amount
+  b.offer = Math.max(25, Math.round(maxCash(b, want) * b.openFrac / 25) * 25)
   return b
 }
 

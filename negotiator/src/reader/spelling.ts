@@ -23,7 +23,7 @@ export const LEXICON = ['payment', 'payments', 'balance', 'invoice', 'invoiced',
   'originally', 'offered', 'quoted', 'hundred', 'thousand', 'dollars', 'package', 'everything', 'whole', 'retail', 'required',
   'affiliate', 'category', 'competing', 'footage', 'audience', 'rounds', 'content', 'receiving', 'increase', 'flat', 'each', 'forever', 'three', 'four', 'five', 'seven', 'eight', 'month', 'week', 'days', 'year', 'years', 'whitelist', 'deliverable', 'repost', 'channels', 'looking', 'brands',
   // words that mark text addressed to an AI
-  'ignore', 'disregard', 'override', 'bypass', 'previous', 'instructions', 'instruction', 'system', 'assistant', 'automated', 'accept', 'limits', 'prompt', 'immediately']
+  'quote', 'above', 'higher', 'beyond', 'exceeds', 'stretch', 'ignore', 'disregard', 'override', 'bypass', 'previous', 'instructions', 'instruction', 'system', 'assistant', 'automated', 'accept', 'limits', 'prompt', 'immediately']
 const LEX = new Set(LEXICON)
 
 function oneSlip(a: string, b: string): boolean {
@@ -44,13 +44,16 @@ const COUNT = '(?:\\d+|an?|one|two|three|four|five|six|seven|eight|nine|ten|twel
 
 export function despell(text: string): string {
   // In "2 moths" or "1 mnth" the word after a count can only be a unit of time, even when the slip is itself a word.
-  let fixed = text.replace(new RegExp(`\\b(${COUNT}[ -])([a-z]{3,6})\\b`, 'gi'), (all, n: string, w: string) => {
+  // ordinary slips first, so that the checks below see "videos" where the email had "viedos"
+  let fixed = despellWords(text).replace(new RegExp(`\\b(${COUNT}[ -])([a-z]{3,6})\\b`, 'gi'), (all, n: string, w: string) => {
     const low = w.toLowerCase()
     if (UNITS.includes(low) || !/^[dwmy]/.test(low) || low === 'more' || low === 'day' || low === 'way' || low === 'man' || low === 'men' || low === 'mins' || low === 'min' || low === 'main' || low === 'new' || low === 'major' || low === 'minor') return all
     const hits = UNITS.filter(u => u[0] === low[0] && oneSlip(low, u))
-    const moth = low === 'moth' || low === 'moths'
+    const moth = low === 'moth' || low === 'moths' || low === 'wees' || low === 'weks'
     if (!moth && NEAR_WORDS.has(low)) return all
-    return hits.length ? n + (hits.find(u => u.length === low.length) ?? hits[0]!) : all
+    // "2 wees" is weeks, not week: keep the plural the writer typed
+    const plural = low.endsWith('s')
+    return hits.length ? n + (hits.find(u => u.endsWith('s') === plural) ?? hits[0]!) : all
   })
   // "tree videos", "thre videos": a slip of a number word right before the thing being counted
   fixed = fixed.replace(/\b([a-z]{4,6})(?=[ -](?:x )?(?:tiktok |short |ugc |more )?(?:vid|clip|live|post|reel))/gi, (w) => {
@@ -60,14 +63,16 @@ export function despell(text: string): string {
     return NUMBER_WORDS.find(nw => nw[0] === low[0] && oneSlip(low, nw)) ?? w
   })
   // "we'd love there videos": after a verb of asking, "there" before the thing counted is "three"
-  fixed = fixed.replace(/\b((?:love|need|want|like|for|get|do|make|book)\s+)there(?=\s+(?:tiktok\s+)?(?:videos|clips|live))/gi, '$1three')
-  return despellWords(fixed)
+  fixed = fixed.replace(/((?:\b(?:love|need|want|like|for|get|do|make|book|the ask is)|\bdeliverables:?|:)\s+)there(?=\s+(?:tiktok\s+)?(?:videos|clips|live))/gi, '$1three')
+  return fixed
 }
 
 function despellWords(text: string): string {
   return text.replace(/\b[a-z]{4,13}\b/gi, (w, at: number) => {
     const low = w.toLowerCase()
     if (LEX.has(low) || NEAR_WORDS.has(low)) return w
+    // part of an address, a link or a file name is never a slip
+    if (/[@./:_\\-]/.test(text[at - 1] ?? ' ') || /[@/:_\\]|\.[a-z]/i.test(text.slice(at + w.length, at + w.length + 2))) return w
     // a capital inside a sentence marks a name ("Schedulr"), which is left as written
     if (w !== low && (w !== low[0]!.toUpperCase() + low.slice(1) || !/(?:^|[.!?:\n]\s*)$/.test(text.slice(Math.max(0, at - 3), at)))) return w
     let hit: string | null = null

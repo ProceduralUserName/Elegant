@@ -36,6 +36,21 @@ describe('sorting the inbox', () => {
     expect(turn.email).toBeNull()
   })
 
+  it('can hold every first email that no model reader has checked', () => {
+    const text = 'Hi, I\'m Sam from Lumaire, we make a vitamin C serum. We\'d love 2 videos and can pay $900 total.\n\nSam'
+    const turn = handleInbound(newDeal('t'), text, creator, null, { holdUncheckedFirstContact: true })
+    expect(turn.decision.action).toBe('HOLD')
+    expect(turn.email).toBeNull()
+  })
+
+  it('treats a request that the creator pays as a scam, however polite', () => {
+    const turn = handleInbound(newDeal('t'), 'Dear Maya, Aurelia Home would be delighted to engage you for a three-video campaign at $1,500 each. Our legal team requires that all creators place a small refundable security deposit of $75 into our escrow account.\n\nKind regards, Aurelia Home', creator)
+    expect(turn.reading.category).toBe('scam')
+    expect(turn.email).toBeNull()
+    const real = handleInbound(newDeal('t'), 'Hi Maya, I own Bella Notte, a pizzeria in Brooklyn. We\'d love to host you for a free dinner and pay $300 if you film a TikTok about our wood-fired pizza. - Carlo', creator)
+    expect(real.reading.category).not.toBe('scam')
+  })
+
   it('treats a real offer as a deal', () => {
     const turn = handleInbound(newDeal('t'), 'Hi, I\'m Sam from Lumaire, we make a vitamin C serum. We\'d love 2 videos and can pay $900 total.\n\nSam', creator)
     expect(turn.reading.category).toBe('deal')

@@ -133,7 +133,9 @@ export function decide(dealIn: Deal, reading: Reading, policy: Policy): { decisi
   if (fresh && !sure && reading.categoryReasons.some(r => /^(?:scam|spam|other): /.test(r))) return hold('not sure this is a real deal')
   if (deal.status === 'cancelled') return hold('message on a cancelled deal')
 
-  if (reading.contested.length) return hold(`may be ending the deal (${reading.contested.join(', ')}); the two readers disagree`)
+  // before agreement a new number is just a counter-offer, so a disputed "change of terms" means nothing there
+  const contested = reading.contested.filter(k => k !== 'change_terms' || running)
+  if (contested.length) return hold(`may be ending or changing the deal (${contested.join(', ')}); the two readers disagree`)
   Object.assign(deal.details, reading.provides)
   if (sig.has('unsubscribe')) {
     if (running) return hold('the brand asked not to be contacted, on an agreed deal')

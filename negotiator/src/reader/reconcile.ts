@@ -161,7 +161,8 @@ function reconcileKind(out: Reading, rules: Reading, second: SecondReading, raw:
   }
   if (second.signals) {
     // ending a deal on one reader's word is not safe: both must see it, otherwise it is set aside for a person
-    const final: Signal[] = ['cancel', 'unsubscribe']
+    // the same goes for a change to agreed terms: read by one reader only, it could be priced as something else
+    const final: Signal[] = ['cancel', 'unsubscribe', 'change_terms']
     const mine = new Set(rules.signals)
     const theirSignals = new Set(second.signals)
     // a plain "no" to an offer is handled as a rejection either way; it is not a disputed cancellation

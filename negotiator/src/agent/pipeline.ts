@@ -29,9 +29,22 @@ export function readContext(deal: Deal): ReadContext {
 }
 
 /** `second` is the model reader's output when there is one; without it the rules reader stands alone. */
-export function handleInbound(deal: Deal, emailText: string, creator: Creator, second: SecondReading | null = null): Turn {
+export interface InboundOptions {
+  /**
+   * Hold a first email for the creator when no model reader checked it. On emails written independently of the
+   * rules, the rules reader alone sorted only about two thirds correctly and took some scams for deals, so turn
+   * this on whenever the service runs without the model reader.
+   */
+  holdUncheckedFirstContact?: boolean
+}
+
+export function handleInbound(deal: Deal, emailText: string, creator: Creator, second: SecondReading | null = null, options: InboundOptions = {}): Turn {
   const ctx = readContext(deal)
   const reading = reconcile(readWithRules(emailText, ctx), second, emailText)
+  if (options.holdUncheckedFirstContact && !reading.verified && !ctx.inThread && reading.category === 'deal') {
+    reading.categoryConfidence = 'low'
+    reading.categoryReasons.push('other: first contact not checked by the model reader')
+  }
   const result = decide(deal, reading, creator.policy)
   let { decision } = result
   const next = result.deal
