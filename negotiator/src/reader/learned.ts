@@ -76,20 +76,8 @@ export const LEARNED_SIGNALS = ['stall', 'call_request', 'attachment', 'contract
 
 export type SignalWeights = Partial<Record<Signal, { bias: number, w: Record<string, number> }>>
 
-const stem = (w: string) => w.length > 4 ? w.replace(/(?:ing|ed|es|s|ly)$/, '') : w
 export function signalFeatures(text: string, phase: 'negotiating' | 'agreed', ruleSignals: string[]): string[] {
-  const base = features(text, [`phase ${phase}`, ...ruleSignals.map(s => `sig ${s}`)])
-  if (!process.env.SIG_X) return base
-  // stems, and pairs of stems one word apart: "left on tuesday's run" and "leaving on the run" share marks
-  const words = text.toLowerCase().replace(/https?:\/\/\S+/g, ' ').match(/[a-z][a-z']*[a-z]|[a-z]/g) ?? []
-  const st = words.map(stem)
-  const out = new Set(base)
-  for (let i = 0; i < st.length; i++) {
-    out.add('s:' + st[i])
-    if (i + 1 < st.length) out.add('s:' + st[i] + '_' + st[i + 1])
-    if (i + 2 < st.length) out.add('g:' + st[i] + '_' + st[i + 2])
-  }
-  return [...out]
+  return features(text, [`phase ${phase}`, ...ruleSignals.map(s => `sig ${s}`)])
 }
 
 let loadedSignals: SignalWeights | null | undefined
