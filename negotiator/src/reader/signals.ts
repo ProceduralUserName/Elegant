@@ -2,6 +2,7 @@
  * What an email is doing besides stating terms: stalling, asking for a call, sending a contract,
  * cancelling, chasing, and so on. Also the details needed to close: legal name, signer, dates.
  */
+import { LEARNED_SIGNALS, predictSignals } from './learned.ts'
 import { despell } from './spelling.ts'
 import type { Details, Signal } from './types.ts'
 
@@ -174,6 +175,35 @@ export function readSignalsByRules(body: string, full: string, phase: 'negotiati
   return { signals: [...signals], provides }
 }
 
-export function readSignals(body: string, full: string, phase: 'negotiating' | 'agreed' = 'agreed'): SignalRead {
-  return readSignalsByRules(body, full, phase)
+/** Signals that end or change a deal. On these the rules and the trained reader must agree; otherwise a person looks. */
+const FINAL: Signal[] = ['cancel', 'unsubscribe', 'change_terms']
+const ADD = 0.6
+const DROP = 0.1
+const FINAL_KEEP = 0.3
+const FINAL_SUSPECT = 0.7
+
+/**
+ * Inside a thread the trained reader (src/reader/learned.ts) checks the rules: it adds signals the rules missed
+ * and drops ones it is sure are not there. `contested` lists deal-ending signals the two disagree on.
+ */
+export function readSignals(body: string, full: string, phase: 'negotiating' | 'agreed' = 'agreed', inThread = false): SignalRead & { contested: Signal[] } {
+  const rules = readSignalsByRules(body, full, phase)
+  const p = inThread ? predictSignals(full, phase, rules.signals) : null
+  if (!p) return { ...rules, contested: [] }
+  const signals = new Set(rules.signals)
+  const contested: Signal[] = []
+  for (const s of LEARNED_SIGNALS) {
+    const prob = p[s]
+    if (prob === undefined) continue
+    if (FINAL.includes(s)) {
+      if (s === 'change_terms' && phase !== 'agreed') continue
+      if (signals.has(s) ? prob < FINAL_KEEP : prob >= FINAL_SUSPECT) { signals.delete(s); contested.push(s) }
+    } else if (prob >= ADD) signals.add(s)
+    else if (prob < DROP) signals.delete(s)
+  }
+  // the same consistency rules as the hand-written reader
+  if (signals.has('hostile') || signals.has('unsubscribe')) { signals.delete('stall'); signals.delete('handoff'); signals.delete('revision_request') }
+  if (signals.has('revision_request')) signals.delete('content_approved')
+  if (signals.size > (signals.has('non_english') ? 2 : 1)) signals.delete('thanks')
+  return { signals: [...signals], provides: rules.provides, contested }
 }

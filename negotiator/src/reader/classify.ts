@@ -220,8 +220,12 @@ export function classify(raw: string, body: string, ctx: ClassifyContext = { inT
   if (ctx.inThread) return rules
   const p = predict(raw, ruleEvidence(raw, body))
   if (!p) return rules
-  if (rules.confidence === 'high' && (rules.category === 'auto' || rules.category === 'scam')) return rules
   const best = (Object.keys(p) as Category[]).reduce((a, b) => (p[b] > p[a] ? b : a))
+  if (rules.confidence === 'high' && rules.category === 'auto') return rules
+  if (rules.confidence === 'high' && rules.category === 'scam') {
+    // still never answered, but when the trained reader sees a real deal the creator gets to look before it is dropped
+    return best === 'deal' && p.deal >= 0.6 ? { ...rules, confidence: 'low', reasons: [...rules.reasons, `learned: deal ${p.deal.toFixed(2)}`] } : rules
+  }
   const reasons = [...rules.reasons, `learned: ${best} ${p[best].toFixed(2)}`]
   const out = (category: Category, confidence: 'high' | 'low'): Classification => ({ category, confidence, reasons, scores: rules.scores })
   if (best === 'deal') {

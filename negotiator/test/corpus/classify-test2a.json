@@ -1,0 +1,2002 @@
+[
+ {
+  "id": "t2a-001",
+  "email": "Subject: Re: UGC package\n\nHi Jess, our creative director reviewed your samples and we'd like to move forward with the 5-video UGC package at $1,250. I'll send the product (the Nimbus pillow) Monday and a PO for you to invoice against. Thanks!\n\nRaj, Nimbus Sleep",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "UGC package with PO"
+ },
+ {
+  "id": "t2a-002",
+  "email": "Hi Jess,\n\nWe've sent the payment for the collab! A check for $2,850 is on its way. Your fee is $850; please deposit the check and send the remaining $2,000 to our designer via Zelle so they can prepare your custom props. Thanks for understanding, it saves us time!\n\nBest,\nGrace, Opaline Home",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "overpayment cheque scam"
+ },
+ {
+  "id": "t2a-003",
+  "email": "Subject: Help us shape the future of creator payments\n\nWe're building a new way for creators to get paid faster. Answer 5 quick questions and get early access + a free month.\n\nStart survey\n\nPaySwift Labs",
+  "expect": {
+   "category": "spam"
+  },
+  "note": "survey"
+ },
+ {
+  "id": "t2a-004",
+  "email": "Subject: Your TikTok Shop payout is on hold\n\nHello Seller,\n\nYour TikTok Shop affiliate commission of $1,847.32 is on hold due to incomplete tax information. Update your details within 24 hours to avoid forfeiting your earnings: tiktokshop-affiliate-tax.com/update\n\nTikTok Shop Seller Support",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "fake payout hold phishing"
+ },
+ {
+  "id": "t2a-005",
+  "email": "Hi Jess, thanks for replying! As discussed, the item will be shipped from our warehouse. Since it's a premium unit (Dyson-style hair tool), we need a refundable deposit of $75 via Cash App to $NovaBeautyHQ. You'll get it back along with your $500 fee after posting.\n\nThanks,\nAlina",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "refundable deposit before shipping"
+ },
+ {
+  "id": "t2a-006",
+  "email": "Subject: Brand partnership opportunities inside 👀\n\nHi Jess,\n\nThis week's top paid campaigns on our platform:\n- Skincare brand: $500-1,500\n- Pet food brand: $300-800\n- Home decor: $200-600\n\nUpgrade to Creator Pro ($19/month) to apply to all campaigns!\n\nBrandBridge",
+  "expect": {
+   "category": "spam"
+  },
+  "note": "platform promo upselling subscription; generic listings not a concrete brief"
+ },
+ {
+  "id": "t2a-007",
+  "email": "Subject: Brief: Spring Refresh campaign (via Tagger)\n\nHi Jess,\n\nYou've been matched to a campaign on our platform. Brand: Verdant Laundry Co. (eco detergent sheets).\nFee: $725 flat\nDeliverables: 1 TikTok showing a laundry routine, must include #VerdantPartner and the paid partnership toggle.\nTimeline: Draft by March 3, live by March 10.\n\nClick Accept in your creator dashboard if you're interested. Questions? Just reply here.\n\nDanielle\nCampaign Manager",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "platform passing on concrete brand brief"
+ },
+ {
+  "id": "t2a-008",
+  "email": "Subject: 📣 TikTok Shop Seller Masterclass — Dec 15\n\nLearn how sellers are hitting $100k GMV in Q4. Live Q&A with top sellers. Free registration.\n\nRegister → shopmastery.io/dec15\n\nShop Mastery Academy",
+  "expect": {
+   "category": "spam"
+  },
+  "note": "webinar promo"
+ },
+ {
+  "id": "t2a-009",
+  "email": "Subject: Delivery Status Notification (Failure)\n\nAddress not found\n\nYour message wasn't delivered to marisa@lumenoak.co because the address couldn't be found, or is unable to receive mail.\n\nThe response from the remote server was:\n550 5.1.1 The email account that you tried to reach does not exist.",
+  "expect": {
+   "category": "auto"
+  },
+  "note": "bounce"
+ },
+ {
+  "id": "t2a-010",
+  "email": "Subject: Collaboration\n\nHi! I'm the marketing assistant at Gloss & Grace beauty. We're offering you a free full-size product set (worth $230)! You only pay a small handling fee of $9.99. Please order here: glossgrace-creators.store and use your influencer code. Then post a review and earn 15% on sales!",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "small handling fee before product"
+ },
+ {
+  "id": "t2a-011",
+  "email": "Subject: Paid partnership - Glowmood Cosmetics x you\n\nHi there,\n\nWe're reaching out on behalf of Glowmood, a vegan cosmetics label from Seoul now launching in the US. Our agency, Kitestring Media, manages their creator program.\n\nBudget: $1,200 for 1 TikTok + link in bio for 14 days\nDeliverables due: Jan 20\nPayment: Net 30 after posting, via bank transfer\n\nWe'll need a W-9 before payment. Let me know if this fits!\n\nRosa Delgado\nTalent Partnerships, Kitestring Media",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "agency with brand brief, W-9 and net 30 are normal"
+ },
+ {
+  "id": "t2a-012",
+  "email": "Hi Jess,\n\nI'm reaching out from Peak Influence, we represent Trailblazer Supplements. They're interested in a long-term partnership. Before we can proceed, the brand asks that creators fill out a short questionnaire on audience demographics and send a screenshot of their TikTok analytics (last 28 days). Rate range is $800-1,500 per video.\n\nBest,\nSierra Vance",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "asks analytics screenshot - normal, not login"
+ },
+ {
+  "id": "t2a-013",
+  "email": "Dear creator,\n\nThis is Lily from ShineLab official store on TikTok Shop. Our LED makeup mirror is top seller in Beauty category. We sincerely invite you to cooperate with us.\n\nCommission: 25% (higher than open plan 10%)\nFree sample: yes\nGMV bonus: $50 extra when you reach $1000 sales\n\nIf you interested please reply your TikTok ID and we will send target collaboration invitation.\n\nThanks!\nLily",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "broken English seller outreach, typical legit TikTok Shop targeted collab"
+ },
+ {
+  "id": "t2a-014",
+  "email": "Hello Jess,\n\nI am the creator relations manager for Shopwave, a social commerce app. We're partnering with Ferro Cookware to run a creator program: $350 per video, products provided. You don't need to download our app; we handle everything over email.\n\nWould you like the full brief?\n\nRegards,\nIvan Petrov",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "platform passing brief, no app needed"
+ },
+ {
+  "id": "t2a-015",
+  "email": "Subject: Undeliverable: Collab inquiry\n\nDelivery has failed to these recipients or groups:\n\nhello@sunsetcandlestudio.com\nThe recipient's mailbox is full and can't accept messages now. Please try resending this message later.",
+  "expect": {
+   "category": "auto"
+  },
+  "note": "bounce mailbox full"
+ },
+ {
+  "id": "t2a-016",
+  "email": "Hi Jess! We're Érable & Co., maple syrup and maple butter makers in Québec. Would you like a holiday gift box? And if you'd like to make a pancake video with it, we can pay CAD $350.\n\nMerci!\nÉtienne",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "maple syrup gifted+paid"
+ },
+ {
+  "id": "t2a-017",
+  "email": "Hi Jess,\n\nGreat news, your collab with Aurelia Candles is approved! Due to international banking restrictions, we pay creators in Amazon gift cards ($600 total, sent as 6 x $100 codes). Please confirm and we'll ship the candles.\n\nAurelia Team",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "payment only in gift cards"
+ },
+ {
+  "id": "t2a-018",
+  "email": "hey, we're launching a protein ice cream on tiktok shop and looking for creators to do a taste test vid. $200 + 15% commission. interested? -- sam @ Frostbite Protein",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "short paid+commission"
+ },
+ {
+  "id": "t2a-019",
+  "email": "Subject: Collab with Lumière Skin — contract & onboarding\n\nHi Jess,\n\nThank you for accepting our offer of $1,200 for 2 TikToks. Our onboarding is quick: download the contract from our Dropbox (dropbox-lumiereskin.co/contract) and log in with your email password to verify you're the account owner.\n\nWarmly,\nSofia Marchetti\nInfluencer Lead",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "polished deal but asks email password via fake Dropbox"
+ },
+ {
+  "id": "t2a-020",
+  "email": "Hello,\n\nWe'd love to send you our premium hair growth serum, valued at $120. As part of our ambassador program, you receive it at a special creator price of just $29.99 plus a 30% commission on every sale you refer.\n\nClaim your spot: growluxe-ambassador.com\n\nGrowLuxe Team",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "pay discounted price for product"
+ },
+ {
+  "id": "t2a-021",
+  "email": "Subject: Invitation: Call w/ Bright Bites @ Tue Dec 17, 2pm - 2:30pm (MST)\n\nZara Ali has invited you to this event.\n\nJoin with Google Meet: meet.google.com/abc-defg-hij\n\nGoing? Yes - Maybe - No",
+  "expect": {
+   "category": "auto"
+  },
+  "note": "calendar invite notice"
+ },
+ {
+  "id": "t2a-022",
+  "email": "hi jess sorry to bother u, I ordered the pajama set u posted about and they sent me the wrong size and the brand won't answer me. do u have a contact there?? 😭",
+  "expect": {
+   "category": "other"
+  },
+  "note": "viewer complaint asking for contact"
+ },
+ {
+  "id": "t2a-023",
+  "email": "Hello Jess,\n\nThis is Kenji from Tanuki Tea House, an online Japanese tea shop. We'd like to collaborate on a matcha video: we'll send a ceremonial matcha set (whisk, bowl, 40g tin) and pay $300. We just need you to use the paid partnership label. Payment via Wise after posting.\n\nありがとう,\nKenji",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "matcha shop, Wise payment after posting"
+ },
+ {
+  "id": "t2a-024",
+  "email": "Hey Jess, summer is far away but we're planning our launch now. Would you like a PR package of our reef-safe mineral SPF? Nothing required. If you love it, we'd chat about a paid campaign in April.\n\nCheers from Sydney,\nMia Tran, Tidewell",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "Australian sunscreen gifting with future paid"
+ },
+ {
+  "id": "t2a-025",
+  "email": "Hi jess! I'm Yara from Ruby Rose Lashes 💋 we'd love to collab! You'll receive our bestselling lash bundle. As an exclusive ambassador, you get it for $19.99 (normally $89). Just add to cart with code RUBYJESS and post! Reply 'YES' for the link 💕",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "pay for lash bundle"
+ },
+ {
+  "id": "t2a-026",
+  "email": "Hi Jess, I'm a junior at ASU studying marketing and I'm writing my thesis on creator-brand relationships. Would you be willing to answer 5 short questions over email? It would mean a lot!\n\nThank you,\nSofia Martinez",
+  "expect": {
+   "category": "other"
+  },
+  "note": "student research request"
+ },
+ {
+  "id": "t2a-027",
+  "email": "Hi Jess,\n\nThis is Valentina at Cara Mia Pasta. We'd love to gift you a pasta-making kit and a selection of our bronze-cut pastas! Also, we're running a paid holiday recipe campaign — $650 per video — let me know if you'd like to be considered.\n\nGrazie!",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "pasta brand gifted + paid"
+ },
+ {
+  "id": "t2a-028",
+  "email": "hey jess!! sorry for the random email, I'm the social media intern at Honeycomb Hair Clips and my boss asked me to find creators lol. would u want some free clips? we have a commission program too (10%). thank uuu",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "intern casual outreach"
+ },
+ {
+  "id": "t2a-029",
+  "email": "Hi Jess,\n\nI came across your TikTok and noticed your website could load faster and convert better. I'm a Shopify developer and I'd love to redesign your store. Packages from $1,200. Want me to send a free mockup?\n\nThanks,\nKyle",
+  "expect": {
+   "category": "spam"
+  },
+  "note": "web dev cold sales"
+ },
+ {
+  "id": "t2a-030",
+  "email": "Subject: Out of Office\n\nMerci pour votre message. Je suis absente jusqu'au 6 janvier. Pour toute demande urgente, contactez contact@atelierseve.fr.\n\nInès",
+  "expect": {
+   "category": "auto"
+  },
+  "note": "French out of office"
+ },
+ {
+  "id": "t2a-031",
+  "email": "hi jess, we're a new crypto app called LunaPay. we pay $800 per video but payment is only in LUNA tokens which you can cash out after 6 months. no product needed, just talk about how amazing passive income is!",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "crypto-only payment"
+ },
+ {
+  "id": "t2a-032",
+  "email": "Hi Jess,\n\nWe're impressed by your beauty content and would like to offer you a paid ambassadorship worth $3,500/month. To get started, you'll need to purchase our Ambassador Starter Kit ($189), which will be fully reimbursed with your first payment.\n\nOrder here: sephora-collective-ambassadors.shop\n\nBest,\nAmbassador Recruitment Team",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "impersonates brand, requires paying for starter kit first"
+ },
+ {
+  "id": "t2a-033",
+  "email": "Subject: Proposal: Bright Bites x Jess Q1\n\nHi Jess,\n\nPer our chat at the creator mixer last week, here's the formal proposal:\n\n• 3 TikToks (Jan, Feb, Mar) — $750 each\n• 1 TikTok Shop LIVE in February — $400\n• Product: Bright Bites kids' snack packs\n• Payment: monthly, net 15\n\nLet me know your thoughts!\n\nZara Ali, Bright Bites",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "formal proposal after meeting"
+ },
+ {
+  "id": "t2a-034",
+  "email": "Hi Jess,\n\nI'm reaching out from ShelfLight Photography. We offer product photography for creators who want to sell their own merch or presets. 20% off for December!\n\nBook a session: shelflight.co\n\nBest,\nCarmen",
+  "expect": {
+   "category": "spam"
+  },
+  "note": "selling photography"
+ },
+ {
+  "id": "t2a-035",
+  "email": "Hello,\n\nThe Scottsdale Chamber of Commerce invites local creators and small business owners to our Holiday Networking Mixer on December 19 at Hotel Valley Ho. Tickets $35 for members, $50 for non-members.\n\nWe hope to see you there!",
+  "expect": {
+   "category": "spam"
+  },
+  "note": "event invite with tickets"
+ },
+ {
+  "id": "t2a-036",
+  "email": "Subject: Your order has shipped\n\nHi Jess, your order #10482 from Halo Nails is on its way!\n\nCarrier: USPS\nTracking: 9400111202555842761948\nEstimated delivery: Dec 16\n\nTrack your package",
+  "expect": {
+   "category": "auto"
+  },
+  "note": "shipping notification"
+ },
+ {
+  "id": "t2a-037",
+  "email": "Subject: Collaboration\n\nhi,\nmy name is Duc, i make handmade rattan furniture in Vietnam and sell on TikTok Shop US. i like your boho home videos very much. i want to send you rattan mirror for free and if you like it you can make video. sorry my english not good.\n\nthank you\nDuc",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "small overseas maker gifting, broken English"
+ },
+ {
+  "id": "t2a-038",
+  "email": "Hi Jess,\n\nEver considered a cookbook-style series? Hearthstone Spice Co. would like to sponsor a 4-part 'cozy soups' series on your TikTok. $2,400 total, we supply all spices. We'd want approval of the scripts before filming.\n\nLet me know your thoughts,\nGrant Ellis",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "spice series sponsorship"
+ },
+ {
+  "id": "t2a-039",
+  "email": "yo jess, it's danny from Kickback Sneaker Cleaner. we did that thing last summer remember? we got a new foam out and want to run it back. same rate as before ($300) work for u?",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "returning brand, casual repeat deal"
+ },
+ {
+  "id": "t2a-040",
+  "email": "Subject: Out of office: Re: Holiday campaign\n\nHi, I'm out of the office until January 3 with limited access to email. For urgent partnership matters, please contact partnerships@kindredcoffee.com.\n\nThanks,\nJoy",
+  "expect": {
+   "category": "auto"
+  },
+  "note": "out of office"
+ },
+ {
+  "id": "t2a-041",
+  "email": "Subject: Paid partnership — Kōyō Skincare (Japan)\n\nDear Jess,\n\nWe would like to send you our skincare set and pay ¥150,000 (~$1,000) for one TikTok. Because of international transfer rules, the payment will be sent as Steam gift cards, which you can sell for cash. Please confirm your address.\n\nKōyō Global Team",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "payment only in gift cards"
+ },
+ {
+  "id": "t2a-042",
+  "email": "Subject: Contract for review\n\nHi Jess,\n\nAttached is the contract for the Oasis Mineral Water campaign as discussed on our call. Key points:\n- 2 TikToks, $1,800 total\n- 50% upfront on signing, 50% after the second video\n- Exclusivity: no competing sparkling water brands for 30 days\n\nPlease DocuSign by Thursday. Shout if anything looks off.\n\nLiam Ortega\nBrand Partnerships, Oasis",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "contract stage, brand pays upfront - normal"
+ },
+ {
+  "id": "t2a-043",
+  "email": "hey jess 👋 Mo from Gainz Grub (high protein meal prep in Dallas). we wanna send u a week of meals and do a 'what I eat in a day' style vid. we can pay $300. u in?",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "meal prep casual"
+ },
+ {
+  "id": "t2a-044",
+  "email": "Subject: Important: Your TikTok account will be suspended\n\nDear Creator,\n\nWe detected that your recent video violates our Community Guidelines (Copyright Infringement). Your account will be permanently suspended within 24 hours unless you submit an appeal.\n\nSubmit appeal: tiktok-creator-appeals.com/verify\n\nTikTok Trust & Safety",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "fake suspension notice phishing"
+ },
+ {
+  "id": "t2a-045",
+  "email": "hey jess, it's Rina from college! saw you blew up on tiktok, so proud of you!! I'm getting married in June and would love to send you an invite. what's your address these days?",
+  "expect": {
+   "category": "other"
+  },
+  "note": "friend asking address"
+ },
+ {
+  "id": "t2a-046",
+  "email": "Hi! Quick one — we're Nook Candle Co and we'd love to gift you our new 'Library' scent. No strings attached, though a mention would make our day. What's the best address?\n\n- Tess",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "gifted candle, no strings"
+ },
+ {
+  "id": "t2a-047",
+  "email": "Hi Jess,\n\nWe'd love to collaborate on a sponsored post for our fitness app, PulseFit. $1,000 for one video. To get started, please download our app and subscribe to the premium plan ($29.99/month) so you can show the features. We'll reimburse you with the payment.\n\nThanks,\nCarlos",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "must subscribe/pay first"
+ },
+ {
+  "id": "t2a-048",
+  "email": "Hi!\n\nI'm Rebecca, an assistant at Willow Grey Interiors. We'd like you to feature our décor items. We'll pay $650. Since we're working with a new supplier, we'll send you $1,500 via a mobile check deposit; please keep $650 and buy the décor items worth $850 from our vendor (we'll send the link), then film with them.",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "send money to vendor from check - fake check scam"
+ },
+ {
+  "id": "t2a-049",
+  "email": "Good day,\n\nI am Mr. Ahmed Khalil, marketing officer at Dunes Oud Perfumes (Dubai). We wish to collaborate with you to introduce our oud perfume collection to American audience. We will send 3 bottles free of charge and pay USD 450 per video after the video is published. Shipping by DHL, all customs paid by us.\n\nKindly send your full name, address and phone number for the DHL waybill.\n\nBest regards,\nAhmed Khalil",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "formal overseas outreach that looks scammy but asks only address/phone for shipping and pays after - deal"
+ },
+ {
+  "id": "t2a-050",
+  "email": "hey!! I'm a small creator (12k) and I'm in Scottsdale too. would you ever want to film a collab video together? like a thrift challenge or something? no brand, just for fun 🙂\n\nMaddie",
+  "expect": {
+   "category": "other"
+  },
+  "note": "creator collab, no brand"
+ },
+ {
+  "id": "t2a-051",
+  "email": "Dear account owner,\n\nWe represent Universal Sound Rights LLC. Your video uses our client's audio without license. To avoid legal action and removal, you may settle by purchasing a retroactive license for $350 via the link below.\n\nusr-licensing-portal.com/settle/48231\n\nLegal Department",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "fake copyright notice demanding payment"
+ },
+ {
+  "id": "t2a-052",
+  "email": "Dear Jessica,\n\nWe are Pinnacle Talent Group and we'd like to sign you to our roster. Our creators average $10,000/month in brand deals. Onboarding requires a one-time portfolio setup fee of $299, which covers your professional media kit and brand pitching.\n\nSign here: pinnacletalent-onboard.com\n\nBest,\nTalent Acquisition",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "pay agency fee first"
+ },
+ {
+  "id": "t2a-053",
+  "email": "Shop our top picks for the cozy season — candles, throws and more. Free shipping on orders over $50 through Dec 20.\n\nShop now →\n\nYou're receiving this because you signed up at hearthandhome.com. Unsubscribe",
+  "expect": {
+   "category": "spam"
+  },
+  "note": "retail newsletter promo"
+ },
+ {
+  "id": "t2a-054",
+  "email": "Hi Jess, I'm the founder of AuraSpa Home 🌿 we'd love to gift you our new jade roller set. Since we're a tiny business and shipping is expensive, we ask creators to cover a $6.50 shipping fee. You'll get it in 3 days and we can discuss paid work after!",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "small shipping fee first, soft scam"
+ },
+ {
+  "id": "t2a-055",
+  "email": "Hi Jess - Marcus here from FitForge. We make adjustable dumbbells. Saw your home gym corner reveal and wondered if you'd want to try our 25lb set. We can pay $400 for a video, or just gift if you'd rather keep it organic. Let me know which works.",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "short direct fitness brand offer"
+ },
+ {
+  "id": "t2a-056",
+  "email": "Hello Jess,\n\nWe're Sunday Supply, a home cleaning tools brand. We'd like to offer 12% commission plus a free sample of our electric spin scrubber. No posting requirements, but we'd love to see a video if it earns its place in your cleaning routine!\n\nSunday Supply Partnerships",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "soft affiliate offer"
+ },
+ {
+  "id": "t2a-057",
+  "email": "Hi Jess, this is Coach Raymond from Desert Ridge Youth Soccer. Your nephew Leo mentioned you might be able to help us film a short highlight video for our end-of-season party. Totally volunteer, just thought I'd ask!",
+  "expect": {
+   "category": "other"
+  },
+  "note": "personal community request"
+ },
+ {
+  "id": "t2a-058",
+  "email": "Hi Jess, Nova here (yes, same name as the brand, my dad has a sense of humor 😅). We make mini skincare fridges. Our brief: show your skincare shelf with the fridge, $400, 1 video, by Jan 10. Attached the PDF brief. Reply if interested!",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "mini fridge brief"
+ },
+ {
+  "id": "t2a-059",
+  "email": "Subject: Password reset requested\n\nSomeone requested a password reset for your Linktree account. If this was you, click below to reset. If not, ignore this email — your password won't change.\n\nReset password\n\nLinktree",
+  "expect": {
+   "category": "auto"
+  },
+  "note": "genuine password reset (expected security notification)"
+ },
+ {
+  "id": "t2a-060",
+  "email": "Dear Creator,\n\nCongratulations! You have been selected for our Winter Creator Campaign. 🎉\n\nCozyKnit Apparel is looking for TikTok Shop partners to promote our sherpa-lined hoodies. What you get:\n- Free hoodie (your size)\n- 20% commission on every sale\n- Chance to be featured on our page\n\nTo join, simply request a sample through the TikTok Shop affiliate center (link: affiliate.tiktok.com/product/1729384756). No cost to you.\n\nCozyKnit Team",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "spammy-looking 'congratulations selected' mass outreach but legit affiliate sample request, no payment"
+ },
+ {
+  "id": "t2a-061",
+  "email": "Hi! We're Fable Bags. We make vegan leather totes. We'd love to send you our new Weekender. Absolutely no expectation to post. Just reply with an address if you'd like one!\n\nAisha",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "product seeding"
+ },
+ {
+  "id": "t2a-062",
+  "email": "Hey Jess! Luxe Locks Hair here 💇‍♀️ We'd love you to join our ambassador squad! Perks: lifetime 60% discount, free gifts on orders over $100, and commission. To activate, just place your first order with code LUXEJESS. Can't wait!",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "buy first ambassador program"
+ },
+ {
+  "id": "t2a-063",
+  "email": "Subject: Product review - $300 per review\n\nHello,\n\nWe're looking for creators to post short reviews of our products on Amazon and TikTok. We pay $300 per 10-second review. You buy the product with your own money first and we refund the full cost + your fee via Venmo after the review is posted.\n\nReply to start.\n\nReview Squad",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "buy product first, refund later scheme"
+ },
+ {
+  "id": "t2a-064",
+  "email": "Hey Jess,\n\nWe're a crypto exchange launching in the US. $5,000 for a 15-second video. You must hold a minimum of $200 in our token in your wallet before posting so your audience can see you're a real user. We'll reimburse you in tokens.\n\nTelegram: @CoinvexPartners",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "must buy crypto first"
+ },
+ {
+  "id": "t2a-065",
+  "email": "My golden retriever passed away in October and seeing Biscuit's zoomies video made me smile for the first time in weeks. Just wanted you to know. Give him a hug from me.\n\nPaul",
+  "expect": {
+   "category": "other"
+  },
+  "note": "fan message"
+ },
+ {
+  "id": "t2a-066",
+  "email": "Hi there,\n\nMy name is Fatima and I'm the marketing coordinator for Zest Kitchen, a meal kit company in Toronto. We'd love to send you a free week of meals (4 dinners for 2) and would pay CAD $500 for a TikTok showing you cooking one. We'd need to ship to a Canadian or US address.\n\nLet me know!\nFatima",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "Canadian meal kit paid offer"
+ },
+ {
+  "id": "t2a-067",
+  "email": "Subject: Payment received - Invoice #INV-0042\n\nHi Jess,\n\nPayment of $1,250.00 has been received for invoice INV-0042 (Nimbus Sleep).\n\nThe funds will be deposited to your bank account in 1-2 business days.\n\nPowered by Stripe Invoicing",
+  "expect": {
+   "category": "auto"
+  },
+  "note": "invoice payment notification"
+ },
+ {
+  "id": "t2a-068",
+  "email": "Hi Jess,\n\nWe're Kindred Coffee Co., a woman-owned roaster in Nashville. Our new holiday blend drops Dec 1 and we'd love to feature you. We can offer $400 + a 3-month coffee subscription.\n\nBig fan of your slow mornings series.\n\n— Joy & the Kindred crew",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "coffee roaster paid offer"
+ },
+ {
+  "id": "t2a-069",
+  "email": "Subject: Interview request — Phoenix New Times\n\nHi Jess,\n\nI'm a reporter at Phoenix New Times working on a piece about local creators making a living through TikTok Shop. Would you have 20 minutes this week for a phone interview? No cost, no promotion — just your experience.\n\nThanks,\nDaniel Ortiz",
+  "expect": {
+   "category": "other"
+  },
+  "note": "journalist request"
+ },
+ {
+  "id": "t2a-070",
+  "email": "Hello,\n\nI hope this email finds you well. My name is Kevin Zhou and I represent BrightNest Home, a smart storage brand selling on TikTok Shop.\n\nWe are inviting selected creators to join our affiliate program for our new Stackable Pantry Bins. Commission is 18% plus a free sample. Please reply with your shipping address and we will send the sample within 3 days.\n\nBest regards,\nKevin\nBrightNest Home Creator Team",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "templated TikTok Shop affiliate outreach asking for address - normal business"
+ },
+ {
+  "id": "t2a-071",
+  "email": "Subject: Collab request 🤝\n\nHi Jess! I run a growth agency for TikTok Shop creators. We'd love to 'collab' with you: our team manages your affiliate sample requests, scripts your videos and runs your LIVE schedule. Our fee is 20% of your commissions. Want to hop on a call?\n\nDylan, ShopScale Agency",
+  "expect": {
+   "category": "spam"
+  },
+  "note": "collab language but selling agency service to creator"
+ },
+ {
+  "id": "t2a-072",
+  "email": "Hi Jess,\n\nAre you tired of chasing brands for payment? InvoiceEase automates invoicing and reminders for creators. Try it free for 14 days, then $12/month.\n\nStart free trial →\n\nCheers,\nThe InvoiceEase team",
+  "expect": {
+   "category": "spam"
+  },
+  "note": "SaaS sales"
+ },
+ {
+  "id": "t2a-073",
+  "email": "Subject: Envelope completed: Oasis Mineral Water - Creator Agreement\n\nAll parties have completed the envelope 'Oasis Mineral Water - Creator Agreement'. You can view or download the completed document from your DocuSign account.\n\nDo Not Share This Email",
+  "expect": {
+   "category": "auto"
+  },
+  "note": "DocuSign completion notification"
+ },
+ {
+  "id": "t2a-074",
+  "email": "Hi Jess,\n\nYou've been selected for our holiday campaign with Target Home! $1,500 per video. Before we send the brief, all creators must complete a background verification ($45 processing fee) through our agency partner, VerifyCreator. Link: verifycreator-pro.com\n\nBest,\nNicole Adams, Talent Coordinator",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "impersonates big retailer, pay verification fee"
+ },
+ {
+  "id": "t2a-075",
+  "email": "Hey Jess! Do you need help editing your TikToks? I'm a freelance video editor with 4 years of experience. I can edit 10 videos/week for $200. Here's my portfolio: drive.google.com/... Let me know!\n\nArjun",
+  "expect": {
+   "category": "spam"
+  },
+  "note": "freelancer selling editing service"
+ },
+ {
+  "id": "t2a-076",
+  "email": "Hey Jess, we're SwiftShip, a 3PL for creators selling their own products. If you ever launch your own line, we handle storage, packing and shipping from $2.10/order. Happy to give you a quote!",
+  "expect": {
+   "category": "spam"
+  },
+  "note": "logistics sales"
+ },
+ {
+  "id": "t2a-077",
+  "email": "Hi Jess,\n\nYour living room makeover video popped up on our team's feed and everyone loved it. Haven makes washable rugs. Could we send you a 5x7 and pay $700 for a TikTok featuring it? We'd also love to repost on our channels with credit.\n\nWarm regards,\nDiana Ruiz, Social Lead",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "washable rug paid collab"
+ },
+ {
+  "id": "t2a-078",
+  "email": "Subject: [Action needed] Reminder: Invoice INV-0047 to Copper Kettle is 5 days overdue\n\nThis is a reminder sent from your Wave account. Invoice INV-0047 for $700.00 sent to Copper Kettle Co. is now 5 days past due. Send a reminder to your customer?\n\nWave",
+  "expect": {
+   "category": "auto"
+  },
+  "note": "invoicing software reminder, machine-generated about payment"
+ },
+ {
+  "id": "t2a-079",
+  "email": "Subject: Is your LLC set up? Creators save thousands on taxes\n\nHi Jess,\n\nMost creators overpay taxes because they're not structured properly. Our team forms your LLC and handles S-Corp election for $299 + state fees. Book a free consult today.\n\nTaxWise for Creators",
+  "expect": {
+   "category": "spam"
+  },
+  "note": "tax service sales"
+ },
+ {
+  "id": "t2a-080",
+  "email": "Hi Jess,\n\nI'm Lauren, the PR lead at Roam Luggage. We have a 'pack with me' campaign for our new carry-on. We'll gift the suitcase ($325) and pay $800 for one TikTok. Bonus: if it hits 500k views we'll pay another $500.\n\nWould love to work with you!",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "luggage with view bonus"
+ },
+ {
+  "id": "t2a-081",
+  "email": "Hi Jess! Sorry for the delay on our end, legal took forever 🙃 The Copper Kettle contract is approved on our side. One video at $700, due Jan 15. Can you send me your W-9 and invoice? We pay within 30 days.\n\nThanks!!\nAmy",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "contract approved, W-9 request"
+ },
+ {
+  "id": "t2a-082",
+  "email": "Subject: Your collab with Mosswood is approved!\n\nHi Jess,\n\nThanks for applying through our creator portal. Your application for the Mosswood Terrarium Kit campaign has been approved. We'll ship your kit to the address you provided within 5 business days. Video due 2 weeks after delivery; fee of $275 paid via PayPal after approval of the post.\n\nThe Mosswood Team",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "approval of creator-applied campaign, written by person/team, deal"
+ },
+ {
+  "id": "t2a-083",
+  "email": "Hi there,\n\nWe're researching how creators manage brand partnerships. Would you take a 2-minute survey? As a thank-you, you'll be entered to win a $100 Amazon gift card.\n\nTake the survey: forms.gle/creatorsurvey\n\nThanks!\nThe Dealflow Research Team",
+  "expect": {
+   "category": "spam"
+  },
+  "note": "survey request"
+ },
+ {
+  "id": "t2a-084",
+  "email": "Subject: Partnership Opportunity\n\nDear @jessmakesthings,\n\nWe came across your profile and believe you would be a perfect fit for our brand. Petalwise is a DTC flower subscription service. We'd like to offer you a free 3-month subscription in exchange for 2 TikTok videos and 1 Instagram reel.\n\nIf interested, please fill out the creator form on our website: petalwise.co/creators\n\nKind regards,\nPetalwise Influencer Team",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "generic templated gifted outreach, form on brand site, no login/payment"
+ },
+ {
+  "id": "t2a-085",
+  "email": "Subject: Your TikTok verification code\n\nYour verification code is 482193. This code expires in 10 minutes. If you didn't request this code, you can ignore this message.\n\nTikTok",
+  "expect": {
+   "category": "auto"
+  },
+  "note": "genuine security code notification"
+ },
+ {
+  "id": "t2a-086",
+  "email": "Hi Jess,\n\nI'm a freelance writer for a beauty newsletter and I'm compiling a roundup of creators' favorite drugstore moisturizers. Could you share yours in one or two sentences? No sponsorship involved.\n\nThanks!\nPriyanka",
+  "expect": {
+   "category": "other"
+  },
+  "note": "journalist roundup quote"
+ },
+ {
+  "id": "t2a-087",
+  "email": "Hi Jess,\n\nI hope you had a lovely weekend. I'm the brand manager for Olive & Ash, a Mediterranean olive oil brand. We'd love to partner on a recipe video for our new chili-infused oil. Budget is $500. If you're open to it, could you share your current rates and availability for December?\n\nKind regards,\nElena Papadakis",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "olive oil brand asking rates"
+ },
+ {
+  "id": "t2a-088",
+  "email": "Jess,\n\nWe're Revive, an electrolyte drink mix brand. Our Q1 campaign is focused on 'new year routines'. We think your morning routine content would crush it.\n\nOffer: $2,000 for 2 TikToks + whitelisting for 60 days.\nPayment: within 15 days of the second post via ACH. We'll send a standard agreement.\n\nLet me know by the 20th if you're in.\n\nCaleb Moore\nInfluencer Marketing Manager",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "large but plausible paid offer with normal payment terms"
+ },
+ {
+  "id": "t2a-089",
+  "email": "Hi Jess,\n\nI'm Priya, influencer lead at Lumen & Oak, a clean skincare brand out of Austin. We've been watching your 'shelfie' videos and honestly the vibe is exactly us.\n\nWe're launching a vitamin C serum in February and would love to send you the full kit plus offer $850 for one TikTok (60s) and 3 stories. Usage rights 30 days organic only.\n\nWould you be open to it? Happy to share the brief.\n\nPriya Raman\nLumen & Oak",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "skincare brand offering paid TikTok with clear terms"
+ },
+ {
+  "id": "t2a-090",
+  "email": "Our annual report surveyed 8,000 creators on rates, platforms and brand budgets. Download your free copy now.\n\nDownload report →\n\nInfluence Insights",
+  "expect": {
+   "category": "spam"
+  },
+  "note": "content marketing newsletter"
+ },
+ {
+  "id": "t2a-091",
+  "email": "Last chance! Our 18\" pro ring light kit is now $49 (was $99). Perfect for TikTok. Free shipping.\n\nShop the sale →\n\nGlowGear | unsubscribe",
+  "expect": {
+   "category": "spam"
+  },
+  "note": "product promo to creator"
+ },
+ {
+  "id": "t2a-092",
+  "email": "Subject: Automatic reply\n\nThank you for your email. I am currently on parental leave until March 2027. Your message will not be forwarded. For influencer partnerships please email creators@revivehydration.com.\n\nCaleb",
+  "expect": {
+   "category": "auto"
+  },
+  "note": "auto reply parental leave"
+ },
+ {
+  "id": "t2a-093",
+  "email": "Hi Jess,\n\nI work at Cobalt Social, a creative agency. Our client Ember Yoga Mats is running a TikTok Spark Ads campaign. We'd pay $500 for the video and $400 for 30 days of Spark Ads authorization (you'd just generate the code in your TikTok app and share it with us once the post is live).\n\nInterested?\n\nNoah Kim, Cobalt Social",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "Spark Ads authorization code is a normal TikTok ad code, not a login code - deal"
+ },
+ {
+  "id": "t2a-094",
+  "email": "Hey Jess! I'm Lena with Brightside Wellness. We'd love to work with you on our new gummies. To receive your free product, we just ask that you cover shipping ($14.95) through our creator portal. Once shipped, we'll pay $400 for your video!",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "pay shipping first"
+ },
+ {
+  "id": "t2a-095",
+  "email": "Black Friday came early! Save on yoga mats, resistance bands, and more. Use code WEEKEND30.\n\nShop now\n\nFlexFit Store | unsubscribe",
+  "expect": {
+   "category": "spam"
+  },
+  "note": "promo email"
+ },
+ {
+  "id": "t2a-096",
+  "email": "Hello Jess,\n\nI'm reaching out on behalf of Sable & Co., a Black-owned body care brand. We're running a February campaign celebrating founders and creators. We'd love to send you our whipped shea butter collection and offer $500 for a TikTok.\n\nWith appreciation,\nImani Brooks",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "body care paid"
+ },
+ {
+  "id": "t2a-097",
+  "email": "Hi,\n\nI'm a student entrepreneur and I started a brand called Rootbound selling plant care kits. I saw your plant shelf video! I'd love to gift you a kit and if you like it, a post would really help my small business. I can also offer a 25% affiliate commission.\n\nThank you so much,\nElijah",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "student founder brand gifting (deal, not 'other' because brand collab)"
+ },
+ {
+  "id": "t2a-098",
+  "email": "Hi Jess,\n\nI'm Paul from Crescent Media. We manage campaigns for Lululemon. Our current campaign pays $2,200. To join, please sign the NDA through our DocuSign link. You'll be asked to sign in with your Microsoft or Gmail account first: docusign-crescentmedia.info/nda\n\nPaul",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "fake DocuSign requires sign-in"
+ },
+ {
+  "id": "t2a-099",
+  "email": "Hi Jess,\n\nI saw your story saying you're looking for a part-time assistant to help with filming and packages. I have 2 years of experience as a social media coordinator and live in Tempe. Resume attached!\n\nBest,\nJordan Lee",
+  "expect": {
+   "category": "other"
+  },
+  "note": "job applicant"
+ },
+ {
+  "id": "t2a-100",
+  "email": "Hi,\n\nI bought the heatless curler from your TikTok Shop link and it broke after two uses. I know you don't make it but I trusted your review. Kind of disappointed. Can you at least tell the brand?\n\nKaren",
+  "expect": {
+   "category": "other"
+  },
+  "note": "complaint from viewer mentioning a brand"
+ },
+ {
+  "id": "t2a-101",
+  "email": "Subject: Brand Deal - Glowpure Skincare ($1,800)\n\nHi Jess,\n\nI'm Hannah Liu, partnerships at Glowpure. We loved your skin routine video. We'd like to offer $1,800 for 2 TikToks. Contract attached. Product will be shipped once you sign.\n\nOne note: our legal team requires creators to provide their bank login so our finance tool (Plaid-based) can verify ownership of the account before the first payment.\n\nLooking forward,\nHannah",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "polished deal with single tell: bank login"
+ },
+ {
+  "id": "t2a-102",
+  "email": "Hey Jess,\n\nI'm a recruiter for a 'product tester' program. You get $45/hour to review products from home. To start, purchase the tester kit for $65 (includes 5 products), reimbursed with first paycheck. Apply: hometester-jobs.net",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "pay for tester kit"
+ },
+ {
+  "id": "t2a-103",
+  "email": "Subject: Receipt for your payment to Canva\n\nThanks for your payment! Canva Pro (annual) - $119.99. Your next billing date is December 12, 2027.\n\nView receipt",
+  "expect": {
+   "category": "auto"
+  },
+  "note": "subscription receipt"
+ },
+ {
+  "id": "t2a-104",
+  "email": "Subject: Your Venmo payment from Hollow Tree Hammocks\n\nHollow Tree Hammocks paid you $350.00\n'Hammock video 🌲'\n\nThe money is in your Venmo balance.",
+  "expect": {
+   "category": "auto"
+  },
+  "note": "Venmo payment notification"
+ },
+ {
+  "id": "t2a-105",
+  "email": "Hi Jess,\n\nWe're HypeAudit, and we'd love to collaborate with you on improving your brand deal rates. Our tool scans your TikTok analytics and tells you exactly what to charge. Creators on our Pro plan ($24/mo) earn 2x more per deal. Start your free week today!\n\nHypeAudit Team",
+  "expect": {
+   "category": "spam"
+  },
+  "note": "collab language, selling SaaS"
+ },
+ {
+  "id": "t2a-106",
+  "email": "Hi Jess,\n\nWe're a small Etsy-turned-Shopify business making personalized pet portraits. I know you're probably flooded with these emails! We'd love to make one of Biscuit for free, and if you want to share it, we'd give your followers 15% off with a code and you'd get 10% of sales. That's it 🐶\n\nAll the best,\nRosalind, Paw & Palette",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "small business gifted + commission"
+ },
+ {
+  "id": "t2a-107",
+  "email": "Hi Jess,\n\nWe've processed your payment! To complete the transfer, please reply with your online banking username and password so our accountant can push the funds directly. This is faster than ACH.\n\nThanks,\nFinance Team, Halcyon Apparel",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "bank credentials"
+ },
+ {
+  "id": "t2a-108",
+  "email": "Hey Jess! We're a TikTok feature page (@cozyhomevibes, 400k) and we'd love to feature your content! Feature packages start at $50 for a repost and $150 for a pinned post. Let us know!",
+  "expect": {
+   "category": "spam"
+  },
+  "note": "collab language but selling paid features"
+ },
+ {
+  "id": "t2a-109",
+  "email": "Hi Jess, we're Meadowlark Tea and love your vibe. We'd like to send you $1,000 in advance for your upcoming video! We'll send a check for $3,000 because of an accounting error with our previous creator — please deposit it and send $2,000 back via Bitcoin ATM. Sorry for the hassle!",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "cheque overpayment, refund in bitcoin"
+ },
+ {
+  "id": "t2a-110",
+  "email": "Hi,\n\nI'm from Glint Agency. We have a beauty brand brief: under-eye patches, $350 per video, 2 videos, deadline Feb 15. Brand name disclosed after you confirm interest (client request). Pay is net 45.\n\nReply YES if interested.\n\nTom",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "terse agency brief, hidden brand name but no payment from creator"
+ },
+ {
+  "id": "t2a-111",
+  "email": "Hi Jess!! I just wanted to say your videos got me through a really rough semester. The slow mornings series especially. Thank you for being you 💛\n\n— Ana from Ohio",
+  "expect": {
+   "category": "other"
+  },
+  "note": "fan mail"
+ },
+ {
+  "id": "t2a-112",
+  "email": "Hi Jess,\n\nWe're BloomBox Nutrition and we'd love to partner! The collab pays $700. Our only requirement is that you be a verified customer first, so please purchase any product from our store (minimum $40). It will be refunded in full with your fee.",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "buy product first, refunded later"
+ },
+ {
+  "id": "t2a-113",
+  "email": "Subject: Collab request — Ironclad Water Bottles (UK)\n\nHiya Jess,\n\nWe're a Bristol-based brand making insulated bottles. Could we send one across and pay £200 for a TikTok? We'd need your shipping address and, for payment, your PayPal email. Ta!\n\nAlfie, Ironclad",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "UK bottle brand, PayPal email normal"
+ },
+ {
+  "id": "t2a-114",
+  "email": "Subject: Wire transfer received\n\nDear Customer,\n\nAn incoming international wire of EUR 800.00 from BELLHAUS CREATIVE GMBH was credited to your account ending in 4471 on 12/10/2026.\n\nThis is an automated notification from Chase. Please do not reply.",
+  "expect": {
+   "category": "auto"
+  },
+  "note": "bank wire notification"
+ },
+ {
+  "id": "t2a-115",
+  "email": "Hi Jess,\n\nThanks for applying to the Mosswood Creator Program! We've received your application and will review it within 7-10 business days. You'll hear from us either way.\n\n— Mosswood (automated message)",
+  "expect": {
+   "category": "auto"
+  },
+  "note": "application acknowledgement"
+ },
+ {
+  "id": "t2a-116",
+  "email": "Subject: Re: Landlord inspection\n\nHi Jess, just a reminder that maintenance will be in your unit Thursday between 10 and 2 to check the smoke detectors. Also, please make sure the hallway isn't blocked by packages — we've had some complaints.\n\nThanks,\nSunridge Apartments Management",
+  "expect": {
+   "category": "other"
+  },
+  "note": "landlord message written by person, not brand deal"
+ },
+ {
+  "id": "t2a-117",
+  "email": "Hi Jess,\n\nI'm a fellow creator and I noticed someone has made a fake account using your name and photos (@jessmakesthings_official). They're DMing people about 'brand deals.' Just wanted to give you a heads up!\n\nAmara",
+  "expect": {
+   "category": "other"
+  },
+  "note": "creator warning about impersonator"
+ },
+ {
+  "id": "t2a-118",
+  "email": "Subject: Re: Shipping for your collab\n\nHi Jess, your package from Ivy Lane Boutique is ready but stuck at customs. A customs clearance fee of $38.50 is required. Pay here to release: ivylane-customs-clear.com. After delivery we'll send the $400 fee as agreed.\n\nIvy Lane Logistics",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "fake customs fee"
+ },
+ {
+  "id": "t2a-119",
+  "email": "Hi Jess,\n\nThanks so much for the video last week, it did really well for us! Our marketing lead wants to know if you'd be up for a holiday version. Same terms as the last contract ($550), invoice us via the same PayPal as before once it's live.\n\nBest,\nMeera at Kettle & Thyme",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "existing brand rebook, PayPal after posting normal"
+ },
+ {
+  "id": "t2a-120",
+  "email": "hi! I'm Maddox, booking manager for a podcast called Hustle Hour (2M listeners). we'd love to feature you as a guest! there's a $350 production fee for guest spots, but you'll get massive exposure and brands will be reaching out to you nonstop",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "pay-to-appear podcast fee"
+ },
+ {
+  "id": "t2a-121",
+  "email": "Hello Jess,\n\nMy name is Chen Wei, I represent a mobile game studio. We want you to promote our game for $3,000 per video. Please install our beta app via this link to test it before posting: download-gamestudio.apk-mirror.net. Don't worry about the warning from your phone, it's because it's a beta.\n\nThanks!",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "malware APK install"
+ },
+ {
+  "id": "t2a-122",
+  "email": "Hi Jess,\n\nI host a small podcast called 'Slow Living Diaries' (about 3k listeners). We'd love to have you on to talk about building a cozy home on a budget. It's unpaid and we don't have sponsors, just a fun chat. Let me know!\n\nWarmly,\nHelen",
+  "expect": {
+   "category": "other"
+  },
+  "note": "unsponsored podcast invite"
+ },
+ {
+  "id": "t2a-123",
+  "email": "Hi Jess,\n\nWe're excited to share that Cloudwhip has launched! Our whipped body butter is now available at cloudwhip.com and on TikTok Shop. Use code LAUNCH15 for 15% off your first order.\n\nThe Cloudwhip Team",
+  "expect": {
+   "category": "spam"
+  },
+  "note": "brand launch promo to buy, no collab ask"
+ },
+ {
+  "id": "t2a-124",
+  "email": "Hello Jess,\n\nI'm writing from Brightline Insurance. As a self-employed creator, are you covered if a brand sues you over content? Our creator liability plans start at $15/month. Get a free quote in 2 minutes.\n\nBrightline",
+  "expect": {
+   "category": "spam"
+  },
+  "note": "insurance sales (not demanded as condition of deal)"
+ },
+ {
+  "id": "t2a-125",
+  "email": "Dear Influencer,\n\nWe are pleased to invite you to the 2027 Global Creator Awards in Los Angeles. You've been nominated in the 'Lifestyle Rising Star' category! To confirm your nomination and reserve your seat, a registration fee of $199 is required.\n\nGCA Committee",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "pay for fake award nomination"
+ },
+ {
+  "id": "t2a-126",
+  "email": "hey jess, I'm Ty, I own a little skate/streetwear brand (Concrete Daisy). I know you're more home/lifestyle but your boyfriend's fits in that one video went crazy lol. would you two want some hoodies? free, just tag if you post",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "streetwear gift, off-niche"
+ },
+ {
+  "id": "t2a-127",
+  "email": "Subject: Accepted: Bright Bites x Jess sync\n\nZara Ali has accepted this invitation.\n\nWhen: Tue Dec 17, 2026 2pm – 2:30pm (MST)",
+  "expect": {
+   "category": "auto"
+  },
+  "note": "calendar acceptance"
+ },
+ {
+  "id": "t2a-128",
+  "email": "Subject: Your sample request has been approved\n\nHi creator, the seller 'CloudStep Official' has approved your free sample request for 'CloudStep Memory Foam Slippers'. The sample will ship within 5 days. You can track it under Affiliate > Samples.\n\nTikTok Shop",
+  "expect": {
+   "category": "auto"
+  },
+  "note": "platform sample notification"
+ },
+ {
+  "id": "t2a-129",
+  "email": "Subject: Partnership proposal\n\nHi Jess,\n\nWe're Nexus Digital, a performance marketing agency. We'd like to propose a partnership: we run paid ads for your TikTok Shop storefront to boost your affiliate sales. Our management fee is $750/month + ad spend. Let's set up a call!\n\nKind regards,\nAlex Turner",
+  "expect": {
+   "category": "spam"
+  },
+  "note": "partnership language, selling ad services"
+ },
+ {
+  "id": "t2a-130",
+  "email": "Subject: Influencer Partnership — Next Steps\n\nHi Jess,\n\nWe're delighted you're interested in partnering with Coastline Candles! Our standard fee for this campaign is $600. Before we ship the product, we just need you to purchase a $25 'creator verification' Apple gift card and send us a photo of the back so we can confirm you're not a bot.\n\nThank you!\nEmma, Coastline",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "gift card verification"
+ },
+ {
+  "id": "t2a-131",
+  "email": "Subject: Brand partnership — Adidas Originals regional campaign\n\nDear Jess,\n\nI'm reaching out on behalf of the Adidas Originals regional team. We'd like to offer you $4,000 for 2 posts. To protect our brand, we require new partners to purchase a $250 'brand kit' from our authorized vendor, which is refunded with the first payment.\n\nPlease confirm by replying and we'll send the vendor's details.\n\nKind regards,\nRobert Klein\nadidas-partnerships@outlook.com",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "big brand impersonation from outlook address, pay kit"
+ },
+ {
+  "id": "t2a-132",
+  "email": "Subject: Verify your creator account\n\nHello,\n\nThis is the TikTok Creator Marketplace team. We need to confirm your eligibility for brand campaigns. Reply with the verification code sent to your phone number so we can approve your profile.\n\nThank you,\nTikTok Creator Support",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "asks for verification code, impersonation"
+ },
+ {
+  "id": "t2a-133",
+  "email": "Subject: [Collab] 🔥 Viral product alert!!!\n\nHEY JESS!!! 🔥🔥\n\nOur magic sponge went VIRAL with 40M views last month and we want YOU on the team!!! Free samples + 30% commission + we'll boost your video with ads $$$\n\nDM us on TikTok @SparkleSpongeOfficial or reply here!!!\n\nSparkle Sponge Team 🧽",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "very spammy tone but legit gifted affiliate pitch"
+ },
+ {
+  "id": "t2a-134",
+  "email": "Hello Jess,\n\nI'm a graduate film student at NYU making a short documentary about the gig economy and online selling. I'd love to film a short interview with you (remotely is fine). There's no budget but you'd get full credit.\n\nBest,\nAkosua Mensah",
+  "expect": {
+   "category": "other"
+  },
+  "note": "student documentary"
+ },
+ {
+  "id": "t2a-135",
+  "email": "Subject: Back by popular demand: our Creator Bundle\n\nLighting kit + wireless mic + phone tripod for $129 (save 35%). Perfect for leveling up your content in 2027.\n\nShop now | unsubscribe\n\nStudioPro Gear",
+  "expect": {
+   "category": "spam"
+  },
+  "note": "gear promo"
+ },
+ {
+  "id": "t2a-136",
+  "email": "Hi!! It's Leah from the Glossier-adjacent indie brand Petal Pressed 😊 we make pressed flower phone cases. would you want one? we can also pay $150 for a video if you want to make it a paid thing. lmk your phone model!",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "phone case brand; mentions another brand casually"
+ },
+ {
+  "id": "t2a-137",
+  "email": "Hi Jess,\n\nI work with a sustainable packaging company. If you ever start selling your own products, we offer eco mailers at wholesale prices. Here's our catalog. Happy to send free samples of our boxes!\n\nAva, GreenWrap Packaging",
+  "expect": {
+   "category": "spam"
+  },
+  "note": "B2B packaging sales"
+ },
+ {
+  "id": "t2a-138",
+  "email": "Hi Jess,\n\nThanks for your interest! To finalize the deal, our payment department needs to verify your identity. You'll receive a 6-digit code by SMS shortly. Please reply with the code so we can link your account to our payout system.\n\nThanks,\nAidan, Crestline Apparel",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "asks for SMS verification code"
+ },
+ {
+  "id": "t2a-139",
+  "email": "Subject: Contract Ready for Signing — Bloomfield Organics x Jess\n\nDear Jess,\n\nWe're thrilled to confirm the partnership terms: $1,400 for 1 TikTok + 3 stories, payment net 15 via bank transfer. The product (our organic baby skincare set) ships from California.\n\nTo comply with our insurance policy, please purchase creator liability coverage ($59) from our partner, CreatorSafe, before filming. Link in the contract.\n\nBest,\nOlivia Grant\nBloomfield Organics",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "polished deal, single tell: buy insurance first"
+ },
+ {
+  "id": "t2a-140",
+  "email": "Subject: 🌟 Jess, you've been nominated!\n\nYou've been nominated for the Lifestyle Creator Directory 2027 — a free online listing seen by 2,000+ brands. Claim your free listing or upgrade to a Featured Profile for $29.\n\nClaim listing →",
+  "expect": {
+   "category": "spam"
+  },
+  "note": "directory listing upsell (free option, not pay-required fraud)"
+ },
+ {
+  "id": "t2a-141",
+  "email": "Hi Jess,\n\nPleasure chatting earlier. As agreed: $950 for one TikTok featuring our crossbody bag, net 15 after posting. I've shared the brief and contract as a OneDrive file. You'll need to sign in with your email account to open it: onedrive-shared-oakridge.com/f/brief\n\nThanks!\nNathan Price, Oakridge Leather",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "polished deal, single tell: sign in through link to get document"
+ },
+ {
+  "id": "t2a-142",
+  "email": "Hi Jess,\n\nMy name is Oscar and I'm with Bellhaus Creative, an agency in Berlin. Our client, a German kitchen appliance brand (Kraftwerk Küche), is entering the US market. We're looking for creators for a 3-month campaign: 4 videos, €3,200 total. Payment in EUR via bank transfer, so we'll need your bank details once the contract is signed.\n\nWould you be interested?\n\nOscar Brandt",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "German agency, bank details after contract normal"
+ },
+ {
+  "id": "t2a-143",
+  "email": "Hey Jess!\n\nAndre from Ritual Motion here — we're a boutique Pilates reformer studio chain in LA launching an at-home reformer. We'd love to do a paid series: 3 videos over 6 weeks, $3,600 total, and you keep the reformer (retail $1,400).\n\nWe'd also want 90-day paid usage rights for ads; happy to discuss rate for that separately.\n\nLet me know if you want to jump on a call this week!",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "larger fitness deal with usage rights"
+ },
+ {
+  "id": "t2a-144",
+  "email": "Hey Jess, love your content! I'm a UGC coach and I've helped 500+ creators land their first brand deals. My 6-week UGC Accelerator is enrolling now — $497 or 3 payments of $179. Want the syllabus?",
+  "expect": {
+   "category": "spam"
+  },
+  "note": "selling coaching course"
+ },
+ {
+  "id": "t2a-145",
+  "email": "Dear Jess,\n\nGreetings from Harmony Tech. We are offering $500 per day for simply liking and following our partner brands' TikTok accounts. No videos needed. Payment is made daily in USDT to your crypto wallet. Contact our coordinator on Telegram @HarmonyCoordinator to begin.\n\nBest regards",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "absurd pay for trivial task, crypto, Telegram"
+ },
+ {
+  "id": "t2a-146",
+  "email": "Hi Jess, thank you for the quick reply. We can do your rate of $800. Just one ask: could we get the raw footage as well for our Instagram? Happy to add $150 for that. Let me know and I'll send the agreement.\n\nTina, Lumi Lamps",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "agreeing to rate, raw footage add-on"
+ },
+ {
+  "id": "t2a-147",
+  "email": "Hi Jess,\n\nI'm a high school teacher and my class is doing a unit on digital careers. Would you consider joining a 20-min Zoom Q&A with my students? We can't pay, but they'd be thrilled.\n\nMs. Rivera",
+  "expect": {
+   "category": "other"
+  },
+  "note": "teacher request"
+ },
+ {
+  "id": "t2a-148",
+  "email": "Hi Jess,\n\nYou've been handpicked to join the Glossi Creator Network, a community of 5,000 beauty creators. Members get early access to campaigns, monthly workshops and a private Discord. Membership is free — apply here: glossi.co/network\n\nGlossi",
+  "expect": {
+   "category": "spam"
+  },
+  "note": "join our network, free, no brief - spam"
+ },
+ {
+  "id": "t2a-149",
+  "email": "Hi Jess, I run a two-person bakery in Portland (Crumb & Co). We just started shipping our cookie tins nationwide and I'd love to send you one. I can't pay much but I could do $100 + the tins if you'd post. Totally get it if that's too low!\n\nNina",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "small business low-budget paid offer"
+ },
+ {
+  "id": "t2a-150",
+  "email": "Subject: Seeding + affiliate — Gleam Teeth Whitening\n\nHi Jess,\n\nWe're Gleam, an enamel-safe whitening strip brand. We'd love to send you a kit. If you post, you'll earn 20% via your TikTok Shop affiliate link. We don't require posting.\n\nAlso just FYI: we'll never ask you to pay for anything. If someone claiming to be us does, please let us know.\n\nGleam Partnerships",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "legit seeding with anti-scam disclaimer"
+ },
+ {
+  "id": "t2a-151",
+  "email": "Subject: Re: Collaboration inquiry [Case #00938412]\n\nHello,\n\nYour request has been received by Glowmood Customer Care. We are currently experiencing high volumes and will respond within 72 hours.\n\nThis mailbox is not monitored.",
+  "expect": {
+   "category": "auto"
+  },
+  "note": "customer care auto-ack"
+ },
+ {
+  "id": "t2a-152",
+  "email": "Dear Jess,\n\nHermès Beauty is curating a small group of creators for our spring launch. Compensation: $6,500. To receive the invitation pack, kindly access our secure creator portal using your Instagram login: hermes-creatorpack.com/access\n\nWith our best regards,\nMaison Partnerships",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "luxury brand impersonation, login via link"
+ },
+ {
+  "id": "t2a-153",
+  "email": "Hey Jess!\n\nRemember me? Brooke from the Glow Up Summit in Miami. I'm now heading partnerships at Tropic Tan (self-tanner). We'd love to work together! Starting budget is $600 for one TikTok but I can push for more if you add an IG reel. Talk soon!",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "contact from event now at brand"
+ },
+ {
+  "id": "t2a-154",
+  "email": "Subject: Invitation: Women in Creator Economy panel (virtual)\n\nYou're invited to our virtual panel on December 18 featuring founders and creators discussing sustainable careers online. Free to attend.\n\nRSVP: wice-events.org/panel\n\nWomen in Creator Economy",
+  "expect": {
+   "category": "spam"
+  },
+  "note": "event invite"
+ },
+ {
+  "id": "t2a-155",
+  "email": "hey!! ur so pretty omg. we're a new startup and we pay $250 for every 'like' you leave on our product posts lol. message us on whatsapp +1 (347) 555-0192 to start earning",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "absurd pay for trivial task"
+ },
+ {
+  "id": "t2a-156",
+  "email": "Dear friend,\n\nThis December, 1 in 8 families in our community will struggle to put food on the table. A gift of $25 provides 75 meals. Will you give today?\n\nDonate now\n\nWith gratitude,\nValley Food Bank",
+  "expect": {
+   "category": "spam"
+  },
+  "note": "donation appeal"
+ },
+ {
+  "id": "t2a-157",
+  "email": "Subject: Thank you!\n\nHi Jess, I'm the owner of the little coffee shop on 5th (The Daily Grind). Someone told me you mentioned us in a video last week, totally unprompted! We've had so many new customers. Coffee is on us next time you're in ☕\n\nPete",
+  "expect": {
+   "category": "other"
+  },
+  "note": "local business thanks, no collab request"
+ },
+ {
+  "id": "t2a-158",
+  "email": "Hi Jess,\n\nNorthwind Coffee would like to sponsor your channel: $3,000/month for one video per week. We just need to add you as an admin on our Business Manager. Please send us your TikTok login and the 2FA code when prompted so our media team can connect your account to our ad account.\n\nBest,\nAndrea Walsh",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "asks TikTok login and 2FA code"
+ },
+ {
+  "id": "t2a-159",
+  "email": "Hi Jess,\n\nMy team at Bloom & Bark (pet accessories) is putting together a creator box for Valentine's. Matching dog + owner pajamas! Would love to include you and Biscuit. Gifted, but we're also running a $1,000 prize for the best video among the 20 creators.\n\nLet me know if you want in!\n\nHarper",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "gifted with contest prize"
+ },
+ {
+  "id": "t2a-160",
+  "email": "Hi Jess,\n\nI'm Sana from Pixelpress Studios. We help creators like you build a professional media kit and website. Our 'Creator Starter' package is $349 and includes a 1-page site, media kit, and rate card. Interested in a quick call?\n\nSana",
+  "expect": {
+   "category": "spam"
+  },
+  "note": "selling media kit service (not scam: no fraud, just service)"
+ },
+ {
+  "id": "t2a-161",
+  "email": "Subject: quick q\n\nare you open to UGC only (no posting on your page)? we'd pay $250 per video for 3 videos for our ads. product is a collagen coffee creamer. — Bea, Daybreak Nutrition",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "UGC paid request"
+ },
+ {
+  "id": "t2a-162",
+  "email": "hello jess. we are LuminaGlow store. our red light therapy wand is now 40% commission for selected creator. we can send you free sample, no need deposit. please accept invitation on tiktok shop affiliate center. thank you",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "broken English but explicitly no deposit, legit affiliate"
+ },
+ {
+  "id": "t2a-163",
+  "email": "Subject: we owe you a dinner\n\nJess, your video on our dumpling kit sold out our whole first batch 🥟😭 thank you!! we'd love to make it official: monthly retainer, $600/month for 1 video. can we hop on a call?\n\nMing + Lucy, Little Fold Dumplings",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "warm retainer offer after organic success"
+ },
+ {
+  "id": "t2a-164",
+  "email": "Subject: Hi from Bonbon Candy Club!\n\nHey Jess! We're a candy subscription box with treats from 20+ countries. Would you want to do a taste test video? We can pay $300 and send our 'World Tour' box. Our last creator collab got 2M views so we're excited!\n\nCheers,\nPip",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "candy box paid"
+ },
+ {
+  "id": "t2a-165",
+  "email": "Subject: Re: Re: Re: shipping\n\nHi Jess, the sample shipped today! UPS tracking is 1Z84V9W20391847562. Once you've had a week with it, film whenever you're ready. The $450 fee is processed on our end as soon as you send the link. Thanks for being so easy to work with!\n\nMarisol, Tallow & Thistle",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "thread continuation, shipping info within deal"
+ },
+ {
+  "id": "t2a-166",
+  "email": "Hi Jess, hope you're well! It's Ben from Larder, the pantry staples brand. We have a last-minute slot for our Thanksgiving push — $900 for one video live by Nov 24. I know it's short notice. If you can't, no worries, we'll catch you next time!",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "last minute paid slot"
+ },
+ {
+  "id": "t2a-167",
+  "email": "Hi Jess,\n\nNot sure if my last email landed in spam! I'm Freya from Driftwood Diffusers. We'd love to pay $375 for a 30-second TikTok showing our new ceramic diffuser in your bedroom. Product ships from Oregon. Payment after posting via PayPal. Let me know!",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "simple paid diffuser follow-up"
+ },
+ {
+  "id": "t2a-168",
+  "email": "Subject: We'd love to partner with you!\n\nHi Jess,\n\nWe're Lumio, a link-in-bio tool built for TikTok Shop creators. We'd love to partner with you! Sign up free and get Lumio Pro free for 3 months with code CREATOR3.\n\nlumio.bio/signup\n\nTeam Lumio",
+  "expect": {
+   "category": "spam"
+  },
+  "note": "partnership language, actually product signup promo"
+ },
+ {
+  "id": "t2a-169",
+  "email": "Hello!\n\nWe are FitFlex Bands and want to collaborate. Our ambassadors get 70% off their first order + a free shirt. You only pay for shipping ($8). After you post 3 times you become a paid ambassador. Interested? Visit fitflex-ambassadors.co\n\nFitFlex",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "buy discounted product + shipping"
+ },
+ {
+  "id": "t2a-170",
+  "email": "Subject: Your TikTok Shop affiliate commission has been settled\n\nHi creator,\n\nYour commission for the period Nov 1 – Nov 30 has been settled. Amount: $412.86. Funds will be transferred to your linked account within 3 business days. View details in TikTok Shop Seller Center.\n\nThis is an automated message. Please do not reply.",
+  "expect": {
+   "category": "auto"
+  },
+  "note": "genuine commission settlement notice, no link to sign in to external site"
+ },
+ {
+  "id": "t2a-171",
+  "email": "Subject: You've been paid!\n\nHi Jess,\n\nYou received $550.00 USD from Kettle & Thyme LLC.\nNote: 'Holiday video - thanks!'\n\nTransaction ID: 7HF29384KL2938475\n\nThe funds are available in your PayPal balance.\n\nPayPal",
+  "expect": {
+   "category": "auto"
+  },
+  "note": "genuine payment notification mentioning payment, no action requested"
+ },
+ {
+  "id": "t2a-172",
+  "email": "Hello,\n\nWe are an e-commerce agency (Northstar Commerce) managing creator programs for 40+ TikTok Shop sellers. Right now we have open campaigns for: a heatless curler set, a mini waffle maker, and a magnetic phone wallet. All pay 15-20% commission with free samples, and the curler campaign has a $150 flat fee on top.\n\nReply with which ones interest you and your TikTok handle.\n\nRegards,\nAmir Hassan\nCreator Partnerships, Northstar Commerce",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "agency passing concrete multi-product briefs"
+ },
+ {
+  "id": "t2a-173",
+  "email": "Hi! I'm an aspiring creator and I really look up to you. Do you have any advice on getting my first brand deal? I'm at 2k followers and feel stuck. Sorry if this is weird to ask!\n\nLily",
+  "expect": {
+   "category": "other"
+  },
+  "note": "advice request"
+ },
+ {
+  "id": "t2a-174",
+  "email": "Subject: Last chance: Creator Awards voting closes Friday\n\nVote for your favorite creators in 12 categories! Plus, nominate yourself for next year's awards.\n\nVote now → creatorawardshub.com\n\nUnsubscribe from these emails",
+  "expect": {
+   "category": "spam"
+  },
+  "note": "awards newsletter"
+ },
+ {
+  "id": "t2a-175",
+  "email": "Hi,\n\nWe are Tempo Labs, a creator marketplace connecting brands with TikTok creators. A brand on our platform (Grove Plant-Based Milk) has selected you from our creator database for a sponsored post: $550, 1 video. To accept, reply to this email with your rate confirmation and we'll set up the contract. You don't need to sign up for anything.\n\nTempo Labs Brand Team",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "marketplace passing concrete brief, no signup required"
+ },
+ {
+  "id": "t2a-176",
+  "email": "Subject: Influencer Marketing Collab — Prime Pickle Co.\n\nDear Jess,\n\nPickles are having a moment and so are you. 😉 We'd love to send our spicy garlic dills and pay $250 for a reaction-style TikTok. Can we chat?\n\nBest,\nWes Dalton\nFounder, Prime Pickle Co.",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "pickle brand paid"
+ },
+ {
+  "id": "t2a-177",
+  "email": "Hi Jess,\n\nI'm Marco, a business manager for creators. I handle contracts, taxes, and brand negotiations so you can focus on content. My clients typically see 30% higher deal values. Monthly retainer starts at $400. Would you be open to a call?\n\nMarco Bianchi",
+  "expect": {
+   "category": "spam"
+  },
+  "note": "selling management service"
+ },
+ {
+  "id": "t2a-178",
+  "email": "Hi Jess, I'm Hugo from StudioSpace Scottsdale. We rent out aesthetic content studios by the hour — kitchen set, bedroom set, and a pink room. Creators get 25% off their first booking in December! Want a tour?",
+  "expect": {
+   "category": "spam"
+  },
+  "note": "studio rental sales"
+ },
+ {
+  "id": "t2a-179",
+  "email": "Hi,\n\nI'm reaching out from Fernway Talent, a management agency. One of our brand clients (a mid-size hair care brand, under NDA until you sign the NDA) is looking for creators with curly hair content. Rate is $900–$1,100 depending on deliverables. Could you send your media kit and confirm availability for late January?\n\nThanks,\nJordan Keene",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "agency with NDA'd brand, asks media kit - legit"
+ },
+ {
+  "id": "t2a-180",
+  "email": "Hey Jess, Chloe from Wildroot Granola! We're doing a breakfast bowl series with 5 creators and you're top of my list. $450 per video, 2 videos, plus all the granola you can eat 😂 Let me know!",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "granola paid series"
+ },
+ {
+  "id": "t2a-181",
+  "email": "Subject: Final warning: TikTok monetization disabled\n\nYour Creator Rewards Program access has been disabled due to suspicious activity. To restore monetization, verify your identity within 12 hours: tiktok-rewards-restore.net/login\n\nIf you do not verify, your earnings will be forfeited.\n\n— TikTok Creator Rewards",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "fake suspension, login link"
+ },
+ {
+  "id": "t2a-182",
+  "email": "Hi Jess,\n\nWe're Arc Earbuds. We're running a branded challenge on TikTok and want 15 lifestyle creators to kick it off. Fee: $1,000. Brief: show a 'focus playlist' moment with the earbuds during your workday. Earbuds shipped to you, keep them. Payment on posting via bank transfer or PayPal (your pick).\n\nThanks,\nMila Novak\nArc Audio",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "audio brand paid challenge"
+ },
+ {
+  "id": "t2a-183",
+  "email": "Subject: PRESS RELEASE: Pure Glow launches first refillable SPF stick\n\nFOR IMMEDIATE RELEASE\n\nLOS ANGELES — Pure Glow, the clean beauty brand, today announced the launch of its refillable SPF 50 stick, available at Ulta starting January 5...\n\nMedia contact: press@pureglow.com",
+  "expect": {
+   "category": "spam"
+  },
+  "note": "press release blast, no collab ask"
+ },
+ {
+  "id": "t2a-184",
+  "email": "The biggest creator event of the year returns to Las Vegas, April 14-16! 200+ speakers, brand meetups, and parties. Early bird tickets $299 (save $200) until Dec 31.\n\nGet tickets: creatorsummit.co\n\nUnsubscribe",
+  "expect": {
+   "category": "spam"
+  },
+  "note": "event promotion"
+ },
+ {
+  "id": "t2a-185",
+  "email": "Hey Jess, I'm Rachel, a solo founder of Dewdrop Hair Oil. We're super small (like 400 orders a month small) but your hair routine videos are what got me into this business honestly. Would you take $250 for a video? I'd send the oil + a silk scrunchie. Thank you either way!!",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "solo founder honest offer"
+ },
+ {
+  "id": "t2a-186",
+  "email": "Hey, I represent several Fortune 500 brands looking for TikTok creators. $8,000 for a single 10-second video, no product. Just reply with your full name, date of birth, SSN and bank account so we can set up direct deposit before the campaign starts.\n\nBrian",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "absurd pay + SSN/bank info upfront"
+ },
+ {
+  "id": "t2a-187",
+  "email": "Dear Jessica,\n\nOn behalf of Maison Aurelle, a French fragrance house, we are delighted to invite you to discover our new eau de parfum, Lumière Douce. We would be honoured to send you a discovery set. Should you wish to share your impressions with your community, we would be most grateful, though there is no obligation.\n\nPlease let us know your preferred delivery address.\n\nWith our warmest regards,\nClémence Fabre\nRelations Presse, Maison Aurelle, Paris",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "formal French perfume gifting"
+ },
+ {
+  "id": "t2a-188",
+  "email": "Hi there!\n\nWe are Bellamora Jewelry and we want you as our brand ambassador 💎 You'll get 50% OFF any piece with your code + 25% commission. Simply pick your favorite piece, use code JESS50 at checkout, and post once it arrives!\n\nXO Bellamora",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "classic ambassador scam: creator must buy discounted product"
+ },
+ {
+  "id": "t2a-189",
+  "email": "Subject: Re: affiliate\n\nhi jess, yes the 30% commission rate is confirmed for your account. i just sent the target collab invite in seller center, it should show in your tiktok shop inbox as 'Aura Hair Tools - targeted plan'. accept and request the sample whenever. thanks!!\n\nKelly",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "continuation of affiliate deal"
+ },
+ {
+  "id": "t2a-190",
+  "email": "Hi! I'm with a new agency, Starlight Creators. We find brand deals for you. All you need to pay is $49/month for our premium matching plan and we guarantee 5 paid deals per month! Use promo code FIRSTMONTH for 20% off.",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "agency charges creator for 'guaranteed deals' - pay first"
+ },
+ {
+  "id": "t2a-191",
+  "email": "Subject: Urgent: Meta Business Verification\n\nHi Jess,\n\nWe're with the brand partnerships team at Lune Atelier. Before our collab can go live, Meta requires your account be verified for branded content. Please log in here with your Instagram credentials: meta-brandedcontent-verify.com. Once done, we'll send the $900 deposit.\n\nRegards,\nIsabelle",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "credential phishing posed as verification"
+ },
+ {
+  "id": "t2a-192",
+  "email": "hey jess, I make custom TikTok intro animations and logos for creators. $40 each, 48h turnaround. dm me if interested! portfolio: behance.net/novadesigns",
+  "expect": {
+   "category": "spam"
+  },
+  "note": "freelance design sales"
+ },
+ {
+  "id": "t2a-193",
+  "email": "Hello Jess,\n\nI'm writing from Hartwell PR on behalf of our client, Bramble Pet Foods. They're launching an air-dried dog food in the UK and US and want to work with creators who show their pets in daily routines (your golden retriever Biscuit is a star!).\n\nWe're offering a 3-month ambassadorship: 1 TikTok per month, £1,500 total, plus food for the duration. Contract would come through our office in Manchester.\n\nAny interest? I can send a one-pager.\n\nWarmly,\nGeorgina Platt\nAccount Director, Hartwell PR",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "UK PR agency ambassadorship"
+ },
+ {
+  "id": "t2a-194",
+  "email": "Hi Jess,\n\nI'm writing from Kindling Agency. We're running a campaign for Lull Weighted Blankets and we'd love to include you. To keep things transparent: it's gifted only for this round (blanket retails at $189), with a paid phase for top performers in March.\n\nLet me know if you're up for it!\n\nCass",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "agency gifted round"
+ },
+ {
+  "id": "t2a-195",
+  "email": "Subject: re: tickets for saturday\n\nHey Jess, I think this was meant for someone else? I'm not Jessica Moreno. I don't have any concert tickets for you lol. Good luck finding the right person!\n\nTom",
+  "expect": {
+   "category": "other"
+  },
+  "note": "wrong recipient"
+ },
+ {
+  "id": "t2a-196",
+  "email": "hey jess it's Kat from Moonbeam Pajamas! we're doing a 'matching PJs' holiday push and we'd love to send matching sets for you and your partner. gifted, but we also have $250 for a video if you want to make it official 🌙",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "pajamas gifted + optional paid"
+ },
+ {
+  "id": "t2a-197",
+  "email": "Hi Jess,\n\nShort and sweet: we're Nest Bedding, we like your stuff, we have $500 and a duvet with your name on it. Want to make a video? 🙂\n\nOwen",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "very short paid offer"
+ },
+ {
+  "id": "t2a-198",
+  "email": "Subject: Following up — Linen Lane x Jess\n\nHi Jess, just bumping this to the top of your inbox. We'd still love to send you our stonewashed linen sheet set for your bedroom refresh series. Let me know if you're interested or if I should stop bugging you 🙂\n\nRuby\nLinen Lane",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "polite bump on gifted bedding"
+ },
+ {
+  "id": "t2a-199",
+  "email": "Subject: Collaboration Proposal - $2,000 for 1 post\n\nDear Creator,\n\nI am Michael Torres, PR manager for Vivid Haus Cosmetics. We would like to pay you $2,000 for one post. To proceed, please review our contract via the secure portal below. You will need to sign in with your Google account to access the document.\n\nView contract: docs-vividhaus-secure.com/view?id=88213\n\nRegards,\nMichael",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "sign in via link to get contract - credential phishing"
+ },
+ {
+  "id": "t2a-200",
+  "email": "Hi Jess, I'm the creator behind @plantdadmike. We both did the Rootbound campaign last month and I just wanted to say your video was amazing. Would you want to swap notes on rates sometime? I feel like I undercharged lol",
+  "expect": {
+   "category": "other"
+  },
+  "note": "fellow creator discussing rates, not a deal"
+ },
+ {
+  "id": "t2a-201",
+  "email": "Subject: Speaking at our book club?\n\nHi Jess, our neighborhood book club read 'The Joy of Less' this month and someone mentioned your decluttering videos. Would you want to drop by our meeting on Jan 8? Snacks provided, no pay, very casual 😊\n\nMarlene",
+  "expect": {
+   "category": "other"
+  },
+  "note": "local invite, no brand"
+ },
+ {
+  "id": "t2a-202",
+  "email": "Hi Jess,\n\nWe're running our biggest campaign yet at Cove Swim and we'd like you to be one of our faces. Budget $4,000 for: 2 TikToks, 1 photoshoot day in San Diego (travel + hotel covered), and 6 months of usage rights. Exclusivity on swimwear for 3 months.\n\nCould we set up a call with your manager or with you directly?\n\nAva Sinclair\nHead of Brand, Cove Swim",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "large swim campaign with travel"
+ },
+ {
+  "id": "t2a-203",
+  "email": "Thank you for contacting Northstar Commerce. This is an automated response to confirm we have received your message. Ticket #48211. A member of our team will reply within 2 business days.\n\nPlease do not reply to this email.",
+  "expect": {
+   "category": "auto"
+  },
+  "note": "ticket acknowledgement"
+ },
+ {
+  "id": "t2a-204",
+  "email": "jess!! mom wants to know if you're coming for christmas eve or christmas day. also grandma saw your video with the dumpling kit and wants to know where to buy it lol. call me\n\n- Katie",
+  "expect": {
+   "category": "other"
+  },
+  "note": "family message mentioning a brand"
+ },
+ {
+  "id": "t2a-205",
+  "email": "Hey Jess,\n\nI'm Kayla from Pulse Activewear. We loved your 'gym fits under $50' video. Our leggings are $38 so honestly a perfect fit lol. Can we send you 3 pairs + a sports bra? And if you post we'll do $300 + your own discount code with 15% commission.\n\nLet me know sizes!",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "activewear paid + gifted"
+ },
+ {
+  "id": "t2a-206",
+  "email": "Subject: Your Zoom meeting is starting soon\n\nYour meeting 'Derm-approved routine briefing' starts in 15 minutes.\n\nJoin Zoom Meeting: zoom.us/j/84729304821\n\nZoom",
+  "expect": {
+   "category": "auto"
+  },
+  "note": "meeting reminder"
+ },
+ {
+  "id": "t2a-207",
+  "email": "Subject: Free sample for honest review?\n\nHi, I'm Leo from Sprig Herb Garden (indoor hydroponic gardens). Would you be up for an honest review? We'd send the unit for free, you keep it regardless. If you'd like to turn it into a paid video we can talk numbers.\n\nLeo",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "honest review gifting"
+ },
+ {
+  "id": "t2a-208",
+  "email": "Subject: Lost package?\n\nHi, I think a package addressed to me (Jessica Carter, apt 214) was delivered to your apartment? It's from a company called Bloom & Bark. If you have it could you leave it at the front desk? Thanks!\n\nJessica (apt 412)",
+  "expect": {
+   "category": "other"
+  },
+  "note": "neighbor about misdelivered package"
+ },
+ {
+  "id": "t2a-209",
+  "email": "Subject: You're invited to our pop-up! 🛍️\n\nJoin us at the Willow & Wren pop-up shop in Scottsdale, Dec 14-15. Enjoy free mimosas, 20% off everything and live music. Bring a friend!\n\nRSVP here\n\nWillow & Wren Boutique",
+  "expect": {
+   "category": "spam"
+  },
+  "note": "local retail event invite"
+ },
+ {
+  "id": "t2a-210",
+  "email": "Bonjour Jess,\n\nNous sommes Atelier Sève, une marque de céramique artisanale à Lyon. Nous adorerions vous envoyer un set de tasses pour vos vidéos 'morning coffee'. Si cela vous plaît, nous proposons 200 € pour une vidéo TikTok. Paiement par virement après publication (nous aurons besoin de votre IBAN).\n\nBien à vous,\nInès",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "French ceramics, IBAN after posting normal"
+ },
+ {
+  "id": "t2a-211",
+  "email": "Subject: New sign-in to your account\n\nWe noticed a new sign-in to your Google Account on a Mac device. If this was you, you don't need to do anything. If not, we'll help you secure your account.\n\nCheck activity\n\nGoogle",
+  "expect": {
+   "category": "auto"
+  },
+  "note": "security notification"
+ },
+ {
+  "id": "t2a-212",
+  "email": "Hi Jess,\n\nOur budgeting app Pennywise has an open affiliate program — earn $10 for every signup through your link. Sign up on Impact.com to get your link.\n\nPennywise Partnerships",
+  "expect": {
+   "category": "spam"
+  },
+  "note": "open affiliate program signup, no specific content request/brief to this creator - borderline spam"
+ },
+ {
+  "id": "t2a-213",
+  "email": "hey!! love ur content sm. we're a tiny jam company (literally me and my sister) in Vermont. no budget rn but we'd love to send you a box of our small batch jams and if u like them maybe a post? totally no pressure\n\nxo Hannah @ Two Sisters Preserves",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "tiny brand gifted offer, informal"
+ },
+ {
+  "id": "t2a-214",
+  "email": "Subject: Your Amazon.com order of 'Neewer 18\" Ring Light...' has been delivered\n\nYour package was delivered. It was handed directly to a resident.\n\nTrack package | View order",
+  "expect": {
+   "category": "auto"
+  },
+  "note": "delivery notification"
+ },
+ {
+  "id": "t2a-215",
+  "email": "Subject: Brand ambassador program — Element Fitness Gyms\n\nHi Jess,\n\nElement Fitness is opening 3 new locations in Phoenix and we're recruiting local creators as ambassadors. You'd get a free 12-month membership, $200/month, and 1 post per month at the gym. We noticed you're in Scottsdale so it seemed like a great fit.\n\nLet me know!\nDerek Huang, Marketing",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "local gym ambassador"
+ },
+ {
+  "id": "t2a-216",
+  "email": "Hi Jess,\n\nI noticed your account has amazing potential but your engagement could be higher. Our organic growth service has helped 3,000+ creators gain real followers. Packages start at $79/month.\n\nWant a free audit?\n\nBest,\nRyan | ViralLift Growth",
+  "expect": {
+   "category": "spam"
+  },
+  "note": "selling growth service to creator"
+ },
+ {
+  "id": "t2a-217",
+  "email": "Hi Jess,\n\nI work with brand deals at Clover Studios. We want to sponsor your next 5 videos at $700 each. To set you up in our payment system, we need you to log in to your TikTok account through our partner dashboard (creator-clover-dash.com) so we can verify your follower count.\n\nThanks,\nJordan",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "TikTok login via third-party dashboard"
+ },
+ {
+  "id": "t2a-218",
+  "email": "Hi Jess,\n\nWe're Clipwave, a performance-based creator program for brands. Current campaign: Breeze Air Purifiers. You post a video using the product (we ship it free), and get paid $5 per 1,000 views, capped at $1,500. Payouts monthly through our dashboard via PayPal.\n\nInterested? Reply and I'll send the brief.\n\nMaya, Clipwave",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "pay-per-view platform with concrete brief, no fee"
+ },
+ {
+  "id": "t2a-219",
+  "email": "Subject: Payment Pending - Action Required\n\nHi Jess,\n\nYour payment of $1,250 from Cove Organics is pending. To release the funds, please confirm your card details (card number, expiry, CVV) on our secure payment page: cove-payouts.net/release\n\nPayments Team",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "fake payment release asking card details"
+ },
+ {
+  "id": "t2a-220",
+  "email": "You promised a giveaway winner a $100 gift card in October and I never got it. I commented and won fair and square. I've messaged you 3 times. This is really unprofessional.\n\nDevon",
+  "expect": {
+   "category": "other"
+  },
+  "note": "complaint about giveaway (personal, mentions money)"
+ },
+ {
+  "id": "t2a-221",
+  "email": "Hi Jess! We're Snapcut, an AI app that turns your long videos into TikTok clips automatically. Would love for you to try it — use code JESS30 for 30% off your first year!",
+  "expect": {
+   "category": "spam"
+  },
+  "note": "AI app promo with discount code"
+ },
+ {
+  "id": "t2a-222",
+  "email": "Hey! Want more views? We have 10,000 real TikTok views for just $9.99 and 1,000 followers for $19.99. Fast delivery, no password needed. Visit boostgram-pro.com",
+  "expect": {
+   "category": "spam"
+  },
+  "note": "selling fake engagement (sales spam, not fraud against creator)"
+ },
+ {
+  "id": "t2a-223",
+  "email": "Hi Jess,\n\nI'm a ghostwriter specializing in TikTok scripts and captions. I can write 20 hooks + 10 scripts per month for $250. Here's a sample hook bank I made for you: [link]\n\nLet me know!\nOlivia",
+  "expect": {
+   "category": "spam"
+  },
+  "note": "selling scripts"
+ },
+ {
+  "id": "t2a-224",
+  "email": "Subject: TikTok Shop LIVE collab\n\nHi Jess,\n\nWe're Halo Nails (press-on nails). We'd like to book you for a 1-hour TikTok Shop LIVE selling our new holiday sets. Flat fee $500 + 20% commission on LIVE sales. We'll send 15 sets beforehand. Dates available: Dec 4, 6, or 9.\n\nThanks,\nVivian Lo, Halo Nails",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "LIVE selling booking"
+ },
+ {
+  "id": "t2a-225",
+  "email": "hello jess, i'm Tina, i work for a beauty brand on tiktok shop. we want to pay $50 for every order you place on our store, you pay first and get 100% refund + commission in 1 hour. very easy and many creators make $500 per day. add me on whatsapp to start",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "order-boosting task scam"
+ },
+ {
+  "id": "t2a-226",
+  "email": "Jess — quick one. We print custom branded tissue paper and stickers for small shops and creators launching merch. Minimum order 100 units. Want our price sheet?\n\nLuis, PrintPop",
+  "expect": {
+   "category": "spam"
+  },
+  "note": "B2B printing sales"
+ },
+ {
+  "id": "t2a-227",
+  "email": "Subject: Webinar: How Top Creators Negotiate $10K Brand Deals\n\nJoin us Thursday at 1pm ET for a free live masterclass with creator coach Tasha Monroe. Learn pricing strategies, contract red flags, and how to pitch brands.\n\nSave your seat: creatorschool.live/webinar\n\nCreator School",
+  "expect": {
+   "category": "spam"
+  },
+  "note": "webinar invite"
+ },
+ {
+  "id": "t2a-228",
+  "email": "Subject: You've received a payment via PayPal\n\nHello,\n\nYou have received a payment of $2,500.00 USD from Velora Cosmetics. The funds are on hold until you ship the order. Additionally, the buyer has overpaid; please refund $1,200 to their Western Union details to release the funds.\n\nPayPal Service",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "fake PayPal notice, refund via Western Union"
+ },
+ {
+  "id": "t2a-229",
+  "email": "Hey Jess,\n\nIt's Nadia at Mirror Mirror Talent. A skincare client of ours wants 10 creators for a 'derm-approved routine' series. $1,000 per creator for 1 video + 2 IG stories. They need you to be available for a 20-min Zoom with their dermatologist (they pay for that too). Can I put you forward?\n\nNadia",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "agency putting forward for campaign"
+ },
+ {
+  "id": "t2a-230",
+  "email": "hi there, saw your vid on the dupes for expensive throw blankets and wanted to reach out!! I own a small shop called Woolly Moon (handmade chunky knit blankets). would love to gift you one in any color. no posting required ❤️",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "handmade gifting"
+ },
+ {
+  "id": "t2a-231",
+  "email": "Hi Jess,\n\nI'm Theo, I handle partnerships at Hollow Tree Hammocks. We have a small budget ($350) for a creator to feature our travel hammock in a camping or backyard video. We'd ship it to you this week. Our terms: 1 TikTok, tag us, keep it up for at least 60 days. Payment by Venmo or bank transfer after it goes live.\n\nThanks!",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "outdoor brand clear terms"
+ },
+ {
+  "id": "t2a-232",
+  "email": "Hi Jess,\n\nFollowing up on my note from last week about the Mira Diffuser campaign. We'd still love to have you! Brief attached again. Deadline to confirm is Friday since we need to ship units from our warehouse in New Jersey.\n\nThanks,\nAlana",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "follow-up on diffuser campaign"
+ },
+ {
+  "id": "t2a-233",
+  "email": "hola! soy Camila de Sol y Sal, una marca de bikinis de Colombia 🇨🇴. queremos enviarte 2 trajes de baño para tu viaje (vimos que vas a Tulum!). si te gustan, un video o fotos serían increíbles. ¿nos pasas tu talla y dirección?\n\nbesitos\nCami",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "Spanish swimwear gifted offer"
+ },
+ {
+  "id": "t2a-234",
+  "email": "hey love!! we're Pretty Pastel Boutique and we LOVE your page!! 💕 we'd love to make you an ambassador! all you need to do is purchase 1 item from our site (use code PASTELBABE for 40% off!!) and post wearing it! we'll repost and you'll get 20% on every sale!!",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "boutique ambassador buy-first scam"
+ },
+ {
+  "id": "t2a-235",
+  "email": "Subject: Partnership opportunity for creators like you\n\nHi Jess,\n\nWe're Collabstr-style marketplace CreatorHive, and we'd love for you to join! Create a free profile, set your rates, and brands will find you. Over 12,000 brands are already on CreatorHive.\n\nJoin now: creatorhive.io/signup\n\nThe CreatorHive Team",
+  "expect": {
+   "category": "spam"
+  },
+  "note": "join our platform mail using partnership language, no brief"
+ },
+ {
+  "id": "t2a-236",
+  "email": "Hi babe! 💕\n\nWe are SO excited to invite you to our ambassador program at Velvet Lash Studio! Limited spots available!!\n\nAs a Velvet Lash Babe you'll get:\n✨ a FREE lash kit (you only cover nothing!)\n✨ 20% commission on sales with your code\n✨ reposts on our 80k page\n\nReply 'LASH' and we'll send your kit!\n\nxoxo Team Velvet",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "hype-y ambassador outreach that looks spammy but kit is genuinely free, no payment"
+ },
+ {
+  "id": "t2a-237",
+  "email": "Hi Jess,\n\nThanks for being part of the Cedar & Sage campaign! Our accounting team sent your $700 payment by mistake as $7,000 😬 Could you please send back the extra $6,300 via Zelle to our accountant's personal account (cedarsage.accounts@gmail.com)? Sorry for the confusion!\n\nMaddie",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "fake overpayment refund"
+ },
+ {
+  "id": "t2a-238",
+  "email": "Subject: Cease and desist — unauthorized use of photograph\n\nDear Ms. Carter,\n\nThis office represents photographer Lena Strauss. Your TikTok video posted on November 2 includes her copyrighted photograph without license. We request that you remove the video within 10 days. Please contact me to discuss.\n\nSincerely,\nMark Feldman, Esq.\nFeldman & Rowe LLP",
+  "expect": {
+   "category": "other"
+  },
+  "note": "legal letter, asks removal not payment via link"
+ },
+ {
+  "id": "t2a-239",
+  "email": "hi jess!! we're launching a new creator collective called The Cozy Club 🧸 it's a paid membership ($15/month) with monthly meetups in Phoenix, group brand pitches and a shared content studio. first 50 members get a free tote! interested??",
+  "expect": {
+   "category": "spam"
+  },
+  "note": "paid membership pitch"
+ },
+ {
+  "id": "t2a-240",
+  "email": "Subject: New in: Spring Collection preview\n\nBe the first to shop our spring collection — linen sets, pastel knits and our best-selling sandals, now in 4 new colors.\n\nShop now | View in browser | Unsubscribe\n\nMarlowe & Finch",
+  "expect": {
+   "category": "spam"
+  },
+  "note": "fashion newsletter"
+ },
+ {
+  "id": "t2a-241",
+  "email": "Hi Jess! I'm the founder of Saltbox, we make reusable silicone food bags. I'll be honest, I'm cold-emailing about 30 creators today 😅 but I genuinely liked your fridge organization video. Can I send you a set? If you'd want to post, we pay $200 per video. Thanks for reading!\n\nGabe",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "candid mass outreach from founder"
+ },
+ {
+  "id": "t2a-242",
+  "email": "Subject: Collab with 50+ creators — Holiday Giveaway Loop\n\nHi Jess! We're organizing a giveaway loop with 50 lifestyle creators. Each creator pays $75 to join, and together we'll give away a $3,000 prize bundle. Participants typically gain 2-5k followers! Spots are limited.\n\nGiveaway Collective",
+  "expect": {
+   "category": "spam"
+  },
+  "note": "paid giveaway loop; selling participation (spam)"
+ },
+ {
+  "id": "t2a-243",
+  "email": "Subject: Brand deal — Hearth Cast Iron\n\nHi Jess, Hearth Cast Iron would love you to be part of our Holiday Cookware Edit. Budget $600/video, 1-2 videos. We'll send the 10\" skillet and dutch oven. Rough concept: a cozy one-pan dinner. Brief + timeline attached. Can you let us know your availability?\n\nThanks,\nSophie Lund, Hearth",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "cookware paid brief"
+ },
+ {
+  "id": "t2a-244",
+  "email": "Hi Jess - it's Ellie from Rosebud Kids. I know you don't usually do kids stuff but you mentioned your niece a lot lately! We'd love to send you our wooden play kitchen to gift her, and if you'd film her playing (with parent permission of course) we'd pay $350. No worries if not your thing.",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "kids brand, slightly off-niche but deal"
+ },
+ {
+  "id": "t2a-245",
+  "email": "Hi Jess,\n\nI'm Paige, the creator manager at Spruce Social (a TikTok Shop agency). We're running a holiday GMV push for a brand called CloudStep slippers. Commission 22%, free sample, plus a tiered bonus: $100 at 50 units sold, $300 at 150 units. Request the sample here: tiktok.com/shop/affiliate/cloudstep-slipper (no payment needed).\n\nCheers!",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "TikTok Shop agency with bonuses"
+ },
+ {
+  "id": "t2a-246",
+  "email": "Hi Jess,\n\nWe're Paperbird Stationery, an independent planner company. Our 2027 planners just launched and we'd love to send you one plus a set of our washi tapes. If you film a 'plan with me', we'd love that, and we'll pay $175 for it.\n\nThanks so much!\nJune",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "stationery small paid"
+ },
+ {
+  "id": "t2a-247",
+  "email": "Organize brand deals, content calendars and invoices in one place. Our Creator OS template is $29 — or try the free lite version!\n\nGet it here → creatoros.gumroad.com",
+  "expect": {
+   "category": "spam"
+  },
+  "note": "template product sales"
+ },
+ {
+  "id": "t2a-248",
+  "email": "Thanks for sending your rate card! $650 per video is a bit above what we budgeted for this quarter. Could we do $500 for one video and add a second product for free? If not, totally understand and we can revisit in Q2.\n\nCheers,\nOllie | Partnerships, Pebble Coffee Roasters",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "negotiation reply in ongoing coffee deal"
+ },
+ {
+  "id": "t2a-249",
+  "email": "Hi Jess, love the way you style thrift finds. I'm with Second Bloom, a curated vintage resale app. We're doing a creator challenge: we give you a $150 credit to shop on the app and pay $300 for a haul video. Would you be in?",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "vintage app paid haul with shopping credit (brand gives money, not creator)"
+ },
+ {
+  "id": "t2a-250",
+  "email": "Subject: Your weekly trends roundup 📈\n\nThis week on TikTok: the 'cozy cardio' trend keeps growing, #CleanTok sounds are up 40%, and 'girl dinner' is back. Plus 5 audio picks for your next video.\n\nRead more → trendwatch.news\n\nTrendwatch Weekly | Unsubscribe",
+  "expect": {
+   "category": "spam"
+  },
+  "note": "newsletter"
+ }
+]

@@ -488,8 +488,10 @@ export function readWithRules(raw: string, ctx: ReadContext): Reading {
   reading.categoryReasons = kind.reasons
   if (kind.category === 'scam' && !reading.scam.length) reading.scam = kind.reasons.filter(r => r.startsWith('scam: ')).map(r => r.slice(6))
   if (kind.category !== 'scam') reading.scam = []
-  const sig = readSignals(body, unquoted, ctx.phase ?? (ctx.inThread || ctx.lastProposal ? 'negotiating' : 'agreed'))
+  const sig = readSignals(body, unquoted, ctx.phase ?? (ctx.inThread || ctx.lastProposal ? 'negotiating' : 'agreed'), Boolean(ctx.inThread || ctx.lastProposal || ctx.phase))
   reading.signals = sig.signals
+  // a plain "no" to an offer is handled as a rejection either way; it is not a disputed cancellation
+  reading.contested = sig.contested.filter(k => !(k === 'cancel' && reading.intent === 'reject'))
   // "circle back", "no longer handling this": a pause or a hand-over is not a no
   if (reading.intent === 'reject' && (sig.signals.includes('stall') || sig.signals.includes('handoff')) && !sig.signals.includes('cancel')) reading.intent = 'other'
   reading.provides = sig.provides
