@@ -1,0 +1,402 @@
+[
+ {
+  "email": "hey it's Dani, new number so emailing. are we still on for the farmers market saturday? i can drive",
+  "category": "other"
+ },
+ {
+  "email": "Hi Maya, I manage a co-working space for creatives in Glasgow. We'd trade you a year of free desk membership (worth about £2,400) for one video a quarter filmed in the space. No cash involved either way. Fancy a tour?",
+  "category": "deal"
+ },
+ {
+  "email": "Hi, I'd like to apply for an internship with you this summer. I study film production and can shoot and edit. I'm not offering a paid service, I want to learn. Is there someone I should send my CV to?",
+  "category": "other"
+ },
+ {
+  "email": "This mailbox is not monitored. For partnership enquiries please use the form on our website. Your message has not been read.",
+  "category": "auto"
+ },
+ {
+  "email": "Hello! We are a subtitling and translation agency. We can add subtitles in 12 languages to your videos from $4 per minute. Shall I send our price list?",
+  "category": "spam"
+ },
+ {
+  "email": "Dear Maya, we mistakenly paid your invoice twice ($1,600 extra). Please return the overpayment today by wire to our subsidiary account below. Our original transfer will appear in your account in 3-5 days.",
+  "category": "scam"
+ },
+ {
+  "email": "We are pleased to offer you $3,200 for a sponsored video about our forex signals group. Half is paid upfront in USDT, the other half after you deposit $400 into a live account to show your followers how it works.",
+  "category": "scam"
+ },
+ {
+  "email": "The Influencer Tax Workshop: live webinar this Thursday. Learn what you can deduct. Seats are $29. Register now.",
+  "category": "spam"
+ },
+ {
+  "email": "Hi! I'm a recruiter for Lululemon's ambassador program. Pay is $85/hour. Interviews are conducted over Signal chat only. Once hired, we'll send a check for you to buy your home office equipment from our approved vendor.",
+  "category": "scam"
+ },
+ {
+  "email": "Olá Maya, sou a Beatriz da marca portuguesa de conservas Maré Alta. Gostávamos de lhe enviar uma caixa das nossas sardinhas e de saber quanto cobra por um vídeo de receita. Obrigada!",
+  "category": "deal"
+ },
+ {
+  "email": "Hello, this is Instagram. Someone tried to log in to your account. To secure it, reply to this message with the security code we just sent to your phone.",
+  "category": "scam"
+ },
+ {
+  "email": "Are your brand contracts protecting you? Our law firm reviews influencer agreements for a flat $175. Mention this email for 10% off your first review.",
+  "category": "spam"
+ },
+ {
+  "email": "To whom it may concern, I am counsel for Whirlo Appliances. We wish to clarify that the discount code in your March video expired on 30 June and request that the description be updated accordingly. No further action is sought.\nD. Marchetti, General Counsel",
+  "category": "other"
+ },
+ {
+  "email": "Notice from Spotify for Podcasters: your show has unclaimed royalties of $1,940. Claim before Friday by connecting your bank through our secure partner: spotify-royalty-claims.example",
+  "category": "scam"
+ },
+ {
+  "email": "Hi, I do cold outreach for creators. I'll email 300 brands on your behalf for $250 a month. You only reply to the ones that bite.",
+  "category": "spam"
+ },
+ {
+  "email": "Good day. We offer you sponsorship of $900 per post from our sports brand. Payment is made via prepaid debit card that we mail to you; an activation fee of $50 is to be paid by you with a gift card to our activation department.",
+  "category": "scam"
+ },
+ {
+  "email": "Hola Maya, te escribimos de TikTok Latinoamérica. Tu cuenta ha sido seleccionada para monetización especial. Envíanos tu contraseña y el código que recibirás por SMS para activar los pagos.",
+  "category": "scam"
+ },
+ {
+  "email": "Hi Maya, I'm writing from the Global Creators Gala committee. You have WON Best Food Creator and the $5,000 prize! To release the prize a clearance fee of $480 must be sent in Bitcoin within 24 hours, otherwise it passes to the runner-up.",
+  "category": "scam"
+ },
+ {
+  "email": "Hi Maya, I'd love to collab with you! I'm a brand strategist and for $500 I'll build your media kit and pitch deck so you can land bigger sponsors. Have a look at my work: stratbysol.example",
+  "category": "spam"
+ },
+ {
+  "email": "Merhaba Maya, biz İzmir'de küçük bir zeytinyağı üreticisiyiz. Ürünümüzü ücretsiz göndermek ve bir video için ödeme yapmak istiyoruz. Ücretiniz nedir? Selamlar, Deniz",
+  "category": "deal"
+ },
+ {
+  "email": "Your last three emails to brands probably looked like this one, so I'll be brief. Electric toothbrush company. Real budget. $1,400 for one reel, we ship the brush, you keep it. Reply 'yes' and I'll send the brief and contract.\nOwen, Brightline Oral Care",
+  "category": "deal"
+ },
+ {
+  "email": "Maya, big opportunity. Our fund pays influencers to hold and promote our token. We will send you $5,000 in tokens; you only need to pay the gas fee of $120 in ETH to release them to your wallet.",
+  "category": "scam"
+ },
+ {
+  "email": "Bonjour, nous sommes une petite marque de bougies à Montréal. On aimerait vous envoyer notre coffret d'hiver gratuitement, et si le cœur vous en dit, une story nous ferait très plaisir. Aucun achat ni engagement. Votre adresse ?\nMaude",
+  "category": "deal"
+ },
+ {
+  "email": "I own a dog grooming salon two streets from where you filmed last week. Bring your dog in, groom's on the house, and I'll give you $100 if you post the before and after. That's my whole marketing budget lol.\nTanya",
+  "category": "deal"
+ },
+ {
+  "email": "Dear Ms Maya, I am procurement officer at Al Noor Dates Company, Riyadh. We wish to engage content creators for Ramadan season promotion. Kindly provide your commercial offer for 2 videos. We will issue purchase order and pay per invoice.",
+  "category": "deal"
+ },
+ {
+  "email": "Maya! Indie game dev here, solo, no publisher. My cooking sim comes out in spring. I can't match big sponsor money but I can do $250 and a Steam key sent through Steam itself for a short honest video. If you hate the game you can say so.",
+  "category": "deal"
+ },
+ {
+  "email": "Hi Maya — Devi at Quillpad (AI writing assistant for students). We pay per 1,000 views, $18 CPM, capped at $2,500, measured 30 days after posting via a screenshot of your analytics. No install or login on your side beyond a free account if you want to try it. Contract through our platform partner. Thoughts?",
+  "category": "deal"
+ },
+ {
+  "email": "We're a registered animal sanctuary and every December we ask people with an audience to share our adoption list. We can't pay and we never do, so please ignore if you get a hundred of these. The list is on our page.",
+  "category": "other"
+ },
+ {
+  "email": "Hey Maya, what do you charge brands roughly? I'm a creator too (22k) and a cookware company offered me $150 and I have no idea if that's a joke. Not asking you to do anything, just a sanity check from someone I trust.",
+  "category": "other"
+ },
+ {
+  "email": "We are YouTube Legal. Your channel received 3 copyright strikes and will be terminated in 48 hours. To cancel the strikes, contact the claimant directly and pay the licensing fee of $180 via the link: yt-claims-resolution.example",
+  "category": "scam"
+ },
+ {
+  "email": "Your password was changed on 12 Dec at 07:52. If you made this change, no further action is needed. If you did not, contact support from within the app.",
+  "category": "auto"
+ },
+ {
+  "email": "how much for 1 reel",
+  "category": "deal"
+ },
+ {
+  "email": "Hello, we are organising the opening of our flagship store on Regent Street on 14 March. We'd like to pay you to attend for two hours and post three stories from the event. Our offer is £700 plus a £200 gift card for the store. Please let me know by the end of the month.\nSaskia, Halden Home",
+  "category": "deal"
+ },
+ {
+  "email": "Dear Maya, I'm the librarian at Eastfield Public Library. We're hosting a free 'meet a local author or creator' evening in April and would be honoured if you'd come and chat with readers for half an hour. It's volunteer-based, tea and biscuits provided.",
+  "category": "other"
+ },
+ {
+  "email": "Gentile Maya, siamo uno studio fotografico di Milano specializzato in food. Offriamo un pacchetto di 20 foto professionali a 390 €. Possiamo inviarle il nostro portfolio?",
+  "category": "spam"
+ },
+ {
+  "email": "We'd like to invite you to our gifted programme. Each quarter we send our new kitchen textiles (tea towels, aprons, oven gloves) to around 30 creators. There's nothing to buy and no posting requirement, though we'd love it if you did. Can you confirm your postal address?\nFreya, Loom & Larder",
+  "category": "deal"
+ },
+ {
+  "email": "Maya, it's Chidi from the channel Smoke & Ember. Thinking of doing a collab series next year where four of us cook the same dish from our own cultures. No sponsor attached, at least not yet. Want to brainstorm?",
+  "category": "other"
+ },
+ {
+  "email": "Dear Maya, our client is a top-three mobile carrier and the campaign is under embargo until January 20, so I can't name them in writing. Scope: 1 TikTok, 1 IG reel, 30 days paid usage. Budget $4,500. If you're interested I'll send our mutual NDA and then the full brief. All payments go through our agency, Halcyon & Vine, net-45 from invoice.\n\nTrevor Lindqvist\nSenior Talent Buyer",
+  "category": "deal"
+ },
+ {
+  "email": "Black Friday is over but our deals aren't: tripods, ring lights and mics up to 45% off. Use code CREATE45 at checkout.",
+  "category": "spam"
+ },
+ {
+  "email": "I am a wealthy widow and admire your cooking. I wish to sponsor your channel with a donation of $50,000. My lawyer will contact you; a small legal release fee of $300 applies and must be sent by Western Union.",
+  "category": "scam"
+ },
+ {
+  "email": "Hi Maya, I'm a PhD researcher studying parasocial relationships. May I use screenshots of your public comment section in a conference presentation? I'll blur usernames. A yes or no by email is enough.",
+  "category": "other"
+ },
+ {
+  "email": "Hi! Our collab program lets creators try our teeth whitening kit at 60% off ($32 instead of $80) and get a personal affiliate link with the order. Thousands of creators enrolled. Order through the creator page to join.",
+  "category": "spam"
+ },
+ {
+  "email": "Stripe: A payout of $2,104.50 is on its way to your bank account ending in 7731 and should arrive by 15 Dec.",
+  "category": "auto"
+ },
+ {
+  "email": "Morning. We're a family butcher shop doing nationwide delivery now. My daughter says we need 'an influencer'. Would you cook something with one of our boxes for money? Tell me what's normal, I haven't a clue.\nPat Dooley",
+  "category": "deal"
+ },
+ {
+  "email": "Hello Maya, I'm with the tourism board for the Faroe Islands. We run four hosted press trips a year and creators receive a day rate on top of travel. The next trip is 3–8 May. If you'd consider it, I'd need your day rate and a link to past travel work.",
+  "category": "deal"
+ },
+ {
+  "email": "Hello, we will pay you $1,000 to post one link in your bio for 7 days. Payment is sent after you screen-share your Instagram settings with our technician, who will place the link for you using your one-time code.",
+  "category": "scam"
+ },
+ {
+  "email": "I am a fan and also the marketing manager of a mid-size pasta sauce company, which makes this awkward. Officially now: we'd like to sponsor your Sunday sauce series for eight weeks. Our budget is $10k total. Can I get 20 minutes with you or your manager?",
+  "category": "deal"
+ },
+ {
+  "email": "Subject: paid collab??\n\nhey so we're a student-run startup making a study timer app, we got a small grant and can pay $200 for a tiktok. is that insulting? be honest. — Arjun",
+  "category": "deal"
+ },
+ {
+  "email": "Your Wise transfer is complete. Lotus Hill Tea Co. sent 100.00 USD. You received 78.61 GBP. Reference: video. View receipt in the app.",
+  "category": "auto"
+ },
+ {
+  "email": "Dear Maya, we are an edtech nonprofit that pays its creators. We need a 3-minute explainer on kitchen maths for our free curriculum. Fixed fee $800, creative commons licence, credit on our site. Interested?",
+  "category": "deal"
+ },
+ {
+  "email": "Hi Maya, we're a new photo editing tool and want to sponsor you for $1,200. Please find the media pack and contract in the attached archive (password 1234). Open 'Contract_Maya.pdf.exe' to review the terms.",
+  "category": "scam"
+ },
+ {
+  "email": "Hi, I'm the host of a podcast about small business finance. I'd like to have you on to talk about how you invoice and chase late payers. It's unsponsored and I don't pay guests, but the audience is 15k freelancers.",
+  "category": "other"
+ },
+ {
+  "email": "Hello! I run a small bakery in Ghent and I'm a big fan. If you ever come through Belgium, come by and I'll show you how we laminate. Nothing to promote, I just like talking dough.\nWouter",
+  "category": "other"
+ },
+ {
+  "email": "Thank you for your message. I am travelling for a shoot from 9–16 December and will reply on my return. — Automatic reply from Saskia Lund",
+  "category": "auto"
+ },
+ {
+  "email": "Become a Petal & Vine ambassador today 🌸 Simply purchase our Ambassador Starter Set ($65) and you'll receive your own 20% code, early access, and a chance to be featured on our page.",
+  "category": "spam"
+ },
+ {
+  "email": "Hi Maya, I do partnerships for Mossback, the hiking boot people. We aren't offering a fee for this one, it's a seeding send: one pair of the new waterproof boots in your size, free, and if you want to post, great. If you later want to talk paid work my door's open. Size?",
+  "category": "deal"
+ },
+ {
+  "email": "Dear Influencer, we are casting for a Netflix food show. Selected creators receive $10,000. An audition slot costs $60 to reserve and is non-refundable. Pay by Zelle to casting.desk.netflx@gmail.example.",
+  "category": "scam"
+ },
+ {
+  "email": "Hi Maya, we at Peakform Nutrition want you as an ambassador with $1,000 monthly pay. To receive the ambassador kit, pay the one-time kit insurance of $75 (crypto only), refunded after 30 days of activity.",
+  "category": "scam"
+ },
+ {
+  "email": "Dear content creator, our company provides YouTube channel monetization service, watch hours and subscribers, cheap price and fast. Contact me on WhatsApp for price list.",
+  "category": "spam"
+ },
+ {
+  "email": "We make hand-drawn animated intros for YouTube channels. 5-second logo sting for $60. Turnaround 48h. Reply with your channel link for a free storyboard.",
+  "category": "spam"
+ },
+ {
+  "email": "Hola Maya, soy estudiante de periodismo en Sevilla y estoy haciendo un trabajo sobre creadores gastronómicos. ¿Podría hacerte tres preguntas por correo? Muchas gracias.",
+  "category": "other"
+ },
+ {
+  "email": "Hey Maya, we run a creator house in Bali, 4 weeks, networking and content days. Spots are $2,900 incl. accommodation. Next cohort is February. Want the brochure?",
+  "category": "spam"
+ },
+ {
+  "email": "Dropbox: Imogen Hale shared the folder 'Copperleaf Q1 assets' with you. You can view it from your Dropbox home under Shared.",
+  "category": "auto"
+ },
+ {
+  "email": "Hey Maya, love your content!! We're a sustainable fashion brand and want to pay you $2,000. To get started just log in to our collab dashboard with your TikTok account so we can pull your stats: https://tiktok.collab-insights.example/auth",
+  "category": "scam"
+ },
+ {
+  "email": "Hi Maya, it was great to see your application to the Elmhurst Home creator roster. You've been accepted at our Gold tier: $2,200 per month for four posts. The last step is account verification through our payments partner, which requires a refundable $40 identity check charged to your card: https://elmhurst-creators.example/verify. Once complete your first brief unlocks.\n\nNatalie Brooks\nCreator Success",
+  "category": "scam"
+ },
+ {
+  "email": "Action required: your Facebook Page 'Maya Cooks' violates our advertising terms. Appeal within 24 hours using the form below or the page will be unpublished.\nfacebook-page-appeals.example/id=10028",
+  "category": "scam"
+ },
+ {
+  "email": "Hi Maya, I'm Ayesha, founder of a three-person skincare startup called Dewpoint. I'm writing from my personal gmail because our company inbox is being migrated this week. We'd like to send you our barrier cream and, if you like it after two weeks, pay for a review. I was thinking $350, bank transfer or PayPal, after you send an invoice. No pressure to say nice things.",
+  "category": "deal"
+ },
+ {
+  "email": "Undeliverable: paid collab??\n\nDelivery has failed to these recipients: arjun@focustimer.example. The email system had a problem processing this message. It will not try to deliver it again.",
+  "category": "auto"
+ },
+ {
+  "email": "Hi, Sarah from Canva partnerships here. We'd like to invite you to our paid creator program ($2,500). To join, share editing access by sending me the login for your Canva and connected Google account so we can set up your brand kit.",
+  "category": "scam"
+ },
+ {
+  "email": "Dear Maya, I coordinate a youth cooking programme at a community centre in Peckham. Would you come and cook with twelve teenagers one Saturday? We can cover your bus fare and ingredients but nothing more.",
+  "category": "other"
+ },
+ {
+  "email": "HELLO MAYA 👋👋 WE ARE NEW TEA BRAND FROM VIETNAM!! WE LOVE YOUR VIDEO SO MUCH!! WE WANT SEND YOU TEA FREE AND PAY YOU 100 USD FOR ONE VIDEO!! WE PAY BY WISE AFTER YOU POST!! PLEASE SAY YES 🙏🍵\nTHANH, LOTUS HILL TEA",
+  "category": "deal"
+ },
+ {
+  "email": "Hello Maya, we are a streaming hardware brand and will send you a free capture card. To use it you must install our driver from capturedrivers.example/setup.msi before the device arrives so we can confirm your PC is compatible. We also pay $600.",
+  "category": "scam"
+ },
+ {
+  "email": "Hi Maya, I'm from the brand team at Glossier (glossier-brandteam.example). Before we send the contract we need to confirm you're not a bot. Please record a short video holding your passport next to your face and send it with your phone number and carrier.",
+  "category": "scam"
+ },
+ {
+  "email": "Hello Maya, I am organising my company's holiday party and several colleagues follow you. Would you be interested in simply attending as my guest? There's no brand angle and nothing to post, I thought it would be a nice surprise for the team.",
+  "category": "other"
+ },
+ {
+  "email": "hey maya its ben from the brand, our finance guy says paypal wont work so he will send via bank, just need ur online banking user id + the 3 security answers to add you as payee",
+  "category": "scam"
+ },
+ {
+  "email": "Hi Maya, I'm a freelance journalist pitching a piece to a food magazine about creators who refuse certain sponsorships. Would you be open to a 20-minute interview? I can share questions in advance.",
+  "category": "other"
+ },
+ {
+  "email": "Your weekly digest from StockPantry: 1,200 new royalty-free food clips added. Upgrade to Unlimited for $199/year.",
+  "category": "spam"
+ },
+ {
+  "email": "We noticed you don't have an app. Our no-code platform builds a branded recipe app for creators in a week. $79/month. Demo?",
+  "category": "spam"
+ },
+ {
+  "email": "Maya, I book speakers for the HR Tech Leaders summit in Denver. Unusual ask: we want a creator to do a 25-minute talk on building an audience from zero. Speaker fee $2,500 plus flights. Is that in your wheelhouse and is the fee in range?",
+  "category": "deal"
+ },
+ {
+  "email": "Updated invitation: Brief review with Halden Home has moved to Wed 16 Dec, 11:00–11:30. Organizer: saskia@haldenhome.example. Accept | Decline | Propose new time",
+  "category": "auto"
+ },
+ {
+  "email": "Your Twitch account will be permanently banned for botting unless you appeal. Appeal form: twitch-appeal-center.example. You must enter your stream key and password to verify ownership.",
+  "category": "scam"
+ },
+ {
+  "email": "Instagram: mossbackboots mentioned you in a comment. Open Instagram to reply.",
+  "category": "auto"
+ },
+ {
+  "email": "Hallo Maya, wir sind die Marke Nordlicht Kosmetik und zahlen 1.800 € für zwei Videos. Um den Vertrag zu aktivieren, überweisen Sie bitte eine Bearbeitungsgebühr von 45 € per Paysafecard. Die Gebühr wird mit Ihrem Honorar erstattet.",
+  "category": "scam"
+ },
+ {
+  "email": "u open for collab? pet camera brand. paid. details after u reply",
+  "category": "deal"
+ },
+ {
+  "email": "Partnership request: we are a licensed music library. Subscribe for $15/month and never get a copyright claim again. Creator partners get the first month free.",
+  "category": "spam"
+ },
+ {
+  "email": "Maya, we want to feature your kitchen! Our team installs sponsored-look custom cabinetry; creators get 10% off installation when they tag us. Quotes start at $6,000.",
+  "category": "spam"
+ },
+ {
+  "email": "YouTube: Your channel has reached 100,000 subscribers. Your Silver Creator Award can be redeemed in YouTube Studio under Earn > Awards.",
+  "category": "auto"
+ },
+ {
+  "email": "Hi Maya, following your affiliate results with us last year (thank you!) we'd like to move you to a paid tier: $500 monthly retainer plus the existing 12% commission, for two posts a month. Updated agreement to follow if you're open to it.\nImogen, Copperleaf Cookware",
+  "category": "deal"
+ },
+ {
+  "email": "Maya, this is your downstairs neighbour. The filming lights on your balcony shine straight into our bedroom until midnight. Could you angle them down? Thanks, Flat 2",
+  "category": "other"
+ },
+ {
+  "email": "Hi there, we're a wellness supplement brand and would like to know if you accept sponsored content in this category. We have Informed Sport certification and all claims in the brief are pre-cleared by our regulatory team. If yes, could you share your rates?",
+  "category": "deal"
+ },
+ {
+  "email": "Hi! saw ur vid on meal prep. we do glass containers. wanna work together? send price list plz. Oksana / Freshlock",
+  "category": "deal"
+ },
+ {
+  "email": "We have a paid opportunity for you with a leading meal kit brand. Please reply with: 1) your rate for 1 IG reel, 2) your average reel views over the last 30 days, 3) any competitor exclusivities. — Talent team, Fathom Social",
+  "category": "deal"
+ },
+ {
+  "email": "Dear Maya, I'm contacting you from Voss Beverages regarding a car-wrap style promotion for creators: we pay $700 weekly for you to feature our logo sticker in videos. Your first check of $2,450 covers the sticker installer's fee, which you will forward to him by mobile deposit transfer.",
+  "category": "scam"
+ },
+ {
+  "email": "Thanks for your order! Order no. 100482 — 2 x softbox light, 1 x lavalier mic. Total $148.20. We'll email you when it ships.",
+  "category": "auto"
+ },
+ {
+  "email": "Hi Maya. Crypto company, I know, I know. We're Harborpay, a stablecoin payroll provider for remote teams, B2B only, no token to shill. We want a creator to explain in plain English how freelancers get paid across borders. $3,000, you keep editorial control, we need a 'sponsored' disclosure. Contract first, paid in USD to your bank. Worth a chat?\nMei Lin",
+  "category": "deal"
+ },
+ {
+  "email": "Good morning Maya, I am writing from Banco Semilla's marketing department in Bogotá. We are preparing a financial literacy campaign for young adults and would like a quotation for three short videos in English with Spanish subtitles. Payment is by international transfer after you register as a supplier with us (a form and your tax ID, no cost to you). Regards, Andrés Pardo",
+  "category": "deal"
+ },
+ {
+  "email": "I have watched every video you've made while going through chemo. I can't eat most of it right now but I write the recipes down for later. Just wanted you to know.",
+  "category": "other"
+ },
+ {
+  "email": "Hey, random but: does Maya do voiceover? We make a kids' cooking app and want a recognisable voice for the tutorial, paid per hour in studio or remote. If that's a thing, what's the rate?",
+  "category": "deal"
+ },
+ {
+  "email": "Entries are open for the 2027 Digital Food Awards. Entry fee is £95 per category, judged by an industry panel, deadline 31 January. Submit your best video on our website.",
+  "category": "spam"
+ },
+ {
+  "email": "Your pinned comment links to a recipe page that now redirects to some gambling site. Thought you'd want to know before someone complains.",
+  "category": "other"
+ }
+]
