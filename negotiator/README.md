@@ -9,6 +9,10 @@ npm install
 ```
 
 ```bash
+API_TOKEN=change-me-to-something-long ANTHROPIC_API_KEY=sk-... npm start
+```
+
+```bash
 npm test
 ```
 
@@ -20,7 +24,7 @@ npm run sim -- 5000 1 --life
 
 Every inbound email goes through the same steps (`src/agent/pipeline.ts`):
 
-1. **Read with rules.** `src/reader/rules.ts` extracts the terms (videos, live streams, fee, commission, product, usage rights, Spark Ads, exclusivity, revisions, turnaround, payment terms), the questions asked, and text addressed to an AI. `src/reader/classify.ts` sorts the email into deal, scam, spam, automatic or other. `src/reader/signals.ts` reads what the message is doing besides stating terms (18 signals such as stalling, contract sent, product shipped, payment sent, cancelling) and the contract details it gives.
+1. **Read with rules.** `src/reader/rules.ts` extracts the terms (videos, live streams, fee, commission, product, usage rights, Spark Ads, exclusivity, revisions, turnaround, payment terms), the questions asked, and text addressed to an AI. `src/reader/classify.ts` sorts the email into deal, scam, spam, automatic or other, using hand-written rules and a small trained text classifier (`src/reader/learned.ts`). `src/reader/signals.ts` reads what the message is doing besides stating terms (18 signals such as stalling, contract sent, product shipped, payment sent, cancelling) and the contract details it gives.
 2. **Read with the model.** `src/llm/reader.ts` asks Claude for the same things, each value with the exact words it was read from. The call is skipped when the rules are certain the mail is automatic, spam or a scam.
 3. **Merge.** `src/reader/reconcile.ts` compares the two readings.
 4. **Decide.** `src/engine/engine.ts` picks the action and every number. It is plain code and uses no model.
@@ -98,11 +102,16 @@ The simulator's emails come from my own templates, so its reading scores oversta
 
 Sorting the inbox, 250 emails (`test/corpus/classify-test.json`):
 
-| Reader | Sorted correctly | Scams answered (of 55) | Junk answered |
+| Reader | Sorted correctly | Confidently wrong | Junk confidently taken for a deal |
 | --- | --- | --- | --- |
-| Rules alone | 67.6% | 8 | 26 |
-| Model alone | 97.6% | 0 | 3 |
-| Rules and model merged | 97.2% | 0 | 2 |
+| Hand-written rules only (before the trained classifier) | 67.6% | 26 | 18 |
+| Rules and trained classifier, no model | 91.2% | 5 | 0 |
+| Model alone | 97.6% | 6 | 3 |
+| Rules, trained classifier and model merged | 97.6% | 3 | 1 |
+
+"Confidently wrong" matters most: a message the service is unsure about is held for the creator, not acted on. Without the model, the five confident errors were three real deals dropped as scams and two scams filed as automatic mail; no scam or junk was answered. With the model, no scam was answered; the one junk message answered was a personal note read as a deal.
+
+The trained classifier is a linear model over words, word pairs and the rules that fired. It was trained on 2,950 labelled emails written by eight independent authors plus the two tuning sets (`test/corpus/train`). Scored on each author's mail with that author left out of training, it sorts 93.7% correctly. Retrain with `npm run train` after adding mail to `test/corpus/train`.
 
 Signals inside a thread, 150 emails (`test/corpus/thread-test.json`):
 
@@ -123,8 +132,8 @@ Terms, 60 emails (`test/corpus/final.json`):
 
 Read these honestly:
 
-- **The model reader is required.** On unseen wording the rules reader alone sorts only two thirds of emails correctly, answers some scams, and misses half the signals. Merged with the model it answers no scam and misreads no term on these sets. If the service must run without the model, pass `{ holdUncheckedFirstContact: true }` to `handleInbound` so every first email waits for the creator.
-- **The "model" rows come from stand-ins.** No API key was available here, so small-model agents were given the production prompt and the emails, blind to the labels. The reader has not yet been run against the live API from this repository; expect similar but not identical numbers.
+- **Run it with the model reader.** Without it, sorting is now good (91%), but inside a thread the rules alone still miss half the signals on unseen wording and misread some terms. Merged with the model no term was misread and no scam answered on these sets. The service therefore holds every first email for the creator when no model checked it.
+- **The "model" rows come from stand-ins.** No API key was available here, so small-model agents were given the production prompt and the emails, blind to the labels. The real request path (prompt, schema, parsing, failure handling) is covered by tests with a stubbed client, but the reader has not been run against the live API from this repository. `npm run live` does that in one command once a key is set: it runs both frozen inbox sets through the real model (400 calls, roughly 12 cents) and prints the same tables.
 - **The simulator proves the safety logic and the negotiation behaviour**, not the reader.
 - Do not tune on `final.json`, `classify-test.json` or `thread-test.json`. Add new emails to the `dev` sets instead.
 
@@ -144,7 +153,37 @@ npm run corpus -- test/corpus/dev.json --show
 
 The reader defaults to the smallest Claude model (`claude-haiku-5-5`). One call is about 1,800 input and 300 output tokens, roughly $0.0003. A deal averages 11 brand emails, so reading a whole deal costs about a third of a cent. Mail the rules are certain is automatic, spam or a scam is not sent to the model. Deciding and writing cost nothing.
 
-## Using it
+## Running the service
+
+`npm start` runs everything in one process: an HTTP API, a file store under `DATA_DIR`, and an hourly job for reminders and unsent mail. Settings are in `.env.example`. Every route except `/health` needs `Authorization: Bearer $API_TOKEN`.
+
+| Route | What it does |
+| --- | --- |
+| `PUT /creators/:id` | Create or update a creator: inbox address, handle, sign-off, facts, and any part of the pricing policy |
+| `POST /inbound` | Hand in one email, either the raw message (`Content-Type: message/rfc822`) or JSON (`from`, `to`, `subject`, `text`, `messageId`, `inReplyTo`, `references`) |
+| `GET /deals`, `GET /deals/:id` | List deals; one deal with its messages, tasks and any held email |
+| `GET /deals/:id/contract` | The draft agreement, once terms are agreed and the signer details are in |
+| `GET /tasks` | What is waiting on the creator |
+| `POST /tasks/:id/resolve` | Answer a task. An answer to a brand's question is sent to the brand and saved, so the same question is answered automatically next time |
+| `POST /deals/:id/release` | The creator's verdict on a held email: `{"verdict":"deal"}` handles it, `{"verdict":"spam"}` drops the thread |
+| `POST /deals/:id/send` | Send the creator's own words in the thread |
+| `POST /deals/:id/status` | Put a handed-over deal back on automatic, or close it |
+| `GET /outbox` | Mail waiting to be sent, sent, or failed |
+| `POST /tick` | Run reminders and retries now |
+
+Point an inbound-mail webhook or a mail server at `POST /inbound`, and set `SMTP_URL` for replies. Without `SMTP_URL` replies wait in the outbox.
+
+What the service adds around the engine (`src/service/service.ts`):
+
+- **Threads.** A reply is matched to its deal by the mail thread headers, then by sender, then by a colleague at the same company on the same subject.
+- **Nothing twice.** A message ID seen before is ignored. Emails are handled one at a time so two emails in a thread never race.
+- **Machine mail.** Messages whose headers mark them automatic are never answered; a bounce in a live thread becomes a task. A first email that came through a mailing list is held.
+- **Reply loops.** After 12 replies in one thread in 24 hours the thread is held.
+- **Failures.** If the mail server is down the reply stays in the outbox and is retried five times, then becomes a task. If the model call fails on a first email, that email is held for the creator.
+- **Reminders.** A brand that has been quiet for four days gets a reminder, at most twice.
+- **Agreement.** When terms are agreed and the brand has given its legal name and signer, a plain-text draft agreement is written from the agreed terms (`src/writer/contract.ts`) and a task asks the creator to review and send it.
+
+## Using it as a library
 
 ```ts
 import { newDeal } from './src/domain/deal.ts'
@@ -161,7 +200,7 @@ turn.decision.action        // HOLD means: show this email to the creator
 const reminder = followUp(deal, creator)   // call when the brand has been quiet for a few days
 ```
 
-`handleInbound(deal, emailText, creator)` does the same without the model call. Set `ANTHROPIC_API_KEY` for the model reader; `LLM_MODEL` overrides the model. If the model call fails, `handleInboundWithLlm` throws so the caller can retry; it does not fall back to rules alone.
+`handleInbound(deal, emailText, creator)` does the same without the model call. If the model call fails, `handleInboundWithLlm` carries on with the rules reader for that one message: a first email is then held, and inside a thread every term is confirmed back to the brand before it binds.
 
 ## The simulator
 
@@ -181,4 +220,9 @@ The first number is the deal count and the second the seed. `--life` plays each 
 
 ## Not built yet
 
-Receiving and sending email, storage, an HTTP API, contract generation and e-signature, and learning from outcomes. `BUILD_PLAN.md` describes those parts. Where this code differs from that plan (always confirming before closing, two readers, replies written from templates), this code is the current design.
+- Electronic signature. The agreement is a text draft for the creator to review and send.
+- A check against the live API (`npm run live`, see above).
+- A database. The file store suits one process and thousands of deals; `Store` in `src/service/store.ts` is the interface to implement for more.
+- Learning from outcomes.
+
+`BUILD_PLAN.md` is the original plan. Where this code differs from it (always confirming before closing, two readers, replies written from templates), this code is the current design.
