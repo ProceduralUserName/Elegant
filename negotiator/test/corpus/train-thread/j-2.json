@@ -1,0 +1,679 @@
+[
+{
+"email": "amazing thank u",
+"phase": "agreed",
+"signals": [
+"thanks"
+]
+},
+{
+"email": "heyyy not sure my email from tues got thru? pinging again just in case",
+"phase": "negotiating",
+"signals": [
+"chase"
+]
+},
+{
+"email": "dropped it at the post office on my lunch break lol, 2nd class so prob monday",
+"phase": "agreed",
+"signals": [
+"product_shipped"
+]
+},
+{
+"email": "my cofounder cried a little watching it 😭 its perfect. put it up",
+"phase": "agreed",
+"signals": [
+"content_approved"
+]
+},
+{
+"email": "so close!! just the lighting in the kitchen bit makes the matcha look kinda brown? any way to reshoot that part by a window",
+"phase": "agreed",
+"signals": [
+"revision_request"
+]
+},
+{
+"email": "gutted to say this but we ran the numbers again and it just doesnt work for us at this size. gonna have to bow out 💔",
+"phase": "negotiating",
+"signals": [
+"cancel"
+]
+},
+{
+"email": "i'll send the contract once u confirm her legal name n address",
+"phase": "agreed",
+"signals": []
+},
+{
+"email": "gotcha 👍",
+"phase": "agreed",
+"signals": [
+"thanks"
+]
+},
+{
+"email": "cheers for the rates. would she do a bundle, like 1 reel + 3 stories for 500?",
+"phase": "negotiating",
+"signals": []
+},
+{
+"email": "im at a market all wknd w basically no signal, will come back to u mon/tues w a real answer",
+"phase": "negotiating",
+"signals": [
+"stall"
+]
+},
+{
+"email": "u got 10 mins for a phone call today? im driving so cant type much",
+"phase": "negotiating",
+"signals": [
+"call_request"
+]
+},
+{
+"email": "ok paperwork's w u now, check for an email from adobe sign (might be in promotions)",
+"phase": "agreed",
+"signals": [
+"contract_sent"
+]
+},
+{
+"email": "done n dusted on our side, both sigs are on it now. pdf copy shd auto send",
+"phase": "agreed",
+"signals": [
+"contract_signed"
+]
+},
+{
+"email": "accountant says the bacs went in this mornings batch so expect it weds",
+"phase": "agreed",
+"signals": [
+"payment_sent"
+]
+},
+{
+"email": "ok brief time lol\n- say the name: Dozy (like cozy)\n- its a magnesium drink for sleep, NOT a sleeping pill pls dont say that\n- show her making it before bed\n- code NOOR15\n- #dozynights #ad\nthats all i got",
+"phase": "agreed",
+"signals": [
+"brief_sent"
+]
+},
+{
+"email": "any chance we could stretch the exclusivity from 30 days to 90? our retailer is asking. ik its not what we signed",
+"phase": "agreed",
+"signals": [
+"change_terms"
+]
+},
+{
+"email": "unsubscribe",
+"phase": "negotiating",
+"signals": [
+"unsubscribe"
+]
+},
+{
+"email": "wow. u lot are a bunch of jumped up parasites, hope ur 'creator' flops",
+"phase": "negotiating",
+"signals": [
+"hostile"
+]
+},
+{
+"email": "hi! ive sold my half of the biz (long story) so going fwd its all marcus. marcus@baredough.co. hes lovely, be nice 😂",
+"phase": "agreed",
+"signals": [
+"handoff"
+]
+},
+{
+"email": "ciao! il pacco è partito stamattina con BRT, dovrebbe arrivare entro venerdì 📦",
+"phase": "agreed",
+"signals": [
+"product_shipped",
+"non_english"
+]
+},
+{
+"email": "helloooo? 🦗🦗",
+"phase": "negotiating",
+"signals": [
+"chase"
+]
+},
+{
+"email": "did the payment come thru ok on ur end? first time using wise so not sure i did it right lol",
+"phase": "agreed",
+"signals": []
+},
+{
+"email": "we're not pulling out promise! our site is just down n i cant think abt anything else til its fixed. few days",
+"phase": "agreed",
+"signals": [
+"stall"
+]
+},
+{
+"email": "pics of the new packaging attached so she knows what to expect",
+"phase": "agreed",
+"signals": [
+"attachment"
+]
+},
+{
+"email": "cld u meet us at 550? thats literally our whole q1 creator budget",
+"phase": "negotiating",
+"signals": []
+},
+{
+"email": "zero notes. send it 🔥",
+"phase": "agreed",
+"signals": [
+"content_approved"
+]
+},
+{
+"email": "sorry to be annoying but the dog isnt actually eating the treat in the clip?? thats kinda the whole point 😅 can she get a take where he does",
+"phase": "agreed",
+"signals": [
+"revision_request"
+]
+},
+{
+"email": "hi its me again. 4 days no reply, starting to worry u hate us 🥲",
+"phase": "agreed",
+"signals": [
+"chase"
+]
+},
+{
+"email": "ah brill, thats all i needed",
+"phase": "negotiating",
+"signals": [
+"thanks"
+]
+},
+{
+"email": "not approved yet soz, waiting on my business partner to wake up (shes in sydney)",
+"phase": "agreed",
+"signals": [
+"stall"
+]
+},
+{
+"email": "payment goes out the day the post is live, thats how we do it w everyone",
+"phase": "agreed",
+"signals": []
+},
+{
+"email": "evri says delivered + theres a pic of it by a blue door, hope thats hers haha",
+"phase": "agreed",
+"signals": [
+"product_shipped"
+]
+},
+{
+"email": "tbh we've decided influencers arent for us rn, sticking to meta ads. thx for ur time tho",
+"phase": "negotiating",
+"signals": [
+"cancel"
+]
+},
+{
+"email": "is it u who signs or does lola sign herself?",
+"phase": "agreed",
+"signals": []
+},
+{
+"email": "stock lands from the factory on the 9th, will post her set out straight after",
+"phase": "agreed",
+"signals": []
+},
+{
+"email": "bonjour ! contrat signé de notre côté ce matin, on a hâte de commencer 🥳",
+"phase": "agreed",
+"signals": [
+"contract_signed",
+"non_english"
+]
+},
+{
+"email": "she nailed it, no edits. n the balance left my acct 10 mins ago, 375 as agreed",
+"phase": "agreed",
+"signals": [
+"content_approved",
+"payment_sent"
+]
+},
+{
+"email": "im out. n for the record ur client is a talentless brat n ur a waste of oxygen",
+"phase": "agreed",
+"signals": [
+"cancel",
+"hostile"
+]
+},
+{
+"email": "nudge nudge 👉 still keen if u are",
+"phase": "negotiating",
+"signals": [
+"chase"
+]
+},
+{
+"email": "can the text overlay say 'plant based' not 'vegan'? our certification isnt thru yet",
+"phase": "agreed",
+"signals": [
+"revision_request"
+]
+},
+{
+"email": "fab ty x",
+"phase": "agreed",
+"signals": [
+"thanks"
+]
+},
+{
+"email": "waar zitten haar volgers vooral? wij verzenden alleen binnen nl en belgië",
+"phase": "negotiating",
+"signals": [
+"non_english"
+]
+},
+{
+"email": "honestly think a google meet wld be quicker, u around fri arvo?",
+"phase": "negotiating",
+"signals": [
+"call_request"
+]
+},
+{
+"email": "my partner n i both watched, we're happy. sunday 6pm is our best slot if she can post then",
+"phase": "agreed",
+"signals": [
+"content_approved"
+]
+},
+{
+"email": "3 candles + the wick trimmer r on the way, ups ground. u shd have got an email w the number",
+"phase": "agreed",
+"signals": [
+"product_shipped"
+]
+},
+{
+"email": "um momento pfv, meu notebook morreu e tá tudo lá 😭 volto a falar contigo na quinta",
+"phase": "negotiating",
+"signals": [
+"stall",
+"non_english"
+]
+},
+{
+"email": "soooo our launch slipped. can the post move to feb n can we swap the reel for a tiktok instead? same money",
+"phase": "agreed",
+"signals": [
+"change_terms"
+]
+},
+{
+"email": "hate doing this over email but we need to call it off. my supplier went bust last week n theres no product to promote",
+"phase": "agreed",
+"signals": [
+"cancel"
+]
+},
+{
+"email": "received w thanks",
+"phase": "agreed",
+"signals": [
+"thanks"
+]
+},
+{
+"email": "no more emails pls, we dont do paid partnerships",
+"phase": "negotiating",
+"signals": [
+"unsubscribe"
+]
+},
+{
+"email": "i only do the packing haha. for anything collab related its dani now, she took over from me in jan - dani@pawpantry.com",
+"phase": "negotiating",
+"signals": [
+"handoff"
+]
+},
+{
+"email": "Hallo, ich hab letzte Woche geschrieben und noch nix gehört.. alles ok bei euch? 🙂",
+"phase": "negotiating",
+"signals": [
+"chase",
+"non_english"
+]
+},
+{
+"email": "notion page w everything she needs (key msgs, shot ideas, what not to say) > https://notion.so/dozy/creator-brief-8841",
+"phase": "agreed",
+"signals": [
+"brief_sent",
+"attachment"
+]
+},
+{
+"email": "u should have a signwell link from me, its 2 pages nothing scary",
+"phase": "agreed",
+"signals": [
+"contract_sent"
+]
+},
+{
+"email": "did the agreement email reach u? i never trust these esign things",
+"phase": "agreed",
+"signals": []
+},
+{
+"email": "gonna send the first half friday when my shopify payout clears",
+"phase": "agreed",
+"signals": []
+},
+{
+"email": "transfer done, screenshot attached so u know im not lying lol",
+"phase": "agreed",
+"signals": [
+"payment_sent",
+"attachment"
+]
+},
+{
+"email": "its good but she mentions the price as 24 n its 26 now (sorry!!). can that line get cut or redone",
+"phase": "agreed",
+"signals": [
+"revision_request"
+]
+},
+{
+"email": "hiya any eta on the vid? we've got the email blast scheduled around it n im sweating",
+"phase": "agreed",
+"signals": [
+"chase"
+]
+},
+{
+"email": "fyi the label printed 4 days ago but it only actually went yesterday, my bad. its moving now tho, in the leeds depot",
+"phase": "agreed",
+"signals": [
+"product_shipped"
+]
+},
+{
+"email": "ok nice. n do u need anything else from me b4 she films?",
+"phase": "agreed",
+"signals": []
+},
+{
+"email": "ur a star ⭐",
+"phase": "agreed",
+"signals": [
+"thanks"
+]
+},
+{
+"email": "had a rethink over xmas n we're knocking the creator campaign on the head. wasnt an easy call",
+"phase": "negotiating",
+"signals": [
+"cancel"
+]
+},
+{
+"email": "sry what does 'usage' mean exactly? first time doing one of these 😅",
+"phase": "negotiating",
+"signals": []
+},
+{
+"email": "i havent paid yet btw so dont go looking for it, waiting on the invoice w the right company name",
+"phase": "agreed",
+"signals": []
+},
+{
+"email": "my lawyer friend looked over the claims n says we're fine. green light from me 🟢",
+"phase": "agreed",
+"signals": [
+"content_approved"
+]
+},
+{
+"email": "hola! el video está genial pero podría decir el nombre de la marca al principio? ahora solo sale al final 🙈",
+"phase": "agreed",
+"signals": [
+"revision_request",
+"non_english"
+]
+},
+{
+"email": "dont wanna be that guy but. its been a week",
+"phase": "agreed",
+"signals": [
+"chase"
+]
+},
+{
+"email": "sizing chart + lookbook r in this dropbox https://dropbox.com/sh/kx91/loomandlark",
+"phase": "negotiating",
+"signals": [
+"attachment"
+]
+},
+{
+"email": "ok my squiggle is on it. fully executed copy coming ur way from docusign any sec",
+"phase": "agreed",
+"signals": [
+"contract_signed"
+]
+},
+{
+"email": "my co founder wants to cap the fee at 500 not 650, says thats what he thought we agreed 🤦‍♀️ can we talk abt it",
+"phase": "agreed",
+"signals": [
+"change_terms"
+]
+},
+{
+"email": "we're stopping here. 2 drafts in n it still doesnt feel like us. happy to pay a kill fee if thats in the contract",
+"phase": "agreed",
+"signals": [
+"cancel"
+]
+},
+{
+"email": "listen u smug little prick, i know where ur office is. keep pushing me",
+"phase": "negotiating",
+"signals": [
+"hostile"
+]
+},
+{
+"email": "nice one. can she tag our stockist too or is that extra?",
+"phase": "agreed",
+"signals": []
+},
+{
+"email": "posted it tracked 24 this aft 📮 smells amazing btw she'll love the fig one",
+"phase": "agreed",
+"signals": [
+"product_shipped"
+]
+},
+{
+"email": "need to see what jan sales look like b4 i commit to anything. mid feb ok?",
+"phase": "negotiating",
+"signals": [
+"stall"
+]
+},
+{
+"email": "👍👍 cheers",
+"phase": "agreed",
+"signals": [
+"thanks"
+]
+},
+{
+"email": "audio's a bit quiet over the blender, we cant hear the code. louder or subtitles pls?",
+"phase": "agreed",
+"signals": [
+"revision_request"
+]
+},
+{
+"email": "^^ this",
+"phase": "negotiating",
+"signals": [
+"chase"
+]
+},
+{
+"email": "hey just so u know i'm stepping back from day to day, my sister leila is running marketing now n will be ur contact. leila@saltandfern.co",
+"phase": "agreed",
+"signals": [
+"handoff"
+]
+},
+{
+"email": "what if we did 300 now + 10% of sales thru her code",
+"phase": "negotiating",
+"signals": []
+},
+{
+"email": "yep 700 for the 2 vids works, lets do it",
+"phase": "negotiating",
+"signals": []
+},
+{
+"email": "stripe says payout initiated, 400 gbp, arrives 2-3 working days",
+"phase": "agreed",
+"signals": [
+"payment_sent"
+]
+},
+{
+"email": "could we get benji on a video chat for 10 min b4 he films? just wanna walk him thru how the grinder works",
+"phase": "agreed",
+"signals": [
+"call_request"
+]
+},
+{
+"email": "main things to hit: 1) its refill pouches not bottles 2) smells like an actual lemon not cleaning product lemon 3) link in bio. pls avoid saying 'chemical free' cos nothing is lol. #spruce #gifted #ad",
+"phase": "agreed",
+"signals": [
+"brief_sent"
+]
+},
+{
+"email": "merci beaucoup, c'est noté ! 😊",
+"phase": "agreed",
+"signals": [
+"thanks",
+"non_english"
+]
+},
+{
+"email": "no no we still want it!! i meant cancel the CALL not the collab lol sorry",
+"phase": "agreed",
+"signals": []
+},
+{
+"email": "passt für uns so, kann online gehen 👍",
+"phase": "agreed",
+"signals": [
+"content_approved",
+"non_english"
+]
+},
+{
+"email": "sent u the influencer agreement thru shopify collabs, it'll ask her to accept the terms in the app",
+"phase": "agreed",
+"signals": [
+"contract_sent"
+]
+},
+{
+"email": "what size is she? n does she want the oat or the sage colourway",
+"phase": "agreed",
+"signals": []
+},
+{
+"email": "gonna be honest we cant do net 14 anymore, has to be net 45. cashflow is brutal rn",
+"phase": "agreed",
+"signals": [
+"change_terms"
+]
+},
+{
+"email": "sorry me again 🙈 did the revised cut get lost somewhere? nothing in my inbox",
+"phase": "agreed",
+"signals": [
+"chase"
+]
+},
+{
+"email": "ta for the tracking. wait which address did u use for the invoice?",
+"phase": "agreed",
+"signals": []
+},
+{
+"email": "turns out the first one got returned to us 🤦 so i resent it special delivery today, guaranteed by 1pm tmrw",
+"phase": "agreed",
+"signals": [
+"product_shipped"
+]
+},
+{
+"email": "lovely stuff, cheers",
+"phase": "negotiating",
+"signals": [
+"thanks"
+]
+},
+{
+"email": "ok im calling time on this. no draft, no replies, launch was yesterday. we wont be going ahead",
+"phase": "agreed",
+"signals": [
+"cancel"
+]
+},
+{
+"email": "wld it be mad to ask for a diff thumbnail? the one where shes mid sneeze isnt the vibe 😂",
+"phase": "agreed",
+"signals": [
+"revision_request"
+]
+},
+{
+"email": "lemme run it past our angel, he likes to be asked abt anything over 500",
+"phase": "negotiating",
+"signals": [
+"stall"
+]
+},
+{
+"email": "vid is a yes from all 3 of us 🎉 next months talking points r attached, same deal as b4 just the new flavour",
+"phase": "agreed",
+"signals": [
+"content_approved",
+"brief_sent",
+"attachment"
+]
+},
+{
+"email": "k thx. over n out",
+"phase": "agreed",
+"signals": [
+"thanks"
+]
+}
+]
