@@ -1,0 +1,402 @@
+[
+ {
+  "email": "Hey Rin, it's Mateo from Driftwood Skate. We have some budget left this quarter and I'd love to put it toward a 60s TikTok with you, $2,400. Our finance person wants to pay via wire from our Mexico City account, so please send your bank details (beneficiary, SWIFT) by reply, and the invoice. I also attach our creator brief. Skateboards ship from our LA warehouse.\n\nSaludos,\nMateo",
+  "category": "deal"
+ },
+ {
+  "email": "Hi Freya, quick one! We're Mossy Planters and we'd like you to feature our self-watering pots. We can pay $500 + free pots; send over your Venmo and we can pay half upfront if that's helpful. Our brief is this Google Doc: https://docs.google.com/document/d/abc123/edit. Cheers!\n\nTom",
+  "category": "deal"
+ },
+ {
+  "email": "Grow your brand with a professionally designed logo. Only $29. 48-hour delivery. Reply with your business name.",
+  "category": "spam"
+ },
+ {
+  "email": "You requested a password reset for your TikTok Shop Seller Center. Click the link to reset: https://seller.tiktok.example/reset?token=abc. If you didn't request this, ignore this email.",
+  "category": "auto"
+ },
+ {
+  "email": "Automatic reply: I am out of the office until 4 January. I will have limited access to email. Your message has not been forwarded.",
+  "category": "auto"
+ },
+ {
+  "email": "Congratulations Stella! 🎉 You have been randomly selected by Brand Bridge for a $3,200 sponsored post. To process, simply log into our partner portal to accept: https://brandbridge-portal.example/accept (use your Google account to sign in). Offer expires in 12 hours!",
+  "category": "scam"
+ },
+ {
+  "email": "Hi Joaquin, really enjoyed your latest video. A small suggestion: you pronounce 'gnocchi' with a silent g, it's 'nyoh-kee'. No hate, just trying to help! Love your channel anyway 🙂",
+  "category": "other"
+ },
+ {
+  "email": "Hey Kayla, loved the new apartment tour! Quick question from another creator: where did you get the shelves? Tagging you in my next post too.\n\nXo, Bree",
+  "category": "other"
+ },
+ {
+  "email": "Hi Cam, can you review my script for a skincare video? I'll pay you $50 for feedback. I'm writing for a client and want a creator's opinion.\n\nLily",
+  "category": "other"
+ },
+ {
+  "email": "Hello! I'm doing market research for a new influencer analytics tool. Would you complete a short survey (5 mins) for a chance to win an iPad? Link: https://forms.example/survey123",
+  "category": "spam"
+ },
+ {
+  "email": "Hi Amara, this is Leo, an account exec at Prism Media (influencer agency). One of our clients, a meal-kit brand, is looking for creators in the 100-300k range. Compensation: $2,000-3,000 depending on usage. We usually take 20% from the brand side, never from the creator. Can I send the brief?\n\nLeo Hartmann",
+  "category": "deal"
+ },
+ {
+  "email": "Delivery Status Notification (Failure)\n\nThis is an automatically generated Delivery Status Notification. Delivery to the following recipients failed: jules@trendcast.example. The recipient's mail server refused the message.",
+  "category": "auto"
+ },
+ {
+  "email": "FINAL NOTICE: Your domain creatorkitchen.example expires in 3 days. Renew now to avoid losing your website. $19.99/yr. Click to renew.",
+  "category": "spam"
+ },
+ {
+  "email": "Hey, remember me from the cooking class in Austin? I've started my own channel and would love any tips on how to get brand deals. Mind if I buy you a coffee and pick your brain?\n\nCheers,\nMarcus",
+  "category": "other"
+ },
+ {
+  "email": "Hello, is there an email I can send a legal request to? I represent a client whose image appears in your video without consent. We request removal.",
+  "category": "other"
+ },
+ {
+  "email": "Subject: Grow with us\n\nHi there,\n\nWe noticed your account and think you're a perfect fit for our influencer boost program. For only $149 we'll push your next video to 50,000 real viewers. Satisfaction guaranteed. Reply to start.\n\nBest,\nVelocity Social",
+  "category": "spam"
+ },
+ {
+  "email": "Hi, I'm Nina from Wanderlust Luggage. We'd like to send you our carry-on and pay $900 for a travel video. Payment by PayPal at launch. Here's the product page: https://wanderlustluggage.example/carryon. If you are interested, our PR agency will email you a contract to sign through their e-sign link (it's PandaDoc).\n\nNina",
+  "category": "deal"
+ },
+ {
+  "email": "This is an automated reminder that your TikTok Shop sample request for 'Cedar Bath Bombs' has been approved. The seller will ship within 3 days. Tracking will appear in your Samples tab.",
+  "category": "auto"
+ },
+ {
+  "email": "Hello, you have an unclaimed commission payment of $430. To claim, log in to your affiliate dashboard at https://tiktokshop-affiliate-claims.example and re-enter your payment details.",
+  "category": "scam"
+ },
+ {
+  "email": "Hi Sandy, Zuri from SheaGlow. We have budget for 5 videos, $600 each. Your last haircare video was perfect for us. PayPal after posting, product in the mail. Brief and usage terms are in the attached PDF. Reply 'yes' and I'll get you set up. 🙌",
+  "category": "deal"
+ },
+ {
+  "email": "Hi, my name is Priscilla and I'm a product manager at SkinHaven. Our product launches Feb 1 and we'd like to give early access to you. Fee: $2,800 for a 'get ready with me' video, paid on Net-30 via ACH. We would need your W-9 only after you decide to move forward. Happy to jump on a call whenever suits you.\n\nPriscilla",
+  "category": "deal"
+ },
+ {
+  "email": "Dear Rhys, your video is infringing our client's trademark. We demand that you cease use of the 'Sunny Bite' mark in any content, effective immediately.\n\nRegards,\nIP Dept., Calloway & Finch LLP",
+  "category": "other"
+ },
+ {
+  "email": "Hi,\n\nFollowing the call with your manager, here is a recap: 2x TikTok videos, $3,800 total, paid 50% on signing and 50% on delivery by ACH. The product will be delivered by FedEx; no cost for you. Our legal department will send a contract by PDF only; please never sign anything via third-party link unless it comes from this email domain.\n\nBest,\nCora Whitfield\nMarketing Director, Hollis & Pike",
+  "category": "deal"
+ },
+ {
+  "email": "We love your content, Bao. We're Orchid Teaware and offering a collaboration: free gaiwan set, plus 18% commission. No fixed fee as we're small. If you don't have time, no worries at all.\n\nBest wishes,\nLi Wei",
+  "category": "deal"
+ },
+ {
+  "email": "Reminder: Your payment of $1,400 from Brightleaf Organics is scheduled for Dec 20 via PayPal. You will receive a confirmation when it is sent. This is an automated notice from Brightleaf Accounts.",
+  "category": "auto"
+ },
+ {
+  "email": "Exclusive: Join the TikTok Creator Mastermind. 12 weeks, live coaching, $2,497. Early bird discount ends Friday. Reply to book a free strategy call.",
+  "category": "spam"
+ },
+ {
+  "email": "Hi, we're giving away a free consultation for creators. We can help you land brand deals. For a small fee of $300/month we'll pitch you to brands. Reply for the details. We don't guarantee results but many creators succeeded!",
+  "category": "spam"
+ },
+ {
+  "email": "Hi Oluwaseun, I'm Katrina from Clover Pet Treats. Our campaign has $1,300 for you, and we'd like one video featuring your dog. We pay via PayPal Goods & Services within a week of posting. W-9 attached for you to look over, we'll need it for our records. Treats ship Monday.\n\nKatrina",
+  "category": "deal"
+ },
+ {
+  "email": "Hi Ricardo,\n\nWe're hiring a part-time content editor for our team in Madrid. 20 hours/week, remote friendly. Your portfolio caught my eye. Would you consider applying? Details attached.\n\nGracias,\nElena, HR",
+  "category": "other"
+ },
+ {
+  "email": "Get a custom link-in-bio page with our tool LinkNest. Free for 7 days, then $9/mo. 10,000 creators already use it. Try now: linknest.example",
+  "category": "spam"
+ },
+ {
+  "email": "This email confirms that your appointment with Dr. Emmett is scheduled for Tuesday at 10:30. Reply C to confirm.",
+  "category": "auto"
+ },
+ {
+  "email": "Hi Hana, we're a mattress company, Cloudnine Sleep. We offer creators a partnership with a 10% affiliate commission, plus a free mattress on approval. Please fill in this form so our team can review your profile: https://cloudninesleep.example/creators. Takes 2 minutes!\n\nBest, Wes",
+  "category": "deal"
+ },
+ {
+  "email": "Hi Tomasz, Greta from Nordlys Knitwear in Oslo. We'd like to offer NOK 8,000 for a styling video with our wool sweaters. We pay by bank transfer after the video is live; we need your IBAN and an invoice. Sweater ships from Norway, we handle customs. Brief: https://nordlys.example/brief\n\nMvh, Greta",
+  "category": "deal"
+ },
+ {
+  "email": "Hey! I'm from Kindred Greeting Cards and I'd like you to do a gifted unboxing for our Valentine's range. I know you get lots of these, so I'll keep it short: free cards + $150 + PayPal. Thoughts?",
+  "category": "deal"
+ },
+ {
+  "email": "Hey Priya, hope the new year has started well! Following up on last month: Greenfold Notebooks still has $1,500 earmarked for your stationery haul. If you're still interested, I'll ship the notebooks next week, and we can pay by bank transfer. Need your sort code + account only after you've delivered.\n\nBest, Fern",
+  "category": "deal"
+ },
+ {
+  "email": "Subject: Press kit for Winter Collection\n\nPlease find our latest lookbook and press kit attached. Features: sustainable fabrics, 12 new designs. For press inquiries contact press@coldharbour.example.",
+  "category": "spam"
+ },
+ {
+  "email": "Hi Jonah, it's your cousin Mike. Did you get my voicemail? Aunt Carol's birthday dinner is on the 19th, everyone's chipping in for her gift. Let me know if you're in!",
+  "category": "other"
+ },
+ {
+  "email": "Hey Jade, Brian at Forge Blades. We make kitchen knives and would be thrilled to have you chop with us. We'd offer $1,000 plus the knife set. Honest note: we're a startup and could only pay after 45 days by cheque in the post. Is that OK for you? If not we understand!\n\nBrian",
+  "category": "deal"
+ },
+ {
+  "email": "Autoreply: Thank you for contacting Hartley Marketing. Our office is closed for the holidays from Dec 24 to Jan 2. We will respond to your enquiry when we return.",
+  "category": "auto"
+ },
+ {
+  "email": "Hi, are you interested in selling your email list? We pay $0.10 per contact. Reply for details.",
+  "category": "spam"
+ },
+ {
+  "email": "Hi! Your friend Jess gave me your email. I'm launching a small candle shop and was wondering if I could pay you $100 to make a short video for it? Not sure about prices, tell me what you charge!\n\nAlicia",
+  "category": "deal"
+ },
+ {
+  "email": "Hey it's Alex from Zeal Collagen. We'd love to partner and gift you our collagen peptides. We also have a commission of 12%. There is a $5 sample processing fee to cover handling (we ask for all creators). Let me know if you want it!",
+  "category": "scam"
+ },
+ {
+  "email": "Hi Dee! 👋 Quick DM-style email lol. Kitsu Ramen here. We'd love you to try our new instant ramen line. Gifted box + $250 for one TikTok! PayPal. Can you do first week of Jan? \n\n- Kai",
+  "category": "deal"
+ },
+ {
+  "email": "Hi, I'm writing a thesis on Gen Z food culture and would like to ask a few questions. It would take 10 minutes. Thanks in advance!\n\nMarkus",
+  "category": "other"
+ },
+ {
+  "email": "Hi, I'm interested in a promotional video for my restaurant. How much do you charge for a 60-second video? I own Casa Rosa in Miami and we can offer a free dinner for two plus a fee. Let me know your rates.\n\nRosa",
+  "category": "deal"
+ },
+ {
+  "email": "Hello. We are conducting a survey for a major beverage brand. Participants receive a $10 voucher after completion. Complete here: surveyland.example/s/55",
+  "category": "spam"
+ },
+ {
+  "email": "hi, i wanna buy ur account. i pay $3000. dont tell tiktok. reply with telegram",
+  "category": "scam"
+ },
+ {
+  "email": "I'm a big fan. I made a ramen following your recipe and wanted to send you a picture 🍜 Thanks for being so clear on the steps! My husband says it's better than the restaurant.",
+  "category": "other"
+ },
+ {
+  "email": "Hi Noor, I'm Yusuf from Kalam Dates, a brand in Medina. We pay $400 per video and you keep the dates. I'm using my personal Gmail because the company one is being migrated. We'll transfer by Wise after you post. May I have your WhatsApp for questions?\n\nYusuf",
+  "category": "deal"
+ },
+ {
+  "email": "Subject: Contract ready\n\nHello, your contract with VividBrand is ready. Because of company policy, creators must prepay the notary charge ($180) to get the paperwork. This will be included in your first payment of $5,000. Pay via Zelle to the account below.",
+  "category": "scam"
+ },
+ {
+  "email": "Your Creator Fund payout of $14.82 has been issued. It will appear in your connected PayPal account within 5 business days.",
+  "category": "auto"
+ },
+ {
+  "email": "Hi. We saw you reviewed the competitor product. Our product is better. Free sample, $200 for review? I send to your address.\n\nPaul",
+  "category": "deal"
+ },
+ {
+  "email": "Your account security: A new sign-in to your TikTok account was detected from Chrome on Windows (Lagos, Nigeria). If this was you, no action is needed. If not, change your password in the app.",
+  "category": "auto"
+ },
+ {
+  "email": "Dear creator! Your content is perfect for Moonlight Skincare. We offer $6,000 for 2 videos. Please send the video and we will send a cheque. The cheque comes in a larger amount to cover our agency fee; kindly forward the excess to our agent via Zelle after cashing.",
+  "category": "scam"
+ },
+ {
+  "email": "HELLO CREATOR!!! 💰💰 WE PAY $10,000 FOR 1 POST!!! JUST SEND $50 REGISTRATION FEE THROUGH CASHAPP AND START EARNING TODAY!!!",
+  "category": "scam"
+ },
+ {
+  "email": "Your TikTok Shop order #TS-4402291 has been delivered. We hope you enjoy your purchase! Rate your experience in the app.",
+  "category": "auto"
+ },
+ {
+  "email": "We've sent you a brand-new offer! A video for $50,000 for a 5 second clip of our energy drink. Please send your password so our team can post on your behalf.",
+  "category": "scam"
+ },
+ {
+  "email": "Hi, I run a small non-profit teaching kids to cook. Would you be open to volunteering a day or donating a signed apron for our auction? We'd love to have you!\n\nBest, Jean",
+  "category": "other"
+ },
+ {
+  "email": "Hi Mel, my name is Dwayne from Oakridge Outdoors. After your tent-setup video I'd love to partner. We have $2,000 and a full gear kit for you. Contracts are handled through our parent company's vendor portal; you'll get an invite to register as a vendor (they ask for your SSN for tax reporting, which is standard for US payments over $600). \n\nDwayne",
+  "category": "deal"
+ },
+ {
+  "email": "Hi,\n\nI hope you're doing well. I'm writing from Maison Verre, a luxury candle brand. We'd like to compensate you £3,000 for a video. We pay on completion. One thing: our legal team requires creators to be 'registered with our payment partner'. This costs £45 one off, payable to them by Paysafe voucher. Let me know once done and I'll send the contract.\n\nKind regards,\nOlivia",
+  "category": "scam"
+ },
+ {
+  "email": "Dear Anna Marie, I am Barrister James Okoro, executor of the late Mr. Henderson who left $2.5 million. You were named as a beneficiary. Please send your bank details and a processing fee of $250.",
+  "category": "scam"
+ },
+ {
+  "email": "Hello creator, we are Bluewave Tech. We want to hire 100 creators to promote our trading app. Pay is $500 per video plus 10% on every user who deposits. No experience needed. Hot offer! Telegram us @bluewave_pro",
+  "category": "scam"
+ },
+ {
+  "email": "Hello,\n\nWe are pleased to confirm your selection as an official ambassador of Elysian Haircare. Your first payment of $6,000 is ready. Please note our bank can only release payments to accounts with a 'creator tier' status. Upgrade to Tier 2 by transferring $350 to the account below; the amount is deducted from your first payout.\n\nRegards,\nSabine Moreau\nElysian Haircare",
+  "category": "scam"
+ },
+ {
+  "email": "Hello Jamila,\n\nI am the community manager of FitLab Gym in Birmingham. We're opening a new site and would like you to do a launch event video. We can offer a free 6-month membership and £500. Contract and invoice to follow; we'll need your UTR number or company details for payment.\n\nBest,\nRahul Singh",
+  "category": "deal"
+ },
+ {
+  "email": "Hi Su-jin,\n\nAs part of our expansion into Korea, FreshBox would like to engage you. Compensation: KRW 2,000,000 per video. We transfer in KRW to your Korean account. Please send your account number and resident ID so we can process the withholding tax.\n\nBest regards,\nJane Kim",
+  "category": "deal"
+ },
+ {
+  "email": "Hi, thanks for your offer. Please send the $75 for the customs clearance at DHL via bitcoin to receive your free gift. Thank you.",
+  "category": "scam"
+ },
+ {
+  "email": "Subject: Webinar invitation\n\nJoin our free webinar 'Scale your brand with influencer marketing' on Jan 14. Speakers from top agencies. Register: webinars.example/influence. Hosted by MarketPulse.",
+  "category": "spam"
+ },
+ {
+  "email": "Hi,\n\nI work at a publishing house and we're releasing a cookbook next spring. We'd love to send you a copy and see if you'd consider reviewing it. No payment, just the book. Reply if interested!\n\nAnnika",
+  "category": "deal"
+ },
+ {
+  "email": "Subject: Re: Re: Fw: PARTNERSHIP INVITE\n\nDear creator,\n\nI trust you are well. Our Chinese factory produces premium kitchen knives and we would like influencers to promote. We will pay 10% commission. We can send free samples if you pay for the freight only $38 by Alipay. Thanks.\n\nMr. Zhang",
+  "category": "scam"
+ },
+ {
+  "email": "Dear Creator,\n\nWe at Lumen Brands love your style. We'd like to offer a long-term package: $1,200/month plus commissions. To start, please open the attached 'Agreement.html' file and sign in with your email to view the contract.\n\nThanks,\nHR Partnerships",
+  "category": "scam"
+ },
+ {
+  "email": "Hi Odalys,\n\nBrandon at Saltmarsh Seafood Co. We're a family-run company out of Maine shipping lobster tails nationwide. We'd like you to cook them on camera for TikTok Shop. Budget $1,750 + 2 lb of tails on dry ice, overnight, our cost. I'll need a W-9 and your Venmo or PayPal handle for payment after posting.\n\nThanks,\nBrandon Saltmarsh",
+  "category": "deal"
+ },
+ {
+  "email": "Your shipment from Meridian Imports has been delayed due to weather. New estimated delivery: Dec 22. Track: meridian.example/track/MI9923.",
+  "category": "auto"
+ },
+ {
+  "email": "hello creator!! greetings from Yiwu. we are factory of silicone kitchen tools. we want cooperate with influencer for TikTok Shop. we give you free sample + 20% commission, ship by DHL free. what is your address? thanks 🙏",
+  "category": "deal"
+ },
+ {
+  "email": "Hey! Quick question - are you the same Maya who posted that bread video? My sister swears it was you. If so, I'd love to know what flour you used!",
+  "category": "other"
+ },
+ {
+  "email": "Hello, I would like to hire you to promote my online pharmacy. It sells blue pills at cheap price. I pay $5,000 per video. No FDA issue, all offshore. Reply for payment details.",
+  "category": "scam"
+ },
+ {
+  "email": "Hi, this is the TikTok Support Team. Your account has violated our terms. To avoid permanent ban, you must pay a $200 reactivation fee in iTunes gift cards. Send us the codes by reply.",
+  "category": "scam"
+ },
+ {
+  "email": "Hi, is this the right email for partnerships? I sell handmade soy candles on Etsy and would love to send you a few. No strings. If you like them you can post, if not that's fine too. Can you send an address? \n\nHolly",
+  "category": "deal"
+ },
+ {
+  "email": "Hi, we are Orion Digital, a performance marketing agency. We are reaching out to creators to join our pool of influencers for brand campaigns. Fill our onboarding form to be considered; we place creators with brands paying $500-5,000 per post and take no cut from creators. https://oriondigital.example/onboard. We'll contact you when something matches.\n\nBest,\nPeter",
+  "category": "deal"
+ },
+ {
+  "email": "Dear Valued Partner, as a thank you for being a member of the Creator Perks Program, enjoy 25% off your next order of branded packaging. Use code PERK25. Offer valid until Dec 31.",
+  "category": "spam"
+ },
+ {
+  "email": "Hello, I'm a college professor assembling guest speakers for a course on digital marketing. Could you join us via Zoom for 30 minutes? We have a small honorarium of $100.\n\nBest regards,\nProf. Alvarez",
+  "category": "other"
+ },
+ {
+  "email": "WE ARE LOOKING FOR TIKTOK CREATORS 🔥 WE HAVE COUPON CODE FOR YOUR FANS. PLEASE JOIN OUR AFFILIATE NETWORK, TOP COMMISSION 30%! NO WORK, JUST SHARE LINK. https://couponking.example/join",
+  "category": "spam"
+ },
+ {
+  "email": "Try the new MealPlanner Pro 🍽️ for recipe creators. Auto-generate shopping lists from your videos. 30 days free. Download: mealplannerpro.example",
+  "category": "spam"
+ },
+ {
+  "email": "Hi, I'm a freelance writer pitching a blog post on 'Top 10 Cooking Influencers to Follow' for FoodieDaily. I'd like to include you. Could you send a short bio and three photos? There's no cost, just exposure. Want to double check you're ok with that.\n\nCheers,\nPaula",
+  "category": "other"
+ },
+ {
+  "email": "Dear Esteemed Content Creator,\n\nWith due respect and greetings, we are the marketing department of Al-Noor Perfumes, Dubai. We wish to engage you for promoting our oud collection. Fee is USD 2,500 per video, paid by bank transfer in USD upon delivery. We will ship the product with free customs. Kindly send your IBAN and a copy of your passport for our records (this is required by UAE banking rules).\n\nBest Regards,\nKhalid",
+  "category": "deal"
+ },
+ {
+  "email": "Subject: Join our creator collective\n\nHey! We're a collective of 200+ food creators. Membership gives you access to brand deals and a Discord. Membership $15/month. Reach out if interested!\n\nAnna",
+  "category": "spam"
+ },
+ {
+  "email": "Thanks for contacting Willow & Pine Support. We've received your request (ref #99012). Our hours are Mon-Fri 9-5 EST. Replies are usually within 24 hours.",
+  "category": "auto"
+ },
+ {
+  "email": "Subject: Sponsorship offer\n\nHi, I'm contacting you from Zenmo Energy Drinks. We'd like to sponsor your next 3 videos for $2,100. Please note our standard process: creators purchase the first case ($64) themselves so the purchase is tied to their account, and we refund it with payment. Let me know if you'd like to proceed.\n\nKind regards,\nBlake",
+  "category": "scam"
+ },
+ {
+  "email": "Hello Dear, I have a lot of money that I want to invest in influencers. You will receive $20,000 but first pay the transfer tax of $400 to my lawyer so that the funds can be released from the bank. Thank you and God bless.",
+  "category": "scam"
+ },
+ {
+  "email": "Dear Sir/Madam, Kindly note your account with ours is overdue. To avoid cancellation of your TikTok Shop partnership, remit $89 to avoid a penalty. Click to pay: https://tiktokshop-fees.example/pay",
+  "category": "scam"
+ },
+ {
+  "email": "Hi Tessa, great to meet you at the Food Expo last week! Here's the info about our new line of aprons I mentioned. As promised, I'm happy to put you in touch with our brand team, and I'll send you a couple of aprons to try. What's the best address?\n\nSasha, Apron Atelier",
+  "category": "deal"
+ },
+ {
+  "email": "Hey! I just wanted to let you know that I used your recipe for my daughter's birthday and everyone loved it. I'm not a creator or anything, just a fan. Keep going!!",
+  "category": "other"
+ },
+ {
+  "email": "FREE TRAINING: How I made $38,000 in one month as a TikTok Shop affiliate. No followers needed. Watch now (limited): https://affiliateblueprint.example",
+  "category": "spam"
+ },
+ {
+  "email": "Hi,\n\nI'm Shira, social lead at Tidewell Water Bottles. We're launching a 40oz tumbler and have budget for 10 mid-size creators. Rate: $800 per video, paid via PayPal within 10 days of the post. Free tumbler sent to your door, fully insured shipping on us. Video guidelines are in the attached PDF. If it works for you, just send your address and PayPal email.\n\nThanks!\nShira Levy",
+  "category": "deal"
+ },
+ {
+  "email": "Hello, we're interested in the potential of collaborating with you on a campaign for our yoga leggings. Our budget is flexible. Could you share your rates for a TikTok video + 3 stories? Also, are you open to affiliate? \n\nBest,\nSasha",
+  "category": "deal"
+ },
+ {
+  "email": "Hi Rafaela, Carmen from Aurea Jewelry here. We will pay R$4,000 (about $750) for a styled video with our gold-plated earrings. We pay by PIX after posting, and I need your CPF number for our records. Earrings ship via Correios, free for you.\n\nAbraços,\nCarmen",
+  "category": "deal"
+ },
+ {
+  "email": "Boost your Shop sales with our product photography service. 20 photos for $99. See samples: example-photos.com. Reply to this email to book.",
+  "category": "spam"
+ },
+ {
+  "email": "Hello, this is an automated message from Gmail. Your message was not delivered to bob@fakedomain.example because the domain does not exist. Please check the address and try again.",
+  "category": "auto"
+ },
+ {
+  "email": "Hi, I'm Devon from PocketFit. I'd like to send you our app but we first need your Apple ID password to create the test account. Then we'll pay $1,500. Thanks.",
+  "category": "scam"
+ },
+ {
+  "email": "New message from a brand in Creator Marketplace: 'Hi! We'd like to invite you to our campaign.' Open the TikTok app to view and respond.",
+  "category": "auto"
+ },
+ {
+  "email": "CONGRATULATIONS!! your channel has been chosen for FREE iPhone 16 giveaway by TikTok. To claim, just cover the shipping of $29 and share the verification code we text you. 🎁",
+  "category": "scam"
+ }
+]

@@ -1,0 +1,402 @@
+[
+ {
+  "email": "Your session has expired. This is an automated email from Creator Center. For your security, you were signed out after 30 minutes of inactivity. Sign back in at creatorcenter.example to continue.",
+  "category": "auto"
+ },
+ {
+  "email": "Meeting reminder: 'Catch-up w/ Hello Bistro' tomorrow 11:00 (GMT). Location: Zoom. Organiser: Jo Winters. Add to calendar | Decline",
+  "category": "auto"
+ },
+ {
+  "email": "Subject: ACTION REQUIRED: Verify your payout details\n\nTo continue receiving payouts from TikTok Shop, please verify your bank account by entering your online banking username and one-time passcode at the link below. https://tts-payout-verify.example/bank\n\nFailure to verify will result in forfeiture of your balance.",
+  "category": "scam"
+ },
+ {
+  "email": "Subject: FINAL REMINDER: Pay $1.99 to receive your parcel\n\nYour parcel from Express Mail (tracking EX1993300FR) is held due to unpaid customs fee of $1.99. Pay now: pay-customs-delivery.example to schedule delivery. Card details required.",
+  "category": "scam"
+ },
+ {
+  "email": "Hi Tessa,\n\nHope this finds you well. I'm Charlotte, founder of Pure Paws, a natural pet shampoo brand. I read that you adopted a rescue puppy recently, congratulations!!! I'd love to send you a gift pack for the pup, and, if you love it, we'd pay you $300 for a short video. Our budget for this campaign is 3k so there's room if you want to do more than one. 🐾\n\nWarmest,\nCharlotte",
+  "category": "deal"
+ },
+ {
+  "email": "Hey, I'm a sourdough nerd and I run a small bakery supply store. I wanted to ask if you'd test our new banneton baskets? We can do a swap: you get 3 baskets, we get a shoutout. If you can do a paid video I can maybe stretch to $100. Totally understand if no.\n\nDan",
+  "category": "deal"
+ },
+ {
+  "email": "Dear Ms. Rowe, I'm a local reporter at the Tribune. I'm writing a story about a restaurant that says you gave it a negative review online. Could you comment? I'd like to understand your side. My deadline is tomorrow at 5pm. Thanks, Greg Alvarez",
+  "category": "other"
+ },
+ {
+  "email": "Hi Tessa, writing from the Beacon Podcast network. We'd love to have you as a guest on 'Behind the Brand', a show about influencer marketing with 15k listeners. It's unpaid, but we promote you to our whole list. Could do Jan 8 or 15 at 4pm ET. Let me know! Best, Colin",
+  "category": "other"
+ },
+ {
+  "email": "Dear Tessa,\n\nWe are Zhejiang Haoyue Kitchenware Co. Ltd. We want to cooperate with TikTok creators. We can send you 10 samples free and you can sell in your TikTok Shop with our price (dropshipping, no stock). Commission 40%. Please see our catalogue attached and tell me what you need.\n\nBest regards,\nLily Zhang, Sales Manager",
+  "category": "deal"
+ },
+ {
+  "email": "Hi Tessa! My name is Bianca, I handle influencer marketing at PetPalace. We're doing a big push for our new line of cat trees and we're looking for creators with cat content (I saw Mochi, she's so cute!). Offer: $600 for a video, free cat tree (worth $180). Also: we offer 12% affiliate commission on the TikTok Shop listing. Thought it might be a good fit for you? Warm regards, Bianca 🐱",
+  "category": "deal"
+ },
+ {
+  "email": "Hi Tessa, I'm Mel from the Stay & Savour boutique hotel in the Cotswolds. Would you like to stay with us for a weekend, with dinner at our restaurant (tasting menu, 6 courses) complimentary, and create content about it? We'd cover everything except travel, and can offer £300 on top. We're hoping to attract younger guests. Dates are flexible from Jan to March. Kind regards, Mel",
+  "category": "deal"
+ },
+ {
+  "email": "Join thousands of home cooks in our free online class: The Art of Fermentation! Live on Zoom this Saturday at 10am. Hosted by Chef Amara Okoye. Reserve your spot: ferment101.example/rsvp. P.S. Bring your own jars! 🥒",
+  "category": "spam"
+ },
+ {
+  "email": "You have a new message from a buyer on TikTok Shop: 'Hi, is the red apron available in size L?' Reply from Seller Center to respond.",
+  "category": "auto"
+ },
+ {
+  "email": "SAVE THE DATE!! Annual Home Chef Expo, Las Vegas, April 9-11. Brands, creators, chefs. Early registration opens now. Creator pass $199. Book at homechefexpo.example. Hotel discounts available.",
+  "category": "spam"
+ },
+ {
+  "email": "Hi Tessa, I'm the editor of Plated Magazine's digital section. We're putting together a roundup of 'creators to watch in 2027' and would love to include you. Could you send a short bio and a headshot by Friday? There's no fee, it's editorial. Cheers, Ruth",
+  "category": "other"
+ },
+ {
+  "email": "Hi Tessa,\n\nJust to follow up on my email from last week: we've had a lot of interest in our reusable beeswax wraps and would love to have you on the list for our spring launch. Budget is $400 per video and you'd get a free starter pack. If you can let me know by Friday, I can lock in your slot. \n\nThanks,\nNell",
+  "category": "deal"
+ },
+ {
+  "email": "Hi Tessa! It's Marco at Vita Gusto olive oil. We'd like to gift you a 3 bottle tasting set and offer 18% commission through TikTok Shop. No obligation to post if you don't like it. Happy to also pay a one-off $200 if you do a full recipe video using the oil. What do you say?",
+  "category": "deal"
+ },
+ {
+  "email": "Dear Creator, I am a producer at Netflix looking for talent for a new cooking show (2027). The pay is $20,000 per episode. Before we can proceed with your audition video, a $250 talent registration fee is required via Cash App. Please contact me on Telegram @netflixcasting_official. Hurry!",
+  "category": "scam"
+ },
+ {
+  "email": "Hi, I run a food blog with a small following and am writing a post about 'how to start a cooking channel'. May I quote you? I saw your interview from last year and found it inspiring. If yes, I'll credit and link to you. Thanks, Danielle",
+  "category": "other"
+ },
+ {
+  "email": "Hello! We offer professional video editing for TikTok. 3 videos for $29! Fast turnaround, unlimited revisions. Check samples here: https://cheapedit.example. Please reply if interested.",
+  "category": "spam"
+ },
+ {
+  "email": "Subject: Gym collab (Berlin)\n\nHallo Tessa, we are a boutique studio, Kraftwerk Fitness. We invite you for 5 days in Berlin, hotel + classes + food covered. In return 4 videos. We can also pay 500 EUR. Please tell us if possible in March. Viele Grüße, Jonas",
+  "category": "deal"
+ },
+ {
+  "email": "Hello Tessa,\n\nI work for a fashion brand and we would like to engage you for a campaign. Fee: $12,000 for ONE video. We will mail a cheque in advance for the full amount plus equipment costs of $3,000 which you will forward to our videographer by Zelle. Please send your address and phone number.\n\nRegards,\nPaul Henderson",
+  "category": "scam"
+ },
+ {
+  "email": "Dear creator, our private mastermind teaches you how to land $5k brand deals. Join this week for $199 (was $499). Seats limited to 20. Apply now: dealmasters.example",
+  "category": "spam"
+ },
+ {
+  "email": "Partnership proposal: our firm provides invoice factoring and loans for influencers. Get up to $50,000 against future brand deals, approvals in 24 hours. Let's partner! Call 1-800-555-0144.",
+  "category": "spam"
+ },
+ {
+  "email": "Hi Tessa, great news, Glow Naturals will sponsor you for $2,500!! Our payment system requires you to first sign in with your PayPal at the link below and 'accept the incoming payment'. paypal-receive.example/accept. After that, the payment is yours instantly. Cheers!",
+  "category": "scam"
+ },
+ {
+  "email": "Hi Tessa, it's your cousin Mia. Can I borrow your camera for my cousin's wedding? Will return it next week. Also can you recommend a good mixer?",
+  "category": "other"
+ },
+ {
+  "email": "Hi there, Lauren at Hearth & Home. We have a $1,000 budget for a 'cozy kitchen' video featuring our ceramic bakeware, 45 days usage rights for ads included. Product shipped free. Net 30 payment by invoice. Interested? I can send the brief link right away.",
+  "category": "deal"
+ },
+ {
+  "email": "Hello Tessa,\n\nThis year the Greenfield Foodbank is celebrating 25 years. We'd be honoured if you could join our gala dinner on 28 January (tickets £120) and consider sponsoring a table. All proceeds support families in need. RSVP by 5 January.\n\nYours sincerely,\nHarriet Cole, Events Manager",
+  "category": "spam"
+ },
+ {
+  "email": "Subject: Delivery Status Notification (Delay)\n\nThis is an automated message. Delivery of your email to 'brands@fizzco.example' has been delayed. The server will retry for up to 48 hours. No action is required.",
+  "category": "auto"
+ },
+ {
+  "email": "Dear Tessa, congratulations! Your channel has been preselected for the Creator Equity Program, which pays $2,000 monthly. We only need a refundable security deposit of $300 paid by gift card to start. Thank you.",
+  "category": "scam"
+ },
+ {
+  "email": "Order #TS-77123455: Your refund of $18.50 has been processed and will appear in your account in 3 to 5 business days.",
+  "category": "auto"
+ },
+ {
+  "email": "Hello creator,\n\nOur platform ShopSphere connects creators with brands. Sign up now for our Gold membership at $39/month and get access to unlimited brand briefs. Over 3,000 brands waiting for you! Collaborate with us today.\n\nRegards,\nShopSphere",
+  "category": "spam"
+ },
+ {
+  "email": "Subject: Partnership - Oven Mitt Co.\n\nHi Tessa,\n\nHope you're having a lovely December! I'm Fern, brand lead at Oven Mitt Co. We're a tiny but mighty team making heat-proof silicone gloves, and we think your holiday baking marathon would be the perfect fit.\n\nHere's what we have in mind: 1 video (any style you like) and 3 story frames. Our budget is around $350, though honestly we'd rather talk about what feels fair to you. Would two pairs of gloves for you and a friend (we ship free, of course) sweeten it?\n\nIf you've got a rate card, please send it over, and if you're booked through the holidays we can aim for mid-January.\n\nThanks a million,\nFern 🧤",
+  "category": "deal"
+ },
+ {
+  "email": "Subject: Let's collab! 🔥\n\nHi Tessa, We are a TikTok growth agency. We help creators like you get 10k+ followers per month via organic promotion. Collab with us - pay only $49 a week. DM us to get started!!!",
+  "category": "spam"
+ },
+ {
+  "email": "Hi Tessa, a client of ours wants to pay you $3,000 for a post. Please deposit the attached cheque ($4,500), keep your $3,000 and send the remaining $1,500 to our graphic designer by Cash App. Cheque is being mailed today. Thank you, Kevin",
+  "category": "scam"
+ },
+ {
+  "email": "Hi Tessa,\n\nWe are a small family run company making natural dog chews in Poland. Our budget is limited, 150 EUR only, but we love your dachshund videos. Please can you show our chews to Frankie? Shipping is free to US and UK. Dziękuję!\n\nAnna, ChewJoy",
+  "category": "deal"
+ },
+ {
+  "email": "Hello Tessa, our brand VitaPaws (dog vitamins) has a UGC brief for you via our partner platform Clipwork. Rate $120 per 30s video, 3 videos, you don't post them, they go on our ads. Apply: clipwork.example/b/9921. We'd send a sample pack, shipping is on us.",
+  "category": "deal"
+ },
+ {
+  "email": "Hello Tessa Rowe,\n\nI am pleased to introduce Saffron & Sage, a premium herbal tea brand. We're looking for creators for our spring campaign and would like to offer a paid partnership. The fee is $1,100 for 2 videos, usage rights included for 60 days. We'll also gift a tea sampler worth $95. The brief is attached as a PDF (no login needed). Payment via ACH within 21 days after the final video.\n\nWe appreciate your consideration.\n\nRegards,\nIsabelle Moreau\nBrand Partnerships Manager",
+  "category": "deal"
+ },
+ {
+  "email": "Delivery notification: Your package from Kitchen & Co. (order #KC20993) is out for delivery today. Estimated arrival between 2pm and 6pm.",
+  "category": "auto"
+ },
+ {
+  "email": "Hi Tessa 👋\n\nI'm reaching out for LeanGreens, a powdered greens drink that our founder, a nutritionist, formulated. We pay creators a flat fee of $500 per video for the first video and then upgrade top performers to $1,200+ per video.\n\nWe provide scripts, but you're welcome to put it into your own words. We'd need a W-9 and your PayPal for payments. Is this a fit? If so I'll send details.\n\nBest,\nSasha",
+  "category": "deal"
+ },
+ {
+  "email": "Hi Tessa, we are sorry to tell you that your shop 'Rowe's Kitchen' has been reported for selling counterfeit goods. To dispute, send a scan of your driver's license and bank card to disputes@tiktokshop-help.example within 24 hours.",
+  "category": "scam"
+ },
+ {
+  "email": "Out of Office: Marketing team Christmas closure. We are closed from 24 Dec to 3 Jan. Orders and partnership requests will be handled after we return. Merry Christmas!",
+  "category": "auto"
+ },
+ {
+  "email": "Hello,\n\nHere's the thing: we're a start-up making a smart rice cooker and our budget is tight. I can offer 5% commission and the product for free. I know this isn't ideal but we are growing and early partners will get the best rates in the future. Let me know if this would work for you.\n\nKind regards,\nAdrian",
+  "category": "deal"
+ },
+ {
+  "email": "Subject: Weekly digest: 7 trending audios for food creators\n\nHi there! This week's trending sounds, plus our top tips for boosting engagement. Upgrade to Pro for full analytics, only $14.99/month. Click to view in browser. You are receiving this email because you signed up at trendtracker.example.",
+  "category": "spam"
+ },
+ {
+  "email": "Dear Tessa,\n\nBrilliant content! I'm contacting you from Joy Hampers. We make gourmet hampers. I'd love to send you one and pay £200 (via bank transfer) for a TikTok unboxing. In addition we'll make a custom discount code for your audience, you get 15% of those sales. We're a family business of 4 so we're doing this slowly! Let me know. \n\nWarm regards\nHelen",
+  "category": "deal"
+ },
+ {
+  "email": "hi tessa, this is Rahul from SpiceRoute foods india. we want to send you our masala sampler. pls give address. if u like then we make deal for paid video, our budget is 15000 rupees per video. thank you madam",
+  "category": "deal"
+ },
+ {
+  "email": "Dear Tessa, warm greetings from Chennai. We are Annapurna Organics. We kindly request you to endorse our organic ghee on your TikTok. We can pay Rs. 8,000 and ship product. Please let us know your charges. Thank you very much. Regards, Venkat",
+  "category": "deal"
+ },
+ {
+  "email": "Hi, I am Vera from the Kitchen Collective community. We're a group of 600 food creators who share tips and swap sponsorship leads. Membership is free and only needs your approval via our form. Would you like to join? No brands involved, just creators supporting each other. Vera",
+  "category": "other"
+ },
+ {
+  "email": "Subject: Re: Brand deal\n\nHi, my name is Olumide, I am a student in Abuja and I need advice. Brand wants to pay me but they say I have to pay first for 'shipping' is it normal? You are experienced so please help me. Thank you sir",
+  "category": "other"
+ },
+ {
+  "email": "Subject: Creator Spotlight: Meet Hannah, a baker from Ohio\n\nThis month's spotlight in our community newsletter: how Hannah grew from 0 to 80k with sourdough. Read her story and 5 top tips. Plus: member discount codes. Unsubscribe | Manage preferences",
+  "category": "spam"
+ },
+ {
+  "email": "Hello Dear, my company needs many TikTok influencers for promoting our new energy drink. We pay 700 USD per video but you must buy our creator pass for 60 USD (refundable). Contact us on WhatsApp +234 80 1234 5678. God bless you.",
+  "category": "scam"
+ },
+ {
+  "email": "Tessa,\n\nPlease find attached the statement for last month. For support call 1-800-555-0192 or log in to your account to view your balance. Thank you for using PayFlow. This is an automated message.",
+  "category": "auto"
+ },
+ {
+  "email": "hey tessa :) im the owner of a little juice bar called Press. i can give u unlimited free juice for a month lol and 80 bucks if u post a vid. is that ok?? thx! Marlon",
+  "category": "deal"
+ },
+ {
+  "email": "Hi Tessa, wow your channel is cute. My product is a book called '101 Slow Cooker Dinners'. Could you share it? Many readers love it. I can offer you commission 50% on sales through my site. Link: slowcookerbook.example/ref=tessa. Let me know!",
+  "category": "deal"
+ },
+ {
+  "email": "Hello Tessa,\n\nI am writing from Brightside Cancer Care. This holiday season, we are asking for your help in reaching families facing a cancer diagnosis. Sharing our short donation video to your 280k followers could change lives. We are a registered charity (No. 1189012) and can supply all materials.\n\nWith heartfelt thanks,\nMargaret Doyle\nFundraising Manager",
+  "category": "spam"
+ },
+ {
+  "email": "Dear Tessa Rowe,\n\nThis is to inform you that your recent video has infringed upon the copyrighted work of Rosebud Media Group. You are required to remove the content or sign the attached agreement and pay a licensing settlement of $350 via PayPal Friends & Family to settlement@rosebud-legal.example within 3 days.\n\nLegal Affairs Dept.",
+  "category": "scam"
+ },
+ {
+  "email": "Subject: Autoreply\n\nThank you for your email. I am currently on annual leave and will return on 4 January. I will respond to your message upon my return. Season's greetings!",
+  "category": "auto"
+ },
+ {
+  "email": "Hello. We saw your cooking video and we are interested in your content for our platform StreamFeast. Licensing fee: $300 per video, one-time. Paid by PayPal. We'd like to use your videos in our app without any credit. Please send the original files via WeTransfer. Thank you.",
+  "category": "deal"
+ },
+ {
+  "email": "Notification: Your video 'Easy Garlic Bread' has been removed because it may violate our community guidelines on music. You can appeal within 14 days in the app.",
+  "category": "auto"
+ },
+ {
+  "email": "Dear Tessa,\n\nI'm writing on behalf of Casa Mía restaurant in Mexico City. We would love to host you for a food tour of our kitchen. We can cover your hotel for 3 nights and your meals, and also pay you 8,000 MXN. Please tell us if you can travel in February.\n\nSaludos,\nCarolina",
+  "category": "deal"
+ },
+ {
+  "email": "Kindly be informed that your payment of $4,750 has been approved. As per policy we will be depositing a cheque to your address, and you are to keep $4,000 and send $750 to our shipping agent for the courier of your free product. Reply with address.",
+  "category": "scam"
+ },
+ {
+  "email": "I'm writing to complain about a product you promoted: the 'Magic Mop' broke after one use and I want my money back. You should be ashamed of promoting rubbish. Refund me immediately or I will report you.\n\nAngry Customer",
+  "category": "other"
+ },
+ {
+  "email": "SUMMER... I mean WINTER SALE! 70% off all ring lights and tripods this weekend only 💡📸 Use code CREATOR70 at checkout. Free shipping over $50. Shop now at lightupstudio.example. Unsubscribe anytime.",
+  "category": "spam"
+ },
+ {
+  "email": "CONGRATULATIONS!!! Your channel was selected by TikTok Global Rewards. Win $5,000. To claim your prize pay processing charge $75 to our secure agent via Western Union or MoneyGram. Ref: TG-77421",
+  "category": "scam"
+ },
+ {
+  "email": "We are pleased to inform you that you won $50,000 in the TikTok Food Creators Awards 🏆. To claim, send a processing fee of $200 via iTunes card and your full name, address and SSN.",
+  "category": "scam"
+ },
+ {
+  "email": "Hi Tessa, Greetings from MealMate. Congratulations, your TikTok Shop application has been approved! Your seller account is now active. You can start listing products in the Seller Center. Need help? Visit the help center.",
+  "category": "auto"
+ },
+ {
+  "email": "Subject: Re: Your account\n\nWe have detected unusual activity on your account. Your TikTok Shop wallet has been temporarily limited. To restore access, confirm your bank login on the secure page: https://tiktokshop-wallet-restore.example/login\n\nSupport Team",
+  "category": "scam"
+ },
+ {
+  "email": "Hi Tessa, Priyanka from Masala Mile spices. We love your curry series! Offering a gifted spice trio plus $275 for one video, paid by PayPal within a week of posting. Reply with address if keen 🌶️",
+  "category": "deal"
+ },
+ {
+  "email": "Tessa, this is Coach Dre from IronWorks Gym. I'd love to invite you for a free 1 week trial membership at our new Austin location, and if you like it we can talk about you featuring us in 2-3 videos for a small monthly fee ($400/mo). I'm easy to reach on this email. Thanks!",
+  "category": "deal"
+ },
+ {
+  "email": "Hi Tessa! Congratulations on 100k! 🎉 We're offering a special 'Verified Creator' package: pay $149 one time and we'll make sure TikTok gives you the blue check within 7 days. 100% guaranteed or your money back. Send payment to our PayPal and reply with your username and password so we can process the request.",
+  "category": "scam"
+ },
+ {
+  "email": "Hi Tessa,\n\nOur agency BlueOrchard represents 40+ DTC brands and we just got a brief from a wellness brand (herbal sleep gummies, 'Dozy'). They have $1,500 for 1 video + 1 live clip. They'd want Spark Ads rights for 90 days, extra $300 for that. If you're interested I'll introduce you directly to the brand team. Our fee is paid by the brand, nothing from you.\n\nBest,\nCamille",
+  "category": "deal"
+ },
+ {
+  "email": "Your invoice INV-20917 from Adobe is ready. Amount: $22.99. Payment method: Visa ending 0087. Thanks for being a subscriber.",
+  "category": "auto"
+ },
+ {
+  "email": "Hi Tessa, we'd love to partner! Our SaaS tool helps creators schedule posts across all platforms. Free for 14 days then $29/mo. Partner with us and get a free 3 month upgrade by sharing our link with your audience. Let's grow together! Cheers, TimelyPost",
+  "category": "spam"
+ },
+ {
+  "email": "Hi Tessa, \n\nThis is Yuki from Kōhi Beans, a Japanese specialty coffee importer. A fellow creator recommended you. We'd like to offer a collab for our new drip bags: a gifted 30-bag box, 25% commission and $400 once your video is live. We can pay by Wise.\n\nPlease let me know if you are interested.\n\nYuki Tanaka",
+  "category": "deal"
+ },
+ {
+  "email": "Subject: Take our 2-minute creator survey!\n\nHi Tessa! Tell us what you think about the creator economy and get a chance to win $250 in Amazon vouchers. https://surveyplanet.example/creator2027\n\nIf you wish not to receive these mails, reply STOP.",
+  "category": "spam"
+ },
+ {
+  "email": "Hi Tessa 😊 Are you tired of low views? Our AI growth tool boosts your TikTok reach by 300%. Special partnership offer: first month only $9. Click: viralai.example/partner. Results guaranteed!!",
+  "category": "spam"
+ },
+ {
+  "email": "Hi Tessa, we run a mid-size meal kit company, FreshCrate. We just got budget approved for creator campaigns, and I've shortlisted you and 9 others. Package: 3 videos over 6 weeks, $2,400 total, plus a free subscription for you. What does your calendar look like for January? Also, would you be open to a 10% commission on referral sign-ups? Happy to hop on a quick call.\n\nTara Singh\nFreshCrate",
+  "category": "deal"
+ },
+ {
+  "email": "Subject: Question about your hummus recipe\n\nHi Tessa, I tried your hummus recipe and it came out gritty. Do you peel the chickpeas? Thanks for your help, I love your videos!! Sue",
+  "category": "other"
+ },
+ {
+  "email": "Hi Tessa, a small request. My kid is doing a school project on influencers. Could he ask you three short questions? He is 10 and super nervous 😄. Thanks so much! Kind regards, Beth",
+  "category": "other"
+ },
+ {
+  "email": "Subject: Giveaway winner announced 🎁\n\nHi! We have chosen the winners of our monthly pantry giveaway, sorry you weren't selected this time. Enter next month and get 2x entries by sharing with friends! Shop our full range: pantrypals.example",
+  "category": "spam"
+ },
+ {
+  "email": "Hi Tessa,\n\nI represent the Orchard Grove Cider Co. (21+ audience only). We're planning a Christmas campaign and I'd love to bring you on board. We pay $950 per video. Contract and brief are attached, and you can e-sign via DocuSign. Please check them and tell me if you have any questions. We also need your tax form (W-9 attached).\n\nBest wishes,\nRichard",
+  "category": "deal"
+ },
+ {
+  "email": "Hi Tessa, I just got your number from a friend. I am Mr. Zhang from a big supplier. I want you to be our global ambassador, we will pay $50,000 per year. First, you must wire $500 to our account to confirm your identity as ambassador, this is returned in the first month. Reply fast.",
+  "category": "scam"
+ },
+ {
+  "email": "Dear Creator,\n\nWe sell a premium course 'TikTok Shop Millionaire' for $497. As a valued creator, you can access it for just $97 if you act within 24 hours. 3,000 students have already earned five figures. Don't miss out! Collaboration opportunities for top students too. https://ttmillionaire.example",
+  "category": "spam"
+ },
+ {
+  "email": "Good morning, your Amazon gift card payment for the sponsored post is ready. We pay creators ONLY in gift cards. Please first purchase 4 x $100 Steam cards to activate your creator wallet and send us the photos of the codes. Then we send you $2,000.",
+  "category": "scam"
+ },
+ {
+  "email": "Hello Dear Friend,\n\nI am Barrister Samuel Etim. A late client left you an inheritance of $2.4 million for your cooking channel. To release it, you must pay the legal clearance of $900. Please send me your passport copy and phone number.",
+  "category": "scam"
+ },
+ {
+  "email": "Hi Tessa. Brand deal for you: we'll pay you $25 for a video. Hope you can do it, we have great exposure. We expect 5 videos per week.",
+  "category": "scam"
+ },
+ {
+  "email": "hey tessa its jake from ur uni days lol. saw u on my fyp!! u cook so good now. hmu if u wanna get food sometime when ur in town 😄",
+  "category": "other"
+ },
+ {
+  "email": "Dear Sir or Madam, I am a customs officer. Your package from Dubai containing gifts has arrived. To release it you must pay $320 clearance fee. We accept payments via Bitcoin only. Contact me on WhatsApp.",
+  "category": "scam"
+ },
+ {
+  "email": "Subject: Meet us at Fancy Food Show!\n\nHello! We're exhibiting at the Winter Fancy Food Show and would love for you to visit our booth. Check out our new range of gourmet sauces. Press kit attached. Bookmark our page: saucelab.example",
+  "category": "spam"
+ },
+ {
+  "email": "Hi Tessa, we're launching a recipe app and are looking for early partners! Join our creator program and get 5% of in-app subscription revenue from your referrals. No fee, no commitment. Sign up here: recipeapp.example/creators and add your link in your bio. Chat soon, The Platefull Team",
+  "category": "spam"
+ },
+ {
+  "email": "Thanks for subscribing to Creator Weekly! You'll get our best tips every Friday. Update your preferences or unsubscribe here. Sent by Creator Weekly, 220 Main Street, Austin TX.",
+  "category": "spam"
+ },
+ {
+  "email": "Your TikTok Shop sample request for 'Bamboo Utensil Set' has been approved by the seller. Shipping will be arranged within 3 business days. You can track your sample in Creator Center > Samples.",
+  "category": "auto"
+ },
+ {
+  "email": "Hi, do you want to sell our silicone cake moulds in your shop? We can give you a wholesale price of $1.20 per piece, MOQ 500, and add your logo. Quote attached. Also we sell phone cases and umbrellas. Regards, Linda, Shenzhen Dongfang Trading",
+  "category": "spam"
+ },
+ {
+  "email": "Hi Tessa, our company would love to sponsor your channel. We'll send the first payment of $1,200 via cheque. When you receive it please deposit and then wire $600 to our designer as he'll create your promo materials. Thanks!",
+  "category": "scam"
+ },
+ {
+  "email": "hi i am casting a short film about a chef and i think u have a great look. no pay but good exposure + meals on set. would u be interested in a small role? shoots over 2 weekends in feb. Reply with your phone no.",
+  "category": "other"
+ },
+ {
+  "email": "Hi Tessa! Please take our 5-min Pet Owners Survey (we're from Woof Research). Win a $200 pet store voucher. Your answers help improve pet products. petsurvey.example/go",
+  "category": "spam"
+ },
+ {
+  "email": "Hey Tessa, this is Kim from Sip&Co sparkling water. We'd love to send you a case of our new flavors, and pay $250 for a TikTok. I know it's not massive, but we'll be doing it with 40+ creators and a hot new product. You also get 10% commission via your showcase. Let me know and I'll send you the agreement!",
+  "category": "deal"
+ },
+ {
+  "email": "Hi Tessa. Daniel from SnackBox here. Would you like to try our monthly snack subscription? I have a special creator code for you: first box free. If you post about it, we'll pay $150 per post. Also let me know your PayPal. Thank you. 🍿",
+  "category": "deal"
+ },
+ {
+  "email": "Mum here. Your auntie says you're famous now!! Is it true you made £5000 from one video? Very proud. Don't forget to call your gran on Sunday. Love Mum xxx",
+  "category": "other"
+ },
+ {
+  "email": "Tessa Rowe,\n\nWe've had an enquiry about you from NordicGlow skincare, and they would like a $5,000 sponsored post. Our agency fee is $350, payable up front, for introducing you. After payment we release the contract. We accept payment by Google Play cards only.\n\nStephanie, Global Talent Link",
+  "category": "scam"
+ }
+]
