@@ -340,6 +340,26 @@ export function decide(dealIn: Deal, reading: Reading, policy: Policy): { decisi
     }
   }
 
+  // "If we changed to 3 videos instead of 2, how does the price change?": priced beside the current request, which stays
+  if (reading.whatIf && !picked && !feeStated && !reading.budgetMax && !clarify.length && deal.status === 'open' && deal.amendFloor === null && offered.videos) {
+    const variants = [resolve({ ...offered, totalFee: null }, policy), resolve({ ...offered, totalFee: null, videos: reading.whatIf.videos }, policy)]
+    if (variants.every(t => t && clamp(t, policy).changes.length === 0)) {
+      const ask = deal.lastAsk ?? nextAsk(null, deal.round, 0, policy)
+      const options = variants.map((t, i) => { const o = priceOption('full', t!, ask, policy, deal.category); o.label = 'AB'[i]!; return o })
+      const quoted = deal.quoted ??= {}
+      for (const o of options) {
+        const key = packageKey(o.terms)
+        if (quoted[key] !== undefined && o.terms.totalFee > quoted[key]!) { o.terms = { ...o.terms, totalFee: quoted[key]! }; o.cost = cost(o.terms, policy); o.ratio = ratio(o.terms, policy, deal.category) }
+        quoted[key] = Math.min(quoted[key] ?? Infinity, o.terms.totalFee)
+      }
+      deal.clarifyCount = 0
+      deal.confirmCount = 0
+      deal.lastAsk = ask
+      deal.lastProposal = options
+      return out('COUNTER', { options, ask, notes: [], reasons: ['a what-if priced beside the current request'] })
+    }
+  }
+
   // "What would 2 videos cost, and 4?": they want both priced, so both are priced, side by side.
   if (clarify.length && clarify.length <= 2 && reading.wantsOptions && !picked && !feeStated && !reading.budgetMax && deal.status === 'open' && deal.amendFloor === null
     && clarify.every(u => (u.key === 'videos' || u.key === 'usageRightsDays') && u.kind !== 'range' && u.candidates.length === 2) && new Set(clarify.map(u => u.key)).size === clarify.length) {

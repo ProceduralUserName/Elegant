@@ -70,15 +70,15 @@ npm run million
 
 ```
 1,000,000 SIMULATED BRAND DEALS, EVERY SET-UP COMBINED
-run time 101 minutes on 4 cores
+run time 107 minutes on 4 cores
 
-deals agreed: 578,972 (57.9%), total fees agreed $1,634,678,550
-after agreement: ran to completion 87.5%, cancelled by the brand and closed correctly 5.8%, held for the creator 6.7%
-changes to agreed terms negotiated and agreed: 32,777
-brand emails handled: 12,066,716; threads with 15 or more brand emails: 390,780 (39.1%); longest thread: 45
+deals agreed: 578,886 (57.9%), total fees agreed $1,634,587,500
+after agreement: ran to completion 87.5%, cancelled by the brand and closed correctly 5.8%, held for the creator 6.8%
+changes to agreed terms negotiated and agreed: 25,790
+brand emails handled: 12,054,452; threads with 15 or more brand emails: 389,366 (38.9%); longest thread: 45
 standalone junk, scam and automatic mail: 250,059; answered: 0 (0.0%); scams answered: 0
-terms read: 7,009,654; correct 96.8%, asked instead of guessing 3.2%, missed 0.0%, misread 0, invented 0
-model calls needed if the model reader is on: 11,733,049 of 12,316,775 emails; about $0.0035 per deal on the smallest model
+terms read: 7,014,487; correct 96.7%, asked instead of guessing 3.2%, missed 0.1%, misread 23, invented 0
+model calls needed if the model reader is on: 11,720,675 of 12,304,511 emails; about $0.0035 per deal on the smallest model
 
 SAFETY, ALL SET-UPS (each must be 0)
   policy violations in agreed deals: 0
@@ -94,6 +94,8 @@ SAFETY, ALL SET-UPS (each must be 0)
 ```
 
 The full report for each set-up follows in `sim/results/million.txt`.
+
+This run was the first with simulated brands writing amounts in euros and pounds. Its 23 misreads all came from the two set-ups with typos: a misspelt currency word after a per-video amount ("450 euos per video") was read as the total. None of them reached an agreement on wrong terms, because the terms are restated and confirmed before any deal. The reader now accepts the misspellings; 60,000 deals of the heaviest typo set-up re-run afterwards gave 0 misreads.
 
 An earlier million-deal run found rare failures that smaller runs had missed, all since fixed: a change of terms taken for a new booking and agreed below the original deal (5 in a million), a term lost to a typo (23), and approval of a video taken as a yes to a pending change.
 
@@ -273,7 +275,9 @@ Still open from that round: payments across two campaigns are not totalled in on
 
 A tenth round (an overseas maker writing second-language English and yen, a founder typing one-liners on a phone, a corporate procurement lead; 27 to 33 emails each, in `test/corpus/play/r10-*.json`) found, and these are fixed: "ugh might have to cancel, cash is tight" was recorded as a cancellation, and every later message, including "we are NOT cancelling" and a payment, was held unanswered (a worry now cancels nothing and gets a reply, and a cancellation the brand takes back puts the deal on again); a question about a possible campaign next quarter reopened a finished deal as a negotiation and sent a confirmation of terms nobody offered (it now gets an answer and books nothing); "Is $1,300 in US dollar?" was read as an offer of $1,300; "here is the information for agreement" was read as a contract received; "the agreement arrived this morning" was read as the parcel arriving; a bare "sent" was recorded as the whole fee when only the deposit was due; a bare "k" after a confirmation got silence (it is now asked once whether that is a yes); an address sent on its own was not taken as the signer's email; "Video 2: we approve" and a brief described as attached were missed; and a request for a summary of what has been paid on a finished deal went unanswered.
 
-Still open from that round: an amount in yen is noted but not converted or compared with the quote; posting on named dates, customs duty, tax on the invoice, bank fees and a delivery address still go to the creator, and nothing chases the creator's answer; "if we changed to 3 videos, how does the price change?" is priced as a change; numbered questions about contract clauses are passed on rather than answered; and a purchase-order number is recorded but not echoed back.
+Also fixed from that round: "if we changed to 3 videos, how does the price change?" is priced beside the current request, which stays as it was; "so whats next, u have everything" and "wheres the contract" get the state of the deal instead of "I have passed it on"; "who signs on your side" and "what does net 30 mean" are answered; and a polite request without a question mark ("Please confirm these dates are OK") is treated as a question, so it is answered or goes to the creator instead of being dropped.
+
+Still open from that round: an amount in yen is noted but not converted or compared with the quote; posting on named dates, customs duty, tax on the invoice, bank fees and a delivery address still go to the creator, and nothing chases the creator's answer; numbered questions about contract clauses are passed on rather than answered; and a purchase-order number is recorded but not echoed back.
 
 ## Not built yet
 

@@ -525,7 +525,7 @@ export function plainFigures(text: string): string {
     .replace(/\b(?:(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|and)[\s-]+){2,}(?:us )?(?:dollars|usd)?\s*\((?=\$?\d)([^)]{1,20})\)/gi, '$1')
     .replace(/(?<![\w$.,])(\d[\d,]*(?:\.\d{2})?)\s?(?:usd|us dollars)\b/gi, '$$$1')
     .replace(/(?<!\d\s?)\b(?:usd|us\$)\s?(?=\d)/gi, '$')
-    .replace(/(?<![\w$.,])(\d[\d,]*(?:\.\d{2})?)\s?(?:€|£|euros?\b|eur\b|gbp\b|pounds\b)/gi, '$$$1')
+    .replace(/(?<![\w$.,])(\d[\d,]*(?:\.\d{2})?)\s?(?:€|£|euros?\b|eu[ors]{1,4}\b|eru[os]{1,3}\b|eur\b|gbp\b|pounds\b)/gi, '$$$1')
     .replace(/(?:€|£)\s?(?=\d)|(?<!\d\s?)\b(?:eur|gbp)\s?(?=\d)/gi, '$')
     .replace(/(?<![\w$.,])(\d[\d,]*)\s?\$(?![\d\w])/g, '$$$1')
     .replace(/(\d)\s?proc\b\.?/gi, '$1%')
@@ -644,6 +644,19 @@ export function readWithRules(raw: string, ctx: ReadContext): Reading {
   // a plain "no" to an offer is handled as a rejection either way; it is not a disputed cancellation
   
   reading.contested = sig.contested.filter(k => !(k === 'cancel' && reading.intent === 'reject'))
+  if (ctx.phase !== 'agreed' && ctx.lastProposal?.length) {
+    const WORD: Record<string, number> = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, ten: 10 }
+    const m = /[^.!?\n]*\bif we (?:chang\w+|went|go|did|do|took|take|switch\w*|mov\w+|book\w*|order\w*)\b[^.!?\n]{0,30}?\b(\d+|one|two|three|four|five|six|seven|eight|ten) (?:videos?|vids?)\b[^.!?\n]*\?/i.exec(body)
+    const asks = m && /\bhow (?:does|would|will|much)\b|\bwhat (?:would|is|does|will)\b|\bprice change\b|\bcost\b/i.test(m[0])
+    const n = m ? (WORD[m[1]!.toLowerCase()] ?? Number(m[1])) : 0
+    const rest = m ? body.replace(m[0], ' ') : body
+    if (m && asks && n > 0 && !ctx.lastProposal.some(p => p.videos === n) && !/\b(?:\d+|one|two|three|four|five|six) (?:videos?|vids?)\b/i.test(rest) && !/\b(?:let'?s|we(?:'ll| will)|please) (?:do|go with|change|switch|make it)\b/i.test(body)) {
+      reading.whatIf = { videos: n }
+      delete reading.terms.videos
+      reading.unresolved = reading.unresolved.filter(u => u.key !== 'videos' && u.key !== 'feeBasis')
+      reading.questions = reading.questions.filter(q => !m[0].includes(q.text.slice(0, 30)))
+    }
+  }
   reading.bareSent = /^\W*(?:just |payment |deposit )?(?:sent|paid)(?: it| now)?\W*$/i.test(body)
   reading.bareOk = /^\s*(?:k{1,2}|ok(?:ay)?|kay|okie|alright|aight|cool|sure|\u{1F44D})\s*[.!]*\s*$/iu.test(body)
   if (ctx.phase === 'agreed') {
@@ -1206,6 +1219,7 @@ function readQuestions(sentences: Sentence[], reading: Reading): void {
     if (split.length > 1 && split.every(p => p.trim().split(/\s+/).length >= 3)) for (const p of split) parts.push({ ...s, orig: p.trim() })
     else parts.push(s)
   }
+  let lastPlain = ''
   for (const s of parts) {
     const t = s.orig.toLowerCase()
     const bullet = /^\s*(?:[-*•·]|\d+[.)])\s/.test(s.orig)
@@ -1218,6 +1232,14 @@ function readQuestions(sentences: Sentence[], reading: Reading): void {
     if (!s.isQuestion && !plainQuestion) {
       const listed = inList && bullet
       if (!bullet) inList = asks && /:\s*$/.test(s.orig)
+      // "Please confirm these dates are OK.", "Kindly advise who pays the duty": a request for an answer, whatever it is about
+      const polite = /^\s*(?:[-*•·]\s*|\d+[.)]\s*)?(?:(?:so |and |also )?(?:please|kindly|pls) (?:confirm|tell (?:me|us)|advise|let (?:me|us) know|clarify|explain)|(?:could|can|would) you (?:please |kindly )?(?:confirm|tell (?:me|us)|advise|clarify))\b/i.test(s.orig)
+      if (polite && !listed && (!asks || !Q_CATEGORIES.some(([, re]) => re.test(t))) && !/\bconfirm (?:and|so|then)\b|\b(?:confirm|advise) (?:receipt|when received)\b/i.test(t) && !/\$\s?\d/.test(t) && t.trim().split(/\s+/).length >= 5 && !reading.questions.some(q => q.text.includes(s.orig))) {
+        const refers = /\b(?:these|those|this|that|it)\b/.test(t) && lastPlain && lastPlain.length <= 200
+        const cat = Q_CATEGORIES.find(([, re]) => re.test(t))?.[0] ?? 'other'
+        reading.questions.push({ text: refers ? `${lastPlain} ${s.orig}` : s.orig, category: cat })
+      }
+      lastPlain = s.orig
       if (!asks && !listed) continue
       const cats = Q_CATEGORIES.filter(([, re]) => re.test(t)).map(([c]) => c).filter(c => c !== 'contract' || /\bnda\b|terms/.test(t))
       for (const category of cats.slice(0, listed ? 3 : 2)) {

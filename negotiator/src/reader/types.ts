@@ -76,6 +76,8 @@ export interface Reading {
   repeatsRevision?: boolean
   /** Packages the brand set out side by side to have each priced ("A: 2 videos with 60 days usage. B: 3 videos ..."). */
   packages?: Partial<Record<TermKey, number>>[]
+  /** "If we changed to 3 videos, how does the price change?": a count to price beside the current request, not instead of it. */
+  whatIf?: { videos: number }
   /** True when a second reader confirmed this reading. */
   verified: boolean
   /** The brand says it has not agreed ("I did not say yes, I still need my boss to approve"). */

@@ -108,6 +108,10 @@ export function handleInbound(deal: Deal, emailText: string, creator: Creator, s
   const poRef = po ? /\b(?:PO|P\.O\.)[\s#:.-]*(?:number|no\.?|ref(?:erence)?)?[\s#:.-]*(?:is\s+)?([A-Z0-9][A-Z0-9-]{2,})/i.exec(po)?.[1]?.toUpperCase() ?? po.trim().toLowerCase() : null
   if (po && poRef && !next.log.includes(`po reference: ${poRef}`)) { next.log.push(`po reference: ${poRef}`); asked = [...asked, { text: po.trim().slice(0, 200), category: 'payment' }] }
   const answers = ['IGNORE', 'WAIT', 'CLOSE', 'DECLINE', 'HOLD'].includes(decision.action) ? [] : answerQuestions(asked, creator, ratesCovered, onTable, !!next.agreed, { detailsComplete: !!(next.details.legalName && next.details.signerName && next.details.signerEmail), status: statusText(next, creator), revisionsUsed: next.closing?.revisionsUsed, depositPaid: next.closing?.depositPaid, final: decision.final, spread: decision.heard?.spread, legalName: next.details.legalName })
+  // the status answers the message: there is nothing left to pass on
+  if (decision.notes.length === 1 && decision.notes[0] === 'passed_on' && answers.some(a => !!a.text && (a.text.startsWith('Here is where things stand') || a.text.startsWith('Everything on this deal is done'))) && answers.every(a => !!a.text)) {
+    decision = { ...decision, notes: [], escalate: decision.escalate.filter(e => e !== 'message on an agreed deal that needs a person') }
+  }
   // a question the creator already has is not raised again; the reply still says it is being checked
   const key = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
   const waiting = new Set(next.openQuestions.map(key))

@@ -1151,4 +1151,17 @@ describe('round ten: an overseas maker writing in yen, a founder typing on a pho
     expect(r.newWork).toBe(false)
     expect(r.terms).toEqual({})
   })
+
+  it('prices "if we changed to 3 videos" beside the current request, which stays', () => {
+    let t = say(newDeal('p'), 'Hi, we want 2 videos. What do you charge?\n\nKenji')
+    t = say(t.deal, 'If we change to 3 videos instead of 2, how does the price change?')
+    expect(t.decision.options.map(o => o.terms.videos)).toEqual([2, 3])
+    expect(t.deal.position.videos).toBe(2)
+  })
+
+  it('answers "so whats next. u have everything?" with where things stand, and nothing else', () => {
+    const t = say(agreed().deal, 'so whats next. u have everything?')
+    expect(t.email).toMatch(/Here is where things stand/)
+    expect(t.email).not.toMatch(/I have passed it on/)
+  })
 })
