@@ -60,7 +60,7 @@ export interface Decision {
   /** Payments reported so far against the fee, for replies that state them. */
   money?: { paid: number, fee: number, due: number, dep: number, netDays: number }
   /** What this email said that the reply should acknowledge: a budget, a currency other than dollars, content already live. */
-  heard?: { budget?: number, currency?: string, live?: boolean, spread?: number, spreadNew?: boolean }
+  heard?: { fx?: { amount: number, usd: number }, budget?: number, currency?: string, live?: boolean, spread?: number, spreadNew?: boolean }
   /** Our own last figure, when the brand's yes quotes one that looks like a slip of it (two digits swapped). */
   slip?: number
 }

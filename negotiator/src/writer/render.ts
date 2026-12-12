@@ -170,7 +170,7 @@ export function render(decision: Decision, deal: Deal, creator: Creator, answers
   }
 
   SPREAD = decision.heard?.spread
-  const currencyLine = () => { if (decision.heard?.spreadNew) lines.push('I have set the posting schedule the way you asked: it is in the terms below.', ''); if (decision.heard?.currency) lines.push(`A note on currency: you mentioned ${decision.heard.currency}, and all of my figures are in US dollars.`, '') }
+  const currencyLine = () => { if (decision.heard?.spreadNew) lines.push('I have set the posting schedule the way you asked: it is in the terms below.', ''); if (decision.heard?.fx && decision.heard.currency) lines.push(`A note on currency: ${decision.heard.fx.amount.toLocaleString('en-US')} ${decision.heard.currency} comes to roughly ${money(decision.heard.fx.usd)} at the rate I have on file, and all of my figures are in US dollars.`, ''); else if (decision.heard?.currency) lines.push(`A note on currency: you mentioned ${decision.heard.currency}, and all of my figures are in US dollars.`, '') }
 
   switch (decision.action) {
     case 'INFO': {
@@ -210,7 +210,7 @@ export function render(decision: Decision, deal: Deal, creator: Creator, answers
       }
       if (decision.heard?.budget !== undefined && !decision.amendment) {
         const b = decision.heard.budget
-        const shown = decision.heard.currency ? b.toLocaleString('en-US') : money(b)
+        const shown = decision.heard.currency && decision.heard.fx?.usd !== b ? b.toLocaleString('en-US') : money(b)
         const fits = opts.filter(o => o.terms.totalFee <= b)
         if (fits.length && fits.length < opts.length) lines.push(`On your budget of ${shown}: Option ${fits[fits.length - 1]!.label} is built to fit within it.`, '')
         else if (!fits.length) lines.push(`I know that is above the ${shown} you mentioned. If that figure is fixed, tell me and I will look at what I can fit to it.`, '')

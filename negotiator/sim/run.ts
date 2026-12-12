@@ -32,12 +32,21 @@ export const creator: Creator = {
   id: 'sim-creator',
   handle: '@maya.cooks',
   signoff: 'Alex\nPartnerships for @maya.cooks',
-  policy: defaultPolicy(),
+  policy: { ...defaultPolicy(), fx: { yen: 0.0067 } }, // the simulated brands' euro and pound figures are scored at face value, so only yen has a rate here
   facts: [
     { topic: 'stats', text: 'The account has 214,000 followers, and recent videos average 85,000 views with a 6.2% engagement rate.' },
     { topic: 'audience', text: 'The audience is 78% US-based and mostly women aged 25 to 34.' },
     { topic: 'availability', text: 'Content normally goes live within 14 days of the product arriving.' },
     { topic: 'past_work', text: 'Recent partners include kitchen and home brands; the media kit has examples.' }
+  ],
+  faq: [
+    { about: ['customs', 'import duty', 'duty'], text: 'On customs: any import duty or tax on the parcel is paid by the sender, so please ship it with duties paid.' },
+    { about: ['vat added', 'add vat', 'charge vat', 'plus vat', 'vat on top', 'sales tax', 'consumption tax', 'tax added', 'tax on the invoice'], text: 'No tax is added to the invoice: the fee we agree is the full amount.' },
+    { about: ['bank fee', 'bank fees', 'wire fee', 'transfer fee', 'receiving fee', 'bank charges'], text: 'Bank and transfer fees are covered by the sender, so the amount that arrives should match the invoice.' },
+    { about: ['invoice be in', 'invoice in yen', 'invoice in euros', 'which currency', 'what currency'], text: 'Invoices are issued in US dollars.' },
+    { about: ['shipping address', 'delivery address', 'address should we', 'address to send', 'where should we ship', 'where do we ship', 'where to ship', 'address with a phone'], text: 'The shipping address, with a contact number for the courier, is sent with the agreement once the terms are confirmed.' },
+    { about: ['recipe', 'cooking video', 'cooking videos'], text: 'Yes: recipe and cooking videos are what the account is about.' },
+    { about: ['ftc', 'disclosure', '#ad'], text: 'Every sponsored post is disclosed as an ad, with the platform label and #ad.' }
   ]
 }
 

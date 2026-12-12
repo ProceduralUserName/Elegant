@@ -173,6 +173,20 @@ describe('the service, end to end', () => {
     expect(store.tasks({ open: true }).filter(t => t.kind === 'question')).toHaveLength(0)
   })
 
+  it('raises an unanswered question with the creator again after a few days', async () => {
+    const { store, service, brand, clock, events } = setup(true)
+    await brand('Hi, I\'m Ana from Nori Snacks. We\'d love 3 videos for $1,500 total. Also, how do you usually film your content, at home or in a studio?\n\nAna')
+    const q = store.tasks({ open: true }).find(t => t.kind === 'question')!
+    expect((await service.tick()).nudged).toBe(0)
+    clock.t += 5 * 86_400_000
+    expect((await service.tick()).nudged).toBeGreaterThan(0)
+    expect(events.some(e => e.startsWith('still waiting for the creator'))).toBe(true)
+    expect((await service.tick()).nudged).toBe(0)
+    await service.resolveTask(q.id, { answer: 'At home, in my kitchen.' })
+    clock.t += 5 * 86_400_000
+    expect(store.tasks({ open: true }).filter(t => t.kind === 'question')).toHaveLength(0)
+  })
+
   it('reminds a quiet brand twice, then stops', async () => {
     const { mailer, service, brand, clock } = setup(true)
     await brand('Hi, I\'m Ana from Nori Snacks. We\'d love 3 videos for $1,500 total.\n\nAna')

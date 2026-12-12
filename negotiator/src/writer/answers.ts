@@ -69,6 +69,12 @@ export function answerQuestions(questions: Question[], creator: Creator, ratesCo
   const l = creator.policy.limits
   const d = creator.policy.defaults
   const r = creator.policy.rateCard
+  const faq = (q: string): string | null => {
+    const l = q.toLowerCase()
+    for (const f of creator.faq ?? []) if (f.about.some(p => new RegExp(`(?<![a-z])${p.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![a-z])`).test(l))) return f.text
+    return null
+  }
+  const seenFaq = new Set<string>()
   return questions.map((question) => {
     {
       const ql = question.text.toLowerCase()
@@ -224,6 +230,14 @@ export function answerQuestions(questions: Question[], creator: Creator, ratesCo
       default:
         return { question, text: null }
     }
+  }).map((a) => {
+    // what nothing above could answer, the creator's own standing answers may
+    if (a.text !== null) return a
+    const t = faq(a.question.text)
+    if (t === null) return a
+    if (seenFaq.has(t)) return { ...a, text: '' }
+    seenFaq.add(t)
+    return { ...a, text: t }
   })
 }
 

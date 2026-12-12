@@ -201,7 +201,7 @@ export class Service {
   }
 
   /** Call on a schedule (hourly is plenty): sends reminders on quiet threads and retries mail that failed to send. */
-  tick(): Promise<{ reminders: number, retried: number }> {
+  tick(): Promise<{ reminders: number, retried: number, nudged: number }> {
     return this.serial(async () => {
       let reminders = 0
       let retried = 0
@@ -221,8 +221,18 @@ export class Service {
         this.store.putDeal(rec)
         reminders++
       }
+      // a question or decision the creator has left unanswered is raised with them again, so the brand is not left waiting
+      let nudged = 0
+      for (const t of this.store.tasks({ open: true })) {
+        if (t.kind === 'event') continue
+        if (Date.parse(t.nudgedAt ?? t.createdAt) > cutoff) continue
+        t.nudgedAt = this.now().toISOString()
+        this.store.putTask(t)
+        this.opts.onEvent?.({ creatorId: t.creatorId, dealId: t.dealId, event: `still waiting for the creator: ${t.text}` })
+        nudged++
+      }
       this.save()
-      return { reminders, retried }
+      return { reminders, retried, nudged }
     })
   }
 

@@ -1165,3 +1165,45 @@ describe('round ten: an overseas maker writing in yen, a founder typing on a pho
     expect(t.email).not.toMatch(/I have passed it on/)
   })
 })
+
+describe('standing answers and other currencies', () => {
+  const abroad = { ...creator, policy: { ...creator.policy, fx: { yen: 0.0067, euros: 1.08, pounds: 1.27 } } }
+
+  it('answers customs, tax and bank-fee questions from what the creator has written down', () => {
+    let t = say(newDeal('p'), 'Hi, we want 2 videos. What do you charge?\n\nKenji')
+    t = say(t.deal, 'Who pays customs duty for the knife? Is tax added on the invoice? Do we pay the bank fee?')
+    expect(t.email).toMatch(/duty or tax on the parcel is paid by the sender/)
+    expect(t.email).toMatch(/No tax is added to the invoice/)
+    expect(t.email).toMatch(/Bank and transfer fees are covered by the sender/)
+    expect(t.email).not.toMatch(/passed (?:it|that|them) on/)
+  })
+
+  it('a creator with nothing written down still passes the question on', () => {
+    const bare = { ...creator, faq: [] }
+    let t = handleInbound(newDeal('p'), 'Hi, we want 2 videos. What do you charge?\n\nKenji', bare)
+    t = handleInbound(t.deal, 'Who pays customs duty for the knife?', bare)
+    expect(t.email).not.toMatch(/duty or tax on the parcel/)
+    expect(t.escalations.length).toBeGreaterThan(0)
+  })
+
+  it('turns a yen budget into dollars, says so, and prices against it', () => {
+    const t = handleInbound(newDeal('p'), 'Hello, we are Sakai Hagane, knife maker in Japan. We want 2 TikTok videos from Maya-san. Our budget is 150,000 yen for both videos. Is it OK?', abroad)
+    expect(t.email).toMatch(/150,000 yen comes to roughly \$1,010/)
+    expect(t.deal.budgetMax).toBe(1010)
+    expect(t.email).not.toMatch(/\$150,000/)
+  })
+
+  it('an offer in euros is priced at what it comes to in dollars, never at face value', () => {
+    let t = handleInbound(newDeal('p'), 'Hi, we want 2 videos. What do you charge?\n\nLena', abroad)
+    t = handleInbound(t.deal, 'Our director asks, could it be 1100 euro for the 2 videos?', abroad)
+    expect(t.email).toMatch(/1,100 euros comes to roughly \$1,190/)
+    expect(t.decision.options[0]!.terms.totalFee).toBe(1190)
+  })
+
+  it('with no rate on file a foreign figure is only noted', () => {
+    const none = { ...creator, policy: { ...creator.policy, fx: undefined } }
+    const t = handleInbound(newDeal('p'), 'Hello, we want 2 TikTok videos. Our budget is 150,000 yen for both videos. Is it OK?', none)
+    expect(t.email).toMatch(/you mentioned yen, and all of my figures are in US dollars/)
+    expect(t.deal.budgetMax).toBeNull()
+  })
+})

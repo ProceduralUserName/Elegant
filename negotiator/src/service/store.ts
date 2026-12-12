@@ -53,6 +53,8 @@ export interface TaskRecord {
   createdAt: string
   resolvedAt: string | null
   resolution: string | null
+  /** When the creator was last reminded that this is still waiting for them. */
+  nudgedAt?: string | null
 }
 
 export interface OutboxRecord {

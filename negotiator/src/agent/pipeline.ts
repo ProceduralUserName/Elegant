@@ -70,14 +70,48 @@ export function handleInbound(deal: Deal, emailText: string, creator: Creator, s
     reading.signals = reading.signals.filter(k => k !== 'hostile' || options.creatorSays!.confirm.includes(k))
     reading.contested = []
   }
+  const cur = /(?:€|\beur(?:os?)?\b)\s?\d|\d[\d,.]*k?\s?(?:€|eur\b|euros?\b)/i.test(emailText) ? 'euros' : /(?:£|\bgbp\b)\s?\d|\d[\d,.]*k?\s?(?:£|gbp\b|pounds\b|quid\b)/i.test(emailText) ? 'pounds' : /¥\s?\d|\d[\d,.]*k?\s?(?:yen|円)|\bjpy\b/i.test(emailText) ? 'yen' : /\b(?:cad|aud|chf|pln|sek|nok|dkk|inr|jpy)\s?\d|\d[\d,.]*k?\s?(?:cad|aud|chf|pln|sek|nok|dkk|inr|jpy|zł)\b/i.test(emailText) ? 'another currency' : undefined
+  let fx: { amount: number, usd: number } | undefined
+  {
+    // a figure in another currency is never taken as dollars; with a rate on file the reply says what it comes to
+    const rate = cur ? creator.policy.fx?.[cur] : undefined
+    const pat = cur === 'yen' ? /(?:¥\s?(\d[\d,.]*)\s?(k|m)?(?![\d,.]*\s?(?:yen|円)))|(?:(\d[\d,.]*)\s?(k|m|万)?\s?(?:yen\b|円|jpy\b))|(?:\bjpy\s?(\d[\d,.]*)\s?(k|m)?)/i
+      : cur === 'euros' ? /(?:€\s?(\d[\d,.]*)\s?(k)?)|(?:(\d[\d,.]*)\s?(k)?\s?(?:€|eur\b|euros?\b))|(?:\beur(?:os?)?\s?(\d[\d,.]*)\s?(k)?)/i
+      : cur === 'pounds' ? /(?:£\s?(\d[\d,.]*)\s?(k)?)|(?:(\d[\d,.]*)\s?(k)?\s?(?:£|gbp\b|pounds\b|quid\b))|(?:\bgbp\s?(\d[\d,.]*)\s?(k)?)/i : null
+    const conv = (v: number) => { const usd = v * rate!; return usd >= 200 ? Math.round(usd / 10) * 10 : Math.round(usd) }
+    const found: { amount: number, text: string }[] = []
+    if (rate && pat) for (const m of emailText.matchAll(new RegExp(pat.source, 'gi'))) {
+      const raw = (m[1] ?? m[3] ?? m[5] ?? '').replace(/[.,]+$/, '')
+      const unit = (m[2] ?? m[4] ?? m[6] ?? '').toLowerCase()
+      const n = Number(/^\d{1,3}(?:[.,]\d{3})+$/.test(raw) ? raw.replace(/[.,]/g, '') : raw.replace(/,/g, ''))
+      const amount = n * (unit === 'k' ? 1000 : unit === 'm' ? 1000000 : unit === '万' ? 10000 : 1)
+      if (Number.isFinite(amount) && amount > 0) found.push({ amount, text: m[0] })
+    }
+    if (found.length && rate && reading.category === 'deal') {
+      // a figure the reader took at face value is turned into dollars before anything is priced
+      let used: number | undefined
+      for (const f of [reading.terms.totalFee, reading.feePerVideo, reading.budgetMax]) {
+        const hit = f && found.find(x => x.amount === f.value)
+        if (f && hit) { used ??= hit.amount; f.value = conv(hit.amount) }
+      }
+      const first = found.find(x => x.amount === used) ?? found[0]!
+      if (!deal.log.includes(`fx noted: ${cur} ${first.amount}`)) fx = { amount: first.amount, usd: conv(first.amount) }
+      // with nothing read as a fee, the converted figure stands as what the brand has to spend
+      const sent = emailText.split(/(?<=[.!?\n])\s+/).find(x => x.includes(first.text)) ?? first.text
+      if (used === undefined && ctx.phase !== 'agreed' && !reading.terms.totalFee && !reading.feePerVideo && !reading.budgetMax && !/\b(?:per|each|a) (?:video|post|clip)\b|\beach\b|\bdeposit\b|\bproduct\b|\bworth\b|\bretails?\b|\bpaid\b|\bsent\b|\btransfer/i.test(sent)) {
+        reading.budgetMax = { value: conv(first.amount), evidence: sent, basis: 'explicit' }
+        if (reading.intent === 'question' || reading.intent === 'other' || reading.intent === 'inquiry') reading.intent = 'counter'
+      }
+    }
+  }
   const result = decide(deal, reading, creator.policy)
   let { decision } = result
   const next = result.deal
-  const cur = /(?:€|\beur(?:os?)?\b)\s?\d|\d[\d,.]*k?\s?(?:€|eur\b|euros?\b)/i.test(emailText) ? 'euros' : /(?:£|\bgbp\b)\s?\d|\d[\d,.]*k?\s?(?:£|gbp\b|pounds\b|quid\b)/i.test(emailText) ? 'pounds' : /¥\s?\d|\d[\d,.]*k?\s?(?:yen|円)|\bjpy\b/i.test(emailText) ? 'yen' : /\b(?:cad|aud|chf|pln|sek|nok|dkk|inr|jpy)\s?\d|\d[\d,.]*k?\s?(?:cad|aud|chf|pln|sek|nok|dkk|inr|jpy|zł)\b/i.test(emailText) ? 'another currency' : undefined
   const heard: NonNullable<typeof decision.heard> = {}
   if (reading.budgetMax && decision.options.length && !next.agreed) heard.budget = reading.budgetMax.value
   else if (reading.terms.totalFee && /\bbudget\b/i.test(reading.terms.totalFee.evidence) && decision.action === 'COUNTER' && !next.agreed) heard.budget = reading.terms.totalFee.value
   if (cur && !next.log.includes(`currency noted: ${cur}`)) { heard.currency = cur; next.log.push(`currency noted: ${cur}`) }
+  if (fx && cur) { heard.fx = fx; heard.currency = cur; next.log.push(`fx noted: ${cur} ${fx.amount}`) }
   if (emailText.split(/(?<=[.!?\n])\s+/).some(s => /\b(?:went|gone|(?:is|are) (?:both |all )?(?:now|already)|are (?:both |all )?) ?live\b|\blive (?:now|since|already)\b|\b(?:is|are) (?:both |all )?(?:now |already )(?:up|posted|published|online)\b|\b(?:both|all|videos?) (?:\w+ ){0,2}(?:is|are) (?:online|posted|published) now\b/i.test(s) && !/\b(?:once|when|after|before|until|if|as soon as)\b/i.test(s))) heard.live = true
   {
     // a posting schedule the brand asked for is written into the terms, within the limit the creator allows

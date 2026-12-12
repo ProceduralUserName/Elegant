@@ -14,6 +14,8 @@ export interface Policy {
     includedRevisions: number
     extraRevisionFee: number
   }
+  /** Rough exchange rates the creator keeps on file: US dollars per one unit, keyed 'yen', 'euros', 'pounds'. Used only to say what a foreign figure comes to; every offer stays in dollars. */
+  fx?: Record<string, number>
   limits: {
     /** The longest period the videos of one deal may be spread over at the brand's request. Default 90 days. */
     maxSpreadDays?: number

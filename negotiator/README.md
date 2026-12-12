@@ -279,6 +279,10 @@ Also fixed from that round: "if we changed to 3 videos, how does the price chang
 
 Still open from that round: an amount in yen is noted but not converted or compared with the quote; posting on named dates, customs duty, tax on the invoice, bank fees and a delivery address still go to the creator, and nothing chases the creator's answer; numbered questions about contract clauses are passed on rather than answered; and a purchase-order number is recorded but not echoed back.
 
+After that round three of those were closed. A creator can now write down standing answers (`faq` on the creator: a list of phrases and the answer to give), so customs duty, tax on the invoice, bank fees, the invoice currency and where to ship are answered at once instead of waiting on the creator; a creator with nothing written down still gets the question as a task. A creator can keep rough exchange rates on file (`policy.fx`, US dollars per yen, euro or pound): a figure in one of those currencies is turned into dollars before anything is priced, the reply says what it comes to ("150,000 yen comes to roughly $1,010 at the rate I have on file"), and every offer stays in dollars; with no rate on file the figure is only noted, as before. And the service's `tick()` now raises a question or decision the creator has left unanswered for a few days with them again (an event the host application receives), so a brand is not left waiting in silence. The simulated creator keeps a rate for yen only, because the simulated brands' euro and pound figures are scored at face value.
+
+Still open: posting on named calendar dates, numbered questions about contract clauses, and echoing a purchase-order number back.
+
 ## Not built yet
 
 - Electronic signature. The agreement is a text draft for the creator to review and send.

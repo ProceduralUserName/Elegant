@@ -15,5 +15,10 @@ export interface Creator {
   /** Name used on agreements; the handle is used when this is not set. */
   legalName?: string
   facts: Fact[]
+  /**
+   * Standing answers the creator has written for questions that come up: customs duty, tax on the invoice,
+   * bank fees, what she films. A question that names any of the phrases gets the text, word for word.
+   */
+  faq?: { about: string[], text: string }[]
   policy: Policy
 }
