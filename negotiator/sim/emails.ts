@@ -25,6 +25,8 @@ export function fmtMoney(r: Rng, n: number): string {
   const forms = [`$${comma}`, `$${comma}`, `$${comma}`, `$${n}`, `${comma} USD`, `USD ${comma}`]
   if (n >= 1000 && n % 100 === 0) forms.push(`$${n / 1000}k`)
   if (HUNDREDS[n]) forms.push(`${HUNDREDS[n]} dollars`)
+  // brands abroad write the same figure in their own way; the engine answers in dollars and says so
+  forms.push(`${n}€`, `€${comma}`, `${comma} euros`, `EUR ${comma}`, `£${comma}`)
   return pick(r, forms)
 }
 
