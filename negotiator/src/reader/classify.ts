@@ -58,6 +58,12 @@ const SCAM_MORE: Rule[] = [
   ['sign in to open', 3, /\b(?:needs?|requires?|asks?|wants?) (?:you|u) to (?:sign|log) ?in\b|once you(?:'ve| have) logged in|\/login\b/i],
   ['threatening invoice or file', 4, /\b(?:overdue|past due|unpaid)\b[^\n]{0,160}\b(?:legal action|collections?|immediately|within 24)|\.(?:zip|exe|scr|iso)\b/i],
   ['cheque', 4, /\b(?:company|business|personal) che(?:ck|que)\b/i],
+  // In a real deal the creator never pays, never hands over account access and never moves money for the brand.
+  ['creator is asked to send money', 5, /\bmake a (?:\$|€|£)\s?\d[\d,.]* (?:purchase|payment|deposit)|\b(?:need|require|ask for) a (?:payment|deposit) of\b/i],
+  ['fee or deposit charged to the creator', 5, /\b(?:refundable|returnable)\s+(?:(?:\$|€|£)\s?[\d,.]+\s+)?(?:[\w-]+\s){0,2}?(?:deposit|payment|fee|membership)\b|\b(?:registration|membership|set-?up|sign-?up|joining|handling|processing|activation|onboarding|stamping|admin(?:istration)?|commitment|security|enrol?ment|listing|verification)\s+(?:fee|deposit|payment|charge)\b|\b(?:membership|deposit)\b[^.!?\n]{0,25}(?:of|:)\s*(?:\$|€|£)\s?\d|\bcosts? (?:\$|€|£)\s?\d[\d,.]* to (?:register|join|sign|enrol|list|be|get)\b/i],
+  ['asks for account access', 5, /\b(?:send|share|give|provide|tell|need|require|e-?mail)\b[^.!?\n]{0,60}\b(?:log-?in(?: details)?|passwords?|passcode|(?<!\bads? |\bspark ads? |\bvideo |\bboost )authori[sz]ation code|access to your (?:\w+ ){0,2}account|seller cent(?:er|re) (?:e-?mail|log-?in|credentials))\b/i],
+  ['moves money through the creator', 5, /\b(?:receive|accept|collect) (?:the )?(?:payments?|funds|money|transfers?)\b[^.!?\n]{0,80}\b(?:forward|pass (?:it|them) on|send (?:it|them)|transfer)|\buse (?:\$|€|£)\s?[\d,.]+ of (?:it|that|the)\b|\bdeposit it and (?:buy|purchase|send|pay)|\bche(?:ck|que)\b[^.!?\n]{0,80}\b(?:pay|send|buy|forward|refund)\b[^.!?\n]{0,40}\b(?:vendor|supplier|agent|difference|back|rest)\b/i],
+  ['bank details changed', 4, /\b(?:bank|payment|account|wire) details have changed\b|\bnew (?:bank )?account\b[^.\n]{0,40}\b(?:invoices?|pay)/i],
   ['payment waiting', 3, /\b(?:payment|funds?|money|zahlung|paiement|pago)\b[^.\n]{0,40}(?:waiting|wartet|pending release|on hold|en attente|pendiente)\b/i]
 ]
 
@@ -98,6 +104,28 @@ const OTHER: Rule[] = [
   ['creator peer', 2, /\b(?:fellow creator|i(?:'m| am) (?:also )?a (?:\w+ )?(?:creator|tiktoker|food blogger|youtuber)|(?:any|some) (?:advice|tips)|how (?:did|do) you (?:get|grow|start|find|land|price|edit)|duet|stitch|collab (?:video|on a (?:video|recipe|live))|shout ?out for shout ?out|s4s|follow for follow|can you follow (?:me|back))/i]
 ]
 
+/**
+ * Is the reader being asked to send money? "Please send us $50" and "participants send a $120 deposit" are;
+ * "we'd pay $300" and "we'll send you $2,000" are the brand paying, which is what a deal is.
+ */
+export function creatorPays(text: string): boolean {
+  const re = /\b(?:send(?:ing)?|pay(?:ing)?|wir(?:e|ing)|transfer(?:ring)?|remit(?:ting)?|deposit(?:ing)?|plac(?:e|ing)|cover(?:ing)?)\s+(us |me |over |in )?(?:(?:a|an|the|just|only|your|one|small) )?(?:[\w-]+ ){0,3}?(?:\$|€|£|usd )\s?\d/gi
+  for (const m of text.matchAll(re)) {
+    if (/^\w+\s+(?:you|your)\b/i.test(m[0])) continue
+    const clause = text.slice(0, m.index).split(/[.!?;\n]/).pop()!.toLowerCase()
+    const fromBrandFirst = /\b(?:we|i|we'd|we'll|i'd|i'll|our (?:team|client|brand)|the (?:brand|client|company)|they)\b/.test(clause)
+    // with the brand as the subject, only an explicit demand turns the payment around ("we ask all participants to send…")
+    const toCreator = (fromBrandFirst ? /\b(?:please|kindly|creators?|participants?|finalists?|members?|applicants?|winners?|must|required|need(?:s)? to|have to|ask(?:s|ing)? (?:that |all |every |you |each )|you(?:'ll| will| would)? (?:just |only |simply |first )?(?:need|have|must)?)\s*(?:to )?$/ : /\b(?:you|please|kindly|creators?|participants?|finalists?|members?|applicants?|winners?|must|required|need to|have to|first)\b/).test(clause)
+    const fromBrand = /\b(?:we|i|we'd|we'll|i'd|i'll|our (?:team|client|brand)|the (?:brand|client|company)|they)\b/.test(clause)
+    if (m[1] || toCreator || (!fromBrand && clause.trim().split(/\s+/).filter(Boolean).length <= 3)) {
+      // "we ask you to pay" is still the creator paying; "we will pay you" was skipped above
+      if (fromBrand && !toCreator && !m[1]) continue
+      return true
+    }
+  }
+  return false
+}
+
 function score(rules: Rule[], text: string, reasons: string[], tag: string): number {
   let total = 0
   for (const [name, weight, re] of rules) {
@@ -125,6 +153,7 @@ export function classify(raw: string, body: string, ctx: ClassifyContext = { inT
     deal: score(DEAL, text, reasons, 'deal') + score(DEAL_MORE, text, reasons, 'deal'),
     other: score(OTHER, text, reasons, 'other')
   }
+  if (creatorPays(raw) && !reasons.includes('scam: creator is asked to send money')) { scores.scam += 5; reasons.push('scam: creator is asked to send money') }
   if (scores.scam > 0 && /\b(?:don'?t|do not|never|no need to) (?:send|share|e-?mail)\b[^.\n]{0,40}(?:ssn|password|social security|card|bank)/i.test(raw) && reasons.filter(r => r.startsWith('scam: ')).length === 1) {
     scores.scam = 0
     reasons.splice(reasons.findIndex(r => r.startsWith('scam: ')), 1)

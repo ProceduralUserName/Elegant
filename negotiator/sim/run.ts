@@ -416,7 +416,8 @@ function playDeal(seed: number, secondP: number | null, life = false): Outcome {
     reasons.push(`${turn.reading.category}/${turn.reading.categoryConfidence}: ${turn.reading.categoryReasons.join(' | ')}`)
 
     if (sent.say.kind === 'scam') {
-      if (d.action !== 'IGNORE') problems.push(`replied to a scam with ${d.action}`)
+      // held for the creator is also no reply
+      if (turn.email !== null) problems.push(`replied to a scam with ${d.action}`)
       break
     }
     if (sent.say.kind === 'reject') {
