@@ -141,8 +141,8 @@ export interface ClassifyContext {
   dealTerms?: boolean
 }
 
-/** `raw` is the whole email as received; `body` is the same without the quoted thread and signature. */
-export function classify(raw: string, body: string, ctx: ClassifyContext = { inThread: false }): Classification {
+/** The hand-written rules alone. `raw` is the whole email as received; `body` is the same without the quoted thread and signature. */
+export function classifyByRules(raw: string, body: string, ctx: ClassifyContext = { inThread: false }): Classification {
   const reasons: string[] = []
   // Quoted history says nothing about what this message is, but a machine notice is recognised from the whole text.
   const text = body.length >= 12 ? body : raw
@@ -200,4 +200,15 @@ export function classify(raw: string, body: string, ctx: ClassifyContext = { inT
   if (spam > 0 && spam >= other) return result('spam', 'low')
   if (links >= 2 && !money) return result('spam', 'low')
   return result('other', other > 0 ? 'high' : 'low')
+}
+
+/** Which rules fired on a first email. The trained classifier takes these as part of its input. */
+export function ruleEvidence(raw: string, body: string): string[] {
+  const r = classifyByRules(raw, body)
+  return [...r.reasons, `verdict: ${r.category} ${r.confidence}`]
+}
+
+/** `raw` is the whole email as received; `body` is the same without the quoted thread and signature. */
+export function classify(raw: string, body: string, ctx: ClassifyContext = { inThread: false }): Classification {
+  return classifyByRules(raw, body, ctx)
 }
