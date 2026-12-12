@@ -219,6 +219,7 @@ export function render(decision: Decision, deal: Deal, creator: Creator, answers
         : waiting ? 'Understood, take the time you need to get that approved on your side. So that you have it in one place, this is the deal as I understand it:'
         : 'Thanks, I think we are aligned. To make sure I have read everything correctly, here is what I understand the deal to be:', '')
       lines.push(optionLine(o, creator, false), paymentLine(o.terms, creator), '')
+      if (decision.slip !== undefined) lines.push(`One check on the fee: my last offer was ${money(decision.slip)} and your note says ${money(o.terms.totalFee)}. I have put your figure above; if you meant ${money(decision.slip)}, say so and I will correct it.`, '')
       currencyLine()
       answerBlock()
       lines.push(waiting ? 'Once it is approved, reply to confirm and I will send the agreement over. If anything is off, tell me what to change.' : 'If that matches what you have in mind, reply to confirm and I will send the agreement over. If anything is off, tell me what to change.')

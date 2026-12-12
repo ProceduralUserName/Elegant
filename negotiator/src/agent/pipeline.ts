@@ -78,7 +78,7 @@ export function handleInbound(deal: Deal, emailText: string, creator: Creator, s
   if (reading.budgetMax && decision.options.length && !next.agreed) heard.budget = reading.budgetMax.value
   else if (reading.terms.totalFee && /\bbudget\b/i.test(reading.terms.totalFee.evidence) && decision.action === 'COUNTER' && !next.agreed) heard.budget = reading.terms.totalFee.value
   if (cur && !next.log.includes(`currency noted: ${cur}`)) { heard.currency = cur; next.log.push(`currency noted: ${cur}`) }
-  if (/\b(?:went|gone|is|are|now|already) live\b|\b(?:is|are) (?:both |all |now |already )?(?:up|posted|published)\b/i.test(emailText)) heard.live = true
+  if (emailText.split(/(?<=[.!?\n])\s+/).some(s => /\b(?:went|gone|(?:is|are) (?:both |all )?(?:now|already)|are (?:both |all )?) ?live\b|\blive (?:now|since|already)\b|\b(?:is|are) (?:both |all )?(?:now |already )(?:up|posted|published|online)\b|\b(?:both|all|videos?) (?:\w+ ){0,2}(?:is|are) (?:online|posted|published) now\b/i.test(s) && !/\b(?:once|when|after|before|until|if|as soon as)\b/i.test(s))) heard.live = true
   if (Object.keys(heard).length) decision = { ...decision, heard }
   const ratesCovered = decision.options.length > 0 || decision.rateQuote !== null
   const onTable = next.agreed?.terms ?? decision.options[0]?.terms ?? next.lastProposal?.[0]?.terms ?? null
@@ -86,6 +86,9 @@ export function handleInbound(deal: Deal, emailText: string, creator: Creator, s
   let asked = reading.signals.includes('revision_request') ? reading.questions.filter(q => (q.category !== 'other' && q.category !== 'content_process') || /\b(?:left|remaining)\b/i.test(q.text)) : reading.questions
   // "are we all square?", "what do you still need from us": asked in passing, and always worth a straight answer
   if (next.agreed && STATUS_Q.test(emailText.toLowerCase()) && !asked.some(q => STATUS_Q.test(q.text.toLowerCase()))) asked = [...asked, { text: 'what is the status?', category: 'other' }]
+  // a date to hit or a rush asked about in passing: the timing is always worth a straight answer
+  const TIMING = /\brush\b|expedit|\b(?:live|posted|up) (?:before|by)\b|in time for|before (?:the |our )?launch/i
+  if (!next.agreed && !asked.some(q => TIMING.test(q.text))) { const s = emailText.split(/(?<=[.!?\n])\s+/).find(x => TIMING.test(x) && /\?|\bneed to know\b|\brush (?:fee|option|rate)\b|^\s*(?:is|are|do|does|can|could|will|would) /i.test(x)); if (s) asked = [...asked, { text: s.trim().slice(0, 200), category: 'availability' }] }
   const po = next.agreed ? emailText.split(/(?<=[.!?\n])\s+/).find(s => /\b(?:PO|P\.O\.|purchase order)\b[^?]*$/i.test(s) && /\d/.test(s) && !/\?/.test(s)) : undefined
   const poRef = po ? /\b(?:PO|P\.O\.)[\s#:.-]*(?:number|no\.?|ref(?:erence)?)?[\s#:.-]*(?:is\s+)?([A-Z0-9][A-Z0-9-]{2,})/i.exec(po)?.[1]?.toUpperCase() ?? po.trim().toLowerCase() : null
   if (po && poRef && !next.log.includes(`po reference: ${poRef}`)) { next.log.push(`po reference: ${poRef}`); asked = [...asked, { text: po.trim().slice(0, 200), category: 'payment' }] }

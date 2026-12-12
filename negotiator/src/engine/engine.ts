@@ -61,6 +61,8 @@ export interface Decision {
   money?: { paid: number, fee: number, due: number, dep: number, netDays: number }
   /** What this email said that the reply should acknowledge: a budget, a currency other than dollars, content already live. */
   heard?: { budget?: number, currency?: string, live?: boolean }
+  /** Our own last figure, when the brand's yes quotes one that looks like a slip of it (two digits swapped). */
+  slip?: number
 }
 
 const MATERIAL = new Set<Unresolved['key']>(['videos', 'liveStreams', 'totalFee', 'feeBasis', 'option', 'usageRightsDays', 'sparkAdsDays', 'exclusivityDays', 'commissionPct'])
@@ -273,7 +275,10 @@ export function decide(dealIn: Deal, reading: Reading, policy: Policy): { decisi
   if (!picked && reading.affirms && proposal?.length === 1 && proposal[0]!.kind === 'confirm' && !reading.budgetMax && !clarify.length && !reading.feePerVideo
     && stated.totalFee != null && stated.totalFee > proposal[0]!.terms.totalFee
     && TERM_KEYS.every(k => k === 'totalFee' || stated[k] === undefined || stated[k] === proposal[0]!.terms[k])) {
-    picked = proposal[0]!
+    // unless they are correcting a slip back to the figure we offered: then that figure is the deal
+    const fee = stated.totalFee === deal.confirmOver ? deal.confirmOver! : proposal[0]!.terms.totalFee
+    const terms = { ...proposal[0]!.terms, totalFee: fee }
+    picked = fee === proposal[0]!.terms.totalFee ? proposal[0]! : { ...proposal[0]!, terms, cost: cost(terms, policy), ratio: ratio(terms, policy, deal.category) }
     delete stated.totalFee
   }
 
@@ -443,8 +448,12 @@ export function decide(dealIn: Deal, reading: Reading, policy: Policy): { decisi
       deal.lastBrandRatio = r
     }
     if (reading.pending) notes.push('pending')
+    const mine = amending ? undefined : proposal?.find(o => o.kind !== 'confirm' && packageKey(o.terms) === packageKey(full))?.terms.totalFee
+    const digits = (n: number) => String(n).split('').sort().join('')
+    const slip = mine !== undefined && mine > full.totalFee && (digits(mine) === digits(full.totalFee) || mine - full.totalFee <= mine * 0.02) ? mine : undefined
+    deal.confirmOver = slip ?? null
     if (!amending) { const key = packageKey(full); const quoted = deal.quoted ??= {}; quoted[key] = Math.min(quoted[key] ?? Infinity, full.totalFee) }
-    return out('CONFIRM', { options: [option], ask, notes, reasons: [`offer at ${r.toFixed(2)} of rate card, threshold ${threshold.toFixed(2)}: confirming exact terms`] })
+    return out('CONFIRM', { options: [option], ask, notes, slip, reasons: [`offer at ${r.toFixed(2)} of rate card, threshold ${threshold.toFixed(2)}: confirming exact terms`] })
   }
 
   const lastTerms = proposal?.[0]?.terms
@@ -720,6 +729,14 @@ function after(
     if (!c.contractSent && before.turns > 0 && /\b(?:contract|agreement|paperwork)\b/i.test(reading.questions.map(q => q.text).join(' ') + ' ' + (reading.terms.totalFee?.evidence ?? ''))) return out('FOLLOWUP', { notes: ['agreed_ack'] })
   }
   if (!notes.length && !reading.questions.length && reading.gratitude && deal.status === 'complete' && !sig.has('thanks') && !sig.has('stall')) return out('FOLLOWUP', { notes: ['farewell'] })
+  // an add-on that was quoted and is now turned down: the agreement stays as it was, and we say so
+  if (!notes.length && reading.keepOriginal && deal.amendFloor !== null && deal.agreed) {
+    deal.position = { ...deal.agreed.terms }
+    deal.amendFloor = null
+    deal.lastProposal = [deal.agreed]
+    deal.finalSent = false
+    return out('FOLLOWUP', { notes: ['original_stands'], options: [deal.agreed] })
+  }
   if (!notes.length && !reading.questions.length) {
     if (reading.gratitude || sig.has('stall') || sig.has('thanks') || reading.intent === 'accept' || reading.acceptedOption || deal.amendFloor !== null) return out('WAIT', { reasons: ['nothing to answer'] })
     // We cannot tell what this is. The creator gets it; the brand gets a line saying so, never silence, and

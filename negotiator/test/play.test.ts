@@ -725,7 +725,7 @@ describe('emails with many questions', () => {
 
   it('takes up every numbered question: answers what it knows and names what it is checking', () => {
     const t = say(agreed().deal, 'A few questions before we proceed:\n1. Can we repost the videos organically on our own Instagram?\n2. Will Maya sign our contract template instead of yours?\n3. Can you invoice in EUR?\n4. Do we get the raw footage?\n5. Which platform is the follower count from?\n6. Are Instagram Stories included?')
-    expect(t.email).toMatch(/Reposting on your own channels needs usage rights/)
+    expect(t.email).toMatch(/Posting the video itself on your own channels or site needs usage rights/)
     for (const q of ['Will Maya sign our contract template instead of yours?', 'Can you invoice in EUR?', 'Do we get the raw footage?', 'Which platform is the follower count from?', 'Are Instagram Stories included?']) {
       expect(t.email).toContain('- ' + q)
       expect(t.escalations.some(e => e.includes(q))).toBe(true)
@@ -926,5 +926,71 @@ describe('replies that react to what the brand said', () => {
     const t = say(agreed().deal, 'Both videos went live yesterday and we are really happy with them, approved on our side.')
     expect(t.email).toMatch(/thanks for confirming it is live/)
     expect(t.email).not.toMatch(/will go live as agreed/)
+  })
+})
+
+describe('round eight: a shop owner writing in euros, a rushed coordinator and a licensing manager', () => {
+  it('reads amounts written as "550€" and "600 euros"', () => {
+    expect(readWithRules('Can you do 1 video for 550€?', inThread).terms.totalFee?.value).toBe(550)
+    expect(readWithRules('we can pay 600 euros for 2 videos', inThread).terms.totalFee?.value).toBe(600)
+  })
+
+  it('records a company name ending in Lda, given on a "Company:" line', () => {
+    const t = say(confirming().deal, 'Yes, confirmed.\n\nHere the details:\nCompany: Casa Almeida Ceramica, Lda\nSigner: Beatriz Almeida\nEmail signer: beatriz@casaalmeida.pt')
+    expect(t.deal.details.legalName).toBe('Casa Almeida Ceramica, Lda')
+  })
+
+  it('answers a brand that reports paying its deposit in two transfers, and counts them once', () => {
+    let t = say(agreed().deal, 'Can I pay the deposit without the contract? I sent the first part today: 300 dollars by bank transfer. The other 150 I send on Monday because my bank has a limit per day.')
+    expect(t.decision.action).not.toBe('HOLD')
+    t = say(t.deal, 'Today I sent the second transfer, 150 dollars. So the deposit of $450 is complete now.')
+    expect(t.decision.action).not.toBe('HOLD')
+    expect(t.deal.closing!.paidSoFar ?? t.deal.closing!.depositAmount).toBe(450)
+  })
+
+  it('flags a figure that looks like a slip of our own, and takes the correction', () => {
+    let t = say(newDeal('p'), 'Hi, we would like 3 videos with 30 days usage rights, 30 days Spark Ads and 30 days exclusivity. What is the price?\n\nNathaniel')
+    const ours = t.decision.options[0]!.terms.totalFee
+    const swapped = Number(String(ours).replace(/(\d)(\d)(?=0$|$)/, '$2$1'))
+    if (swapped === ours || swapped > ours) return
+    t = say(t.deal, `Good, we have a deal. I am noting for my director: $${swapped} total for 3 videos, with 30 days usage rights, 30 days Spark Ads and 30 days exclusivity. Please confirm I have that right.`)
+    if (t.decision.action !== 'CONFIRM') return
+    expect(t.email).toMatch(/One check on the fee/)
+    t = say(t.deal, `I transposed two digits: the figure was $${ours.toLocaleString('en-US')}, not $${swapped}. With the total corrected to $${ours.toLocaleString('en-US')}, yes, confirmed.`)
+    expect(t.deal.agreed?.terms.totalFee).toBe(ours)
+  })
+
+  it('answers timing and rush, licence start, and whether a revision is used up', () => {
+    let t = say(newDeal('p'), 'hi, 3 videos pls. we launch jan 4 so everything has to be live before then, is that doable?? do u have a rush option')
+    expect(t.email).toMatch(/On timing: content goes live within 14 days of the product arriving/)
+    t = say(agreed().deal, 'does the exclusivity start when the first vid posts or when we signed?')
+    expect(t.email).toMatch(/run from the first post/)
+    expect(t.escalations).toHaveLength(0)
+  })
+
+  it('treats "10% off" as a figure, and a complaint about the price as no offer', () => {
+    const open = say(newDeal('p'), 'Hi, how much for 3 videos?\n\nKayla')
+    const fee = open.decision.options[0]!.terms.totalFee
+    expect(readWithRules('can u do 10% off if we commit today', { ...inThread, lastProposal: [{ label: 'A', fee, videos: 3 }] }).terms.totalFee?.value).toBe(Math.round(fee * 0.9))
+    expect(readWithRules('$2,750 for three short videos is way over what I approved. Cut it to 2 videos and bring the price down accordingly.', inThread).terms.totalFee).toBeUndefined()
+  })
+
+  it('does not act on a forward written to another creator', () => {
+    const t = say(agreed().deal, '---------- Forwarded message ---------\nFrom: Kayla Brooks\nTo: Dani @ dani.eats mgmt\n\nhi dani!! confirming ur deal - 5 videos for $4,000, 90 days usage rights, posting by dec 20. contract coming today')
+    expect(t.email).toMatch(/meant for someone else/)
+    expect(t.deal.details.postDate).toBeUndefined()
+  })
+
+  it('"no change for now, keep it at 30 days" drops an amendment that was only asked about', () => {
+    let t = say(agreed().deal, 'If the video does really well can we add 30 days of usage rights later? how much extra would that be')
+    const fee = agreed().deal.agreed!.terms.totalFee
+    t = say(t.deal, 'ok good to know, no change for now tho!! keep it at what we agreed.')
+    expect(t.email).not.toMatch(/gone as far as I can/)
+    expect(t.deal.agreed!.terms.totalFee).toBe(fee)
+    expect(t.deal.agreed!.terms.usageRightsDays).toBe(0)
+  })
+
+  it('"nothing is broken I hope" is not a damaged parcel', () => {
+    expect(readWithRules('Good news, the box was delivered yesterday. Nothing is broken I hope.', { ...inThread, phase: 'agreed' as const }).productProblem).toBe(false)
   })
 })

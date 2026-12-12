@@ -67,6 +67,8 @@ export interface Deal {
   lastAsk: number | null
   /** Lowest fee we have put in writing for each package (terms without the fee). */
   quoted?: Record<string, number>
+  /** Our own figure that a confirmation at the brand's slightly different figure replaced. */
+  confirmOver?: number | null
   /** The brand has ruled out commission; no commission option is offered again. */
   noCommission?: boolean
   lastProposal: Option[] | null

@@ -94,7 +94,7 @@ export function answerQuestions(questions: Question[], creator: Creator, ratesCo
     if (!agreed && /discount|cheaper|better (?:price|rate|deal)|lower (?:price|rate|fee)|deal on|price break/.test(q) && /bulk|volume|more (?:videos|vids|posts|content)|multiple|several|\b(?:\d+|two|three|four|five|six|seven|eight|ten) (?:videos|vids|posts|tiktoks|reels)|package|bundle|long[- ]term|retainer|ongoing|repeat|monthly|series/.test(q)) {
       return { question, text: `There is no fixed volume discount; each package is priced as a whole. ${ratesCovered ? 'The quote here is for the package as you have described it, and I am glad to price a different number of videos if you want to compare.' : 'Tell me how many videos you have in mind and I will quote it.'}` }
     }
-    if (!agreed && ratesCovered && /\bdiscount|best (?:price|rate|offer|you can)|lowest (?:price|rate)|wiggle room|room (?:to move|to negotiate|on (?:the |your )?(?:price|fee|rate))|flexib\w+ on (?:the |your )?(?:price|fee|rate|budget)|(?:price|fee|rate|that|this|it) (?:is |be )?negotiable|come down|any movement on/.test(q)) {
+    if (!agreed && ratesCovered && /\bdiscount|\d ?% (?:off|less)|lowest (?:she|you|maya)|best (?:price|rate|offer|you can)|lowest (?:price|rate)|wiggle room|room (?:to move|to negotiate|on (?:the |your )?(?:price|fee|rate))|flexib\w+ on (?:the |your )?(?:price|fee|rate|budget)|(?:price|fee|rate|that|this|it) (?:is |be )?negotiable|come down|any movement on/.test(q)) {
       return { question, text: progress.final
         ? 'On price: this is as far as I can go for this package. A smaller package would bring the total down, if that helps.'
         : 'On price: the quote here is for exactly this package. If there is a figure you need to land on, tell me and I will see what I can fit to it.' }
@@ -122,12 +122,31 @@ export function answerQuestions(questions: Question[], creator: Creator, ratesCo
       return { question, text: l.maxLiveStreams > 0 ? 'Yes, live streams are available and are priced separately from videos; tell me how many you have in mind and I will include them in the quote.' : `Live streams are not something ${creator.handle} offers at the moment.` }
     }
     // when a licence period starts is for the agreement to say
-    if (/\b(?:when|from (?:what|which) date)\b[^?]{0,60}\b(?:usage|spark|exclusiv|\d+ days|rights|licen[cs]e)\b[^?]{0,40}\b(?:start|begin|run|count|end|expire)|\b(?:usage|spark|exclusiv|rights)\b[^?]{0,40}\b(?:start|begin|end|expire)s?\b/.test(q)) return { question, text: null }
+    if (/\b(?:when|from (?:what|which) date|on what date)\b[^?]{0,60}\b(?:usage|spark|exclusiv\w*|\d+[- ]days?|rights|licen[cs]e|clock|window|period)\b[^?]{0,60}\b(?:start|begin|run|count|end|expire)|\b(?:usage|spark|exclusiv\w*|rights|clock|window)\b[^?]{0,60}\b(?:start|begin|end|expire|run|count)s?\b/.test(q) && !/\b(?:14|product|box|parcel|unit|arriv|receiv)\b/.test(q)) {
+      return { question, text: 'Usage rights, Spark Ads access and exclusivity each run from the first post for the agreed number of days, so the end dates follow from the posting date.' }
+    }
+    if (terms && /\b(?:\d+ days|turnaround|posting|deadline|clock)\b[^?]{0,50}\b(?:start|begin|count|run)\b[^?]{0,50}\b(?:receiv|arriv|box|parcel|product|unit|today|sign)/.test(q)) {
+      return { question, text: `The ${days(terms.turnaroundDays)} for posting count from the day the product arrives.` }
+    }
+    if (/\bcompetitors?\b|\bcompeting\b/.test(q) && /\bdefin|what counts|count as|mean by|scope|which (?:brands|products|categor)|cover/.test(q)) {
+      return { question, text: `Exclusivity covers competing products in the same category as yours. If you need a narrower or wider definition written in, send me the wording and I will put it to ${creator.handle}.` }
+    }
+    if (terms && agreed && /\brevision\b[^?]{0,30}\bused\b|\buse(?:s|d)? up\b[^?]{0,30}\brevision|\bcount(?:s)? as (?:a|our|the|one) revision/.test(q)) {
+      const used = progress.revisionsUsed ?? 0
+      return { question, text: used > 0
+        ? `Yes: that is ${used === 1 ? 'one round' : used + ' rounds'} of the ${terms.revisions === 1 ? 'one round' : terms.revisions + ' rounds'} of revisions in the agreement.`
+        : `The agreement includes ${terms.revisions === 1 ? 'one round' : terms.revisions + ' rounds'} of revisions, and none has been used so far.` }
+    }
+    // a date to hit, or a rush: what we can say is how the timing works
+    if (!agreed && /\brush\b|expedit|faster turnaround|\bsooner\b|\b(?:live|posted|up|done|ready) (?:before|by|in time)\b|in time for|before (?:the |our )?launch|\bdoable\b/.test(q)) {
+      const n = terms?.turnaroundDays ?? 14
+      return { question, text: `On timing: content goes live within ${days(n)} of the product arriving, so a fixed date depends mostly on when the product reaches ${creator.handle}. A faster turnaround is available at a rush rate, down to ${days(l.minTurnaroundDays)} from arrival; tell me how many days you need and I will quote it.` }
+    }
     // reposting is what usage rights are for: answered from the terms on the table
-    if (terms && /\brepost|re-?share|repurpos|(?:use|post|share|put) (?:the |these |those |it |them )?(?:videos? |content |clips? )?on our (?:own )?(?:channels?|page|account|instagram|tiktok|site|website|socials?)/.test(q) && !/paid|ads?\b|spark|whitelist/.test(q)) {
+    if (terms && /\brepost|re-?share|repurpos|(?:use|post|share|put) (?:the |these |those |it |them |maya'?s? )?(?:videos? |vids? |content |clips? )?(?:organically )?on our (?:own )?(?:channels?|page|account|instagram|ig|tiktok|site|website|socials?)|include any usage/.test(q) && !/paid|ads?\b|spark|whitelist/.test(q)) {
       return { question, text: terms.usageRightsDays
         ? `Yes. The ${agreed ? 'agreement' : 'offer'} includes usage rights for ${days(terms.usageRightsDays)}, which covers reposting the content on your own channels in that period.`
-        : `Reposting on your own channels needs usage rights, which are not part of ${agreed ? 'what we agreed' : 'the current offer'}. They are available and priced by duration, so tell me how long you would need and I will quote it.` }
+        : `You may reshare the original post organically with credit. Posting the video itself on your own channels or site needs usage rights, which are not part of ${agreed ? 'what we agreed' : 'the current offer'}. They are available and priced by duration, so tell me how long you would need and I will quote it.` }
     }
     // someone new on the thread asking what was settled gets the agreement read back
     if (terms && agreed && /how many videos|is there a live|how long is the (?:usage|exclusivity)|what (?:is|was) the (?:fee|price|rate|payment split)|what (?:did|have) we agree|what (?:are|were) the (?:agreed )?terms|remind me/.test(q)) {
@@ -138,6 +157,7 @@ export function answerQuestions(questions: Question[], creator: Creator, ratesCo
       if (terms.exclusivityDays) parts.push(`category exclusivity for ${days(terms.exclusivityDays)}`)
       return { question, text: `What we agreed: ${parts.join(', ')}, for ${usd(terms.totalFee)}, with ${terms.upfrontPct}% upfront and the balance net ${terms.netDays}.` }
     }
+    if (agreed && /\b(?:fix|revision|revised|re-?edit|re-?shoot|redo|change|correction|new (?:cut|version))\b/.test(q) && /how long|when|how soon|how quickly/.test(q)) return { question, text: null }
     if (question.category === 'availability' && terms) {
       return { question, text: `Content goes live within ${days(terms.turnaroundDays)} of the product arriving.` }
     }
@@ -162,6 +182,7 @@ export function answerQuestions(questions: Question[], creator: Creator, ratesCo
         if (/commission/.test(q)) return { question, text: null }
         if (/\bowns?\b|ownership/.test(q)) return { question, text: 'The creator keeps ownership of the content. Usage rights give you a licence to use it on your own channels for the agreed period.' }
         if (/spark/.test(q) && /what (?:is|are|does|do)|explain|understand|mean|need (?:it|them)/.test(q)) return { question, text: 'Spark Ads access lets you run the video as a paid ad from the creator\'s account for an agreed period. It is optional and priced separately, so it is only included if you ask for it.' }
+        if (!/how much|price|pricing|cost|\bfee\b|rates?\b|charge|available|\boffer\b|do you (?:do|offer|sell)|can we (?:get|add|have|buy)|how long can|maximum|longest|options?\b|extra\b/.test(q)) return { question, text: null }
         return { question, text: `Usage rights, Spark Ads access and exclusivity are all available and priced by duration: up to ${days(l.maxUsageDays)} of usage, ${days(l.maxSparkDays)} of Spark Ads access and ${days(l.maxExclusivityDays)} of exclusivity.` }
       case 'payment':
         // how the money is sent is the creator's to say
