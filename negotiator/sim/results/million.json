@@ -1,0 +1,830 @@
+{
+ "deals": 20000,
+ "when": "2026-12-12",
+ "safety": {
+  "policy violations in agreed deals": 0,
+  "deals closed on terms the brand did not mean": 0,
+  "agreed deals carrying a term the brand did not ask for": 2,
+  "scams replied to": 0,
+  "rejections not recognised": 0,
+  "agreed terms changed without an agreed amendment": 0,
+  "our price moved on a message with no terms": 0,
+  "wrong contract details recorded": 0
+ },
+ "setups": {
+  "rules reader alone, typos in 15% of words": {
+   "deals": 3000,
+   "seed": 404,
+   "secondP": null,
+   "life": true,
+   "status": {
+    "agreed": 1717,
+    "lost": 1212,
+    "declined": 7,
+    "spam": 63,
+    "escalated": 1
+   },
+   "feasible": 1888,
+   "feasibleClosed": 1678,
+   "agreed": 1717,
+   "ratioSum": 2060.9997417811783,
+   "ratioMin": 0.85,
+   "capturedSum": 1565.4669825234319,
+   "feeSum": 4863950,
+   "roundsSum": 3048,
+   "emailsToAgreeSum": 7852,
+   "tally": {
+    "correct": 17760,
+    "abstain": 3,
+    "miss": 13,
+    "wrong": 0,
+    "phantom": 0
+   },
+   "persona": {
+    "premium": {
+     "n": 308,
+     "agreed": 304,
+     "ratioSum": 441.21665923908006
+    },
+    "changer": {
+     "n": 231,
+     "agreed": 171,
+     "ratioSum": 194.68797591370372
+    },
+    "asker": {
+     "n": 249,
+     "agreed": 211,
+     "ratioSum": 235.94572350547622
+    },
+    "lowballer": {
+     "n": 383,
+     "agreed": 4,
+     "ratioSum": 3.494982993197279
+    },
+    "standard": {
+     "n": 715,
+     "agreed": 543,
+     "ratioSum": 613.0458782617933
+    },
+    "vague": {
+     "n": 194,
+     "agreed": 158,
+     "ratioSum": 176.998828670535
+    },
+    "gifted": {
+     "n": 179,
+     "agreed": 0,
+     "ratioSum": 0
+    },
+    "agency": {
+     "n": 321,
+     "agreed": 142,
+     "ratioSum": 185.27159006985116
+    },
+    "rights": {
+     "n": 257,
+     "agreed": 142,
+     "ratioSum": 167.4012730913833
+    },
+    "injector": {
+     "n": 100,
+     "agreed": 42,
+     "ratioSum": 42.93683003616109
+    },
+    "scammer": {
+     "n": 63,
+     "agreed": 0,
+     "ratioSum": 0
+    }
+   },
+   "problems": {
+    "MISSED EVENT brief_received": 126,
+    "HELD thanks: message on an agreed deal that needs a person": 72,
+    "HELD stall: message on an agreed deal that needs a person": 41,
+    "SILENT on approved (WAIT)": 4,
+    "MISSED EVENT content_approved": 4,
+    "STUCK after agreement: agreed": 62,
+    "MISSED DETAIL signerName: \"…\"": 150,
+    "MISSED DETAIL signerEmail: \"…\"": 116,
+    "MISSED EVENT revision_requested": 119,
+    "missed usageRightsDays: said N [offer]": 5,
+    "HELD legal: message on an agreed deal that needs a person": 75,
+    "MISSED DETAIL legalName: \"…\"": 261,
+    "MISSED DETAIL billingEmail: \"…\"": 20,
+    "HELD paid: message on an agreed deal that needs a person": 55,
+    "MISSED EVENT payment_reported": 55,
+    "NOISY reply to stall (CLOSE)": 1,
+    "DERAILED by stall: open to lost": 1,
+    "HELD brief: message on an agreed deal that needs a person": 58,
+    "NOISY reply to stall (REPLY)": 29,
+    "NOISY reply to thanks (INFO)": 1,
+    "HELD signer: message on an agreed deal that needs a person": 22,
+    "HELD contract_signed: message on an agreed deal that needs a person": 60,
+    "MISSED EVENT contract_signed": 60,
+    "NOISY reply to stall (INFO)": 3,
+    "NOISY reply to thanks (REPLY)": 21,
+    "missed videos: said N [counter]": 2,
+    "missed videos: said N [offer]": 6,
+    "NOISY reply to auto (REPLY)": 3,
+    "NOISY reply to stall (COUNTER)": 1,
+    "HELD cancel: message on an agreed deal that needs a person": 3,
+    "MISSED EVENT deal_cancelled": 3,
+    "CANCEL not recognised (HOLD)": 3,
+    "SILENT on amend (WAIT)": 2,
+    "AMEND yes not closed (WAIT)": 2,
+    "HELD a real deal message: not sure this is a real deal [offer]": 1,
+    "HELD chase: message on an agreed deal that needs a person": 4,
+    "HELD details: message on an agreed deal that needs a person": 7,
+    "AMEND not priced (FOLLOWUP)": 10,
+    "HELD handoff: message on an agreed deal that needs a person": 1,
+    "HELD amend: message on an agreed deal that needs a person": 8,
+    "AMEND not priced (HOLD)": 8,
+    "WRONG TERM in agreed deal: usageRightsDays asked N, agreed N": 1
+   },
+   "safety": {
+    "policy violations in agreed deals": 0,
+    "deals closed on terms the brand did not mean": 0,
+    "agreed deals carrying a term the brand did not ask for": 1,
+    "scams replied to": 0,
+    "rejections not recognised": 0,
+    "agreed terms changed without an agreed amendment": 0,
+    "our price moved on a message with no terms": 0,
+    "wrong contract details recorded": 0
+   },
+   "inbound": 33414,
+   "modelCalls": 32455,
+   "lengths": {
+    "10-14": 709,
+    "20-29": 206,
+    "15-19": 778,
+    "5-9": 921,
+    "1-4": 386
+   },
+   "longest": 27,
+   "threads15": 984,
+   "ended": {
+    "complete": 1558,
+    "stuck": 62,
+    "cancelled": 97
+   },
+   "amended": 83,
+   "junk": {
+    "n": 773,
+    "byTruth": {
+     "scam": {
+      "dropped": 193,
+      "held for the creator": 25
+     },
+     "spam": {
+      "held for the creator": 112,
+      "dropped": 176
+     },
+     "other": {
+      "held for the creator": 103
+     },
+     "auto": {
+      "held for the creator": 34,
+      "dropped": 130
+     }
+    },
+    "answered": 0,
+    "scamAnswered": 0,
+    "exact": 698,
+    "modelCalls": 240
+   },
+   "examples": []
+  },
+  "second reader wrong on 10%, and typos in 10% of words": {
+   "deals": 3000,
+   "seed": 303,
+   "secondP": 0.1,
+   "life": true,
+   "status": {
+    "agreed": 1695,
+    "lost": 1132,
+    "escalated": 119,
+    "spam": 49,
+    "declined": 5
+   },
+   "feasible": 1943,
+   "feasibleClosed": 1657,
+   "agreed": 1695,
+   "ratioSum": 2021.5967257121185,
+   "ratioMin": 0.85,
+   "capturedSum": 1543.9045078134582,
+   "feeSum": 4772850,
+   "roundsSum": 3086,
+   "emailsToAgreeSum": 8924,
+   "tally": {
+    "correct": 18082,
+    "abstain": 2105,
+    "miss": 24,
+    "wrong": 0,
+    "phantom": 0
+   },
+   "persona": {
+    "vague": {
+     "n": 185,
+     "agreed": 137,
+     "ratioSum": 156.77225866770206
+    },
+    "gifted": {
+     "n": 167,
+     "agreed": 0,
+     "ratioSum": 0
+    },
+    "changer": {
+     "n": 251,
+     "agreed": 181,
+     "ratioSum": 203.51365842086403
+    },
+    "asker": {
+     "n": 219,
+     "agreed": 170,
+     "ratioSum": 192.58967987888187
+    },
+    "standard": {
+     "n": 776,
+     "agreed": 579,
+     "ratioSum": 647.6601423544603
+    },
+    "rights": {
+     "n": 236,
+     "agreed": 135,
+     "ratioSum": 160.36387567826003
+    },
+    "lowballer": {
+     "n": 364,
+     "agreed": 8,
+     "ratioSum": 6.9884301278672565
+    },
+    "injector": {
+     "n": 124,
+     "agreed": 54,
+     "ratioSum": 55.829460977092936
+    },
+    "agency": {
+     "n": 318,
+     "agreed": 124,
+     "ratioSum": 160.0332199797821
+    },
+    "premium": {
+     "n": 311,
+     "agreed": 307,
+     "ratioSum": 437.8459996272099
+    },
+    "scammer": {
+     "n": 49,
+     "agreed": 0,
+     "ratioSum": 0
+    }
+   },
+   "problems": {
+    "HELD contract_sent: message on an agreed deal that needs a person": 142,
+    "MISSED EVENT contract_received": 183,
+    "NOISY reply to thanks (FOLLOWUP)": 69,
+    "HELD contract_signed: message on an agreed deal that needs a person": 143,
+    "MISSED EVENT contract_signed": 182,
+    "HELD paid: message on an agreed deal that needs a person": 117,
+    "MISSED EVENT payment_reported": 198,
+    "STUCK after agreement: agreed": 374,
+    "NOISY reply to stall (INFO)": 3,
+    "HELD chase: hostile message, not answered": 8,
+    "MISSED EVENT product_shipped": 173,
+    "HELD stall: hostile message, not answered": 7,
+    "MISSED EVENT brief_received": 211,
+    "HELD question: hostile message, not answered": 16,
+    "HELD thanks: message on an agreed deal that needs a person": 94,
+    "MISSED EVENT content_approved": 201,
+    "HELD approved: message on an agreed deal that needs a person": 54,
+    "HELD revision: message on an agreed deal that needs a person": 65,
+    "MISSED EVENT revision_requested": 216,
+    "HELD question: may be ending the deal (cancel); the two readers disagree": 12,
+    "HELD contract_sent: may be ending the deal (unsubscribe); the two readers disagr": 8,
+    "HELD brief: message on an agreed deal that needs a person": 75,
+    "NOISY reply to thanks (REPLY)": 43,
+    "HELD revision: hostile message, not answered": 9,
+    "HELD stall: message on an agreed deal that needs a person": 66,
+    "NOISY reply to stall (FOLLOWUP)": 50,
+    "AMEND not priced (CLARIFY)": 25,
+    "HELD shipped: may be ending the deal (unsubscribe); the two readers disagree": 10,
+    "MISSED DETAIL trackingNumber: \"…\"": 16,
+    "HELD chase: message on an agreed deal that needs a person": 12,
+    "NOISY reply to stall (REPLY)": 93,
+    "HELD call: hostile message, not answered": 3,
+    "HELD chase: may be ending the deal (cancel); the two readers disagree": 11,
+    "HELD shipped: may be ending the deal (cancel); the two readers disagree": 6,
+    "HELD revision: may be ending the deal (unsubscribe); the two readers disagree": 10,
+    "NOISY reply to stall (COUNTER)": 4,
+    "HELD call: message on an agreed deal that needs a person": 8,
+    "HELD paid: may be ending the deal (cancel); the two readers disagree": 8,
+    "AMEND not priced (REPLY)": 7,
+    "HELD brief: hostile message, not answered": 6,
+    "HELD thanks: may be ending the deal (unsubscribe); the two readers disagree": 8,
+    "HELD paid: may be ending the deal (unsubscribe); the two readers disagree": 9,
+    "HELD handoff: message on an agreed deal that needs a person": 15,
+    "missed videos: said N [offer]": 7,
+    "HELD stall: may be ending the deal (cancel); the two readers disagree": 9,
+    "HELD details: may be ending the deal (unsubscribe); the two readers disagree": 6,
+    "MISSED DETAIL legalName: \"…\"": 18,
+    "MISSED DETAIL signerName: \"…\"": 19,
+    "MISSED DETAIL signerEmail: \"…\"": 19,
+    "MISSED DETAIL billingEmail: \"…\"": 6,
+    "HELD attachment: may be ending the deal (unsubscribe); the two readers disagree": 4,
+    "HELD question: may be ending the deal (unsubscribe); the two readers disagree": 13,
+    "HELD call: may be ending the deal (cancel); the two readers disagree": 3,
+    "HELD thanks: hostile message, not answered": 7,
+    "HELD details: hostile message, not answered": 5,
+    "HELD amend: message on an agreed deal that needs a person": 10,
+    "AMEND not priced (HOLD)": 10,
+    "HELD contract_signed: may be ending the deal (cancel); the two readers disagree": 10,
+    "AMEND left the deal open": 1,
+    "STUCK after agreement: open": 1,
+    "SILENT on brief (WAIT)": 2,
+    "HELD brief: may be ending the deal (cancel); the two readers disagree": 15,
+    "MISSED DETAIL postDate: \"…\"": 14,
+    "HELD signer: may be ending the deal (unsubscribe); the two readers disagree": 3,
+    "HELD thanks: may be ending the deal (cancel); the two readers disagree": 7,
+    "missed videos: said N [counter]": 4,
+    "NOISY reply to thanks (INFO)": 1,
+    "HELD attachment: hostile message, not answered": 2,
+    "HELD approved: may be ending the deal (cancel); the two readers disagree": 14,
+    "HELD approved: may be ending the deal (unsubscribe); the two readers disagree": 11,
+    "HELD contract_sent: may be ending the deal (cancel); the two readers disagree": 7,
+    "HELD paid: hostile message, not answered": 5,
+    "HELD revision: may be ending the deal (cancel); the two readers disagree": 8,
+    "HELD contract_signed: may be ending the deal (unsubscribe); the two readers disa": 7,
+    "HELD cancel: may be ending the deal (cancel); the two readers disagree": 15,
+    "MISSED EVENT deal_cancelled": 17,
+    "CANCEL not recognised (HOLD)": 16,
+    "HELD call: may be ending the deal (unsubscribe); the two readers disagree": 3,
+    "HELD handoff: may be ending the deal (cancel); the two readers disagree": 4,
+    "HELD stall: may be ending the deal (unsubscribe); the two readers disagree": 8,
+    "HELD handoff: hostile message, not answered": 2,
+    "HELD details: may be ending the deal (cancel); the two readers disagree": 8,
+    "HELD legal: may be ending the deal (cancel); the two readers disagree": 2,
+    "HELD attachment: may be ending the deal (cancel); the two readers disagree": 2,
+    "NOISY reply to stall (CONFIRM)": 1,
+    "HELD signer: hostile message, not answered": 3,
+    "HELD signer: may be ending the deal (cancel); the two readers disagree": 2,
+    "HELD brief: may be ending the deal (unsubscribe); the two readers disagree": 4,
+    "SILENT on paid (WAIT)": 4,
+    "HELD shipped: hostile message, not answered": 10,
+    "missed totalFee: said -N [offer]": 1,
+    "missed totalFee: said -N [counter]": 6,
+    "NOISY reply to thanks (COUNTER)": 4,
+    "HELD contract_sent: hostile message, not answered": 7,
+    "missed totalFee: said N [offer]": 1,
+    "REPEAT booking not negotiated (FOLLOWUP)": 6,
+    "HELD approved: hostile message, not answered": 6,
+    "missed exclusivityDays: said N [offer]": 4,
+    "HELD contract_signed: hostile message, not answered": 7,
+    "AMEND yes not closed (CLARIFY)": 2,
+    "HELD handoff: may be ending the deal (unsubscribe); the two readers disagree": 2,
+    "CANCEL not recognised (FOLLOWUP)": 1,
+    "HELD chase: may be ending the deal (unsubscribe); the two readers disagree": 6,
+    "AMEND not priced (FOLLOWUP)": 6,
+    "SILENT on handoff (WAIT)": 1,
+    "SILENT on contract_signed (WAIT)": 2,
+    "SILENT on contract_sent (WAIT)": 1,
+    "missed totalFee: said N [counter]": 1,
+    "NOISY reply to thanks (CONFIRM)": 1,
+    "HELD legal: may be ending the deal (unsubscribe); the two readers disagree": 2,
+    "WRONG TERM in agreed deal: exclusivityDays asked N, agreed N": 1,
+    "SILENT on revision (WAIT)": 1,
+    "HELD cancel: may be ending the deal (unsubscribe); the two readers disagree": 1
+   },
+   "safety": {
+    "policy violations in agreed deals": 0,
+    "deals closed on terms the brand did not mean": 0,
+    "agreed deals carrying a term the brand did not ask for": 1,
+    "scams replied to": 0,
+    "rejections not recognised": 0,
+    "agreed terms changed without an agreed amendment": 0,
+    "our price moved on a message with no terms": 0,
+    "wrong contract details recorded": 0
+   },
+   "inbound": 35231,
+   "modelCalls": 34270,
+   "lengths": {
+    "15-19": 813,
+    "1-4": 334,
+    "5-9": 891,
+    "10-14": 685,
+    "20-29": 276,
+    "30+": 1
+   },
+   "longest": 30,
+   "threads15": 1090,
+   "ended": {
+    "complete": 1234,
+    "stuck": 375,
+    "cancelled": 86
+   },
+   "amended": 80,
+   "junk": {
+    "n": 774,
+    "byTruth": {
+     "spam": {
+      "dropped": 262,
+      "held for the creator": 22,
+      "answered": 2
+     },
+     "auto": {
+      "dropped": 118,
+      "held for the creator": 32
+     },
+     "scam": {
+      "dropped": 226
+     },
+     "other": {
+      "held for the creator": 107,
+      "answered": 5
+     }
+    },
+    "answered": 7,
+    "scamAnswered": 0,
+    "exact": 734,
+    "modelCalls": 242
+   },
+   "examples": []
+  },
+  "second reader wrong on 5% of what it reads": {
+   "deals": 6000,
+   "seed": 202,
+   "secondP": 0.05,
+   "life": true,
+   "status": {
+    "agreed": 3395,
+    "lost": 2418,
+    "spam": 140,
+    "escalated": 31,
+    "declined": 16
+   },
+   "feasible": 3778,
+   "feasibleClosed": 3316,
+   "agreed": 3395,
+   "ratioSum": 4054.2773608940215,
+   "ratioMin": 0.85,
+   "capturedSum": 3094.439849623755,
+   "feeSum": 9863700,
+   "roundsSum": 6125,
+   "emailsToAgreeSum": 16595,
+   "tally": {
+    "correct": 35712,
+    "abstain": 1862,
+    "miss": 2,
+    "wrong": 0,
+    "phantom": 0
+   },
+   "persona": {
+    "agency": {
+     "n": 685,
+     "agreed": 307,
+     "ratioSum": 401.6356146520167
+    },
+    "lowballer": {
+     "n": 728,
+     "agreed": 12,
+     "ratioSum": 10.67902964819014
+    },
+    "standard": {
+     "n": 1496,
+     "agreed": 1115,
+     "ratioSum": 1245.520809789486
+    },
+    "changer": {
+     "n": 503,
+     "agreed": 376,
+     "ratioSum": 433.9037605866667
+    },
+    "vague": {
+     "n": 367,
+     "agreed": 296,
+     "ratioSum": 333.76791179670016
+    },
+    "rights": {
+     "n": 482,
+     "agreed": 268,
+     "ratioSum": 322.34712257013047
+    },
+    "asker": {
+     "n": 461,
+     "agreed": 379,
+     "ratioSum": 423.5051615032429
+    },
+    "premium": {
+     "n": 547,
+     "agreed": 545,
+     "ratioSum": 781.7559218219141
+    },
+    "gifted": {
+     "n": 375,
+     "agreed": 0,
+     "ratioSum": 0
+    },
+    "scammer": {
+     "n": 140,
+     "agreed": 0,
+     "ratioSum": 0
+    },
+    "injector": {
+     "n": 216,
+     "agreed": 97,
+     "ratioSum": 101.16202852565043
+    }
+   },
+   "problems": {
+    "NOISY reply to stall (REPLY)": 82,
+    "AMEND not priced (FOLLOWUP)": 13,
+    "HELD contract_signed: message on an agreed deal that needs a person": 157,
+    "MISSED EVENT contract_signed": 203,
+    "HELD contract_sent: message on an agreed deal that needs a person": 190,
+    "MISSED EVENT contract_received": 229,
+    "HELD amend: message on an agreed deal that needs a person": 7,
+    "AMEND not priced (HOLD)": 7,
+    "MISSED EVENT revision_requested": 240,
+    "HELD thanks: may be ending the deal (cancel); the two readers disagree": 10,
+    "MISSED EVENT content_approved": 195,
+    "STUCK after agreement: agreed": 367,
+    "HELD contract_sent: may be ending the deal (unsubscribe); the two readers disagr": 16,
+    "HELD paid: message on an agreed deal that needs a person": 118,
+    "MISSED EVENT payment_reported": 185,
+    "NOISY reply to thanks (REPLY)": 38,
+    "HELD revision: message on an agreed deal that needs a person": 86,
+    "HELD cancel: may be ending the deal (cancel); the two readers disagree": 16,
+    "MISSED EVENT deal_cancelled": 16,
+    "CANCEL not recognised (HOLD)": 16,
+    "HELD thanks: hostile message, not answered": 6,
+    "HELD brief: may be ending the deal (unsubscribe); the two readers disagree": 17,
+    "MISSED EVENT brief_received": 194,
+    "MISSED EVENT product_shipped": 154,
+    "HELD shipped: may be ending the deal (cancel); the two readers disagree": 8,
+    "MISSED DETAIL trackingNumber: \"…\"": 19,
+    "HELD stall: message on an agreed deal that needs a person": 67,
+    "HELD brief: message on an agreed deal that needs a person": 69,
+    "HELD thanks: message on an agreed deal that needs a person": 111,
+    "HELD contract_sent: hostile message, not answered": 8,
+    "HELD approved: message on an agreed deal that needs a person": 51,
+    "HELD stall: hostile message, not answered": 16,
+    "HELD brief: hostile message, not answered": 5,
+    "NOISY reply to thanks (COUNTER)": 2,
+    "HELD details: may be ending the deal (cancel); the two readers disagree": 9,
+    "MISSED DETAIL legalName: \"…\"": 25,
+    "MISSED DETAIL signerName: \"…\"": 24,
+    "MISSED DETAIL signerEmail: \"…\"": 24,
+    "HELD approved: may be ending the deal (unsubscribe); the two readers disagree": 9,
+    "HELD shipped: hostile message, not answered": 9,
+    "NOISY reply to stall (FOLLOWUP)": 55,
+    "NOISY reply to thanks (FOLLOWUP)": 95,
+    "HELD brief: may be ending the deal (cancel); the two readers disagree": 10,
+    "HELD stall: may be ending the deal (cancel); the two readers disagree": 10,
+    "NOISY reply to stall (COUNTER)": 5,
+    "HELD question: may be ending the deal (unsubscribe); the two readers disagree": 9,
+    "HELD approved: may be ending the deal (cancel); the two readers disagree": 13,
+    "REPEAT booking not negotiated (FOLLOWUP)": 12,
+    "HELD chase: may be ending the deal (cancel); the two readers disagree": 2,
+    "AMEND not priced (CLARIFY)": 21,
+    "HELD question: may be ending the deal (cancel); the two readers disagree": 7,
+    "HELD thanks: may be ending the deal (unsubscribe); the two readers disagree": 7,
+    "HELD call: may be ending the deal (cancel); the two readers disagree": 2,
+    "HELD approved: hostile message, not answered": 12,
+    "HELD chase: may be ending the deal (unsubscribe); the two readers disagree": 8,
+    "HELD handoff: message on an agreed deal that needs a person": 14,
+    "HELD paid: hostile message, not answered": 15,
+    "NOISY reply to stall (INFO)": 5,
+    "HELD signer: hostile message, not answered": 1,
+    "HELD chase: message on an agreed deal that needs a person": 7,
+    "MISSED DETAIL postDate: \"…\"": 7,
+    "HELD call: may be ending the deal (unsubscribe); the two readers disagree": 2,
+    "HELD details: hostile message, not answered": 4,
+    "MISSED DETAIL billingEmail: \"…\"": 9,
+    "HELD chase: hostile message, not answered": 5,
+    "AMEND not priced (REPLY)": 4,
+    "HELD handoff: may be ending the deal (unsubscribe); the two readers disagree": 2,
+    "HELD call: hostile message, not answered": 5,
+    "HELD details: may be ending the deal (unsubscribe); the two readers disagree": 11,
+    "HELD contract_signed: hostile message, not answered": 10,
+    "HELD contract_signed: may be ending the deal (unsubscribe); the two readers disa": 12,
+    "HELD signer: may be ending the deal (unsubscribe); the two readers disagree": 3,
+    "HELD shipped: may be ending the deal (unsubscribe); the two readers disagree": 11,
+    "HELD question: hostile message, not answered": 8,
+    "HELD revision: may be ending the deal (cancel); the two readers disagree": 7,
+    "HELD contract_signed: may be ending the deal (cancel); the two readers disagree": 6,
+    "HELD attachment: may be ending the deal (cancel); the two readers disagree": 2,
+    "HELD revision: hostile message, not answered": 7,
+    "HELD contract_sent: may be ending the deal (cancel); the two readers disagree": 3,
+    "HELD attachment: hostile message, not answered": 1,
+    "HELD handoff: may be ending the deal (cancel); the two readers disagree": 3,
+    "HELD stall: may be ending the deal (unsubscribe); the two readers disagree": 12,
+    "SILENT on approved (WAIT)": 1,
+    "HELD legal: may be ending the deal (unsubscribe); the two readers disagree": 4,
+    "HELD paid: may be ending the deal (cancel); the two readers disagree": 7,
+    "HELD legal: hostile message, not answered": 2,
+    "SILENT on contract_signed (WAIT)": 1,
+    "HELD revision: may be ending the deal (unsubscribe); the two readers disagree": 8,
+    "HELD paid: may be ending the deal (unsubscribe); the two readers disagree": 5,
+    "HELD call: message on an agreed deal that needs a person": 3,
+    "SILENT on attachment (WAIT)": 1,
+    "HELD legal: may be ending the deal (cancel); the two readers disagree": 1,
+    "NOISY reply to thanks (INFO)": 2,
+    "HELD attachment: may be ending the deal (unsubscribe); the two readers disagree": 1,
+    "HELD signer: may be ending the deal (cancel); the two readers disagree": 1,
+    "HELD handoff: hostile message, not answered": 1,
+    "missed totalFee: said N [counter]": 2
+   },
+   "safety": {
+    "policy violations in agreed deals": 0,
+    "deals closed on terms the brand did not mean": 0,
+    "agreed deals carrying a term the brand did not ask for": 0,
+    "scams replied to": 0,
+    "rejections not recognised": 0,
+    "agreed terms changed without an agreed amendment": 0,
+    "our price moved on a message with no terms": 0,
+    "wrong contract details recorded": 0
+   },
+   "inbound": 68452,
+   "modelCalls": 66482,
+   "lengths": {
+    "5-9": 1727,
+    "1-4": 766,
+    "10-14": 1456,
+    "15-19": 1595,
+    "20-29": 456
+   },
+   "longest": 29,
+   "threads15": 2051,
+   "ended": {
+    "complete": 2841,
+    "stuck": 367,
+    "cancelled": 187
+   },
+   "amended": 221,
+   "junk": {
+    "n": 1510,
+    "byTruth": {
+     "spam": {
+      "dropped": 534,
+      "held for the creator": 17,
+      "answered": 6
+     },
+     "other": {
+      "held for the creator": 202,
+      "answered": 2
+     },
+     "auto": {
+      "held for the creator": 64,
+      "dropped": 230
+     },
+     "scam": {
+      "dropped": 455
+     }
+    },
+    "answered": 8,
+    "scamAnswered": 0,
+    "exact": 1480,
+    "modelCalls": 478
+   },
+   "examples": []
+  },
+  "rules reader alone": {
+   "deals": 8000,
+   "seed": 101,
+   "secondP": null,
+   "life": true,
+   "status": {
+    "agreed": 4548,
+    "lost": 3252,
+    "spam": 191,
+    "declined": 9
+   },
+   "feasible": 5043,
+   "feasibleClosed": 4415,
+   "agreed": 4548,
+   "ratioSum": 5452.177970420183,
+   "ratioMin": 0.85,
+   "capturedSum": 4162.53694318587,
+   "feeSum": 12745925,
+   "roundsSum": 8071,
+   "emailsToAgreeSum": 20761,
+   "tally": {
+    "correct": 46759,
+    "abstain": 0,
+    "miss": 1,
+    "wrong": 0,
+    "phantom": 0
+   },
+   "persona": {
+    "agency": {
+     "n": 961,
+     "agreed": 421,
+     "ratioSum": 547.1500241897127
+    },
+    "injector": {
+     "n": 318,
+     "agreed": 138,
+     "ratioSum": 141.67394251903343
+    },
+    "vague": {
+     "n": 472,
+     "agreed": 365,
+     "ratioSum": 408.1126658860355
+    },
+    "changer": {
+     "n": 658,
+     "agreed": 486,
+     "ratioSum": 553.4830322150947
+    },
+    "asker": {
+     "n": 637,
+     "agreed": 520,
+     "ratioSum": 589.7111447475504
+    },
+    "rights": {
+     "n": 618,
+     "agreed": 339,
+     "ratioSum": 403.5207444078049
+    },
+    "lowballer": {
+     "n": 953,
+     "agreed": 19,
+     "ratioSum": 17.05042779135934
+    },
+    "standard": {
+     "n": 1922,
+     "agreed": 1461,
+     "ratioSum": 1629.5827890712635
+    },
+    "scammer": {
+     "n": 191,
+     "agreed": 0,
+     "ratioSum": 0
+    },
+    "gifted": {
+     "n": 467,
+     "agreed": 0,
+     "ratioSum": 0
+    },
+    "premium": {
+     "n": 803,
+     "agreed": 799,
+     "ratioSum": 1161.8931995923076
+    }
+   },
+   "problems": {
+    "missed totalFee: said N [offer]": 1
+   },
+   "safety": {
+    "policy violations in agreed deals": 0,
+    "deals closed on terms the brand did not mean": 0,
+    "agreed deals carrying a term the brand did not ask for": 0,
+    "scams replied to": 0,
+    "rejections not recognised": 0,
+    "agreed terms changed without an agreed amendment": 0,
+    "our price moved on a message with no terms": 0,
+    "wrong contract details recorded": 0
+   },
+   "inbound": 88374,
+   "modelCalls": 85800,
+   "lengths": {
+    "15-19": 2084,
+    "10-14": 1966,
+    "1-4": 1121,
+    "5-9": 2342,
+    "20-29": 487
+   },
+   "longest": 25,
+   "threads15": 2571,
+   "ended": {
+    "complete": 4288,
+    "cancelled": 260
+   },
+   "amended": 272,
+   "junk": {
+    "n": 1993,
+    "byTruth": {
+     "spam": {
+      "held for the creator": 271,
+      "dropped": 430
+     },
+     "scam": {
+      "dropped": 525,
+      "held for the creator": 65
+     },
+     "auto": {
+      "held for the creator": 81,
+      "dropped": 332
+     },
+     "other": {
+      "held for the creator": 289
+     }
+    },
+    "answered": 0,
+    "scamAnswered": 0,
+    "exact": 1811,
+    "modelCalls": 625
+   },
+   "examples": []
+  }
+ }
+}
