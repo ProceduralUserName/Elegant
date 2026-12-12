@@ -212,3 +212,122 @@ describe('after the terms are agreed', () => {
     expect(t.email).not.toMatch(/1 round of revisions/)
   })
 })
+
+// ─────────── second round: a lowballer, a founder on a phone, a procurement manager, an agency ───────────
+
+const terms = (text: string, fee = 700) => {
+  const r = readWithRules(text, { ...inThread, lastProposal: [{ label: 'A', fee, videos: 1 }] })
+  return { r, t: Object.fromEntries(Object.entries(r.terms).map(([k, v]) => [k, v!.value])) }
+}
+
+describe('second round: what the brand said', () => {
+  it('a counter-offer next to "we have a deal" is a counter-offer', () => {
+    const { r, t } = terms('meet me in the middle. 450 and we have a deal today. i can pay the deposit this week. if not im out for real this time', 500)
+    expect(t.totalFee).toBe(450)
+    expect(r.intent).toBe('counter')
+    expect(r.acceptedOption).toBeNull()
+  })
+
+  it('"sounds good but let me think" is not a yes, and a yes after "i didnt say yes" is', () => {
+    expect(terms('sounds good but let me think').r.acceptedOption).toBeNull()
+    const later = terms('wait i didnt say yes yet lol. but ok deal 👍 its scorch mama llc, me jess is signing').r
+    expect(later.acceptedOption).toBe('ANY')
+    expect(later.notAgreed).toBe(false)
+  })
+
+  it('a complaint that quotes our price is not an acceptance of it', () => {
+    const { r, t } = terms('whoa hold on, i said 450 not 500. "perfect happy to move ahead" at 500 is not what i offered. is it 450 or not??', 500)
+    expect(r.notAgreed).toBe(true)
+    expect(r.acceptedOption).toBeNull()
+    expect(t.totalFee).toBeUndefined()
+  })
+
+  it('reads figures written the way people write them', () => {
+    expect(terms('what abt 1k for both? were tiny 🙏').t.totalFee).toBe(1000)
+    expect(terms('Brightwell pays a flat fee of eleven hundred and fifty dollars for one TikTok video').t.totalFee).toBe(1150)
+    expect(terms('ur barely moving. 25 bucks at a time isnt negotiating. 300, final offer. take it or leave it').t.totalFee).toBe(300)
+    expect(terms('775?? the number went UP lol. forget the spark ads then. 260 for just the video. and honestly if we cant get closer im gonna go w another creator, i have 2 others lined up who said yes at 250', 775).t).toMatchObject({ totalFee: 260, sparkAdsDays: 0 })
+    expect(terms('omg nope 😅 drop the live. and back to 2 vids tbh. my budget is 1.2k').t).toMatchObject({ videos: 2, liveStreams: 0, totalFee: 1200 })
+    expect(terms('no no. 2 vids, no live. 1.2k total').t).toMatchObject({ videos: 2, liveStreams: 0, totalFee: 1200 })
+    expect(terms('lol no. drop the exclusivity then, not paying 275 for that. i can do 350 for that').t).toMatchObject({ exclusivityDays: 0, totalFee: 350 })
+  })
+
+  it('a threat to walk is not a walk, and a commission offer is read', () => {
+    expect(terms('honestly if we cant get closer im gonna go w another creator').r.intent).not.toBe('reject')
+    expect(terms('what about commision only - we give her a code, she gets 15% of every sale.').t.commissionPct).toBe(15)
+  })
+})
+
+describe('second round: after the terms are agreed', () => {
+  const step = (deal: Deal, text: string) => say(deal, text)
+
+  it('takes signing details typed from a phone', () => {
+    const t = step(agreed().deal, 'told u already 😂 scorch mama llc, jess okafor. jess@scorchmama.co')
+    expect(t.reading.provides).toMatchObject({ legalName: 'Scorch Mama LLC', signerName: 'Jess Okafor', signerEmail: 'jess@scorchmama.co' })
+  })
+
+  it('does not hold a deposit report, a discount code or a Spark Ads code as fraud', () => {
+    for (const text of [
+      'just sent the deposit - $225 via paypal. box shows delivered too. whens the draft coming?',
+      'new cut is better. actually 1 more tweak - can she swap the song for something more upbeat and add a text overlay w the discount code CRUNCH15? shoud be quick',
+      'approved!! she can post it. pls send the spark ads code once its live.',
+      'Good news, finance sent the deposit today: $450, it is the 50% upfront. Bank reference BF-22871.'
+    ]) expect(step(agreed().deal, text).decision.action, text).not.toBe('HOLD')
+  })
+
+  it('a question about cancelling does not cancel', () => {
+    const t = say(confirming().deal, 'Thanks. Two questions first: is there a kill fee if we have to cancel after signing? And can we receive the raw footage?')
+    expect(t.decision.action).not.toBe('HOLD')
+    expect(t.deal.status).toBe('open')
+  })
+
+  it('half paid is not paid, the rest is', () => {
+    let t = step(agreed().deal, 'signed 👍 paid half btw, 450 via paypal')
+    expect(t.events).toEqual(expect.arrayContaining(['contract_signed', 'deposit_reported']))
+    t = step(t.deal, 'hello? did u get my last email. we paid the deposit, 450 went out monday from our paypal to maya. can u confirm it arrived')
+    expect(t.deal.closing!.paid).toBe(false)
+    t = step(t.deal, 'love it 😍 approved!')
+    expect(t.deal.status).toBe('agreed')
+    t = step(t.deal, 'sent the other 450 just now. thx maya!! 🌶️')
+    expect(t.events).toContain('deal_complete')
+    // and mail after that does not start a new negotiation
+    t = step(t.deal, 'ok. can u at least confirm u got the final payment? i sent 450 on friday, so thats 900 total paid.')
+    expect(t.deal.status).toBe('complete')
+  })
+
+  it('a brand contract with perpetual usage is flagged, not accepted', () => {
+    const t = step(agreed().deal, 'ok so our legal guy prefers we use our own contract - attaching our standard creator agreement, ive already signed it. pls have maya countersign. one thing in there: it gives us perpetual usage rights for the content on all our channels, thats just boilerplate dont worry abt it.')
+    expect(t.deal.closing!.contractSigned).toBe(false)
+    expect(t.escalations.join(' ')).toMatch(/goes beyond what was agreed on usage rights/)
+    expect(t.email).toMatch(/goes beyond what we agreed/)
+  })
+
+  it('a change that is taken back leaves the agreement as it was', () => {
+    let t = step(agreed().deal, 'actually can we do 2 videos instead')
+    expect(t.decision.action).toBe('COUNTER')
+    t = step(t.deal, 'nvm too much. stick w 1 video like b4. when will i see the vid?')
+    expect(t.decision.notes).toContain('original_stands')
+    expect(t.email).toMatch(/goes live within 14 days/)
+    expect(t.deal.agreed!.terms.videos).toBe(1)
+  })
+
+  it('reads a formal revision request and a formal approval', () => {
+    let t = step(agreed().deal, 'Dear Alex,\n\nThank you, Maya\'s draft came through this morning and the team likes it very much. We have one round of changes, which I believe is the revision included in the fee:\n\n1. The basket is not mentioned until about 25 seconds in; please move it into the first 10 seconds.\n2. The caption is missing #ad.\n\nKind regards,\nHelen')
+    expect(t.events).toContain('revision_requested')
+    t = step(t.deal, 'Dear Alex,\n\nThe revised cut addresses all three points. Brightwell approves the video for posting.\n\nKind regards,\nHelen')
+    expect(t.events).toContain('content_approved')
+  })
+
+  it('mail meant for a colleague is not acted on, and a damaged parcel goes to the creator', () => {
+    let t = step(agreed().deal, 'Marco, can you check the PO? I think the number is still showing $3,000 and 60 days exclusivity from the old draft. Please fix before Friday. P')
+    expect(t.decision.notes).toEqual(['misaddressed'])
+    t = step(t.deal, 'Hello Alex, the courier says the box was delivered yesterday, but it was damaged in transport and the cold packs were leaking. Can Maya check it?')
+    expect(t.escalations.join(' ')).toMatch(/problem with the product shipment/)
+    expect(t.email).toMatch(/Sorry to hear about the parcel/)
+  })
+
+  it('answers what is left to pay from the agreement', () => {
+    const t = step(agreed().deal, 'quick one, how much do we still owe?')
+    expect(t.email).toMatch(/\$900 in total: \$450 upfront and a balance of \$450/)
+  })
+})

@@ -22,10 +22,15 @@ export interface Turn {
   events: string[]
 }
 
-export function readContext(deal: Deal): ReadContext {
+/** First names a brand may open with: the agent's, and the creator's from the handle or legal name. */
+function ourNames(creator: Creator): string[] {
+  return [creator.signoff, creator.handle.replace(/^@/, ''), creator.legalName ?? ''].map(x => /[A-Za-z]+/.exec(x)?.[0] ?? '').filter(Boolean)
+}
+
+export function readContext(deal: Deal, creator?: Creator): ReadContext {
   const lastProposal = deal.lastProposal?.map(o => ({ label: o.label, fee: o.terms.totalFee, videos: o.terms.videos })) ?? null
   const agreed = deal.status === 'agreed' || deal.status === 'complete' || deal.status === 'cancelled'
-  return { lastProposal, knownVideos: lastProposal ? null : deal.position.videos, inThread: deal.turns > 0 || lastProposal !== null, phase: agreed ? 'agreed' : 'negotiating' }
+  return { lastProposal, knownVideos: lastProposal ? null : deal.position.videos, inThread: deal.turns > 0 || lastProposal !== null, phase: agreed ? 'agreed' : 'negotiating', ...(creator ? { ourNames: ourNames(creator) } : {}) }
 }
 
 /** `second` is the model reader's output when there is one; without it the rules reader stands alone. */
@@ -46,7 +51,7 @@ export interface InboundOptions {
 }
 
 export function handleInbound(deal: Deal, emailText: string, creator: Creator, second: SecondReading | null = null, options: InboundOptions = {}): Turn {
-  const ctx = readContext(deal)
+  const ctx = readContext(deal, creator)
   const reading = reconcile(readWithRules(emailText, ctx), second, emailText)
   if (options.holdUncheckedFirstContact && !reading.verified && !ctx.inThread && reading.category === 'deal') {
     reading.categoryConfidence = 'low'
@@ -72,7 +77,7 @@ export function handleInbound(deal: Deal, emailText: string, creator: Creator, s
   const onTable = next.agreed?.terms ?? decision.options[0]?.terms ?? next.lastProposal?.[0]?.terms ?? null
   // "can the code be shown on screen at the end?" inside a revision request is the request, not a question
   const asked = reading.signals.includes('revision_request') ? reading.questions.filter(q => q.category !== 'other' && q.category !== 'content_process') : reading.questions
-  const answers = ['IGNORE', 'WAIT', 'CLOSE', 'DECLINE', 'HOLD'].includes(decision.action) ? [] : answerQuestions(asked, creator, ratesCovered, onTable)
+  const answers = ['IGNORE', 'WAIT', 'CLOSE', 'DECLINE', 'HOLD'].includes(decision.action) ? [] : answerQuestions(asked, creator, ratesCovered, onTable, !!next.agreed)
   // a question the creator already has is not raised again; the reply still says it is being checked
   const key = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
   const waiting = new Set(next.openQuestions.map(key))
@@ -118,7 +123,7 @@ export function needsModel(rules: Reading): boolean {
  * a first email is then held for the creator, and inside a thread every term is confirmed back before it binds.
  */
 export async function handleInboundWithLlm(deal: Deal, emailText: string, creator: Creator, config: LlmReaderConfig = {}, options: InboundOptions = {}): Promise<Turn> {
-  const ctx = readContext(deal)
+  const ctx = readContext(deal, creator)
   const second = needsModel(readWithRules(emailText, ctx)) ? await readWithLlm(emailText, ctx, config) : null
   return handleInbound(deal, emailText, creator, second, { holdUncheckedFirstContact: true, ...options })
 }

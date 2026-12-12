@@ -92,6 +92,8 @@ function noteLine(note: Note, who: string): string {
     case 'agreed_ack': return 'Yes, we are agreed on the terms above in this thread, thank you. The agreement for signature is the next step.'
     case 'refinal': return 'Thanks for coming back to me. For that package, this is the best I can do:'
     case 'contract_differs': return `Thanks for sending the agreement. Before it can be signed I need to flag that it goes beyond what we agreed, so I am checking it with ${who} and will come back to you.`
+    case 'misaddressed': return 'This one looks as if it was meant for someone else, so I have not acted on anything in it. If it was for me, just let me know.'
+    case 'product_problem': return `Sorry to hear about the parcel. I have asked ${who} to check it and will come back to you on what is needed and on timing.`
     case 'signed': return 'Thanks for signing, that is everything we need on the paperwork.'
   }
 }
@@ -122,7 +124,8 @@ export function render(decision: Decision, deal: Deal, creator: Creator, answers
   const noteBlock = (skip: Note[] = []) => { for (const n of decision.notes) if (!skip.includes(n)) lines.push(noteLine(n, who), '') }
   const lines: string[] = [`Hi${deal.contactName ? ' ' + deal.contactName : ''},`, '']
 
-  const answered = answers.filter(a => a.text)
+  // one answer can cover several questions; it is said once
+  const answered = answers.filter(a => a.text).filter((a, i, xs) => xs.findIndex(b => b.text === a.text) === i)
   const pending = answers.filter(a => a.text === null)
   const answerBlock = () => {
     for (const a of answered) lines.push(a.text!, '')
@@ -160,7 +163,7 @@ export function render(decision: Decision, deal: Deal, creator: Creator, answers
         ? 'Thanks for coming back on this. I have gone as far as I can, so this is my best and final:'
         : opening
           ? pick(['Thanks for the details. Here is what I can do:', 'Thanks for sending this over. Based on what you have outlined:', 'Appreciate the detail. Here is how I can make this work:'], seed)
-          : pick(['Thanks for coming back to me. I have sharpened the numbers:', 'Understood, and thanks for the movement. Here is where I can get to:', 'Thanks. I have looked at this again and can do the following:'], seed), '')
+          : pick(['Thanks for coming back to me. I have sharpened the numbers:', 'Understood. Here is where I can get to:', 'Thanks. I have looked at this again and can do the following:'], seed), '')
       for (const o of opts) lines.push(optionLine(o, creator, opts.length > 1))
       lines.push('', paymentLine(opts[0]!.terms, creator), '')
       for (const c of decision.changes) {

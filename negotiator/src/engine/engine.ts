@@ -32,7 +32,7 @@ export type Note =
   | 'call' | 'attachment' | 'chase' | 'nudge' | 'handoff' | 'english' | 'cancelled' | 'restate' | 'change_unclear'
   | 'date_check' | 'checking' | 'original_stands' | 'contract_received' | 'contract_signed' | 'shipped' | 'paid'
   | 'brief' | 'revision' | 'revision_extra' | 'approved' | 'status' | 'details_thanks' | 'reminder'
-  | 'agreed_ack' | 'deposit' | 'final_stands' | 'not_agreed' | 'passed_on' | 'signed' | 'refinal' | 'contract_differs'
+  | 'agreed_ack' | 'deposit' | 'final_stands' | 'not_agreed' | 'passed_on' | 'signed' | 'refinal' | 'contract_differs' | 'misaddressed' | 'product_problem'
 
 /** What we need from the brand to write the agreement. */
 export const REQUIRED_DETAILS: (keyof Details)[] = ['legalName', 'signerName', 'signerEmail']
@@ -147,6 +147,8 @@ export function decide(dealIn: Deal, reading: Reading, policy: Policy): { decisi
 
   // before agreement a new number is just a counter-offer, so a disputed "change of terms" means nothing there
   const contested = reading.contested.filter(k => k !== 'change_terms' || running)
+  // "Marco, can you check the PO?": written to someone else and sent to us by mistake. Nothing in it is acted on.
+  if (reading.misaddressed && reading.category === 'deal' && !fresh) return out(running ? 'FOLLOWUP' : 'REPLY', { notes: ['misaddressed'], options: running ? [] : (deal.lastProposal ?? []), reasons: ['addressed to someone else'] })
   if (contested.length) {
     const why = `may be ending or changing the deal (${contested.join(', ')}); the two readers disagree`
     // on a running deal the brand hears that a person is looking at it; nothing in that line commits to anything
@@ -316,7 +318,7 @@ export function decide(dealIn: Deal, reading: Reading, policy: Policy): { decisi
   }
   const cashOffered = offered.totalFee !== null
   // "never mind, stick with what we had": the change is dropped and the agreement stands
-  if (deal.amendFloor !== null && deal.agreed && TERM_KEYS.every(k => full[k] === deal.agreed!.terms[k])) {
+  if (deal.amendFloor !== null && deal.agreed && TERM_KEYS.every(k => (k === 'totalFee' && !cashOffered) || full[k] === deal.agreed!.terms[k])) {
     deal.amendFloor = null
     deal.lastProposal = [deal.agreed]
     deal.finalSent = false
@@ -379,7 +381,7 @@ export function decide(dealIn: Deal, reading: Reading, policy: Policy): { decisi
   // step the ask down until the price visibly moves, never past the floor.
   const before = proposal?.[0]
   const samePackage = before && TERM_KEYS.every(k => k === 'totalFee' || before.terms[k] === options[0]!.terms[k])
-  if (samePackage && priced && !amending) {
+  if (samePackage && priced && !amending && brandMove >= -1e-9) {
     while (options[0]!.terms.totalFee >= before.terms.totalFee && ask > S.floorRatio + 1e-9) {
       ask = Math.max(S.floorRatio, ask - 0.01)
       options = build(ask)
@@ -472,8 +474,12 @@ function after(
     c.contractSigned = true
     events.push('contract_signed')
   }
+  if (reading.productProblem) {
+    notes.push('product_problem')
+    escalate.push('The brand reports a problem with the product shipment (damaged, wrong or missing). Check the parcel and tell them.')
+  }
   const newTracking = reading.provides.trackingNumber !== undefined && reading.provides.trackingNumber !== before.details.trackingNumber
-  if (sig.has('product_shipped') || (newTracking && !c.productShipped)) { c.productShipped = true; notes.push('shipped'); events.push('product_shipped') }
+  if (sig.has('product_shipped') || (newTracking && !c.productShipped)) { c.productShipped = true; if (!reading.productProblem) notes.push('shipped'); events.push('product_shipped') }
   if (sig.has('payment_sent')) {
     if (reading.partialPayment && agreed.terms.upfrontPct < 100 && !c.depositPaid) {
       c.depositPaid = true

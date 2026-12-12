@@ -80,6 +80,10 @@ export interface Reading {
   partialPayment: boolean
   /** Asks for further work beyond what is agreed or done: "another video in January". */
   newWork: boolean
+  /** Opens by addressing someone who is neither the creator nor the agent: probably sent to us by mistake. */
+  misaddressed: boolean
+  /** The product arrived damaged, spoiled, wrong or not at all. */
+  productProblem: boolean
 }
 
 export interface ProposalRef {
@@ -96,6 +100,8 @@ export interface ReadContext {
   /** True once we have exchanged at least one message with this brand. */
   inThread?: boolean
   phase?: 'negotiating' | 'agreed'
+  /** First names the brand may address: the creator and the agent. */
+  ourNames?: string[]
 }
 
 export function emptyReading(): Reading {
@@ -121,6 +127,8 @@ export function emptyReading(): Reading {
     notAgreed: false,
     affirms: false,
     partialPayment: false,
-    newWork: false
+    newWork: false,
+    misaddressed: false,
+    productProblem: false
   }
 }

@@ -21,7 +21,7 @@ const TOPIC_LABEL: Record<QuestionCategory, string> = {
  * `terms` are the terms on the table or agreed, when there are any: timing and payment are then answered from
  * those, so that an answer never contradicts the offer it sits next to.
  */
-export function answerQuestions(questions: Question[], creator: Creator, ratesCovered: boolean, terms: FullTerms | null = null): Answer[] {
+export function answerQuestions(questions: Question[], creator: Creator, ratesCovered: boolean, terms: FullTerms | null = null, agreed = false): Answer[] {
   const l = creator.policy.limits
   const d = creator.policy.defaults
   const r = creator.policy.rateCard
@@ -40,12 +40,22 @@ export function answerQuestions(questions: Question[], creator: Creator, ratesCo
     if (terms && /\bdraft\b/.test(q) && /when|how (?:soon|long)|what date|by what/.test(q)) {
       return { question, text: `A draft comes to you for review before anything is posted, and the content goes live within ${days(terms.turnaroundDays)} of the product arriving.` }
     }
+    // someone new on the thread asking what was settled gets the agreement read back
+    if (terms && agreed && /how many videos|is there a live|how long is the (?:usage|exclusivity)|what (?:is|was) the (?:fee|price|rate|payment split)|what (?:did|have) we agree|what (?:are|were) the (?:agreed )?terms|remind me/.test(q)) {
+      const parts = [`${terms.videos} video${terms.videos === 1 ? '' : 's'}`]
+      if (terms.liveStreams) parts.push(`${terms.liveStreams} live stream${terms.liveStreams === 1 ? '' : 's'}`)
+      if (terms.usageRightsDays) parts.push(`usage rights for ${days(terms.usageRightsDays)}`)
+      if (terms.sparkAdsDays) parts.push(`Spark Ads access for ${days(terms.sparkAdsDays)}`)
+      if (terms.exclusivityDays) parts.push(`category exclusivity for ${days(terms.exclusivityDays)}`)
+      return { question, text: `What we agreed: ${parts.join(', ')}, for ${usd(terms.totalFee)}, with ${terms.upfrontPct}% upfront and the balance net ${terms.netDays}.` }
+    }
     if (question.category === 'availability' && terms) {
       return { question, text: `Content goes live within ${days(terms.turnaroundDays)} of the product arriving.` }
     }
     if (question.category === 'payment' && terms && /upfront|deposit|when|due|on (?:signature|signing|delivery)|after|before|net\b|terms|balance/.test(q)) {
       return { question, text: terms.upfrontPct >= 100 ? 'Payment is due in full on signing the agreement.' : terms.upfrontPct <= 0 ? `Payment is due net ${terms.netDays} after posting.` : `The ${terms.upfrontPct}% upfront is due on signing the agreement, and the balance is due net ${terms.netDays} after the content is posted.` }
     }
+    if (/who (?:signs|will sign|is signing)|legal name/.test(q)) return { question, text: null }
     const facts = creator.facts.filter(f => f.topic === question.category).map(f => f.text)
     // a fact that does not cover what was asked is not an answer
     if (/followers?|following|subs(?:cribers)?\b/.test(q) && !facts.some(f => /follower|subscriber/i.test(f))) return { question, text: null }
@@ -61,7 +71,7 @@ export function answerQuestions(questions: Question[], creator: Creator, ratesCo
       case 'payment':
         return { question, text: `Payment is ${d.upfrontPct}% upfront with the balance due net ${d.netDays} from invoice.` }
       case 'contract':
-        return { question, text: 'Once we agree terms I send a short agreement covering deliverables, usage and payment for both sides to sign.' }
+        return { question, text: agreed ? 'The agreement for signature comes from my side as soon as I have the signing details.' : 'Once we agree terms I send a short agreement covering deliverables, usage and payment for both sides to sign.' }
       default:
         return { question, text: null }
     }
