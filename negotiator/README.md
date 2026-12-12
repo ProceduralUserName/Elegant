@@ -106,7 +106,7 @@ Sorting the inbox. Two sets: 250 emails (`test/corpus/classify-test.json`) and a
 | Reader | 250 set: sorted correctly | 250 set: confidently wrong | 500 set: sorted correctly | 500 set: confidently wrong |
 | --- | --- | --- | --- | --- |
 | Hand-written rules only (before the trained classifier) | 67.6% | 26 | not measured | not measured |
-| Rules and trained classifier, no model | 91.2% | 3 | 92.6% | 8 |
+| Rules and trained classifier, no model | 94.0% | 2 | 93.2% | 9 |
 | Model alone | 97.6% | 6 | 99.4% | 3 |
 | Rules, trained classifier and model merged | 97.6% | 3 | 97.2% | 2 |
 
@@ -117,18 +117,18 @@ Sorting the inbox. Two sets: 250 emails (`test/corpus/classify-test.json`) and a
 - Without the model, one scam in the 500 set was confidently read as a deal. This is why the service holds every first email when no model checked it.
 - One rule was added after looking at the 500 set: a deal that both readers agree on is still held when the rules side saw any sign of fraud. Before that rule the merged result on the 500 set was the same 97.2% with 3 confident errors, one of them a scam answered.
 
-The trained classifier is a linear model over words, word pairs and the rules that fired. It was trained on 2,950 labelled emails written by eight independent authors plus the two tuning sets (`test/corpus/train`). Scored on each author's mail with that author left out of training, it sorts 93.7% correctly. Retrain with `npm run train` after adding mail to `test/corpus/train`.
+The trained classifier is a linear model over words, word pairs and the rules that fired. It was trained on 4,150 labelled emails written by twelve independent authors plus the two tuning sets (`test/corpus/train`); the last four authors wrote only hard cases (deals that look like scams, scams that look like deals, one-line and non-English mail). Scored on each author's mail with that author left out of training, it sorts 94.2% correctly. The model rows were measured before this retraining and not repeated. Retrain with `npm run train` after adding mail to `test/corpus/train`.
 
 Signals inside a thread, 150 emails (`test/corpus/thread-test.json`):
 
 | Reader | Precision | Recall | Contract details right / missed / wrong |
 | --- | --- | --- | --- |
 | Hand-written rules only (before the trained signal reader) | 0.82 | 0.47 | 19 / 12 / 1 |
-| Rules and trained signal reader, no model | 0.88 | 0.58 | 21 / 10 / 1 |
+| Rules and trained signal reader, no model | 0.87 | 0.68 | 21 / 10 / 1 |
 | Model alone | 0.95 | 0.95 | 31 / 1 / 0 |
 | Rules, trained reader and model merged | 0.96 | 0.94 | 30 / 2 / 0 |
 
-In the merged row, 14 deal-ending signals were seen by one reader only and held for the creator; 13 of them were real. The trained signal reader (`npm run train-signals`, 1,810 emails from six authors plus the tuning sets) adds signals the rules miss and drops ones it is sure are absent. Without the model it still misses about four in ten signals on unseen wording, so a thread needs the model reader to run unattended.
+In the merged row, 14 deal-ending signals were seen by one reader only and held for the creator; 13 of them were real. The trained signal reader (`npm run train-signals`, 3,610 emails from twelve authors plus the tuning sets, most of the newer ones worded indirectly) adds signals the rules miss and drops ones it is sure are absent. Without the model it still misses about three in ten signals on unseen wording, so a thread needs the model reader to run unattended.
 
 Terms, 60 emails (`test/corpus/final.json`):
 

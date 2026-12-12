@@ -240,7 +240,7 @@ const FINAL: Signal[] = ['cancel', 'unsubscribe', 'change_terms']
 const DROPPABLE: Signal[] = ['revision_request']
 /** Wording that leaves no doubt a change to the content is being asked for. */
 const STRONG_REVISION = /\b(?:(?:hook|intro|opening|caption|audio|pacing) (?:is|feels|seems) (?:\w+ ){0,2}?(?:weak|off|flat|slow|wrong)|needs? (?:a |one |another )(?:change|fix|edit|tweak|correction) (?:to|on|in)\b|open (?:on|with) the \w+,? not\b|(?:have|has|need|needs|want|wants|request\w*|asking for|here (?:is|are)) (?:[\w-]+ ){0,3}?(?:round of (?:changes|revisions|edits|feedback)|revisions?\b|changes\b|edits\b|tweaks?\b)|please (?:move|fix|change|crop|re-?shoot|redo|re-?edit|swap|cut|trim)|can (?:she|maya|you) (?:redo|re-?shoot|re-?edit|swap|fix|change))/i
-const ADD = 0.6
+const ADD = 0.5
 const DROP = 0.1
 const FINAL_KEEP = 0.3
 const FINAL_SUSPECT = 0.7
