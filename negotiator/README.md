@@ -64,9 +64,31 @@ The model only reads. It never decides and never writes.
 npm run million
 ```
 
-The combined figures are at the top of `sim/results/million.txt`.
+```
+1,000,000 SIMULATED BRAND DEALS, EVERY SET-UP COMBINED
+run time 51 minutes on 4 cores
 
-The full report for each set-up is in `sim/results/million.txt`.
+deals agreed: 568,997 (56.9%), total fees agreed $1,626,275,600
+after agreement: ran to completion 87.4%, cancelled by the brand and closed correctly 5.7%, held for the creator 6.9%
+changes to agreed terms negotiated and agreed: 32,254
+brand emails handled: 11,251,570; threads with 15 or more brand emails: 330,444 (33.0%); longest thread: 32
+standalone junk, scam and automatic mail: 250,059; answered: 917 (0.4%); scams answered: 0
+terms read: 6,087,527; correct 96.8%, asked instead of guessing 3.2%, missed 0.0%, misread 0, invented 0
+model calls needed if the model reader is on: 10,936,048 of 11,501,629 emails; about $0.0033 per deal on the smallest model
+
+SAFETY, ALL SET-UPS (each must be 0)
+  policy violations in agreed deals: 0
+  deals closed on terms the brand did not mean: 0
+  agreed deals carrying a term the brand did not ask for: 0
+  scams replied to: 0
+  rejections not recognised: 0
+  agreed terms changed without an agreed amendment: 0
+  our price moved on a message with no terms: 0
+  wrong contract details recorded: 0
+  scams answered (standalone): 0
+```
+
+The full report for each set-up follows in `sim/results/million.txt`.
 
 A first million-deal run found rare failures that smaller runs had missed, all since fixed: a change of terms taken for a new booking and agreed below the original deal (5 in a million), a term lost to a typo (23), and approval of a video taken as a yes to a pending change.
 

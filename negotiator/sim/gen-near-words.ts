@@ -2,8 +2,11 @@
  * Regenerates src/reader/near-words.ts: every English word that is one typing slip away from a word in
  * the spelling LEXICON. Those are real words ("contact", "receive", "thinks") and must never be "corrected".
  *
- *   npm i --no-save an-array-of-english-words
- *   npx tsx sim/gen-near-words.ts node_modules/an-array-of-english-words/index.json
+ * Give it a JSON array of common English words. The committed list was built from the
+ * `wordlist-english` package (frequency tiers up to 50, merged into one array). A full
+ * Scrabble-style list is too inclusive: it protects obscure words that are far more likely typos.
+ *
+ *   npx tsx sim/gen-near-words.ts path/to/common-words.json
  */
 import { readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
