@@ -6,6 +6,7 @@
  * so when the evidence is thin the result is marked low-confidence and the engine holds the
  * message for the creator instead of acting on a guess.
  */
+import { predict } from './learned.ts'
 import type { Category } from './types.ts'
 
 export interface Classification {
@@ -208,7 +209,31 @@ export function ruleEvidence(raw: string, body: string): string[] {
   return [...r.reasons, `verdict: ${r.category} ${r.confidence}`]
 }
 
-/** `raw` is the whole email as received; `body` is the same without the quoted thread and signature. */
+/**
+ * `raw` is the whole email as received; `body` is the same without the quoted thread and signature.
+ * A first email is sorted by the trained classifier, with the rules as its input and as a veto: fraud and machine
+ * mail the rules are sure of stay as the rules say, and nothing is called a deal with confidence while any
+ * sign of fraud is present. Inside a running thread the rules decide alone.
+ */
 export function classify(raw: string, body: string, ctx: ClassifyContext = { inThread: false }): Classification {
-  return classifyByRules(raw, body, ctx)
+  const rules = classifyByRules(raw, body, ctx)
+  if (ctx.inThread) return rules
+  const p = predict(raw, ruleEvidence(raw, body))
+  if (!p) return rules
+  if (rules.confidence === 'high' && (rules.category === 'auto' || rules.category === 'scam')) return rules
+  const best = (Object.keys(p) as Category[]).reduce((a, b) => (p[b] > p[a] ? b : a))
+  const reasons = [...rules.reasons, `learned: ${best} ${p[best].toFixed(2)}`]
+  const out = (category: Category, confidence: 'high' | 'low'): Classification => ({ category, confidence, reasons, scores: rules.scores })
+  if (best === 'deal') {
+    if (rules.scores.scam >= 2) return out('scam', 'low')
+    const clean = rules.scores.scam === 0 && p.scam < SCAM_DOUBT
+    if (!clean) reasons.push('scam: some sign of fraud')
+    return out('deal', clean && p.deal >= SURE_DEAL ? 'high' : 'low')
+  }
+  return out(best, p[best] >= SURE_OTHER ? 'high' : 'low')
 }
+
+/** Thresholds chosen on mail held out by author during training (sim/train-classifier.ts), never on the frozen test set. */
+const SURE_DEAL = 0.93
+const SURE_OTHER = 0.9
+const SCAM_DOUBT = 0.05
