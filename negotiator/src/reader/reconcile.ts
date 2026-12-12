@@ -157,6 +157,8 @@ function reconcileKind(out: Reading, rules: Reading, second: SecondReading, raw:
     out.category = theirs
     // rules that saw sales-mail wording keep a "deal" verdict from the other reader unsure, so it is held rather than answered
     out.categoryConfidence = rules.category === theirs || (rules.categoryConfidence === 'low' && !(theirs === 'deal' && rules.category === 'spam')) ? 'high' : 'low'
+    // both call it a deal, but the rules side saw some sign of fraud: a person looks before anything is answered
+    if (theirs === 'deal' && rules.categoryReasons.some(r => r.startsWith('scam: '))) out.categoryConfidence = 'low'
     out.scam = []
   }
   if (second.signals) {
@@ -175,7 +177,7 @@ function reconcileKind(out: Reading, rules: Reading, second: SecondReading, raw:
     const text = raw.toLowerCase().replace(/\s+/g, ' ')
     for (const [k, v] of Object.entries(second.provides) as [keyof Details, string][]) {
       // a detail must be written in the email; if the two readers differ, neither is kept and it is asked for again
-      if (!v || !text.includes(v.toLowerCase().replace(/\s+/g, ' '))) continue
+      if (typeof v !== 'string' || !v || !text.includes(v.toLowerCase().replace(/\s+/g, ' '))) continue
       const mine = rules.provides[k]
       if (mine && mine.toLowerCase() !== v.toLowerCase() && !v.toLowerCase().includes(mine.toLowerCase()) && !mine.toLowerCase().includes(v.toLowerCase())) delete out.provides[k]
       else out.provides[k] = v
