@@ -5,7 +5,7 @@
  */
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
-import type { Category } from './types.ts'
+import type { Category, Signal } from './types.ts'
 
 export const CATEGORIES: Category[] = ['deal', 'scam', 'spam', 'auto', 'other']
 
@@ -67,4 +67,35 @@ export function predict(text: string, ruleReasons: string[] = []): Record<Catego
   if (!w) return null
   const p = score(w, features(text, ruleReasons))
   return Object.fromEntries(CATEGORIES.map((c, i) => [c, p[i]!])) as Record<Category, number>
+}
+
+// ── signals inside a thread ──
+
+/** Signals the trained reader covers. A bare thank-you and the language check stay with the rules. */
+export const LEARNED_SIGNALS = ['stall', 'call_request', 'attachment', 'contract_sent', 'contract_signed', 'product_shipped', 'payment_sent', 'brief_sent', 'revision_request', 'content_approved', 'change_terms', 'cancel', 'chase', 'unsubscribe', 'hostile', 'handoff'] as const satisfies readonly Signal[]
+
+export type SignalWeights = Partial<Record<Signal, { bias: number, w: Record<string, number> }>>
+
+export function signalFeatures(text: string, phase: 'negotiating' | 'agreed', ruleSignals: string[]): string[] {
+  return features(text, [`phase ${phase}`, ...ruleSignals.map(s => `sig ${s}`)])
+}
+
+let loadedSignals: SignalWeights | null | undefined
+/** Probability of each covered signal, or null when no trained weights are present. */
+export function predictSignals(text: string, phase: 'negotiating' | 'agreed', ruleSignals: string[]): Partial<Record<Signal, number>> | null {
+  if (loadedSignals === undefined) {
+    try { loadedSignals = JSON.parse(readFileSync(fileURLToPath(new URL('./learned-signals.json', import.meta.url)), 'utf8')) as SignalWeights } catch { loadedSignals = null }
+  }
+  if (!loadedSignals) return null
+  const feats = signalFeatures(text, phase, ruleSignals)
+  const scale = 1 / Math.sqrt(feats.length || 1)
+  const out: Partial<Record<Signal, number>> = {}
+  for (const s of LEARNED_SIGNALS) {
+    const m = loadedSignals[s]
+    if (!m) continue
+    let z = m.bias
+    for (const f of feats) { const v = m.w[f]; if (v) z += v * scale }
+    out[s] = 1 / (1 + Math.exp(-z))
+  }
+  return out
 }

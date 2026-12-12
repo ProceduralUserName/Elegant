@@ -120,7 +120,8 @@ function readDetails(text: string): Details {
 export interface SignalRead { signals: Signal[], provides: Details }
 
 /** `body` is the email without quoted thread and signature; `full` keeps the signature, where contact details often are. */
-export function readSignals(body: string, full: string, phase: 'negotiating' | 'agreed' = 'agreed'): SignalRead {
+/** The hand-written signal rules alone. */
+export function readSignalsByRules(body: string, full: string, phase: 'negotiating' | 'agreed' = 'agreed'): SignalRead {
   body = despell(body)
   const signals = new Set<Signal>()
   for (const [signal, re, veto] of [...RULES, ...MORE]) {
@@ -171,4 +172,8 @@ export function readSignals(body: string, full: string, phase: 'negotiating' | '
   const written = full.replace(/\s+/g, ' ')
   for (const k of Object.keys(provides) as (keyof Details)[]) if (!written.includes(provides[k]!.replace(/\s+/g, ' '))) delete provides[k]
   return { signals: [...signals], provides }
+}
+
+export function readSignals(body: string, full: string, phase: 'negotiating' | 'agreed' = 'agreed'): SignalRead {
+  return readSignalsByRules(body, full, phase)
 }
