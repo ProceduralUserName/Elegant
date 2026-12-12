@@ -93,6 +93,8 @@ export interface Deal {
   englishAsked: boolean
   /** Earlier agreements in this thread (before an amendment or a repeat booking). */
   history: Option[]
+  /** A finished deal set aside while a repeat booking is discussed; it comes back if the idea is parked. */
+  past?: { agreed: Option, closing: Closing } | null
   /** Questions waiting on the creator. */
   openQuestions: string[]
   log: string[]

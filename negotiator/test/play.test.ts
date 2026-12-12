@@ -328,7 +328,7 @@ describe('second round: after the terms are agreed', () => {
 
   it('answers what is left to pay from the agreement', () => {
     const t = step(agreed().deal, 'quick one, how much do we still owe?')
-    expect(t.email).toMatch(/\$900 in total: \$450 upfront and a balance of \$450/)
+    expect(t.email).toMatch(/the upfront payment of \$450, with the balance of \$450 due net 30/)
   })
 })
 
@@ -789,5 +789,106 @@ describe('emails with many questions', () => {
     expect(t.email).toMatch(/legal name/)
     t = say(t.deal, 'Checked: the legal name is Larkspur Tea Company Ltd.')
     expect(t.deal.details.legalName).toMatch(/^Larkspur Tea Company Ltd/)
+  })
+})
+
+describe('round seven: a haggler, a chatty marketer and a procurement lead', () => {
+  const signed = (): Turn => {
+    let t = say(newDeal('p'), 'Hi, we would like 2 videos and can pay $1,100 total.\n\nRico')
+    t = say(t.deal, 'Yes, confirmed. Legal name is Brasa Roja Foods LLC, the signer is Rico Valdez, rico@brasaroja.example.')
+    expect(t.deal.status).toBe('agreed')
+    return say(t.deal, 'Rico has signed the agreement and returned it.')
+  }
+  const done = (): Turn => {
+    let t = say(signed().deal, 'Both videos are approved, go ahead and post.')
+    t = say(t.deal, 'We have paid the full $1,100 by bank transfer today.')
+    expect(t.deal.status).toBe('complete')
+    return t
+  }
+
+  it('a top-up that completes the deposit is not the whole fee', () => {
+    let t = say(signed().deal, 'just sent $500 for the deposit by bank transfer')
+    t = say(t.deal, 'my bad sent the other 50 just now so deposit is all paid')
+    expect(t.deal.closing!.paidSoFar).toBe(550)
+    expect(t.deal.closing!.paid).toBeFalsy()
+    t = say(t.deal, 'im not changing terms. your payment count is wrong: i have paid $550 so far, not $1100. balance of $550 still owed. can u confirm')
+    expect(t.deal.closing!.paidSoFar).toBe(550)
+    expect(t.email).toMatch(/\$550 of the \$1,100 fee, which leaves \$550/)
+    expect(t.email).not.toMatch(/not quite the figures/)
+  })
+
+  it('approving one video and asking a change on the other is a revision, not an approval', () => {
+    const t = say(signed().deal, 'video 1 the tacos one is perfect, approved, post it. video 2 the wings one, can she just add the "small batch" line at the end, she forgot it. thats the only change')
+    expect(t.deal.closing!.contentApproved).toBeFalsy()
+    expect(t.deal.closing!.revisionsUsed).toBe(1)
+    const u = say(t.deal, 'wait only video 1 is approved. video 2 still needs the change i asked for. did that get passed to maya?')
+    expect(u.deal.closing!.revisionsUsed).toBe(1)
+  })
+
+  it('a payment reported while a price cut is being asked for is still recorded', () => {
+    let t = say(signed().deal, 'Both videos are approved, go ahead and post.')
+    t = say(t.deal, 'i want to pay less. total fee 1000 instead of 1100. yes or no')
+    expect(t.deal.agreed!.terms.totalFee).toBe(1100)
+    t = say(t.deal, 'fine forget the 100 off. just paid the full $1,100 by bank transfer. so thats 1100 total all paid. we square?')
+    expect(t.deal.status).toBe('complete')
+  })
+
+  it('"not ready to commit, please do not send an agreement" is never a yes', () => {
+    let t = say(done().deal, 'Thank you both! We would love to work with Maya again in July, maybe 6 videos. Would she be up for that?')
+    t = say(t.deal, "Ha, you're quick! I'm not ready to commit to anything for summer yet, it's only an idea and I don't have budget until June, so please don't send an agreement. For the current deal: are we fully closed out now?")
+    expect(t.decision.action).not.toBe('ACCEPT')
+    expect(t.deal.status).toBe('complete')
+    expect(t.deal.agreed!.terms.videos).toBe(2)
+    expect(t.deal.closing!.paid).toBe(true)
+    expect(t.email).toMatch(/Nothing new is agreed/)
+    expect(t.email).toMatch(/Everything on this deal is done/)
+  })
+
+  it('a figure called too much is not the offer: the yes next to our price is a yes', () => {
+    let t = say(newDeal('p'), 'Hi, we are thinking 4 videos with 60 days of usage rights and 30 days of Spark Ads. What would that cost?\n\nPriya')
+    const fee = t.deal.lastProposal![0]!.terms.totalFee
+    t = say(t.deal, 'How much would 60 days of exclusivity cost on top?')
+    t = say(t.deal, `Oof, $1,350 for exclusivity is more than I can stretch to, so let's drop the exclusivity. Yes, confirmed: 4 videos, 60 days usage, 30 days Spark Ads, $${fee.toLocaleString('en-US')}, 50% upfront and the balance net 30. Please send the agreement!`)
+    expect(['ACCEPT', 'CONFIRM']).toContain(t.decision.action)
+    expect(t.reading.terms.totalFee?.value).toBe(fee)
+  })
+
+  it('quotes a usage add-on asked for after agreement, and takes the yes to that quote', () => {
+    let t = say(signed().deal, 'One change. Marketing now wants to add 30 days of usage rights for paid social after all. Please confirm:\n1. The price of the 30-day usage add-on.\n2. The new total.')
+    expect(t.decision.action).toBe('COUNTER')
+    const fee = t.deal.lastProposal![0]!.terms.totalFee
+    expect(fee).toBeGreaterThan(1100)
+    t = say(t.deal, 'To repeat: we want to add 30 days of usage rights to the agreed deal. What is the price? Please do not send the agreement until this is included.')
+    expect(t.decision.action).toBe('COUNTER')
+    t = say(t.deal, `Confirmed. We accept the amendment: 30 days of usage rights for both videos, bringing the total from USD 1,100 to USD ${fee.toLocaleString('en-US')}. All other terms unchanged.`)
+    expect(t.deal.agreed!.terms.usageRightsDays).toBe(30)
+    expect(t.deal.agreed!.terms.totalFee).toBe(fee)
+  })
+
+  it('a question about whether the product shipped is not a shipment', () => {
+    const t = say(signed().deal, 'Has the product been shipped? If not, where should I send it?')
+    expect(t.deal.closing!.productShipped).toBeFalsy()
+  })
+
+  it('a question about past work with other brands is not an exclusivity request', () => {
+    const t = say(newDeal('p'), 'Hi, we would like 2 videos. Has Maya worked with other cookware brands in the last six months?\n\nIngrid')
+    expect(t.reading.terms.exclusivityDays).toBeUndefined()
+  })
+
+  it('does not take a job title from a signature as part of the legal name', () => {
+    const t = say(newDeal('p'), 'Hi, we would like 2 videos. Will Maya sign our own agreement template?\n\nKind regards,\nIngrid Solheim\nProcurement Lead, Fjellkjokken AS')
+    expect(t.deal.details.legalName ?? 'Fjellkjokken AS').toBe('Fjellkjokken AS')
+  })
+
+  it('reads "both Reels are now fully approved" and "the deposit went out by ACH"', () => {
+    let t = say(signed().deal, 'AP tells me the deposit of $550 went out by ACH this morning, reference PW-20417.')
+    expect(t.deal.closing!.depositPaid).toBe(true)
+    t = say(t.deal, 'Both Reels are now fully approved by marketing. Maya may post.')
+    expect(t.deal.closing!.contentApproved).toBe(true)
+  })
+
+  it('says whether live streams are offered when asked', () => {
+    const t = say(newDeal('p'), 'hey how much for 2 videos? and does she do live streams or no')
+    expect(t.email).toMatch(/live streams are available/)
   })
 })

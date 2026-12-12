@@ -30,7 +30,7 @@ function ourNames(creator: Creator): string[] {
 export function readContext(deal: Deal, creator?: Creator): ReadContext {
   const lastProposal = deal.lastProposal?.map(o => ({ label: o.label, fee: o.terms.totalFee, videos: o.terms.videos })) ?? null
   const agreed = deal.status === 'agreed' || deal.status === 'complete' || deal.status === 'cancelled'
-  return { lastProposal, knownVideos: lastProposal ? null : deal.position.videos, inThread: deal.turns > 0 || lastProposal !== null, phase: agreed ? 'agreed' : 'negotiating', ...(creator ? { ourNames: ourNames(creator) } : {}) }
+  return { lastProposal, knownVideos: lastProposal ? null : deal.position.videos, inThread: deal.turns > 0 || lastProposal !== null, phase: agreed ? 'agreed' : 'negotiating', agreedFee: deal.agreed?.terms.totalFee, ...(creator ? { ourNames: ourNames(creator) } : {}) }
 }
 
 /** `second` is the model reader's output when there is one; without it the rules reader stands alone. */
@@ -80,7 +80,8 @@ export function handleInbound(deal: Deal, emailText: string, creator: Creator, s
   // "are we all square?", "what do you still need from us": asked in passing, and always worth a straight answer
   if (next.agreed && STATUS_Q.test(emailText.toLowerCase()) && !asked.some(q => STATUS_Q.test(q.text.toLowerCase()))) asked = [...asked, { text: 'what is the status?', category: 'other' }]
   const po = next.agreed ? emailText.split(/(?<=[.!?\n])\s+/).find(s => /\b(?:PO|P\.O\.|purchase order)\b[^?]*$/i.test(s) && /\d/.test(s) && !/\?/.test(s)) : undefined
-  if (po) asked = [...asked, { text: po.trim().slice(0, 200), category: 'payment' }]
+  const poRef = po ? /\b(?:PO|P\.O\.)[\s#:.-]*(?:number|no\.?|ref(?:erence)?)?[\s#:.-]*(?:is\s+)?([A-Z0-9][A-Z0-9-]{2,})/i.exec(po)?.[1]?.toUpperCase() ?? po.trim().toLowerCase() : null
+  if (po && poRef && !next.log.includes(`po reference: ${poRef}`)) { next.log.push(`po reference: ${poRef}`); asked = [...asked, { text: po.trim().slice(0, 200), category: 'payment' }] }
   const answers = ['IGNORE', 'WAIT', 'CLOSE', 'DECLINE', 'HOLD'].includes(decision.action) ? [] : answerQuestions(asked, creator, ratesCovered, onTable, !!next.agreed, { detailsComplete: !!(next.details.legalName && next.details.signerName && next.details.signerEmail), status: statusText(next, creator), revisionsUsed: next.closing?.revisionsUsed, depositPaid: next.closing?.depositPaid })
   // a question the creator already has is not raised again; the reply still says it is being checked
   const key = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()

@@ -96,6 +96,7 @@ function noteLine(note: Note, who: string, pay?: Decision['money']): string {
     case 'reminder': return 'Just checking in on this, in case my last note got buried.'
     case 'deposit': return 'Thanks for sending the upfront payment. I will confirm once it has landed; the balance follows on the agreed terms.'
     case 'final_stands': return 'Thank you for coming back to me. I have gone as far as I can on this one, so the terms below are where I have to stay. They remain open if you would like to go ahead.'
+    case 'parked': return 'Understood, and apologies for running ahead. Nothing new is agreed and no agreement will go out for it. When you want to pick the idea up again, just write to me here.'
     case 'not_agreed': return 'Apologies, I read your last note as a yes. Nothing is agreed until you confirm, and no agreement will go out before then. For when you are ready, the offer on the table is:'
     case 'passed_on': return `Thanks for this. I have passed it on to ${who} and will come back to you.`
     case 'agreed_ack': return 'Yes, we are agreed on the terms above in this thread, thank you. The agreement for signature is the next step.'
@@ -139,7 +140,7 @@ export function render(decision: Decision, deal: Deal, creator: Creator, answers
   if (decision.action === 'IGNORE' || decision.action === 'WAIT' || (decision.action === 'HOLD' && !decision.notes.length)) return null
   const seed = deal.id + deal.round + decision.action
   const who = creator.handle
-  const noteBlock = (skip: Note[] = []) => { const ls = decision.notes.filter(n => !skip.includes(n)).map(n => (n === 'status' && decision.money && !answers.some(x => x.text?.startsWith('Here is where things stand')) ? statusText(deal, creator) : null) ?? noteLine(n, who, decision.money)).filter((l, i, all) => !(l.startsWith('Thanks for checking in') && answers.some(x => x.text?.startsWith('Here is where things stand'))) && all.indexOf(l) === i); for (const l of [...ls.filter(l => !l.endsWith(':')), ...ls.filter(l => l.endsWith(':'))]) lines.push(l, '') }
+  const noteBlock = (skip: Note[] = []) => { const ls = decision.notes.filter(n => !skip.includes(n)).map(n => (n === 'status' && decision.money && !answers.some(x => !!x.text && (x.text.startsWith('Here is where things stand') || x.text.startsWith('Everything on this deal is done'))) ? statusText(deal, creator) : null) ?? noteLine(n, who, decision.money)).filter((l, i, all) => !(l.startsWith('Thanks for checking in') && answers.some(x => !!x.text && (x.text.startsWith('Here is where things stand') || x.text.startsWith('Everything on this deal is done')))) && all.indexOf(l) === i); for (const l of [...ls.filter(l => !l.endsWith(':')), ...ls.filter(l => l.endsWith(':'))]) lines.push(l, '') }
   const lines: string[] = [`Hi${deal.contactName ? ' ' + deal.contactName : ''},`, '']
 
   // one answer can cover several questions; it is said once

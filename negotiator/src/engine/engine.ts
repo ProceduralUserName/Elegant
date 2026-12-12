@@ -32,7 +32,7 @@ export type Note =
   | 'call' | 'attachment' | 'chase' | 'nudge' | 'handoff' | 'english' | 'cancelled' | 'restate' | 'change_unclear'
   | 'date_check' | 'checking' | 'original_stands' | 'contract_received' | 'contract_signed' | 'shipped' | 'paid'
   | 'brief' | 'revision' | 'revision_extra' | 'approved' | 'status' | 'details_thanks' | 'reminder'
-  | 'agreed_ack' | 'deposit' | 'final_stands' | 'not_agreed' | 'passed_on' | 'signed' | 'refinal' | 'contract_differs' | 'misaddressed' | 'product_problem'
+  | 'agreed_ack' | 'deposit' | 'final_stands' | 'not_agreed' | 'parked' | 'passed_on' | 'signed' | 'refinal' | 'contract_differs' | 'misaddressed' | 'product_problem'
   | 'frustrated' | 'no_worries' | 'pending' | 'delivered' | 'payment_check' | 'farewell' | 'misquote' | 'our_price' | 'next_campaign' | 'terms_stand' | 'payment_terms' | 'part_paid' | 'not_shipped' | 'deposit_due'
 
 /** What we need from the brand to write the agreement. */
@@ -116,6 +116,16 @@ export function decide(dealIn: Deal, reading: Reading, policy: Policy): { decisi
   }
   const hold = (why: string) => out('HOLD', { reasons: [why], escalate: [why] })
 
+  // a repeat booking that the brand sets aside: the finished deal it grew out of is the deal again
+  const untouched = !deal.closing || !(deal.closing.contractSigned || deal.closing.productShipped || deal.closing.paid || deal.closing.depositPaid || deal.closing.contentApproved || deal.closing.paidSoFar)
+  if (deal.past && (deal.status === 'open' || deal.status === 'agreed') && untouched && (reading.parks || reading.notAgreed) && reading.intent !== 'accept') {
+    const wasAgreed = deal.status === 'agreed'
+    Object.assign(deal, { status: 'complete', agreed: deal.past.agreed, closing: deal.past.closing, past: null, lastProposal: null, lastAsk: null, round: 0, finalSent: false, confirmCount: 0, clarifyCount: 0 })
+    deal.position = { ...deal.agreed!.terms }
+    deal.turns++
+    deal.log.push('repeat booking set aside: back to the finished deal')
+    return out('FOLLOWUP', { notes: ['parked'], events: wasAgreed ? ['agreement_withdrawn'] : [], escalate: wasAgreed ? ['The brand says it had not agreed to a second deal. It is withdrawn; any draft agreement for it should not be sent.'] : [] })
+  }
   const fresh = dealIn.turns === 0 && !dealIn.lastProposal
   deal.nudges = 0
   const running = deal.status === 'agreed' || deal.status === 'complete'
@@ -545,6 +555,7 @@ function after(
   }
   if (deal.status === 'complete' && (reading.terms.videos || (reading.newWork && reading.unresolved.some(u => u.key === 'videos'))) && (reading.newWork || freshOffer) && (!sig.has('change_terms') || reading.newWork) && reading.intent !== 'accept') {
     deal.history.push(agreed)
+    deal.past = { agreed, closing: deal.closing! }
     Object.assign(deal, { status: 'open', agreed: null, closing: null, round: 0, lastAsk: null, lastBrandRatio: null, lastProposal: null, finalSent: false, clarifyCount: 0, confirmCount: 0, budgetMax: null, amendments: 0, quoted: {} })
     deal.position = Object.fromEntries(TERM_KEYS.map(k => [k, null])) as Terms
     deal.log.push('repeat booking: new negotiation')
@@ -560,10 +571,11 @@ function after(
       deal.unknownCount++
       return out('FOLLOWUP', { notes: ['change_unclear'] })
     }
-    if (deal.amendments >= MAX_AMENDMENTS) {
+    // asking again about a change that is already being discussed is the same amendment, not another one
+    if (deal.amendFloor === null && deal.amendments >= MAX_AMENDMENTS) {
       return out('FOLLOWUP', { notes: ['checking'], escalate: ['The brand asks to change the agreed terms for the third time.'] })
     }
-    deal.amendments++
+    if (deal.amendFloor === null) deal.amendments++
     deal.unknownCount = 0
     deal.amendFloor = agreed.ratio
     deal.position = { ...agreed.terms }
@@ -658,6 +670,7 @@ function after(
       c.depositAmount = total
       if (first && c.depositPaid) events.push('deposit_reported')
       if (wasPaid) { c.paymentQuery = true; notes.push('part_paid'); escalate.push(`The brand corrects its payment report: $${total} paid so far of the $${fee} fee, $${fee - total} outstanding.`) }
+      else if (near(total, dep) && total === had && (led.total !== null || led.deniesFull)) { c.paymentQuery = false; notes.push('part_paid') }
       else if (near(total, dep)) { c.paymentQuery = false; notes.push('deposit') }
       else {
         // neither the upfront share nor the whole fee: say what it adds up to and what is left

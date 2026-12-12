@@ -63,7 +63,7 @@ export function statusText(deal: Deal, creator: Creator): string | null {
 }
 
 /** Questions about progress that the recorded state of the deal answers. */
-export const STATUS_Q = /\bwhere (?:are|do) we (?:at|stand|up to)?\b|\bwhere (?:are things|is (?:this|it) (?:at|up to))\b|\bwhat(?:'s| is) the (?:status|latest|state of play)\b|\bwhat (?:exactly )?are we (?:still )?waiting (?:on|for)\b|\bwhat (?:else |exactly )?do you (?:still )?need\b|\bwhat(?:'s| is) (?:still |else )?(?:missing|outstanding|left|needed|open)\b|\banything (?:else |still |more )?(?:you need|outstanding|missing|needed|open|to pay|owing)\b|\b(?:closing |full |quick )?status (?:summary|update|report)\b|\bare we (?:all )?(?:square|set|good|done)\b|\bhow much is (?:still )?(?:outstanding|left|owed|due)\b|\bdo your records agree\b|\bstatement of account\b|\baccount statement\b|\b(?:payment|account) summary\b|\bsummary of (?:payments|the account|what (?:has been|is) paid)\b|\bwhat(?:'s| is) (?:the )?next step|\bwhat happens next\b|\bnothing is outstanding\b|\bstill (?:need|waiting on) (?:anything|something) from (?:us|me|our side)\b/
+export const STATUS_Q = /\bwhere (?:are|do) we (?:at|stand|up to)?\b|\bwhere (?:are things|is (?:this|it) (?:at|up to))\b|\bwhat(?:'s| is) the (?:status|latest|state of play)\b|\bwhat (?:exactly )?are we (?:still )?waiting (?:on|for)\b|\bwhat (?:else |exactly )?do you (?:still )?need\b|\bwhat(?:'s| is) (?:still |else )?(?:missing|outstanding|left|needed|open)\b|\banything (?:else |still |more )?(?:you need|outstanding|missing|needed|open|to pay|owing)\b|\b(?:closing |full |quick )?status (?:summary|update|report)\b|\bare we (?:all )?(?:square|set|good|done)\b|\bhow much is (?:still )?(?:outstanding|left|owed|due)\b|\bdo your records agree\b|\bwhat (?:exactly |else )?are you (?:still )?missing\b|\b(?:fully |all )?closed out\b|\b(?:is|are|deal is|that) (?:\w+ ){0,4}(?:complete|finished|wrapped up)\b[^.?!]{0,30}\bpaid\b|\bboth payments received\b|\bstatement of account\b|\baccount statement\b|\b(?:payment|account) summary\b|\bsummary of (?:payments|the account|what (?:has been|is) paid)\b|\bwhat(?:'s| is) (?:the )?next step|\bwhat happens next\b|\bnothing is outstanding\b|\bstill (?:need|waiting on) (?:anything|something) from (?:us|me|our side)\b/
 
 export function answerQuestions(questions: Question[], creator: Creator, ratesCovered: boolean, terms: FullTerms | null = null, agreed = false, progress: { detailsComplete?: boolean, revisionsUsed?: number, depositPaid?: boolean, status?: string | null } = {}): Answer[] {
   const l = creator.policy.limits
@@ -78,7 +78,7 @@ export function answerQuestions(questions: Question[], creator: Creator, ratesCo
         ? `The agreement includes ${terms.revisions === 1 ? 'one round' : terms.revisions + ' rounds'} of revisions, and ${left === 1 ? 'one is' : left + ' are'} still open.`
         : `The agreement includes ${terms.revisions === 1 ? 'one round' : terms.revisions + ' rounds'} of revisions, and ${terms.revisions === 1 ? 'it has' : 'they have'} been used. Anything further I would need to check with ${creator.handle}.` }
     }
-    if (/revisions?|re-?edits?|rounds? of (?:changes|edits|feedback)/.test(q) && /includ|come with|how many|cover|\brate\b|price|fee|offer|get\b|allow/.test(q)) {
+    if ((/revisions?|re-?edits?|rounds? of (?:changes|edits|feedback)/.test(q) && /includ|come with|how many|cover|\brate\b|price|fee|offer|get\b|allow/.test(q)) || /how many (?:times|rounds|changes)\b[^?]{0,40}\b(?:changes|edits|ask|request|redo)/.test(q)) {
       const n = terms?.revisions ?? r.includedRevisions
       return { question, text: `${n === 1 ? 'One round' : n + ' rounds'} of revisions ${n === 1 ? 'is' : 'are'} included in the fee.` }
     }
@@ -93,6 +93,7 @@ export function answerQuestions(questions: Question[], creator: Creator, ratesCo
     if (agreed && progress.detailsComplete && ((/\b(?:contract|agreement)\b/.test(q) && /when|receive|get|send|sent|did you (?:get|receive)|have (?:you|them)|on file|missing/.test(q)) || /what (?:exactly |else )?is (?:still )?missing|(?:signing )?details already|what (?:else )?do you (?:still )?need/.test(q))) {
       return { question, text: progress.status ?? `I have the signing details, thank you, and nothing is missing. ${creator.handle} is reviewing the agreement and it will go to the signer by email.` }
     }
+    if (agreed && progress.status && /still owe|left to pay|owe you|outstanding|remaining (?:balance|amount)|how much (?:is|was) (?:left|the balance)/.test(q)) return { question, text: progress.status }
     if (terms && /still owe|left to pay|owe you|outstanding|remaining (?:balance|amount)|how much (?:is|was) (?:left|the balance)/.test(q)) {
       const up = Math.round(terms.totalFee * terms.upfrontPct) / 100
       return { question, text: terms.upfrontPct > 0 && terms.upfrontPct < 100
@@ -102,6 +103,11 @@ export function answerQuestions(questions: Question[], creator: Creator, ratesCo
     if (terms && /\bdraft\b/.test(q) && /when|how (?:soon|long)|what date|by what/.test(q)) {
       return { question, text: `A draft comes to you for review before anything is posted, and the content goes live within ${days(terms.turnaroundDays)} of the product arriving.` }
     }
+    if (/\b(?:do|does|can|could|would|will)\b[^?]{0,30}\b(?:lives?|live ?streams?|go live with)\b/.test(q) && /\blives\b|live ?stream|\ba live\b|\bdo(?:es)? (?:she |maya |you )?(?:do )?live\b/.test(q) && !/\b(?:go|goes|went|be|been) live\b/.test(q)) {
+      return { question, text: l.maxLiveStreams > 0 ? 'Yes, live streams are available and are priced separately from videos; tell me how many you have in mind and I will include them in the quote.' : `Live streams are not something ${creator.handle} offers at the moment.` }
+    }
+    // when a licence period starts is for the agreement to say
+    if (/\b(?:when|from (?:what|which) date)\b[^?]{0,60}\b(?:usage|spark|exclusiv|\d+ days|rights|licen[cs]e)\b[^?]{0,40}\b(?:start|begin|run|count|end|expire)|\b(?:usage|spark|exclusiv|rights)\b[^?]{0,40}\b(?:start|begin|end|expire)s?\b/.test(q)) return { question, text: null }
     // reposting is what usage rights are for: answered from the terms on the table
     if (terms && /\brepost|re-?share|repurpos|(?:use|post|share|put) (?:the |these |those |it |them )?(?:videos? |content |clips? )?on our (?:own )?(?:channels?|page|account|instagram|tiktok|site|website|socials?)/.test(q) && !/paid|ads?\b|spark|whitelist/.test(q)) {
       return { question, text: terms.usageRightsDays
