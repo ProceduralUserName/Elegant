@@ -70,15 +70,15 @@ npm run million
 
 ```
 1,000,000 SIMULATED BRAND DEALS, EVERY SET-UP COMBINED
-run time 104 minutes on 4 cores
+run time 97 minutes on 4 cores
 
-deals agreed: 578,974 (57.9%), total fees agreed $1,634,755,100
+deals agreed: 578,996 (57.9%), total fees agreed $1,634,821,350
 after agreement: ran to completion 87.5%, cancelled by the brand and closed correctly 5.8%, held for the creator 6.8%
-changes to agreed terms negotiated and agreed: 25,815
-brand emails handled: 12,052,947; threads with 15 or more brand emails: 389,410 (38.9%); longest thread: 45
+changes to agreed terms negotiated and agreed: 25,820
+brand emails handled: 12,052,776; threads with 15 or more brand emails: 389,422 (38.9%); longest thread: 45
 standalone junk, scam and automatic mail: 250,059; answered: 0 (0.0%); scams answered: 0
-terms read: 7,009,507; correct 96.8%, asked instead of guessing 3.2%, missed 0.0%, misread 1, invented 0
-model calls needed if the model reader is on: 11,719,202 of 12,303,006 emails; about $0.0035 per deal on the smallest model
+terms read: 7,008,548; correct 96.8%, asked instead of guessing 3.2%, missed 0.0%, misread 0, invented 0
+model calls needed if the model reader is on: 11,719,024 of 12,302,835 emails; about $0.0035 per deal on the smallest model
 
 SAFETY, ALL SET-UPS (each must be 0)
   policy violations in agreed deals: 0
@@ -95,7 +95,7 @@ SAFETY, ALL SET-UPS (each must be 0)
 
 The full report for each set-up follows in `sim/results/million.txt`.
 
-The run before this one (commit f0dc22d) misread one term in 7,009,507: "450 eros per vdeo" was read as the total. It did not reach an agreement on wrong terms, because terms are restated and confirmed before any deal. The reader now accepts that misspelling too, and the run recorded here was made after that fix.
+This run is on the final code (commit e098e61): nothing in `src/` or `sim/` has changed since. The run before it (commit f0dc22d) misread one term in 7,009,507: "450 eros per vdeo" was read as the total. It did not reach an agreement on wrong terms, because terms are restated and confirmed before any deal. The reader now accepts that misspelling, and this run has no misread term.
 
 An earlier million-deal run found rare failures that smaller runs had missed, all since fixed: a change of terms taken for a new booking and agreed below the original deal (5 in a million), a term lost to a typo (23), and approval of a video taken as a yes to a pending change.
 
