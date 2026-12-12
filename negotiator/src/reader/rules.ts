@@ -19,7 +19,7 @@ const WORDNUM: Record<string, number> = {
 const W = Object.keys(WORDNUM).sort((a, b) => b.length - a.length).join('|')
 const CNT = `(?:\\d{1,3}|${W}|a single|single|a couple of|a couple|couple of|both)`
 const VIDEO_UNIT = '(?:videos?|vids?|tiktoks?|tik toks?|posts?|clips?|reels?|shorts?|pieces of content|deliverables?|assets?)'
-const LIVE_UNIT = '(?:live ?streams?|live sessions?|live shopping (?:events?|sessions?|streams?)|live selling sessions?|live events?|lives?)'
+const LIVE_UNIT = '(?:live ?streams?|live sessions?|live shopping (?:events?|sessions?|streams?)|live selling sessions?|live events?|lives\\b|live\\b(?! (?:before|by|on|in|at|date|within|until|from|yet|now|soon|next|this|for|asap|already)\\b))'
 
 function toNum(s: string): number {
   const t = s.trim().toLowerCase()
@@ -101,6 +101,9 @@ function scanMoney(sent: Sentence): Money[] {
       const value = scale(toNum(h.m[1]!), 'hundred') + toNum(tail[1]!)
       found.push({ value, hi: null, sent, s: h.s, e: h.e + tail[0].length, role: 'fee', basis: 'unknown', budget: false, fresh: false, bare: false })
     }
+    // "a grand and a half", "two and a half grand"
+    const half = /^\sand a half\b/.exec(t.slice(h.e))
+    if (half && h.m[2] !== 'hundred') found.push({ value: scale(toNum(h.m[1]!), h.m[2]) + 500, hi: null, sent, s: h.s, e: h.e + half[0].length, role: 'fee', basis: 'unknown', budget: false, fresh: false, bare: false })
   }
   for (const h of all(M_SYMBOL, t)) add(h, 1, 2, false)
   for (const h of all(M_WORD, t)) add(h, 1, 2, false)
@@ -309,6 +312,14 @@ function resolveCounts(sentences: Sentence[], unit: string, key: TermKey): Count
     else c.vague = true
   }
   hits = hits.filter(c => !c.old)
+  // a breakdown in brackets is the same videos again: "2 videos (1 Reel, 1 TikTok)"
+  hits = hits.filter(c => !(/\([^)]*$/.test(c.sent.text.slice(0, c.s)) && hits.some(o => o !== c && o.sent === c.sent && o.e <= c.s)))
+  // a remark about our quote is not a request: "three videos is exactly three times one video", "you quoted $1,675 for one video"
+  const aside = (c: Count) => /\byou quoted\b|\bi note your\b|\byou are charging\b|\byou(?:'re| are) asking\b|\byour (?:own )?(?:figures?|quote|price)\b|\btimes one\b|\bis pointless\b|\bnot worth\b|\bno point\b|\bvolume discount\b/.test(c.sent.text)
+  if (hits.some(aside) && hits.some(c => !aside(c))) hits = hits.filter(c => !aside(c))
+  // a decision settles it: "we wanna go back to 3 vids", "to be exact: 2 videos"
+  const decided = (c: Count) => /\b(?:go(?:ing)? back to|lets? (?:just )?(?:do|go with)|let's (?:just )?(?:do|go with)|we(?:'ll| will) (?:go with|take|do)|to be exact|settle on|stick(?:ing)? (?:with|to))\s*:?\s*$/.test(c.sent.text.slice(0, c.s))
+  if (hits.some(decided)) hits = hits.filter(decided)
   const asksQuote = (c: Count) => /\b(?:quote (?:me|us)\b|separately|to compare|so (?:i|we) can compare|what would|how much (?:for|would|is)|unit price|price (?:for|of|on)|pricing (?:for|on)|if we (?:take|took|did|do|book(?:ed)?|went|go)\b)/.test(c.sent.text)
   if (hits.some(asksQuote) && hits.some(c => !asksQuote(c))) hits = hits.filter(c => !asksQuote(c))
   if (!hits.length) return { field: null, unresolved: null }
@@ -363,7 +374,7 @@ function resolveCounts(sentences: Sentence[], unit: string, key: TermKey): Count
 type DurField = 'usageRightsDays' | 'sparkAdsDays' | 'exclusivityDays' | 'turnaroundDays' | 'netDays' | 'ignore'
 
 const DUR_KEYWORDS: [DurField, RegExp][] = [
-  ['sparkAdsDays', /spark|whitelist\w*|allowlist\w*|ad code|ads? authorization|authorization code|auth code|boost code|partnership ads?|dark post\w*|paid amplification|run (?:it|them|the (?:video|content)s?) as (?:an? )?ads?|ads? access|boost(?:ing)? (?:it|the|your)/],
+  ['sparkAdsDays', /spark|whitelist\w*|allowlist\w*|ad code|ads? authorization|authorization code|auth code|boost code|partnership ads?|dark post\w*|paid amplification|run (?:it|them|(?:the|a|one) (?:\w+ ){0,3}(?:video|content|reel|clip)s?) as (?:an? )?(?:paid )?ads?|as a paid ad\b|paid ad usage(?= \(spark)|ads? access|boost(?:ing)? (?:it|the|your)/],
   ['exclusivityDays', /exclusiv\w+|non-?compet\w+|competitors?|competing|no (?:other|competing|similar) (?:[\w-]+\s){0,2}(?:brands?|products?|companies)|other (?:[\w-]+\s){0,2}brands|same category|category lock/],
   ['usageRightsDays', /usage|licens\w+|repurpos\w+|repost\w*|content rights|rights? to (?:use|the content|post|share|repost)|rights|use (?:the|your|this|these|it) (?:content|video|footage|clip|asset)?s?|organic (?:use|rights)|paid media|ours to use|to use (?:it|them|the content|in perpetuity)|across (?:our|all) (?:site|channels|platforms|socials)|on our (?:own )?(?:site|website|socials?|social media|channels|pdp|page|emails?|ads|listing)|ownership|own the (?:content|video)s?/],
   ['netDays', /\bbalance\b|\bthe rest\b|\bremainder\b|\bpay(?:ment|out)?s?\b|\bpaid\b(?! (?:and|or|media|ads?|usage|social|amplification|partnership))|invoice\w*|remit\w*|\bnet\b|processed/],
@@ -585,14 +596,22 @@ export function readWithRules(raw: string, ctx: ReadContext): Reading {
     dealTerms: reading.terms.videos !== undefined || reading.terms.liveStreams !== undefined || reading.acceptedOption !== null || reading.unresolved.some(u => u.key === 'videos' || u.key === 'feeBasis')
   })
   reading.category = kind.category
+  // "I am on leave from tomorrow; my colleague takes over. 1. Has the agreement been sent? 2. ..." is a person writing, not an out-of-office
+  if (reading.category === 'auto' && (ctx.inThread || ctx.phase) && ((body.match(/\?/g) ?? []).length >= 2 || /^\s*\d[.)]\s/m.test(body))) reading.category = 'deal'
   reading.categoryConfidence = kind.confidence
   reading.categoryReasons = kind.reasons
   if (kind.category === 'scam' && !reading.scam.length) reading.scam = kind.reasons.filter(r => r.startsWith('scam: ')).map(r => r.slice(6))
   if (kind.category !== 'scam') reading.scam = []
   // On an agreed deal the brand owes the creator a deposit. Its own talk of that deposit ("the deposit of $725 was
   // sent", "what will the deposit invoice be?") is not a demand that the creator pay one.
+  // A Spark Ads authorisation code is how a brand boosts a creator's video: asking for one on an agreed deal is routine.
+  if (ctx.phase === 'agreed' && reading.scam.length === 1 && reading.scam[0] === 'asks for account access' && /\bspark\b/i.test(body) && /authori[sz]ation code|\bad code\b|\bspark code\b/i.test(body) && !/\b(?:log-?in|passwords?|passcode|credentials|access to (?:your|her|the) (?:\w+ ){0,2}account)\b/i.test(body)) {
+    reading.scam = []
+    reading.category = 'deal'
+    reading.categoryConfidence = 'low'
+  }
   if (ctx.phase === 'agreed' && reading.scam.length && reading.scam.every(s => s === 'fee or deposit charged to the creator' || s === 'creator is asked to send money')
-    && /\b(?:deposit|upfront payment|advance|first half|50%)\b[^.!?\n]{0,80}\b(?:sent|paid|transferred|wired|went out|gone out|processed|released|remitted|invoice[ds]?)\b|\binvoice[ds]?\b[^.!?\n]{0,60}\bdeposit\b|\b(?:sent|paid|transferred|wired|released)\b[^.!?\n]{0,40}\b(?:deposit|upfront payment|advance)\b/i.test(body)
+    && /\b(?:deposit|upfront payment|advance|first half|50%)\b[^.!?\n]{0,80}\b(?:sent|paid|transferred|wired|went out|gone out|processed|released|remitted|invoice[ds]?)\b|\binvoice[ds]?\b[^.!?\n]{0,60}\bdeposit\b|\b(?:sent|paid|transferred|wired|released)\b[^.!?\n]{0,40}\b(?:deposit|upfront payment|advance)\b/i.test(body.replace(/(\d)\.(\d)/g, '$1$2'))
     && !/\b(?:you|maya|she|the creator|creators?)\s+(?:\w+\s){0,3}?(?:pay|pays|send|sends|transfer|wire|cover|purchase|buy)\b|refundable|registration|verification|gift ?cards?|crypto|bitcoin|western union|security deposit/i.test(body)) {
     reading.scam = []
     reading.category = 'deal'
@@ -600,6 +619,16 @@ export function readWithRules(raw: string, ctx: ReadContext): Reading {
   }
   const sig = readSignals(body, unquoted, ctx.phase ?? (ctx.inThread || ctx.lastProposal ? 'negotiating' : 'agreed'), Boolean(ctx.inThread || ctx.lastProposal || ctx.phase))
   reading.signals = sig.signals
+  // On an agreed deal, "what would 30 days of Spark Ads cost on top?" asks for a price for a change: it is quoted like one.
+  if (ctx.phase === 'agreed' && !reading.signals.includes('change_terms') && !reading.signals.includes('cancel')
+    && (reading.terms.sparkAdsDays?.value || reading.terms.usageRightsDays?.value || reading.terms.exclusivityDays?.value)
+    && /\bwhat (?:would|does|will|is) (?:that|this|it|the|\d+|an? |adding|extending)[^.!?\n]{0,80}\b(?:cost|price)\b|\bhow much (?:would|is|for|does|extra|more)\b|\b(?:give|send) me a (?:figure|price|quote)\b|\bprice (?:difference|for)\b|\bcost on top\b|\bquote (?:us|me)?\b[^.!?\n]{0,30}\b(?:for|on)\b/i.test(body)
+    && !/\b(?:we agreed|as agreed|already (?:agreed|included)|in our (?:deal|agreement))\b/i.test(body)) {
+    reading.signals.push('change_terms')
+    // "on one video" says where the add-on applies; it does not shrink the deal to one video
+    delete reading.terms.videos
+    reading.unresolved = reading.unresolved.filter(u => u.key !== 'videos')
+  }
   // a plain "no" to an offer is handled as a rejection either way; it is not a disputed cancellation
   reading.contested = sig.contested.filter(k => !(k === 'cancel' && reading.intent === 'reject'))
   // "circle back", "no longer handling this": a pause or a hand-over is not a no
@@ -619,10 +648,44 @@ export function readWithRules(raw: string, ctx: ReadContext): Reading {
     const sents = body.split(/(?<=[.!?])\s+|\n+/)
     const now = sents.filter(s => PAY.test(s) && /\b(?:today|just now|just|this morning|this afternoon|now|final|remaining|rest|last)\b/i.test(s) && !/\b(?:weeks?|days?|months?) ago\b|\balready\b|\bearlier\b|\bpreviously\b|\blast (?:week|month)\b|\bwas(?:n't| not)\b|\bfollows\b|\bwill\b/i.test(s))
     if (now.length === 1) { const m = PAY.exec(now[0]!)!; reading.paidAmount = Number((m[1] ?? m[2])!.replace(/,/g, '')) }
-    reading.paidInFull = /\b(?:paid|settled|cleared) in full\b|\bin full\b[^.!?\n]{0,30}\b(?:paid|sent|settled)\b|\bfull (?:\$\s?[\d,]+|amount|fee|balance)\b[^.!?\n]{0,25}\b(?:is|has been|now|was)?\s*(?:now )?(?:paid|sent|settled|transferred)\b|\bthat(?:'s| is| makes) (?:the )?(?:full |whole |total )?\$\s?[\d,]+ (?:in full|paid|in total)\b|\ball (?:paid|settled)\b|\bwe(?:'re| are) (?:all )?square\b|\bnothing (?:left |more )?(?:outstanding|owing|to pay)\b/i.test(body.replace(NOT_ALL_PAID, ' '))
+    reading.paidInFull = /\b(?:whole|entire|full) (?:fee|amount|sum)\b[^.!?\n]{0,40}\b(?:paid|settled|sent|transferred)\b|\bfee is (?:now )?(?:fully )?(?:settled|paid)\b|\b(?:paid|settled|cleared) in full\b|\bin full\b[^.!?\n]{0,30}\b(?:paid|sent|settled)\b|\bfull (?:\$\s?[\d,]+|amount|fee|balance)\b[^.!?\n]{0,25}\b(?:is|has been|now|was)?\s*(?:now )?(?:paid|sent|settled|transferred)\b|\bthat(?:'s| is| makes) (?:the )?(?:full |whole |total )?\$\s?[\d,]+ (?:in full|paid|in total)\b|\ball (?:paid|settled)\b|\bwe(?:'re| are) (?:all )?square\b|\bnothing (?:left |more )?(?:outstanding|owing|to pay)\b/i.test(body.replace(NOT_ALL_PAID, ' '))
     reading.repeatsPayment = /\bto repeat\b|\bas (?:i|we) (?:said|mentioned|wrote|told)\b|\bno reply\b|\bdid (?:she|you|maya|it) (?:receive|get|arrive|land)\b|\bhas (?:it|the (?:money|payment|deposit|transfer)) (?:arrived|landed|come through)\b|\bstill waiting\b/i.test(body)
   }
-  reading.delivered = /\b(?:was|were|got|been|shows?(?: as| it as| the \w+ (?:was|as))?|marked(?: as)?|says?) delivered\b|\bdelivered (?:on|last|yesterday|today|this morning)\b|\b(?:has|have) (?:now )?arrived\b|\barrived (?:on|last|yesterday|today|this morning|safely)\b/i.test(body.replace(/[^.!?\n]*\b(?:when|once|if|until|after|as soon as|whether|didn'?t say|did not say|neither|nothing|not)\b[^.!?\n]*\b(?:delivered|arrived)\b[^.!?\n]*/gi, ' ')) && !/\bnot (?:yet )?(?:been )?(?:delivered|arrived)|hasn't (?:arrived|been delivered)/i.test(body)
+  if (ctx.phase === 'agreed') {
+    const num = (x: string) => Number(x.replace(/,/g, ''))
+    const M = String.raw`\$\s?(\d[\d,]*(?:\.\d{1,2})?)`
+    const flat = body.replace(/\*+/g, '')
+    const one = (res: RegExp[]) => { for (const re of res) { const m = re.exec(flat); if (m) return num(m[1]!) } return null }
+    let total = one([
+      new RegExp(String.raw`=\s*${M}`),
+      new RegExp(String.raw`\b(?:total|altogether|in all)\s+(?:paid|sent|transferred)(?: so far| to date)?\s*(?:is|:|=|comes to|of)?\s*${M}`, 'i'),
+      new RegExp(String.raw`\b(?:paid|sent|transferred)\s*(?:so far|to date|in total)?\s*:\s*${M}`, 'i'),
+      new RegExp(String.raw`\bthat(?:'s| is| makes| comes to| brings (?:it|us|the total) to)\s+${M}\s+(?:paid|sent|in total|so far|altogether)`, 'i'),
+      new RegExp(String.raw`${M}\s+(?:has been |have been |is |was )?(?:paid|sent|transferred)\s+(?:so far|in total|to date|altogether)`, 'i'),
+      new RegExp(String.raw`\b(?:paid|sent|transferred)\s+(?:you\s+)?(?:a total of\s+)?${M}\s+(?:so far|in total|to date|altogether)`, 'i'),
+      new RegExp(String.raw`\b(?:total|sum)\b[^.!?\n$]{0,25}\b(?:paid|sent|transferred)\b[^.!?\n$]{0,15}${M}`, 'i')
+    ])
+    // "two times $1,412.50 is $2,825"
+    const times = new RegExp(String.raw`\b(?:two times|twice|2\s?x|2 times)\s+${M}\s+(?:is|=|makes|comes to)\s+${M}`, 'i').exec(flat)
+    if (total === null && times) total = num(times[2]!)
+    if (total === null) {
+      // "I have paid $412.50 and then $237.50", "- $412.50 (first payment) - $237.50 (second payment)"
+      const list = [...flat.matchAll(new RegExp(String.raw`${M}(?=[^$\n]{0,40}\b(?:first|second|third|1st|2nd|3rd)\b)`, 'gi'))].map(m => num(m[1]!))
+      const then = new RegExp(String.raw`\b(?:paid|sent|transferred)\s+${M}\s+(?:and then|and (?:a )?further|then|and another|plus)\s+${M}`, 'i').exec(flat)
+      if (then) total = num(then[1]!) + num(then[2]!)
+      else if (list.length >= 2 && /\b(?:two|three|2|3) (?:transfers|payments|instal+ments)\b|\bfirst (?:payment|transfer)\b/i.test(flat)) total = list.reduce((a, b) => a + b, 0)
+    }
+    const outstanding = one([
+      new RegExp(String.raw`\b(?:outstanding|remaining|still (?:due|owed|to pay)|left to pay|balance)\s*(?:should be|is|:|=|of)?\s*${M}`, 'i'),
+      new RegExp(String.raw`${M}\s+(?:is |are )?(?:still )?(?:remains?|remaining|outstanding|left|due|owed|to go)\b`, 'i'),
+      new RegExp(String.raw`\b(?:leaves|leaving)\s+${M}`, 'i')
+    ])
+    const deniesFull = /\b(?:not|n't|never) (?:yet )?paid (?:\w+ ){0,3}in full\b|\bNOT paid\b|(?<!\bwhat )\b(?:is|are|remains?) still outstanding\b(?!\s*\?)|\byour (?:figures?|totals?|ledger|numbers?|count) (?:is|are) (?:wrong|off|incorrect|still missing)\b|\bstill missing the\b|\bplease correct your (?:ledger|records|figures)\b/.test(flat)
+    const same = /\bhow much (?:has been|have we|did we) paid\b|\bby your records\b|\bdid not confirm the figures\b|\bsame (?:payment|transfer|one)\b|\bnot a new (?:one|payment|transfer)\b|\b(?:already|previously) (?:mentioned|reported|told you)\b|\b(?:i|we) mentioned (?:yesterday|earlier|before|last)\b|\bhas (?:now )?cleared\b|\bto be clear, (?:that|this) is the\b/i.test(flat)
+    // a figure that is the agreed fee restated ("$850 of $1,700") is not a total paid
+    reading.ledger = { total, outstanding: total !== null && outstanding === total ? null : outstanding, same, deniesFull }
+  }
+  reading.delivered = /\b(?:was|were|got|been|shows?(?: as| it| it as| the \w+ (?:was|as))?|marked(?: as)?|says?) delivered\b|\bdelivered (?:on|last|yesterday|today|this morning)\b|\b(?:has|have) (?:now )?arrived\b|\barrived (?:on|last|yesterday|today|this morning|safely)\b/i.test(body.replace(/[^.!?\n]*\b(?:when|once|if|until|after|as soon as|whether|didn'?t say|did not say|neither|nothing|not)\b[^.!?\n]*\b(?:delivered|arrived)\b[^.!?\n]*/gi, ' ')) && !/\bnot (?:yet )?(?:been )?(?:delivered|arrived)|hasn't (?:arrived|been delivered)/i.test(body)
   reading.shipRetracted = SHIP_RETRACTED.test(body)
   reading.wantsOptions = /\bquote (?:me|us)\b|\bcompar\w+|\bfour options\b|\b(?:two|three|both|several|a few) (?:options|quotes|prices|packages)\b|\ba (?:number|price|quote|figure) for each\b|\bwhat would\b[^.!?\n]{0,80}\bcost\b|\bhow much (?:for|would|is)\b|\bprice (?:for|of|on) (?:each|both)\b|\bdepends on (?:the )?price\b|\bwith and without\b/i.test(body)
   reading.withAndWithout = /\bwith(?:,? and|\/| or) without\b|\borganic only\b|\bwithout (?:any )?(?:paid )?usage\b|\bno (?:paid )?usage\b/i.test(body)
@@ -747,6 +810,9 @@ function readPercents(sentences: Sentence[], reading: Reading, lower: string): v
         continue
       }
       if (/upfront|up front|up-front|deposit|in advance|on signing|at signing|upon signing|before (?:posting|you post|content|the video)|to start|kick-?off|on booking|at booking|prior to|when you sign|on (?:contract )?signature|on contract|at contract|on signing/.test(aw.slice(0, 40)) || /(?:upfront|up front|up-front|deposit|advance)(?: payment)?(?: of| is|:)?\s*$/.test(bw)) {
+        // "is the 50% deposit fixed?" asks about our term; "can you waive the 50% upfront?" asks for none
+        if (/\b(?:is|are) (?:the|your|that) [^?]{0,40}\b(?:fixed|negotiable|flexible|firm|required|mandatory|set in stone)\b/.test(t)) continue
+        if (/\b(?:waive|drop|skip|remove|scrap|lose) (?:the|that|your) \d+\s?%/.test(t)) { upfront.push({ value: 0, sent }); continue }
         upfront.push({ value, sent })
         continue
       }
@@ -759,6 +825,7 @@ function readPercents(sentences: Sentence[], reading: Reading, lower: string): v
     if (/your terms|you (?:asked|mentioned|proposed|said|wanted)|you're asking/.test(t) && /upfront|up front|advance/.test(t) && !/\d\s?%/.test(t)) continue
     if (/\bhalf\b[^.]{0,25}(?:upfront|up front|up-front|in advance|now|on signing|before|when you sign|at signing|to start)|50\s?\/\s?50|(?:upfront|up front|deposit)[^.]{0,15}\bhalf\b/.test(t)) upfront.push({ value: 50, sent })
     else if (/(?:full(?:y)?|100%|entire|all)\s(?:payment\s|amount\s|fee\s)?(?:paid\s)?(?:upfront|up front|up-front|in advance)|paid in full (?:upfront|before|in advance|on signing)|(?:whole (?:thing|amount|fee)|everything|all of it|the lot) (?:upfront|up front|in advance)/.test(t)) upfront.push({ value: 100, sent })
+    else if (/\b(?:no|without (?:a|any)|skip the|waive the|drop the) (?:deposit|upfront payment|advance payment)\b/.test(t) && !/\?\s*$/.test(t)) upfront.push({ value: 0, sent })
     else if (/(?:in full|full payment|full amount|entire (?:fee|amount|payment)|\bfull \$?\d[\d,.]*k?)\s(?:\w+\s){0,3}?(?:after|upon|on|once|when)\s|\b(?:no|without (?:a|any)|skip the|waive the|drop the) (?:deposit|upfront payment|advance)\b|\bpay(?:ment)? (?:on|at) (?:go-?live|delivery|completion)\b|(?:payment|paid|pay(?: you)?|payout)\s(?:is\s|will be\s|comes\s|made\s|sent\s|released\s|issued\s)?(?:\w+\s)?(?:after|upon|once)\s(?:posting|the (?:video|content|post)s? (?:is|are|goes?|go) live|completion|delivery|content is live|approval|it goes live|you post|the campaign)/.test(t)
       && !/within|net\s?\d/.test(t)) upfront.push({ value: 0, sent })
   }
@@ -955,7 +1022,7 @@ function readIntent(body: string, reading: Reading, ctx: ReadContext, echoes: nu
   const lower = body.toLowerCase().replace(DENIED, m => ' '.repeat(m.length))
   reading.notAgreed = NOT_AGREED.test(body.toLowerCase())
   reading.misaddressed = ctx.ourNames !== undefined && (() => { const m = /^\s*([A-Z][a-z]{2,14}),\s+(?:can|could|would|will|did|do|please|pls|have)\b/.exec(body); return !!m && !ctx.ourNames!.some(n => n.toLowerCase() === m[1]!.toLowerCase()) && !/^(?:Hello|Thanks|Sorry|Okay|Also|Well|Great|Sure|Yes|Listen|Look|Hey|Dear|Again|Honestly|Quick|Just|Team)$/.test(m[1]!) })()
-  reading.productProblem = /\b(?:damaged|broken|spoiled|leaking|leaked|crushed|smashed|defective|wrong (?:item|product|flavou?r|size)|arrived (?:open|empty|late and)|went missing|got lost|lost in (?:transit|the (?:post|mail))|never arrived|not usable)\b/.test(lower) && !/\bif (?:it|the|anything)\b[^.]{0,30}(?:damaged|broken)/.test(lower)
+  reading.productProblem = /\b(?:damaged|broken|spoiled|leaking|leaked|crushed|smashed|defective|wrong (?:item|product|flavou?r|size)|arrived (?:open|empty|late and)|went missing|got lost|lost in (?:transit|the (?:post|mail))|(?<!(?:agreement|contract|invoice|e-?mail|reply|message|paperwork|copy)\b[^.!?\n]{0,25})never arrived|not usable)\b/.test(lower) && !/\bif (?:it|the|anything)\b[^.]{0,30}(?:damaged|broken)/.test(lower)
   reading.newWork = /\b(?:another|a new|new|again|next|second|2nd|more|repeat|one more|follow-?up|round two)\b[^.?!\n]{0,40}\b(?:videos?|collab\w*|campaigns?|one|round|deal|partnership|content|booking|project)\b|\bwork (?:together|with (?:you|maya)) again\b|\bbook (?:you|maya|her) again\b/.test(lower) && !/\bone more (?:tweak|change|edit|revision|fix|thing|question)\b/.test(lower)
   reading.pending = PENDING.test(lower)
   reading.splitDifference = /\bsplit the diff\w*|\bmeet (?:me |us |you )?(?:in the middle|half-?way)\b(?! (?:at|on) \$?\d)|\bhalf-?way\?/.test(lower)

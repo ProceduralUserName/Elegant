@@ -38,6 +38,8 @@ export interface Closing {
   depositAmount?: number
   /** the running total of payments the brand has reported, and the last amount it reported */
   paidSoFar?: number
+  /** the running total before the last change, so that a corrected report can be undone */
+  lastTotal?: number
   lastPayment?: number
   /** A reported payment did not match the amount due; the deal is not closed until a person has checked. */
   paymentQuery?: boolean

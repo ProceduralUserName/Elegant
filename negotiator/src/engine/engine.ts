@@ -283,7 +283,8 @@ export function decide(dealIn: Deal, reading: Reading, policy: Policy): { decisi
   deal.position = offered
   if (reading.noCommission && stated.commissionPct === undefined) deal.noCommission = true
   if (reading.budgetMax) deal.budgetMax = reading.budgetMax.value
-  if (reading.contactName && !deal.contactName) deal.contactName = reading.contactName
+  // we greet whoever signed the last email: a colleague who takes the thread over is addressed by name
+  if (reading.contactName && (!deal.contactName || !sig.has('handoff'))) deal.contactName = reading.contactName
 
   const anythingStated = Object.keys(stated).length > 0 || feeStated || reading.budgetMax !== null
 
@@ -593,10 +594,10 @@ function after(
   } else if (sig.has('contract_sent')) { c.contractSent = true; notes.push('contract_received'); events.push('contract_received') }
   if (sig.has('contract_signed') && !beyond.length) {
     // they can only have signed what they received
-    notes.push(sig.has('attachment') ? 'contract_signed' : 'signed')
+    // said once: a second mention of the signature is not thanked again
+    if (!before.closing?.contractSigned) { notes.push(sig.has('attachment') ? 'contract_signed' : 'signed'); events.push('contract_signed') }
     c.contractSent = true
     c.contractSigned = true
-    events.push('contract_signed')
   }
   if (reading.productProblem) {
     notes.push('product_problem')
@@ -610,7 +611,9 @@ function after(
   const newTracking = reading.provides.trackingNumber !== undefined && reading.provides.trackingNumber !== before.details.trackingNumber
   if (reading.shipRetracted) { /* nothing has gone out */ } else if (sig.has('product_shipped') || (newTracking && !c.productShipped)) { c.productShipped = true; if (!reading.productProblem) notes.push(reading.delivered ? 'delivered' : 'shipped'); if (!before.closing?.productShipped) events.push('product_shipped'); if (reading.delivered) events.push('product_delivered') }
   else if (reading.delivered && c.productShipped && !reading.productProblem) { notes.push('delivered'); events.push('product_delivered') }
-  if (sig.has('payment_sent')) {
+  const led = reading.ledger
+  const ledgerSays = (led.total !== null || led.outstanding !== null || (led.deniesFull && !!c.paid)) && (sig.has('payment_sent') || (c.paidSoFar ?? 0) > 0 || !!c.depositPaid || !!c.paid)
+  if (sig.has('payment_sent') || ledgerSays) {
     // Payments are added up as they are reported. The deal is paid when the total reaches the fee, not before.
     const fee = agreed.terms.totalFee
     const dep = Math.round(fee * agreed.terms.upfrontPct) / 100
@@ -619,12 +622,20 @@ function after(
     const had = c.paidSoFar ?? (c.depositPaid ? c.depositAmount ?? dep : 0)
     const again = had > 0 && !reading.paidInFull && ((amount !== null && amount === c.lastPayment && (reading.repeatsPayment || sig.has('chase') || !reading.freshPayment)) || (amount === null && reading.partialPayment && !!c.depositPaid))
     let total = had
-    if (reading.paidInFull && (amount === null || amount <= fee + 1)) total = fee
-    else if (again) total = had
+    // the brand's own running figures settle it: "that is $650 paid", "$850 remains"
+    if (led.total !== null && led.total <= fee + 1) total = led.total
+    else if (led.outstanding !== null && led.outstanding <= fee && led.total === null && (amount === null || amount === led.outstanding || !sig.has('payment_sent'))) total = amount !== null && amount === led.outstanding && sig.has('payment_sent') && !led.deniesFull && reading.freshPayment ? Math.min(fee, had + amount) : fee - led.outstanding
+    else if (led.deniesFull && !!c.paid) total = had >= fee ? (c.lastTotal ?? had) : had
+    else if (!sig.has('payment_sent')) total = had
+    else if (reading.paidInFull && !led.deniesFull && (amount === null || amount <= fee + 1)) total = fee
+    else if (again || led.same) total = had
+    // "the whole $2,825 has now been paid" after a deposit: the fee, not one more payment of that size
+    else if (amount !== null && had > 0 && near(amount, fee)) total = fee
     else if (amount !== null) total = had + amount
     else if (reading.partialPayment && agreed.terms.upfrontPct < 100) total = Math.max(had, dep)
     else total = fee
     if (amount !== null && !again) c.lastPayment = amount
+    if (total !== had) c.lastTotal = had
     c.paidSoFar = total
     money = { paid: total, fee, due: Math.max(0, fee - total), dep, netDays: agreed.terms.netDays }
     if (total > fee + 1) {
@@ -640,10 +651,14 @@ function after(
       events.push('payment_reported')
     } else {
       const first = !c.depositPaid
-      c.depositPaid = true
+      const wasPaid = !!c.paid
+      c.paid = false
+      if (deal.status === 'complete') deal.status = 'agreed'
+      c.depositPaid = total >= dep - 1 || (amount === null && led.total === null && led.outstanding === null)
       c.depositAmount = total
-      if (first) events.push('deposit_reported')
-      if (near(total, dep)) { c.paymentQuery = false; notes.push('deposit') }
+      if (first && c.depositPaid) events.push('deposit_reported')
+      if (wasPaid) { c.paymentQuery = true; notes.push('part_paid'); escalate.push(`The brand corrects its payment report: $${total} paid so far of the $${fee} fee, $${fee - total} outstanding.`) }
+      else if (near(total, dep)) { c.paymentQuery = false; notes.push('deposit') }
       else {
         // neither the upfront share nor the whole fee: say what it adds up to and what is left
         c.paymentQuery = true
@@ -668,6 +683,7 @@ function after(
   if (sig.has('content_approved')) { c.contentApproved = true; notes.push('approved'); events.push('content_approved') }
   if (sig.has('call_request')) notes.push('call')
   if (sig.has('handoff')) { notes.push('handoff'); deal.contactName = null; events.push('contact_changed') }
+  else if (reading.contactName && reading.contactName !== deal.contactName) deal.contactName = reading.contactName
   if (sig.has('chase')) { notes.push('status'); escalate.push('The brand asks for a status update.') }
   const date = reading.provides.postDate
   if (date && date !== before.details.postDate) { notes.push('date_check'); escalate.push(`The brand wants the content live on ${date}. Confirm the date.`) }

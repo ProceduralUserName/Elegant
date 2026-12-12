@@ -111,6 +111,8 @@ export interface Reading {
   disputesFigure: boolean
   /** A payment report that says the whole fee is now paid. */
   paidInFull: boolean
+  /** the brand's own running figures: total paid so far, what is outstanding, same payment mentioned again, denies having paid it all */
+  ledger: { total: number | null, outstanding: number | null, same: boolean, deniesFull: boolean }
   /** A payment already reported, mentioned again. */
   repeatsPayment: boolean
   /** The report is of a payment made now, not a mention of an earlier one. */
@@ -179,6 +181,7 @@ export function emptyReading(): Reading {
     checksTerms: false,
     disputesFigure: false,
     paidInFull: false,
+    ledger: { total: null, outstanding: null, same: false, deniesFull: false },
     repeatsPayment: false,
     freshPayment: false,
     shipRetracted: false,

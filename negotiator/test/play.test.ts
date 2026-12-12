@@ -614,3 +614,103 @@ describe('round five: long threads with awkward brands', () => {
     expect(n?.email).toMatch(/upfront payment of \$450/)
   })
 })
+
+describe('round six: instalments, casual wording and an agency', () => {
+  const big = (): Turn => {
+    let t = say(newDeal('p'), 'Hi, we would like 3 videos and can pay $1,700 total.\n\nMarguerite')
+    t = say(t.deal, 'Yes, confirmed. Legal name is Fornello Home Appliances Ltd, the signer is Henrik Aldous, henrik@fornello.example.')
+    expect(t.deal.status).toBe('agreed')
+    return say(t.deal, 'Henrik has signed the agreement and returned it.')
+  }
+
+  it('keeps a ledger: instalments add up, and the brand\'s own totals are not new payments', () => {
+    let t = say(big().deal, 'I have today sent a first payment of $412.50 by bank transfer against the deposit.')
+    expect(t.deal.closing!.paidSoFar).toBe(412.5)
+    expect(t.email).toMatch(/\$412\.50 of the \$1,700 fee/)
+    t = say(t.deal, 'I have also released a second payment of $237.50 today, same reference. What is outstanding now?')
+    expect(t.deal.closing!.paidSoFar).toBe(650)
+    t = say(t.deal, 'Your figures are wrong. I have paid $412.50 and then $237.50. That is $650.00 paid. Please correct your ledger.')
+    expect(t.deal.closing!.paidSoFar).toBe(650)
+    t = say(t.deal, 'Today I sent a further payment of $200.00 by bank transfer.')
+    expect(t.deal.closing!.paidSoFar).toBe(850)
+    t = say(t.deal, 'Our bank shows the $200.00 transfer has now cleared (same payment, not a new one). By our ledger: $412.50 + $237.50 + $200.00 = $850.00, i.e. the deposit is paid in full and $850.00 remains.')
+    expect(t.deal.closing!.paidSoFar).toBe(850)
+    expect(t.deal.closing!.paid).toBeFalsy()
+    t = say(t.deal, 'How much has been paid and how much is outstanding, by your records?')
+    expect(t.deal.closing!.paidSoFar).toBe(850)
+    expect(t.email).toMatch(/\$850 of \$1,700/)
+    t = say(t.deal, 'All three videos are approved, Maya may post them.')
+    expect(t.deal.status).not.toBe('complete')
+    t = say(t.deal, 'I have today paid the last $850.00. That is $1,700.00, paid in full.')
+    expect(t.deal.closing!.paid).toBe(true)
+    expect(t.deal.status).toBe('complete')
+  })
+
+  it('takes a correction that the fee is not paid in full', () => {
+    let t = say(big().deal, 'The full fee has been paid in full today.')
+    expect(t.deal.closing!.paid).toBe(true)
+    t = say(t.deal, 'We have NOT paid the fee in full. Paid: $850. Outstanding: $850.')
+    expect(t.deal.closing!.paid).toBe(false)
+    expect(t.deal.closing!.paidSoFar).toBe(850)
+  })
+
+  it('reads "the whole fee has now been paid" after a deposit as the fee, not a second payment of that size', () => {
+    let t = say(big().deal, 'The deposit of $850.00 was paid this morning by bank transfer.')
+    expect(t.reading.category).toBe('deal')
+    expect(t.deal.closing!.depositPaid).toBe(true)
+    t = say(t.deal, 'The whole fee of $1,700 has now been paid.')
+    expect(t.deal.closing!.paidSoFar).toBe(1700)
+    expect(t.deal.closing!.paid).toBe(true)
+  })
+
+  it('does not hold a Spark Ads code question on an agreed deal as fraud', () => {
+    const r = readWithRules('Will Maya provide the TikTok Spark authorisation code once the video is live?', { ...inThread, phase: 'agreed' })
+    expect(r.category).toBe('deal')
+  })
+
+  it('reads events told casually', () => {
+    const ctx = { ...inThread, phase: 'agreed' as const }
+    expect(readWithRules('signed it on my phone. also wired the 600 deposit', ctx).signals).toEqual(expect.arrayContaining(['contract_signed', 'payment_sent']))
+    expect(readWithRules('approved. both videos approved.', ctx).signals).toContain('content_approved')
+    expect(readWithRules('its a caption lol not a revision. fine forget the caption, leave it as is. both vids are approved, go ahead and post.', ctx).signals).toEqual(['content_approved'])
+    expect(readWithRules('I attach our contract template for Maya to review.', ctx).signals).toContain('contract_sent')
+    expect(readWithRules('did the deposit and signed contract show up?', ctx).signals).not.toContain('contract_signed')
+    expect(readWithRules('As your agreement never arrived, we used ours. Has the pan arrived? DHL shows it delivered.', ctx).productProblem).toBe(false)
+  })
+
+  it('does not invent live streams from "can both be live before jan 15"', () => {
+    const r = readWithRules('yeah thats right, 2 vids 1200, deal. can both be live before jan 15?', inThread)
+    expect(r.terms.liveStreams).toBeUndefined()
+  })
+
+  it('reads loose numbers and asides about our quote', () => {
+    const r = readWithRules('forget the second option, 1 vid is pointless for a launch. we wanna go back to 3 vids. could do a grand and a half for the 3.', inThread)
+    expect(r.terms.videos?.value).toBe(3)
+    expect(r.terms.totalFee?.value).toBe(1500)
+    const a = readWithRules('To be exact: 2 videos (1 Reel, 1 TikTok). Our offer is $2,200 in total, net 30 and no deposit.', inThread)
+    expect(a.terms.videos?.value).toBe(2)
+    expect(a.terms.upfrontPct?.value).toBe(0)
+  })
+
+  it('prices an add-on asked about after agreement, without shrinking the deal', () => {
+    const t = say(big().deal, 'What does 30 days of paid ad usage (Spark Ads) on one video cost?')
+    expect(t.decision.action).toBe('COUNTER')
+    expect(t.decision.options[0]!.terms.videos).toBe(3)
+    expect(t.decision.options[0]!.terms.sparkAdsDays).toBe(30)
+    expect(t.deal.agreed!.terms.totalFee).toBe(1700)
+  })
+
+  it('records the right company and signer when both are corrected in one email', () => {
+    const r = readWithRules('1. The agreement must be signed by Ferrand Cookware France SARL directly, not by Maison Relais SAS.\n2. The signatory therefore changes too: it is Ms Clémence Duroc, Marketing Director, clemence.duroc@ferrand.example.', { ...inThread, phase: 'agreed' })
+    expect(r.provides.legalName).toBe('Ferrand Cookware France SARL')
+    expect(r.provides.signerName).toBe('Clémence Duroc')
+  })
+
+  it('answers a colleague who announces leave and asks questions, and greets whoever writes next', () => {
+    let t = say(big().deal, 'Dear Alex,\n\n1. Has the agreement been filed?\n2. I will be on leave from tomorrow until 4 January. My colleague Thibault Vasseur takes over this file. Please address all correspondence to him.\n3. What do you still need from us?\n\nKind regards,\nSolène')
+    expect(t.reading.category).toBe('deal')
+    expect(t.email).toMatch(/Here is where things stand/)
+    t = say(t.deal, 'Dear Alex,\n\nThe product shipped today, tracking 1Z999AA10123456784.\n\nBest regards,\nThibault')
+    expect(t.email).toMatch(/^Hi Thibault,/)
+  })
+})

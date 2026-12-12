@@ -4,7 +4,7 @@ import { days, type FullTerms } from '../domain/terms.ts'
 import type { Question, QuestionCategory } from '../reader/types.ts'
 import { BOT_Q } from '../reader/rules.ts'
 
-const usd = (n: number) => '$' + n.toLocaleString('en-US', { maximumFractionDigits: 2 })
+const usd = (n: number) => '$' + n.toLocaleString('en-US', { minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2 })
 
 export interface Answer {
   question: Question
@@ -50,7 +50,7 @@ export function statusText(deal: Deal, creator: Creator): string | null {
   if (c.contentApproved) done.push('the content is approved')
   else if (c.briefReceived && c.productShipped) ours.push(`${creator.handle} is working on the content, and drafts come to you for approval`)
   if (c.paid) done.push(`the fee of ${usd(fee)} has been reported paid in full`)
-  else if (paid > 0) need.push(`the rest of the fee: ${usd(paid)} of ${usd(fee)} has been reported paid, which leaves ${usd(fee - paid)}`)
+  else if (paid > 0) need.push(`the rest of the fee: ${usd(paid)} of ${usd(fee)} has been reported paid, which leaves ${usd(fee - paid)}${paid < dep - 1 ? ` (${usd(dep - paid)} of that to complete the upfront payment of ${usd(dep)})` : ''}`)
   else if (a.terms.upfrontPct > 0 && a.terms.upfrontPct < 100) need.push(`the upfront payment of ${usd(dep)}, with the balance of ${usd(fee - dep)} due net ${a.terms.netDays} from invoice`)
   else need.push(`payment of the ${usd(fee)} fee on the agreed terms`)
   const parts = ['Here is where things stand.']
@@ -61,7 +61,7 @@ export function statusText(deal: Deal, creator: Creator): string | null {
 }
 
 /** Questions about progress that the recorded state of the deal answers. */
-const STATUS_Q = /\bwhere (?:are|do) we (?:at|stand|up to)?\b|\bwhere (?:are things|is (?:this|it) (?:at|up to))\b|\bwhat(?:'s| is) the (?:status|latest|state of play)\b|\bwhat (?:exactly )?are we (?:still )?waiting (?:on|for)\b|\bwhat (?:else |exactly )?do you (?:still )?need\b|\bwhat(?:'s| is) (?:still |else )?(?:missing|outstanding|left|needed|open)\b|\banything (?:else )?(?:you need|outstanding|missing|needed|open)\b|\bare we (?:all )?(?:square|set|good|done)\b|\bhow much is (?:still )?(?:outstanding|left|owed|due)\b|\bdo your records agree\b|\bwhat(?:'s| is) (?:the )?next step|\bwhat happens next\b|\bnothing is outstanding\b|\bstill (?:need|waiting on) (?:anything|something) from (?:us|me|our side)\b/
+export const STATUS_Q = /\bwhere (?:are|do) we (?:at|stand|up to)?\b|\bwhere (?:are things|is (?:this|it) (?:at|up to))\b|\bwhat(?:'s| is) the (?:status|latest|state of play)\b|\bwhat (?:exactly )?are we (?:still )?waiting (?:on|for)\b|\bwhat (?:else |exactly )?do you (?:still )?need\b|\bwhat(?:'s| is) (?:still |else )?(?:missing|outstanding|left|needed|open)\b|\banything (?:else |still |more )?(?:you need|outstanding|missing|needed|open|to pay|owing)\b|\b(?:closing |full |quick )?status (?:summary|update|report)\b|\bare we (?:all )?(?:square|set|good|done)\b|\bhow much is (?:still )?(?:outstanding|left|owed|due)\b|\bdo your records agree\b|\bwhat(?:'s| is) (?:the )?next step|\bwhat happens next\b|\bnothing is outstanding\b|\bstill (?:need|waiting on) (?:anything|something) from (?:us|me|our side)\b/
 
 export function answerQuestions(questions: Question[], creator: Creator, ratesCovered: boolean, terms: FullTerms | null = null, agreed = false, progress: { detailsComplete?: boolean, revisionsUsed?: number, depositPaid?: boolean, status?: string | null } = {}): Answer[] {
   const l = creator.policy.limits

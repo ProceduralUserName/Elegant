@@ -74,7 +74,7 @@ function noteLine(note: Note, who: string, pay?: Decision['money']): string {
     case 'date_check': return `Noted on the timing. I am confirming the date with ${who} and will come back to you.`
     case 'checking': return `I am checking this with ${who} and will come back to you shortly.`
     case 'part_paid': return pay
-      ? `Thanks for the payment update. By my count that brings what has been sent to ${money(pay.paid)} of the ${money(pay.fee)} fee, which leaves ${money(pay.due)}. I will confirm each payment once it has landed.`
+      ? `Thanks for the payment update. By my count that brings what has been sent to ${money(pay.paid)} of the ${money(pay.fee)} fee, which leaves ${money(pay.due)}.${pay.paid < pay.dep - 1 ? ` Of the upfront payment of ${money(pay.dep)}, ${money(pay.dep - pay.paid)} is still to come.` : ''} I will confirm each payment once it has landed.`
       : 'Thanks for the payment update. I will confirm once it has landed.'
     case 'deposit_due': return pay
       ? `A quick note on payment: with the agreement signed, the upfront payment of ${money(pay.dep)} is now due. Let me know once it has been sent and I will confirm when it lands.`
