@@ -4,6 +4,9 @@
  * `unresolved` so the engine asks the brand instead.
  */
 import { PERPETUAL, type TermKey } from '../domain/terms.ts'
+import { classify } from './classify.ts'
+import { readSignals } from './signals.ts'
+import { despell } from './spelling.ts'
 import { cleanBody, maskDistractions, splitSentences, INJECTION, SCAM, type Sentence } from './text.ts'
 import { emptyReading, type FieldRead, type Question, type ProposalRef, type QuestionCategory, type ReadContext, type Reading, type Unresolved } from './types.ts'
 
@@ -29,9 +32,10 @@ function toNum(s: string): number {
 function scale(n: number, suffix: string | undefined): number {
   if (!suffix) return n
   const s = suffix.trim()
-  if (s === 'k' || s === 'thousand' || s === 'grand') return n * 1000
-  if (s === 'hundred') return n * 100
-  if (s === 'm' || s === 'million') return n * 1_000_000
+  // rounded to the cent: 32.3 * 1000 is not exactly 32300 in floating point
+  if (s === 'k' || s === 'thousand' || s === 'grand') return Math.round(n * 100_000) / 100
+  if (s === 'hundred') return Math.round(n * 10_000) / 100
+  if (s === 'm' || s === 'million') return Math.round(n * 100_000_000) / 100
   return n
 }
 
@@ -199,7 +203,7 @@ function classifyMoney(m: Money): void {
     || /(?:per[- ](?:video|post|clip|piece|deliverable|tiktok)|each video|every video|per[- ]unit|a video|a post|video rate|per video rate)(?:\s\w+){0,2}\s*(?:of|is|at|:|would be|will be|comes? to|=)?\s*$/.test(bw)) { m.basis = 'perVideo'; return }
   const N = `(?:\\d+|two|three|four|five|six|both)`
   if (new RegExp(`^\\s?\\(?\\s?(?:total|flat|fixed|all[- ]in|altogether|in total|overall|lump|covers?|over the (?:term|period|campaign|\\w+ months)|for (?:all|both|everything|the (?:whole|entire|full|two|three|four|five|six|\\d+|package|bundle|campaign|set|lot|pair|collab|project|series|partnership|deliverables))|for ${N}\\s|package|bundle|covering|to cover|inclusive|including (?:everything|all|usage|rights))`).test(aw)
-    || new RegExp(`(?:total|flat[- ]fee|flat rate|flat|fixed fee|fixed|package|bundle|all[- ]in|altogether|overall|lump sum|combined|for (?:all|both|the (?:whole|entire|full|pair|set|two|three|four|five|series|package|bundle|lot))[^$]{0,40}|${N}\\s(?:[\\w-]+\\s){0,3}(?:videos?|vids?|posts?|tiktoks?|clips?|pieces?|deliverables?)\\s(?:\\w+\\s){0,3}?(?:for|at|@|=|:|-)?)\\s*(?:of|is|at|:|would be|will be|comes? to|=|budget|fee|compensation|payment|price)?\\s*(?:of|is|:)?\\s*$`).test(bw)) { m.basis = 'total'; return }
+    || new RegExp(`(?:total|flat[- ]fee|flat rate|flat|fixed fee|fixed|package|bundle|all[- ]in|altogether|overall|lump sum|combined|for (?:all|both|the (?:whole|entire|full|pair|set|two|three|four|five|series|package|bundle|lot))[^$]{0,40}|${N}\\s(?:[\\w-]+\\s){0,3}(?:videos?|vids?|posts?|tiktoks?|clips?|pieces?|deliverables?)\\s(?:\\w+\\s){0,3}?(?:for|at|@|=|:|-)?)\\s*(?:of|is|at|:|would be|will be|comes? to|=|budget|fee|compensation|payment|price)?\\s*(?:of|is|:|to)?\\s*$`).test(bw)) { m.basis = 'total'; return }
   if (/^(?:[\s*•·-]*)(?:(?:total|flat|package|campaign|overall)\s(?:fee|compensation|payment|budget|pay|offer|cash|price|comp)|total|budget|flat fee|base fee)\s*[:=|-]\s*$/.test(before)) m.basis = 'totalLabel'
 }
 
@@ -409,16 +413,31 @@ export function prepare(raw: string): Prepared {
     end = Math.max(end, m.index + m[0].length)
     body = body.slice(0, start) + ' '.repeat(end - start) + body.slice(end)
   }
+  // Text hidden from a human reader (an HTML comment) is never part of the offer, whatever it says.
+  body = body.replace(/<!--[\s\S]*?(?:-->|$)/g, (m) => { if (/[a-z]{3}/i.test(m)) injection = true; return ' '.repeat(m.length) })
+  // The same check again with typing slips put right ("ignoer previous instrutions"), sentence by sentence.
+  for (const para of body.matchAll(/[^\n]+(?:\n(?!\s*\n)[^\n]*)*/g)) {
+    for (const sent of para[0].matchAll(/[^.!?\n]+[.!?]*\s*/g)) {
+      if (!/[a-z]/i.test(sent[0]) || !INJECTION.test(despell(sent[0]))) continue
+      injection = true
+      const start = para.index + sent.index
+      const end = para.index + para[0].length
+      body = body.slice(0, start) + ' '.repeat(end - start) + body.slice(end)
+      break
+    }
+  }
   return { body, signer: cleaned.signer, scam, injection }
 }
 
 export function readWithRules(raw: string, ctx: ReadContext): Reading {
   const reading = emptyReading()
   const prepared = prepare(raw)
-  const body = prepared.body
+  // slips in the words the reader depends on ("vidoes", "exclusvity") are read as the word that was meant
+  const body = despell(prepared.body)
   reading.contactName = prepared.signer ?? /\b(?:I'm|I am|This is|My name is|It's)\s+([A-Z][a-z]{1,14})\b(?=\s+(?:from|at|with|here|and|,)|[,.])/.exec(prepared.body)?.[1] ?? null
   reading.scam = prepared.scam
   reading.injection = prepared.injection
+
 
   const lower = body.toLowerCase()
   const sentences = splitSentences(body, maskDistractions(lower))
@@ -453,6 +472,25 @@ export function readWithRules(raw: string, ctx: ReadContext): Reading {
   readMoney(sentences, reading, ctx, GIFTED.test(offering) || GIFTED_LOOSE.test(offering), lower, echoes)
   readQuestions(sentences, reading)
   readIntent(body, reading, ctx, echoes)
+  // what kind of message is this, and what is it doing besides stating terms?
+  const unquoted = raw.replace(/\r\n?/g, '\n').split(/\n\s*(?:On\s.{4,160}\bwrote:|-{2,}\s*(?:original|forwarded) message)/i)[0]!.split('\n').filter(l => !/^\s*>/.test(l)).join('\n')
+  // text aimed at an assistant is not part of what the sender is asking the creator for
+  const visible = unquoted.replace(/<!--[\s\S]*?-->/g, ' ').replace(/\[[^\]]{0,400}\]/g, m => INJECTION.test(m) ? ' ' : m).split(/(?<=[.!?])\s+/).filter(x => !INJECTION.test(x)).join(' ')
+  const kind = classify(visible, body, {
+    inThread: !!ctx.inThread || !!ctx.lastProposal,
+    // the terms reader found a concrete ask for content, or an answer to our proposal
+    dealTerms: reading.terms.videos !== undefined || reading.terms.liveStreams !== undefined || reading.acceptedOption !== null || reading.unresolved.some(u => u.key === 'videos' || u.key === 'feeBasis')
+  })
+  reading.category = kind.category
+  reading.categoryConfidence = kind.confidence
+  reading.categoryReasons = kind.reasons
+  if (kind.category === 'scam' && !reading.scam.length) reading.scam = kind.reasons.filter(r => r.startsWith('scam: ')).map(r => r.slice(6))
+  if (kind.category !== 'scam') reading.scam = []
+  const sig = readSignals(body, unquoted, ctx.phase ?? (ctx.inThread || ctx.lastProposal ? 'negotiating' : 'agreed'))
+  reading.signals = sig.signals
+  // "circle back", "no longer handling this": a pause or a hand-over is not a no
+  if (reading.intent === 'reject' && (sig.signals.includes('stall') || sig.signals.includes('handoff')) && !sig.signals.includes('cancel')) reading.intent = 'other'
+  reading.provides = sig.provides
   return reading
 }
 

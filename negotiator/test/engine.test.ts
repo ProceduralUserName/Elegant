@@ -151,9 +151,14 @@ describe('decide', () => {
     expect(more.decision.options[0]!.terms.totalFee).toBeGreaterThan(5000)
   })
 
-  it('closes when the brand walks away and does nothing after', () => {
+  it('closes when the brand walks away, stays quiet on small talk, and reopens only on concrete terms', () => {
     const out = decide(newDeal('d'), reading({ intent: 'reject' }), policy)
     expect(out.decision.action).toBe('CLOSE')
-    expect(decide(out.deal, reading({ stated: { videos: 1, totalFee: 9999 } }), policy).decision.action).toBe('WAIT')
+    expect(out.deal.status).toBe('lost')
+    const idle = decide(out.deal, reading({}), policy)
+    expect(idle.decision.action).toBe('WAIT')
+    const back = decide(idle.deal, reading({ stated: { videos: 1, totalFee: 9999 } }), policy)
+    expect(back.decision.action).toBe('CONFIRM')
+    expect(back.deal.status).toBe('open')
   })
 })

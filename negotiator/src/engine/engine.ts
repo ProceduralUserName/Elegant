@@ -2,10 +2,10 @@
  * The decision. Plain code, no model: given the deal so far, what the email said, and the
  * creator's policy, choose the action and every number in it.
  */
-import type { Deal, Option } from '../domain/deal.ts'
+import { newClosing, type Deal, type Option } from '../domain/deal.ts'
 import type { Policy } from '../domain/policy.ts'
 import { TERM_KEYS, mergeTerms, type Terms } from '../domain/terms.ts'
-import type { Reading, Unresolved } from '../reader/types.ts'
+import type { Details, Reading, Signal, Unresolved } from '../reader/types.ts'
 import { clamp, type Change } from './constraints.ts'
 import { buildOptions } from './counter.ts'
 import { nextAsk } from './strategy.ts'
@@ -23,6 +23,17 @@ export type Action =
   | 'CLOSE'     // they walked away
   | 'ESCALATE'  // needs the creator
   | 'IGNORE'    // scam or spam: no reply
+  | 'FOLLOWUP'  // after agreement: acknowledge what happened, answer, ask for what is still missing
+  | 'HOLD'      // no reply; the creator is told why
+
+/** A sentence the reply should contain. The words live in the renderer; none of them carries a number. */
+export type Note =
+  | 'call' | 'attachment' | 'chase' | 'nudge' | 'handoff' | 'english' | 'cancelled' | 'restate' | 'change_unclear'
+  | 'date_check' | 'checking' | 'original_stands' | 'contract_received' | 'contract_signed' | 'shipped' | 'paid'
+  | 'brief' | 'revision' | 'revision_extra' | 'approved' | 'status' | 'details_thanks' | 'reminder'
+
+/** What we need from the brand to write the agreement. */
+export const REQUIRED_DETAILS: (keyof Details)[] = ['legalName', 'signerName', 'signerEmail']
 
 export interface Decision {
   action: Action
@@ -34,25 +45,133 @@ export interface Decision {
   ask: number | null
   rateQuote: { perVideo: number, perLive: number } | null
   reasons: string[]
+  notes: Note[]
+  /** Details to ask the brand for. */
+  asks: (keyof Details)[]
+  /** Things that happened, for the host application (contract received, product shipped, ...). */
+  events: string[]
+  /** Things only the creator can decide. */
+  escalate: string[]
+  /** This turn is about changing terms that were already agreed. */
+  amendment: boolean
 }
 
 const MATERIAL = new Set<Unresolved['key']>(['videos', 'liveStreams', 'totalFee', 'feeBasis', 'option', 'usageRightsDays', 'sparkAdsDays', 'exclusivityDays', 'commissionPct'])
 const MAX_CLARIFICATIONS = 2
 const MAX_CONFIRMATIONS = 2
+const MAX_UNKNOWN = 2
+const MAX_AMENDMENTS = 2
+const MAX_DETAIL_ASKS = 3
+
+type Result = { decision: Decision, deal: Deal }
 
 export function decide(dealIn: Deal, reading: Reading, policy: Policy): { decision: Decision, deal: Deal } {
   const deal = structuredClone(dealIn)
   const S = policy.strategy
   const out = (action: Action, extra: Partial<Decision> = {}): { decision: Decision, deal: Deal } => {
-    const decision: Decision = { action, options: [], final: false, clarify: [], changes: [], ask: null, rateQuote: null, reasons: [], ...extra }
-    deal.log.push(`${action}${decision.reasons.length ? ': ' + decision.reasons.join(', ') : ''}`)
+    const decision: Decision = { action, options: [], final: false, clarify: [], changes: [], ask: null, rateQuote: null, reasons: [], notes: [], asks: [], events: [], escalate: [], amendment: deal.amendFloor !== null, ...extra }
+    // A change to agreed terms that goes nowhere leaves the original agreement in place.
+    const settled = () => (deal.closing?.contentApproved && deal.closing.paid ? 'complete' : 'agreed') as Deal['status']
+    if (deal.amendFloor !== null && deal.agreed && ['escalated', 'declined', 'lost'].includes(deal.status)) {
+      deal.status = settled()
+      deal.amendFloor = null
+      deal.lastProposal = [deal.agreed]
+      if (action === 'DECLINE' || action === 'CLOSE') {
+        decision.action = 'FOLLOWUP'
+        decision.notes = ['original_stands']
+        decision.options = [deal.agreed]
+      }
+    }
+    if (action === 'ACCEPT' && deal.agreed) {
+      const amended = deal.amendFloor !== null
+      deal.amendFloor = null
+      deal.closing ??= newClosing()
+      if (amended) {
+        deal.status = settled()
+        decision.events.push('amendment_agreed')
+        if (deal.closing.contractSigned || deal.closing.contractSent) decision.escalate.push('Agreed terms were changed after the contract went out: the contract needs an addendum.')
+      } else {
+        decision.events.push('deal_agreed')
+        const missing = REQUIRED_DETAILS.filter(k => !deal.details[k])
+        if (missing.length) { decision.asks = missing; deal.closing.asked++ }
+      }
+    }
+    deal.log.push(`${decision.action}${decision.reasons.length ? ': ' + decision.reasons.join(', ') : ''}`)
     return { decision, deal }
   }
+  const hold = (why: string) => out('HOLD', { reasons: [why], escalate: [why] })
 
-  if (deal.status !== 'open' && deal.status !== 'escalated') return out('WAIT', { reasons: [`deal is ${deal.status}`] })
-  if (reading.scam.length) {
-    deal.status = 'spam'
-    return out('IGNORE', { reasons: reading.scam.map(s => `scam: ${s}`) })
+  const fresh = dealIn.turns === 0 && !dealIn.lastProposal
+  deal.nudges = 0
+  const running = deal.status === 'agreed' || deal.status === 'complete'
+  const sig = new Set<Signal>(reading.signals)
+  const sure = reading.categoryConfidence === 'high'
+  deal.turns++
+
+  // ── what kind of message is this? Only a deal message is ever negotiated with. ──
+  if (deal.status === 'spam') return out('WAIT', { reasons: ['deal is spam'] })
+  if (reading.category === 'scam' || reading.scam.length) {
+    const why = reading.scam.length ? reading.scam : reading.categoryReasons
+    if (sure && !running) {
+      deal.status = 'spam'
+      return out('IGNORE', { reasons: why.map(s => `scam: ${s}`), escalate: fresh ? [] : ['A message in a running thread was fraud; the thread is closed.'] })
+    }
+    return hold(`possible fraud, not answered (${why.join('; ')})`)
+  }
+  if (reading.category === 'auto') {
+    if (reading.categoryReasons.some(r => r.includes('bounce'))) return hold('our last email could not be delivered')
+    return out('WAIT', { reasons: ['automatic reply'] })
+  }
+  if (reading.category === 'spam') {
+    if (fresh && sure) {
+      deal.status = 'spam'
+      return out('IGNORE', { reasons: ['bulk or sales mail'] })
+    }
+    return hold('looks like bulk or sales mail, not answered')
+  }
+  if (reading.category === 'other') return hold('not about a brand deal')
+  if (fresh && !sure && reading.categoryReasons.some(r => /^(?:scam|spam|other): /.test(r))) return hold('not sure this is a real deal')
+  if (deal.status === 'cancelled') return hold('message on a cancelled deal')
+
+  if (reading.contested.length) return hold(`may be ending the deal (${reading.contested.join(', ')}); the two readers disagree`)
+  Object.assign(deal.details, reading.provides)
+  if (sig.has('unsubscribe')) {
+    if (running) return hold('the brand asked not to be contacted, on an agreed deal')
+    deal.status = 'lost'
+    return out('WAIT', { reasons: ['asked not to be contacted'], events: ['do_not_contact'] })
+  }
+  if (sig.has('hostile')) {
+    if (sig.has('cancel') && !running) deal.status = 'lost'
+    return hold('hostile message, not answered')
+  }
+  if (sig.has('non_english') && !reading.verified) {
+    // one reader alone is not trusted with another language
+    if (deal.englishAsked) return hold('message is not in English')
+    deal.englishAsked = true
+    return out('REPLY', { notes: ['english'] })
+  }
+
+  if (running && deal.amendFloor !== null && deal.agreed && !sig.has('change_terms')) {
+    // "Approved!" about the video is not a yes to a pending change of terms. Once the brand is back to
+    // contract, product, content or payment without restating terms, the pending change lapses and the
+    // original agreement stands.
+    const moved = (['content_approved', 'revision_request', 'payment_sent', 'product_shipped', 'brief_sent', 'contract_sent', 'contract_signed'] as const).some(k => sig.has(k))
+    const statesTerms = Object.keys(reading.terms).length > 0 || reading.feePerVideo !== null || reading.budgetMax !== null
+    const named = reading.acceptedOption !== null && reading.acceptedOption !== 'ANY'
+    if (moved && !statesTerms && !named) {
+      deal.amendFloor = null
+      deal.lastProposal = [deal.agreed]
+      deal.log.push('pending change lapsed, original terms stand')
+    }
+  }
+  if (running) {
+    // while a change to agreed terms is being priced, only messages about terms go to the pricing logic
+    const aboutTerms = Object.keys(reading.terms).length > 0 || reading.feePerVideo !== null || reading.budgetMax !== null || reading.acceptedOption !== null
+      || reading.unresolved.length > 0 || reading.intent === 'reject' || reading.intent === 'accept'
+    if (deal.amendFloor === null || !aboutTerms || sig.has('change_terms')) {
+      const done = after(deal, dealIn, reading, policy, sig, out, hold)
+      if (done) return done
+    }
   }
   const blocked = policy.limits.blockedCategories.includes(deal.category)
     || (deal.brandName !== null && policy.limits.blockedBrands.some(b => b.toLowerCase() === deal.brandName!.toLowerCase()))
@@ -60,7 +179,14 @@ export function decide(dealIn: Deal, reading: Reading, policy: Policy): { decisi
     deal.status = 'declined'
     return out('DECLINE', { reasons: ['blocked brand or category'] })
   }
-  if (reading.intent === 'reject') {
+  if (deal.status === 'lost' || deal.status === 'declined') {
+    // a closed negotiation reopens only when the brand comes back with something concrete
+    const concrete = Object.keys(reading.terms).length > 0 || reading.feePerVideo !== null || reading.budgetMax !== null || reading.acceptedOption !== null
+    if (!concrete || reading.intent === 'reject' || sig.has('cancel')) return out('WAIT', { reasons: [`deal is ${deal.status}`] })
+    deal.log.push(`reopened from ${deal.status}`)
+    deal.status = 'open'
+  }
+  if ((reading.intent === 'reject' && !sig.has('handoff') && !sig.has('stall')) || sig.has('cancel')) {
     deal.status = 'lost'
     return out('CLOSE', { reasons: ['brand withdrew'] })
   }
@@ -110,28 +236,54 @@ export function decide(dealIn: Deal, reading: Reading, policy: Policy): { decisi
   // ── a clean yes to one of our options ──
   if (picked && !deliverablesChanged && TERM_KEYS.every(k => stated[k] === undefined || stated[k] === picked!.terms[k])
     && (!reading.feePerVideo || reading.feePerVideo.value * picked.terms.videos === picked.terms.totalFee)) {
+    if (deal.agreed && deal.amendFloor !== null) deal.history.push(deal.agreed)
     deal.status = 'agreed'
     deal.agreed = picked
     return out('ACCEPT', { options: [picked], reasons: [`brand accepted option ${picked.label}`] })
   }
 
+  // ── nothing new on terms: what else is the message doing? ──
+  const notes: Note[] = []
+  if (!anythingStated && !picked) {
+    if (sig.has('call_request')) notes.push('call')
+    if (sig.has('handoff')) { notes.push('handoff'); deal.contactName = null }
+    if (sig.has('attachment')) notes.push('attachment')
+    if (sig.has('chase')) notes.push('chase')
+    const asked = reading.questions.length > 0
+    if (!notes.length && !asked && (sig.has('stall') || sig.has('thanks'))) return out('WAIT', { reasons: ['nothing to answer yet'] })
+    if (proposal) {
+      // our proposal is on the table: never bid against ourselves, but do not go silent either
+      const understood = asked || notes.some(n => n !== 'attachment')
+      if (!understood) {
+        if (deal.unknownCount >= MAX_UNKNOWN) return hold('could not make out what the last messages ask for')
+        deal.unknownCount++
+        if (!notes.length) notes.push('nudge')
+      } else deal.unknownCount = 0
+      return out('REPLY', { options: proposal, notes })
+    }
+  } else {
+    deal.unknownCount = 0
+    // a counter-offer that also asks for a call or introduces a colleague still gets that answered
+    if (sig.has('call_request')) notes.push('call')
+    if (sig.has('handoff')) { notes.push('handoff'); deal.contactName = null }
+  }
+
   const full = resolve(offered, policy)
   if (!full) {
-    if (!anythingStated && proposal) return out(reading.questions.length ? 'REPLY' : 'WAIT', { options: proposal })
     return out('INFO', {
+      notes,
       rateQuote: { perVideo: niceCeil(S.anchorRatio * policy.rateCard.basePerVideo), perLive: niceCeil(S.anchorRatio * policy.rateCard.livePerStream) },
       reasons: ['no deliverables stated']
     })
   }
-  // nothing new from them and our proposal is on the table: do not bid against ourselves
-  if (proposal && !anythingStated && !picked) return out(reading.questions.length ? 'REPLY' : 'WAIT', { options: proposal })
-
   const cashOffered = offered.totalFee !== null
   const { terms: request, changes } = clamp(full, policy)
   const r = ratio(full, policy, deal.category)
   const brandMove = cashOffered && deal.lastBrandRatio !== null ? r - deal.lastBrandRatio : 0
-  let ask = deal.finalSent ? S.floorRatio : nextAsk(deal.lastAsk, deal.round, brandMove, policy)
-  const threshold = Math.max(S.floorRatio, Math.min(ask, S.autoAcceptRatio))
+  const amending = deal.amendFloor !== null
+  // a change to agreed terms is priced at the value ratio already agreed, never below it
+  let ask = amending ? Math.max(S.floorRatio, deal.amendFloor!) : deal.finalSent ? S.floorRatio : nextAsk(deal.lastAsk, deal.round, brandMove, policy)
+  const threshold = amending ? ask - 1e-9 : Math.max(S.floorRatio, Math.min(ask, S.autoAcceptRatio))
   const acceptable = cashOffered && changes.length === 0 && r >= threshold && full.totalFee >= minCash(full, policy)
 
   if (acceptable) {
@@ -144,7 +296,7 @@ export function decide(dealIn: Deal, reading: Reading, policy: Policy): { decisi
     }
     deal.confirmCount++
     deal.lastProposal = [option]
-    return out('CONFIRM', { options: [option], ask, reasons: [`offer at ${r.toFixed(2)} of rate card, threshold ${threshold.toFixed(2)}: confirming exact terms`] })
+    return out('CONFIRM', { options: [option], ask, notes, reasons: [`offer at ${r.toFixed(2)} of rate card, threshold ${threshold.toFixed(2)}: confirming exact terms`] })
   }
 
   if (deal.finalSent) {
@@ -152,7 +304,7 @@ export function decide(dealIn: Deal, reading: Reading, policy: Policy): { decisi
     return out('DECLINE', { ask, reasons: ['below floor after final offer'] })
   }
 
-  const final = deal.round >= S.maxRounds
+  const final = amending || deal.round >= S.maxRounds
   const build = (at: number) => buildOptions({
     request,
     ask: at,
@@ -166,7 +318,7 @@ export function decide(dealIn: Deal, reading: Reading, policy: Policy): { decisi
   // step the ask down until the price visibly moves, never past the floor.
   const before = proposal?.[0]
   const samePackage = before && TERM_KEYS.every(k => k === 'totalFee' || before.terms[k] === options[0]!.terms[k])
-  if (samePackage && anythingStated) {
+  if (samePackage && anythingStated && !amending) {
     while (options[0]!.terms.totalFee >= before.terms.totalFee && ask > S.floorRatio + 1e-9) {
       ask = Math.max(S.floorRatio, ask - 0.01)
       options = build(ask)
@@ -177,5 +329,130 @@ export function decide(dealIn: Deal, reading: Reading, policy: Policy): { decisi
   deal.lastProposal = options
   deal.finalSent = final
   if (cashOffered) deal.lastBrandRatio = r
-  return out('COUNTER', { options, final, changes, ask, reasons: [cashOffered ? `offer at ${r.toFixed(2)}, asking ${ask.toFixed(2)}` : `opening at ${ask.toFixed(2)}`] })
+  return out('COUNTER', { options, final, changes, ask, notes, reasons: [cashOffered ? `offer at ${r.toFixed(2)}, asking ${ask.toFixed(2)}` : `opening at ${ask.toFixed(2)}`] })
+}
+
+/**
+ * Messages on a deal whose terms are agreed. Returns null when the brand asks to change the
+ * agreed terms: the deal then goes back through the pricing logic above, held to the agreed ratio.
+ */
+function after(
+  deal: Deal, before: Deal, reading: Reading, policy: Policy, sig: Set<Signal>,
+  out: (action: Action, extra?: Partial<Decision>) => Result, hold: (why: string) => Result
+): Result | null {
+  const agreed = deal.agreed!
+  const c = deal.closing ??= newClosing()
+  const notes: Note[] = []
+  const events: string[] = []
+  const escalate: string[] = []
+
+  if (sig.has('cancel') && !sig.has('change_terms')) {
+    deal.status = 'cancelled'
+    return out('FOLLOWUP', { notes: ['cancelled'], events: ['deal_cancelled'], escalate: ['The brand cancelled after terms were agreed. Decide whether a kill fee applies.'] })
+  }
+
+  // only what the message states outright; "the video" read as a count of one is not a new term
+  const differing = TERM_KEYS.filter(k => reading.terms[k] !== undefined && (reading.terms[k]!.basis === 'explicit' || sig.has('change_terms')) && reading.terms[k]!.value !== agreed.terms[k])
+  if (reading.feePerVideo && !differing.includes('totalFee')
+    && reading.feePerVideo.value * (reading.terms.videos?.value ?? agreed.terms.videos) !== agreed.terms.totalFee) differing.push('totalFee')
+  const unclear = reading.unresolved.length > 0
+
+  // a finished deal and a fresh request for content: a repeat booking, negotiated from scratch
+  if (deal.status === 'complete' && reading.terms.videos && !sig.has('change_terms') && reading.intent !== 'accept') {
+    deal.history.push(agreed)
+    Object.assign(deal, { status: 'open', agreed: null, closing: null, round: 0, lastAsk: null, lastBrandRatio: null, lastProposal: null, finalSent: false, clarifyCount: 0, confirmCount: 0, budgetMax: null, amendments: 0 })
+    deal.position = Object.fromEntries(TERM_KEYS.map(k => [k, null])) as Terms
+    deal.log.push('repeat booking: new negotiation')
+    return null
+  }
+
+  if (sig.has('change_terms')) {
+    if (!differing.length && !unclear) {
+      if (reading.provides.postDate) {
+        return out('FOLLOWUP', { notes: ['date_check'], escalate: [`The brand asks to move the go-live date to ${reading.provides.postDate}.`] })
+      }
+      if (deal.unknownCount >= MAX_UNKNOWN) return hold('the brand wants to change agreed terms but does not say how')
+      deal.unknownCount++
+      return out('FOLLOWUP', { notes: ['change_unclear'] })
+    }
+    if (deal.amendments >= MAX_AMENDMENTS) {
+      return out('FOLLOWUP', { notes: ['checking'], escalate: ['The brand asks to change the agreed terms for the third time.'] })
+    }
+    deal.amendments++
+    deal.unknownCount = 0
+    deal.amendFloor = agreed.ratio
+    deal.position = { ...agreed.terms }
+    deal.lastProposal = [agreed]
+    deal.finalSent = false
+    deal.clarifyCount = 0
+    deal.confirmCount = 0
+    deal.budgetMax = null
+    deal.log.push('amendment requested')
+    return null
+  }
+
+  if (sig.has('contract_sent')) { c.contractSent = true; notes.push('contract_received'); events.push('contract_received') }
+  if (sig.has('contract_signed')) { c.contractSigned = true; notes.push('contract_signed'); events.push('contract_signed') }
+  if (sig.has('product_shipped')) { c.productShipped = true; notes.push('shipped'); events.push('product_shipped') }
+  if (sig.has('payment_sent')) { c.paid = true; notes.push('paid'); events.push('payment_reported') }
+  if (sig.has('brief_sent') || (sig.has('attachment') && !sig.has('contract_sent') && !sig.has('contract_signed') && !sig.has('payment_sent'))) {
+    c.briefReceived = true
+    notes.push('brief')
+    events.push('brief_received')
+  }
+  if (sig.has('revision_request')) {
+    c.revisionsUsed++
+    events.push('revision_requested')
+    if (c.revisionsUsed > agreed.terms.revisions) {
+      notes.push('revision_extra')
+      escalate.push('The brand asks for a revision beyond the agreed rounds.')
+    } else notes.push('revision')
+  }
+  if (sig.has('content_approved')) { c.contentApproved = true; notes.push('approved'); events.push('content_approved') }
+  if (sig.has('call_request')) notes.push('call')
+  if (sig.has('handoff')) { notes.push('handoff'); deal.contactName = null; events.push('contact_changed') }
+  if (sig.has('chase')) { notes.push('status'); escalate.push('The brand asks for a status update.') }
+  const date = reading.provides.postDate
+  if (date && date !== before.details.postDate) { notes.push('date_check'); escalate.push(`The brand wants the content live on ${date}. Confirm the date.`) }
+  if (Object.keys(reading.provides).some(k => k !== 'postDate') && !notes.length) notes.push('details_thanks')
+  // numbers that differ from the agreement, with no request to change it: say what was agreed
+  const restate = differing.length > 0 || unclear
+  if (restate) notes.push('restate')
+
+  if (!notes.length && !reading.questions.length) {
+    if (sig.has('stall') || sig.has('thanks') || reading.intent === 'accept' || reading.acceptedOption || deal.amendFloor !== null) return out('WAIT', { reasons: ['nothing to answer'] })
+    return hold('message on an agreed deal that needs a person')
+  }
+  deal.unknownCount = 0
+  const missing = REQUIRED_DETAILS.filter(k => !deal.details[k])
+  const asks = !c.contractSent && missing.length && c.asked < MAX_DETAIL_ASKS ? missing : []
+  if (asks.length) c.asked++
+  if (c.contentApproved && c.paid && deal.status !== 'complete') { deal.status = 'complete'; events.push('deal_complete') }
+  return out('FOLLOWUP', { notes, asks, events, escalate, options: restate ? [agreed] : [] })
+}
+
+const MAX_NUDGES = 2
+
+/**
+ * The brand has gone quiet. Returns a reminder to send, or null when there is nothing to chase
+ * (no proposal on the table, the deal is closed, or we have already reminded twice).
+ * The host calls this on its own schedule, for example three working days after our last email.
+ */
+export function nudge(dealIn: Deal): { decision: Decision, deal: Deal } | null {
+  const deal = structuredClone(dealIn)
+  const base: Decision = { action: 'REPLY', options: [], final: false, clarify: [], changes: [], ask: null, rateQuote: null, reasons: ['reminder'], notes: [], asks: [], events: [], escalate: [], amendment: false }
+  if (deal.nudges >= MAX_NUDGES) return null
+  if (deal.status === 'open' && deal.lastProposal) {
+    deal.nudges++
+    deal.log.push('REPLY: reminder')
+    return { deal, decision: { ...base, options: deal.lastProposal, notes: ['reminder'] } }
+  }
+  if (deal.status === 'agreed' && deal.closing && !deal.closing.contractSent) {
+    const missing = REQUIRED_DETAILS.filter(k => !deal.details[k])
+    if (!missing.length) return null
+    deal.nudges++
+    deal.log.push('FOLLOWUP: reminder for details')
+    return { deal, decision: { ...base, action: 'FOLLOWUP', notes: ['reminder'], asks: missing } }
+  }
+  return null
 }

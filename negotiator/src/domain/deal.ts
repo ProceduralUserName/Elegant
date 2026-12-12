@@ -1,3 +1,4 @@
+import type { Details } from '../reader/types.ts'
 import { emptyTerms, type FullTerms, type Terms } from './terms.ts'
 
 /** One priced package we put in front of the brand. */
@@ -11,7 +12,33 @@ export interface Option {
   ratio: number
 }
 
-export type DealStatus = 'open' | 'agreed' | 'declined' | 'lost' | 'spam' | 'escalated'
+/**
+ * open       negotiating
+ * agreed     terms agreed; contract, product, content and payment still to run
+ * complete   content approved and payment reported
+ * cancelled  called off by the brand after agreement
+ * declined   we walked away      lost  the brand walked away or asked not to be contacted
+ * spam       fraud or junk, never answered
+ * escalated  waiting on the creator
+ */
+export type DealStatus = 'open' | 'agreed' | 'complete' | 'cancelled' | 'declined' | 'lost' | 'spam' | 'escalated'
+
+/** What has happened since the terms were agreed. */
+export interface Closing {
+  /** Times we have asked for the details needed for the agreement. */
+  asked: number
+  contractSent: boolean
+  contractSigned: boolean
+  productShipped: boolean
+  briefReceived: boolean
+  contentApproved: boolean
+  paid: boolean
+  revisionsUsed: number
+}
+
+export function newClosing(): Closing {
+  return { asked: 0, contractSent: false, contractSigned: false, productShipped: false, briefReceived: false, contentApproved: false, paid: false, revisionsUsed: 0 }
+}
 
 export interface Deal {
   id: string
@@ -33,6 +60,22 @@ export interface Deal {
   /** Times we have restated the brand's offer and asked for a yes. */
   confirmCount: number
   agreed: Option | null
+  /** Inbound messages handled in this thread. */
+  turns: number
+  /** Legal name, signer, tracking number and so on, as the brand has given them. */
+  details: Details
+  closing: Closing | null
+  /** Changes to agreed terms the brand has asked for. */
+  amendments: number
+  /** Set while a change to agreed terms is being priced: the value ratio the change must keep. */
+  amendFloor: number | null
+  /** Messages in a row we could not act on. */
+  unknownCount: number
+  /** Reminders we have sent since the brand last wrote. */
+  nudges: number
+  englishAsked: boolean
+  /** Earlier agreements in this thread (before an amendment or a repeat booking). */
+  history: Option[]
   /** Questions waiting on the creator. */
   openQuestions: string[]
   log: string[]
@@ -42,6 +85,7 @@ export function newDeal(id: string, category = 'default'): Deal {
   return {
     id, status: 'open', category, brandName: null, contactName: null, round: 0,
     position: emptyTerms(), budgetMax: null, lastBrandRatio: null, lastAsk: null,
-    lastProposal: null, finalSent: false, clarifyCount: 0, confirmCount: 0, agreed: null, openQuestions: [], log: []
+    lastProposal: null, finalSent: false, clarifyCount: 0, confirmCount: 0, agreed: null, turns: 0, details: {}, closing: null,
+    amendments: 0, amendFloor: null, unknownCount: 0, nudges: 0, englishAsked: false, history: [], openQuestions: [], log: []
   }
 }

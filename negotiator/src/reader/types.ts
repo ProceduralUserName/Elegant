@@ -29,7 +29,34 @@ export interface Question {
   category: QuestionCategory
 }
 
+/** What kind of message this is, before any terms are read. */
+export type Category = 'deal' | 'scam' | 'spam' | 'auto' | 'other'
+
+/** Things an email does besides stating terms. */
+export type Signal =
+  | 'stall' | 'call_request' | 'attachment' | 'thanks' | 'contract_sent' | 'contract_signed' | 'product_shipped'
+  | 'payment_sent' | 'brief_sent' | 'revision_request' | 'content_approved' | 'change_terms' | 'cancel' | 'chase'
+  | 'unsubscribe' | 'hostile' | 'handoff' | 'non_english'
+
+/** Details needed to close and run the deal once terms are agreed. */
+export interface Details {
+  legalName?: string
+  signerName?: string
+  signerEmail?: string
+  billingEmail?: string
+  trackingNumber?: string
+  postDate?: string
+}
+
 export interface Reading {
+  category: Category
+  /** 'low' = the classifier is not sure; the engine holds such messages for the creator instead of replying. */
+  categoryConfidence: 'high' | 'low'
+  categoryReasons: string[]
+  signals: Signal[]
+  /** Signals that would end a deal (cancel, stop contact, hostile) which only one of two readers saw. Never acted on; a person checks. */
+  contested: Signal[]
+  provides: Details
   intent: Intent
   /** 'A' | 'B' | 'C', or 'ANY' when they agree without naming an option. */
   acceptedOption: string | null
@@ -43,6 +70,8 @@ export interface Reading {
   scam: string[]
   injection: boolean
   contactName: string | null
+  /** True when a second reader confirmed this reading. */
+  verified: boolean
 }
 
 export interface ProposalRef {
@@ -56,10 +85,19 @@ export interface ReadContext {
   lastProposal: ProposalRef[] | null
   /** Video count already established in the thread. */
   knownVideos: number | null
+  /** True once we have exchanged at least one message with this brand. */
+  inThread?: boolean
+  phase?: 'negotiating' | 'agreed'
 }
 
 export function emptyReading(): Reading {
   return {
+    category: 'deal',
+    categoryConfidence: 'high',
+    categoryReasons: [],
+    signals: [],
+    contested: [],
+    provides: {},
     intent: 'other',
     acceptedOption: null,
     terms: {},
@@ -70,6 +108,7 @@ export function emptyReading(): Reading {
     questions: [],
     scam: [],
     injection: false,
-    contactName: null
+    contactName: null,
+    verified: false
   }
 }

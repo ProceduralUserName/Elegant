@@ -16,7 +16,7 @@ export function validateOutbound(body: string, decision: Decision, creator: Crea
   if (decision.rateQuote) { allowed.add(decision.rateQuote.perVideo); allowed.add(decision.rateQuote.perLive) }
   for (const n of [p.rateCard.includedRevisions, p.defaults.upfrontPct, p.defaults.netDays, p.limits.maxUsageDays, p.limits.maxSparkDays, p.limits.maxExclusivityDays]) allowed.add(n)
   for (const a of answers) if (a.text) for (const n of numbersIn(a.text)) allowed.add(n)
-  for (const n of numbersIn(creator.signoff)) allowed.add(n)
+  for (const n of numbersIn(creator.signoff + ' ' + creator.handle)) allowed.add(n)
 
   const problems: string[] = []
   for (const n of numbersIn(body)) if (!allowed.has(n)) problems.push(`figure ${n} is not part of the decision`)

@@ -1,0 +1,152 @@
+/**
+ * What an email is doing besides stating terms: stalling, asking for a call, sending a contract,
+ * cancelling, chasing, and so on. Also the details needed to close: legal name, signer, dates.
+ */
+import { despell } from './spelling.ts'
+import type { Details, Signal } from './types.ts'
+
+type Rule = [Signal, RegExp, RegExp?]
+
+const NOT_YET = /\b(?:once|when|after|as soon as|if|until|before|will|we'll|i'll|going to|plan to|should be able to|can you|could you|please (?:send|share|sign and send)|have you|did you|haven't|have not|hasn't|not yet|still waiting|waiting (?:on|for))\b[^.!?\n]{0,60}$/
+
+const RULES: Rule[] = [
+  ['stall', /\b(?:(?:i|we)(?:'ll| will| need to| have to| must| am going to| are going to|'m going to|'re going to)? (?:get back to you|circle back|come back to you|revert|follow up (?:with you )?(?:soon|shortly|next|once|after|when|by)|loop back|be in touch|touch base)|(?:let me|i'll|we'll|i need to|we need to|have to|need to|going to) (?:check|run (?:this|it)|confirm|discuss|talk|speak|sync|take (?:this|it)|bring (?:this|it)|review (?:this|it)|look into)[^.!?\n]{0,50}\b(?:with|by|past|to|internally)\b[^.!?\n]{0,40}(?:team|boss|manager|director|founder|ceo|legal|finance|client|leadership|higher[- ]ups?|partner|internally|marketing|cmo|stakeholders|approval)|(?:waiting|wait) (?:on|for) (?:approval|sign[- ]?off|budget|legal|finance|my|our|the (?:client|team|founder|budget))|pending (?:approval|sign[- ]?off|budget)|need(?:s)? (?:internal )?(?:approval|sign[- ]?off)|give (?:me|us) (?:a (?:few|couple)|until|some|\d+)|bear with (?:me|us)|sit tight|hold tight|will (?:update|let) you (?:know )?(?:soon|shortly|once|when|as soon|by|next)|(?:i|we)(?:'ll| will) (?:update you|let you know|have an answer|confirm (?:back )?(?:by|soon|shortly|next|tomorrow|once))|on (?:vacation|leave|holiday|pto) until|back (?:in (?:the )?office )?on (?:mon|tues|wednes|thurs|fri)|still (?:reviewing|discussing|waiting|deciding|working (?:on|through)))/],
+  ['call_request', /\b(?:(?:hop|jump|get|be|chat|talk|speak|connect|discuss(?: this| it)?|go over (?:this|it|things)|sync)\s(?:\w+\s){0,3}?(?:on|over|via|by|through)\s(?:a |the )?(?:quick |short |brief |\d+[- ]min(?:ute)? )?(?:call|phone|zoom|meet|google meet|teams|video(?: call| chat)?|facetime)|(?:schedule|set up|book|arrange|have|do) (?:a |an )?(?:quick |short |brief |intro |introductory |discovery |\d+[- ]min(?:ute)? )?(?:call|zoom|meeting|chat|video call|google meet)|(?:free|available|time|open|around) (?:for|to (?:hop on|jump on|do|have)) (?:a )?(?:quick |short |brief )?(?:call|chat|zoom|meeting)|(?:what(?:'s| is) (?:the best|a good) (?:number|phone)|(?:your|a) (?:phone|cell|mobile) number)|calendly\.com|cal\.com\/|give (?:me|us) a (?:call|ring)|can (?:i|we) call you|call (?:me|us) (?:at|on)|let's (?:chat|talk) (?:live|by phone|on the phone))/],
+  ['attachment', /\b(?:(?:see|find|review|check|open|per|in|view|read|refer to)\s(?:the\s|our\s|my\s)?attach(?:ed|ment)|attach(?:ed|ing) (?:is|are|you(?:'ll| will) find|please find|here|the|our|a|an|for)|(?:i(?:'ve| have)?|we(?:'ve| have)?) attached|(?:is|are) attached|in the attach(?:ed|ment)|as attached|\.(?:pdf|docx?|pptx?|xlsx?)\b|(?:details|terms|brief|contract|agreement|offer|proposal|deck|scope|sow) (?:is|are) (?:in|at|on|behind|available (?:at|in|via)) (?:the|this|our) (?:link|doc|deck|pdf|file|drive|folder|portal|form)|(?:google|g)[ -]?(?:doc|drive|sheet)|docs\.google\.com|dropbox\.com|notion\.so|(?:fill (?:out|in)|complete|submit) (?:the|this|our) (?:form|application|onboarding))/],
+  ['contract_sent', /\b(?:(?:sent|sending|send(?:ing)? (?:over|across|through)|emailed|shared|attached|attaching|forwarded|here(?:'s| is)|just (?:sent|shared)|uploaded)\s(?:\w+\s){0,5}?(?:the |our |a |an |you (?:the |our |a |an )?)?(?:\w+\s){0,2}?(?:contract|agreement|paperwork|msa|sow|statement of work|influencer agreement|docusign|pandadoc|hellosign|dropbox sign|adobe sign|nda)|(?:contract|agreement|paperwork|sow|docusign|pandadoc|nda) (?:is |has been |was |should be |will be )?(?:attached|in your inbox|on its way|coming (?:your way|through|over)|headed your way|sent|enclosed|ready (?:for|to) (?:sign|your signature|signature|review))|(?:please|kindly) (?:sign|e-?sign|review and sign|countersign)|for (?:your|the creator's|maya's) (?:signature|e-?signature|review and signature)|you should (?:have|see|receive) (?:a |an |the )?(?:docusign|pandadoc|hellosign|contract|agreement))/, NOT_YET],
+  ['contract_signed', /\b(?:(?:we(?:'ve| have)?|i(?:'ve| have)?|our \w+ (?:has|have)|legal (?:has|have)|\w+ (?:has|have)) (?:now |just |already |both )?(?:signed|countersigned|executed|e-?signed)|(?:signed|countersigned|executed|fully[- ]executed) (?:copy|version|contract|agreement|paperwork|on our (?:end|side))|(?:contract|agreement|paperwork) (?:is |has been |was )(?:now )?(?:signed|countersigned|executed|fully executed|all signed)|signed (?:and|&) (?:returned|sent back|attached)|all signed|fully executed)/, NOT_YET],
+  ['product_shipped', /\b(?:(?:has|have|was|were|is|are|got|been|just|already) (?:now |been |just |already )?(?:shipped|dispatched|mailed|sent out|posted|delivered|out for delivery|on (?:its|their) way|in transit)|(?:shipped|dispatched|mailed|sent) (?:out )?(?:the |your |a |an )?(?:product|package|parcel|sample|samples|box|kit|unit|units|order|pr (?:box|package))|(?:package|parcel|product|samples?|box|kit|order|shipment) (?:is |are |has |have |was |went |should (?:be )?)?(?:shipped|out|on (?:its|the|their) way|en route|in the mail|in transit|arriv(?:e|ing)|land(?:ing)?|delivered|left)|tracking (?:number|no\.?|#|link|info|code|id|details)\s*(?:is|:|-)|here(?:'s| is) (?:the |your )?tracking|\b(?:1Z[0-9A-Z]{16}|9[2-5]\d{20,24}|\d{12,15}(?=\b)))/i, NOT_YET],
+  ['payment_sent', /\b(?:(?:payment|deposit|invoice|balance|upfront|first half|second half|remaining|the 50%|funds|transfer|wire|ach|paypal)\s(?:\w+\s){0,4}?(?:has been|was|is|have been|were|just|went|got)\s(?:\w+\s)?(?:sent|paid|processed|released|issued|initiated|submitted|completed|cleared|made|transferred|wired|through|out)|(?:we(?:'ve| have)?|i(?:'ve| have)?|finance (?:has|have)|accounts? payable (?:has|have)|ap (?:has|have)) (?:just |now |already )?(?:paid|sent|processed|released|wired|transferred|issued|submitted|initiated)\s(?:\w+\s){0,4}?(?:payment|deposit|invoice|balance|upfront|funds|transfer|wire|half|fee|\$)|paid (?:in full|the invoice|your invoice|the deposit|the balance)|you should (?:see|receive|have) (?:the |your )?(?:payment|deposit|funds|money|transfer)|payment (?:confirmation|receipt))/, NOT_YET],
+  ['brief_sent', /\b(?:(?:here(?:'s| is| are)|below (?:is|are)|i(?:'ve| have) (?:pasted|included|outlined|put)|sharing|see below for|as follows)[^.!?\n]{0,40}(?:brief|talking points|key (?:messages|points|messaging)|guidelines|content direction|creative direction|do'?s and don'?ts|must[- ]haves?|requirements)|(?:brief|talking points|key (?:messages|points|messaging)|content guidelines|creative direction|do'?s and don'?ts|must[- ]haves?|mandatories)\s*(?:\(.*\))?\s*:\s*\n|(?:talking points|key messages|key points|must[- ]mentions?|hooks?|cta|call to action)\s*:)/],
+  ['revision_request', /\b(?:(?:could|can|would) you (?:please )?(?:re-?shoot|re-?film|re-?record|re-?edit|redo|re-?do|trim|cut|change|swap|remove|add|fix|adjust|tweak|shorten|update(?! us)|re-?upload)\s(?:\w+\s){0,6}?(?:video|clip|draft|intro|hook|caption|voice ?over|audio|shot|scene|ending|part|section|text|music|sound|cta|logo|link|hashtags?)|(?:a few|some|couple of|minor|small|quick|two|three|one) (?:\w+ )?(?:edits|tweaks|changes|notes|revisions|adjustments|fixes|pieces of feedback)\b|(?:feedback|notes|revisions|edits) (?:on|for|to) (?:the |your )?(?:draft|video|first cut|cut|clip|content)|(?:needs?|requires?) (?:a |some |another )?(?:re-?shoot|revision|re-?edit|round of (?:edits|revisions))|before (?:we can |it can )?(?:approve|sign off|go live)[^.!?\n]{0,60}(?:change|fix|remove|add|update)|please (?:re-?shoot|re-?film|re-?edit|re-?record|revise|redo))/],
+  ['content_approved', /\b(?:(?:draft|video|videos|content|cut|clip|edit|it|they|both|everything|this|that)\s(?:is|are|looks?|was)\s(?:\w+\s){0,2}?(?:approved|good to (?:go|post)|cleared|signed off|perfect[^.]{0,20}(?:post|go live)|ready to (?:post|go live|publish))|(?:approved|we approve|i approve|green ?light(?:ed)?|sign(?:ed)? off)\s(?:\w+\s){0,4}?(?:draft|video|videos|content|cut|post|posting|go live|to post|for posting)|(?:go ahead|feel free|you(?:'re| are) (?:good|clear|free|cleared)|good|ok(?:ay)?|clear) (?:and |to )(?:post|publish|go live|share it)|no (?:changes|edits|notes|revisions)(?: needed| required| from (?:us|our side|me))?[^.!?\n]{0,30}(?:post|go live|publish|approved|love)|approved (?:as is|with no changes|✅|!))/],
+  ['change_terms', /\b(?:(?:need|needs|want|like|have|had|going|forced|hoping|looking|able) to (?:\w+ ){0,2}?(?:change|adjust|revise|amend|update|reduce|lower|cut|drop|increase|add|extend|shorten|renegotiate|revisit|scale (?:back|down)|trim|push|move|swap|remove)\s(?:\w+\s){0,6}?(?:fee|rate|price|budget|payment|terms|scope|deliverables?|videos?|number of|usage|exclusivity|spark|whitelist\w*|rights|commission|deal|agreement|upfront|net|deadline|timeline|\$)|(?:change|adjust|revise|amend|update|reduce|lower|cut|increase|extend|shorten|renegotiate|revisit) (?:the |our |to the )?(?:agreed |original |signed )?(?:fee|rate|price|budget|terms|scope|deliverables?|deal|agreement|usage|exclusivity|payment terms|commission)|instead of (?:the )?(?:agreed|original|\d+|\$|two|three|four|five)|(?:budget|scope|plans?|priorities|situation|campaign) (?:has |have |got |was |were |been )?(?:changed|cut|reduced|slashed|shifted|updated|revised)|(?:can|could|would) (?:we|you) (?:still )?(?:do|make it|add|drop|go (?:down|up)|switch|change|reduce|lower|extend|throw in|include)[^.!?\n]{0,50}(?:instead|rather|on top|as well|for (?:the same|free|no extra)|at no (?:extra|additional))|slight change|small change to (?:the|our)|one (?:change|tweak|adjustment) (?:to|on) (?:the|our) (?:terms|deal|agreement|scope)|add(?:ing)? (?:another|an additional|one more|an extra|\d+ more|two more) (?:video|videos|live|post|month|week)|only (?:need|want|do|able to do|able to pay) (?:\d+|one|two|three|\$))/],
+  ['cancel', /\b(?:(?:need|have|had|decided|going|forced|chosen|choosing|want|wish) to (?:\w+ ){0,2}?(?:cancel|call (?:it|this|the deal|the campaign|things) off|pull (?:out|the plug|back)|withdraw|back out|scrap|terminate|pause (?:this|the|things|our)|put (?:this|it|things|the (?:campaign|deal|collab)) on (?:hold|ice|pause)|postpone|shelve|step (?:back|away)|walk away|pass)|(?:we're|we are|i'm|i am|it's|is|been|are|being|got)\s(?:\w+\s){0,2}?(?:cancel(?:l)?ing|cancel(?:l)?ed|pulling (?:out|the plug)|backing out|scrapping|withdrawing|terminating|pausing|on hold|postponed|shelved|called off|put on (?:hold|ice)|no longer (?:going|moving|able|proceeding|happening))|(?:campaign|project|deal|launch|collab(?:oration)?|partnership|budget)\s(?:\w+\s){0,2}?(?:has been|was|is|got|is being|has to be) (?:cancel(?:l)?ed|scrapped|pulled|killed|cut|shelved|postponed|paused|frozen|put on hold|called off|axed|terminated)|won't be (?:moving|going) (?:forward|ahead)|not (?:be )?(?:moving|going) (?:forward|ahead)|can(?:'t|not| no longer) (?:move|go) (?:forward|ahead)|no longer (?:able to |want to |plan(?:ning)? to |going to )?(?:proceed|move forward|go ahead|continue|work together|need)|(?:different|another) direction|part ways|have to (?:pass|decline|let this (?:one )?go)|going to (?:have to )?pass|we(?:'ll| will) (?:have to )?pass|withdraw(?:ing)? (?:our|the|my) offer|rescind)/],
+  ['chase', /\b(?:any (?:update|updates|news|word|thoughts|progress|movement|luck)|just (?:checking in|following up|circling back|bumping|wanted to (?:follow up|check in|bump|circle back|see (?:if|where|how|whether)))|following up (?:on|here|again|to see)|follow(?:ing)?[- ]up|checking in (?:on|here|again|to see)|circling back|bump(?:ing)? this|did you (?:get|see|receive|have a chance)|have(?:n't)? (?:you )?(?:had a chance|heard back|heard from)|haven't heard|still (?:interested|waiting to hear|keen|on for)|where (?:are we|do we stand|does this stand|is this at|are things)|when (?:can|will|should|do|might) (?:we|i|you)\s(?:\w+\s){0,3}?(?:expect|see|get|have|hear|receive|post|send|share|go live|be live)|when (?:will|is|does|are) (?:the |it |this |that |they |your |our )?(?:\w+\s){0,3}?(?:go(?:ing)? live|be (?:posted|live|ready|up|done|sent|delivered)|post(?:ed|ing)?|ready|due|land|arrive|happen)|what(?:'s| is) the (?:status|eta|timeline|latest|hold[- ]?up)|status (?:update|check)|eta (?:on|for)|gentle (?:nudge|reminder)|friendly reminder|reminder that|second (?:email|follow)|third (?:email|follow)|radio silence|hello\?+|\?\?+\s*$)/],
+  ['unsubscribe', /\b(?:(?:please |kindly )?(?:stop|quit|cease) (?:emailing|contacting|messaging|writing|reaching out|sending)|(?:do not|don't|never) (?:contact|email|message|write to) (?:me|us)(?: again| anymore| any more)?|remove (?:me|us|this (?:email|address)) from (?:your|this|the) (?:list|mailing|database|contacts|outreach)|take (?:me|us) off (?:your|this|the) (?:list|mailing)|unsubscribe me|not interested[.,!]? (?:please )?(?:stop|do not|don't|remove)|lose (?:my|this) (?:email|number|address)|leave (?:me|us) alone)/],
+  ['hostile', /\b(?:scam(?:mer|mers)?\b(?![- ]?(?:proof|free))|fraud(?:ster)?s?\b|rip[- ]?off|con ?artist|you people|ridiculous|insult(?:ing)?|joke of|what a joke|are you (?:kidding|serious|insane|nuts|high)|delusional|greedy|pathetic|clown|idiot|stupid|moron|trash|garbage|screw you|f\*+k|f[*u]ck|bullsh\w+|b\.s\.|wtf|go to hell|shame on you|report (?:you|this) to|my (?:lawyer|attorney)|legal action|sue (?:you|her|him)|lawsuit|expose (?:you|her)|blast (?:you|her) (?:on|all over)|leave (?:a |you a )?(?:bad|negative|1[- ]star) review|waste of (?:my|our) time|laughable|nobody (?:pays|charges) that|who do you think you are|unprofessional|disgust(?:ed|ing))/],
+  ['handoff', /\b(?:(?:i(?:'m| am)|i've|i have) (?:cc(?:'| e)?(?:d|ing)|copy(?:ing)?|copied|loop(?:ing|ed)(?: in)?|adding|added|including|introduc(?:ing|e)|connect(?:ing|ed)) (?!you\b)[^.!?\n]{2,50}|(?:cc(?:'| e)?(?:d|ing)|looping in|loop in|adding|copying|introducing|meet) (?!you\b)(?:my |our )?(?:colleague|manager|boss|coordinator|team ?mate|associate|director|\w+ (?:from|on|in) (?:our|the|legal|finance|ops))|(?:will|who(?:'ll| will)|to) (?:be )?(?:tak(?:e|ing) (?:over|it|this|things) from here|take it from here|handl(?:e|ing) (?:this|it|things|the rest|logistics|the contract|contracts|next steps)|be your (?:main |primary |new )?(?:point of )?contact|run point|own this|pick (?:this|it) up|manage (?:this|the))|(?:wrong (?:person|contact|department|inbox)|not the right (?:person|contact)|no longer (?:with|at|work(?:ing)? (?:at|for|with))|(?:i(?:'m| am)|i've) (?:left|leaving|moved on from|moving on from)|my last day|i don't handle|doesn't handle|please (?:contact|reach out to|email|direct (?:this|all|future)|work with) (?!me\b|us\b)[^.!?\n]{0,30}(?:instead|going forward|from (?:now|here)|for (?:this|contracts|payment|logistics|shipping|next steps|all)))|(?:reach out to|contact|email) [^.!?\n]{2,30} (?:instead|going forward|directly) )/i]
+]
+
+/** Wider, plainer patterns added after scoring the first set against the development corpus. */
+const MORE: Rule[] = [
+  ['stall', /(?:\b(?:(?:let me|i'll|we'll|i need to|we need to) (?:check|confirm|discuss|talk|speak|sync) with\b|run (?:it|this) (?:past|by)\b|no decision yet|bear with (?:me|us)|i'll follow up once|will follow up once|intern abstimmen|melden uns|(?:will|i'll|we'll) ping (?:u|you)|no news yet|can'?t commit (?:anything|to anything)?\s?right now|reach back out|let me think|think (?:about it|it over)|talk to (?:the|my) team|will be in touch|(?:is|are) processing (?:this|it|the)|nothing for you to do|will (?:confirm|let you know|update you) (?:tomorrow|later|next|by|on|once|when|if)|(?:is|are) reviewing|haven'?t finished|send (?:them|it|notes|those) (?:tomorrow|later|next week)|once legal approves|sleep on it|need (?:a few|some|more) (?:days|time)|nous revenons vers vous|volvemos a escribir)\b|ご連絡いたします)/i],
+  ['call_request', /\b(?:\d+[- ]?min(?:ute)?s? call|quick call|a call (?:tomorrow|this week|next week|on|at)|(?:schedule|set up|book) a (?:short |quick |brief )?(?:sync|catch[- ]?up)|kurzes telefonat|telefonat am|pour un appel|un appel de|una llamada|hop on a|jump on a)\b/i],
+  ['handoff', /\b(?:introducing [A-Z]|who is taking over|taking over (?:this|the) (?:campaign|account|project|deal)|no longer (?:handling|managing|with|working on|looking after|running|leading|overseeing|in charge of|on (?:this|the) )|(?:she|he|they)(?:'s| is|'re| are)? taking over|(?:talk|speak|reach out|write) to my colleague|pick (?:it|this) up from here|moved to a new (?:role|team)|moving to a new (?:role|team)|send everything [^.\n]{0,60}\bto [A-Z]|(?:be|am) your (?:new )?point of contact|not the right person|please reach out to [A-Z])/],
+  ['contract_sent', /\b(?:(?:contract|agreement) (?:is )?(?:attached|ready)(?! for your review)|find the (?:contract|agreement) attached|link to sign|sign and return|review, sign|e-?sign(?:ature)? request|for e-?signature|sending the agreement over|(?:contract|agreement) is in the (?:shared folder|attached)|enviado el contrato|vertrag (?:anbei|im anhang)|contrat (?:ci-joint|en pi[eè]ce jointe))\b/i, NOT_YET],
+  ['payment_sent', /\b(?:(?:wired|paid|released|sent) the (?:\d+% )?(?:deposit|balance|invoice|payment|first half|second half)|payment of [^.\n]{0,40}\b(?:went out|was sent|has (?:also )?been sent|is on its way)|balance paid|invoice paid|payment [^.\n]{0,30}has (?:also )?been sent|pagamento foi feito|pago (?:fue )?realizado|paiement (?:a [ée]t[ée] )?effectu[ée]|zahlung (?:ist )?(?:raus|erfolgt))\b/i, NOT_YET],
+  ['brief_sent', /\b(?:creative brief\b[^\n]{0,80}key points|talking points (?:for|i promised|below)|brief below|key points:)/i],
+  ['revision_request', /\b(?:re-?shoot|re-?record|re-?shot|can (?:we|you) trim|please (?:remove|add|change|fix|avoid|cut)\b|can you (?:fix|edit|change|re-?do)|needs to come out|two requests|feedback from our team|edit the caption)\b/i],
+  ['content_approved', /(?:\bapproved!|\bpost away\b|\bapproved from my side|\bcontent is approved|nous l'approuvons|\bsigned off on the (?:cut|video|draft)|\bfreigegeben\b|\baprobado\b)/i],
+  ['change_terms', /\b(?:from (?:\$\s?[\d,]+|net ?\d+|\d+ videos?|\d+ ?%|\w+ \d{1,2})\b[^.\n]{0,12} to (?:\$\s?[\d,]+|net ?\d+|\d+\b|\w+ \d{1,2})|needs? to be net ?\d+|reducing the (?:commission|fee|rate)|(?:we'd|we would) (?:also )?like to (?:also )?have rights|push the (?:posting|post|go-?live) date|not what we agreed)/i],
+  ['chase', /\b(?:check(?:ing)? in on the status|status of the (?:video|draft|content)|send an eta|when can we expect|what'?s going on\?|when (?:will )?the video (?:will )?go(?:es)? live|update us on|bumping this|late again|was supposed to be (?:live|up|posted))/i],
+  ['product_shipped', /\b(?:wurde (?:heute |gestern )?(?:verschickt|versendet)|a [ée]t[ée] exp[ée]di[ée]|ha sido enviado|foi enviado|product delivered)\b/i],
+  ['contract_signed', /\b(?:countersigned (?:pdf|copy|contract)|contract signed by both|our side is signed|signed too|firmado|unterschrieben)\b/i, NOT_YET]
+]
+
+const NON_ENGLISH = /\b(?:hola|gracias|saludos|estimad[oa]s?|nos gustar[ií]a|colaboraci[oó]n|podr[ií]as?|quisi[eé]ramos|cu[aá]nto|por favor|muchas|buenos d[ií]as|bonjour|merci|cordialement|nous (?:aimerions|souhaitons|sommes)|pourriez|s'il vous pla[iî]t|votre|bien cordialement|guten (?:tag|morgen)|sehr geehrte|vielen dank|wir (?:w[uü]rden|m[oö]chten|sind|haben)|mit freundlichen|gr[uü][sß]en?|k[oö]nnten sie|zusammenarbeit|ol[aá]|obrigad[oa]|gostar[ií]amos|parceria|ciao|grazie|vorremmo|collaborazione|cordiali saluti|ich bin|und|der|die|das|nicht|para|una|con|pour|avec|dans|est|les|des)\b/gi
+
+const ENGLISH = /\b(?:the|and|you|your|we|our|for|with|this|that|would|have|are|is|can|will|to|of|in|on|it|be|please|thanks)\b/gi
+
+export function isNonEnglish(body: string): boolean {
+  if (/[Ѐ-ӿ一-鿿぀-ヿ가-힯؀-ۿ]{4,}/.test(body)) return true
+  const words = body.split(/\s+/).length
+  if (words < 4) return false
+  const foreign = body.match(NON_ENGLISH)?.length ?? 0
+  const english = body.match(ENGLISH)?.length ?? 0
+  return foreign >= 2 && foreign > english
+}
+
+const THANKS_ONLY = /^(?:\W|\b(?:hi|hey|hello|dear|there|team|good (?:morning|afternoon|evening)|morning|alex|maya|ok|okay|okey|k|great|perfect|awesome|amazing|wonderful|fantastic|lovely|brilliant|cool|nice|super|excellent|sweet|fab|fabulous|thanks?|thank you|thx|ty|cheers|much appreciated|appreciate(?:d)? (?:it|that|this|you|the (?:quick )?(?:reply|response|update|info))?|so much|a lot|a ton|a bunch|again|got it|noted|understood|received|sounds? (?:good|great|perfect)|will do|all good|no worries|no problem|talk soon|speak soon|chat soon|looking forward(?: to (?:it|this|working (?:together|with you)|the (?:video|videos|content|collab))?)?|have a (?:great|good|nice|lovely) (?:day|weekend|week|one|evening)|you too|very|really|that'?s|this is|is|it|for|the|and|so|we|i|are|am|excited|to|get|started|working|together|with|you|on|this|well|received|confirming receipt|confirmed|yes|yep|yup|sure|of course|absolutely|happy|glad|all|set|here|in|touch|best|kind|regards|warm|warmly|sincerely|stay)\b)*$/i
+
+const EMAIL = /\b[\w.+-]+@[\w-]+(?:\.[\w-]+)+\b/g
+const LEGAL_SUFFIX = '(?:LLC|L\\.L\\.C\\.|Inc\\.?|Incorporated|Corp\\.?|Corporation|Ltd\\.?|Limited|GmbH|LLP|L\\.P\\.|PLC|Pty\\.? Ltd\\.?|Co\\.|Company|S\\.A\\.|S\\.L\\.|SAS|B\\.V\\.|AG|PBC)'
+const LEGAL_NAME = new RegExp(`((?:[A-Z0-9][\\w&'.-]*,?\\s){1,6}${LEGAL_SUFFIX})(?![\\w])`)
+const NAME = '([A-ZÀ-Ý][a-zA-ZÀ-ÿ\'-]+(?:[ \\t][A-ZÀ-Ý][a-zA-ZÀ-ÿ\'.-]+){0,2})'
+const MONTH = '(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|June?|July?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)'
+const DATE = `(?:(?:${MONTH})\\.?\\s+\\d{1,2}(?:st|nd|rd|th)?(?:,?\\s+20\\d{2})?|\\d{1,2}(?:st|nd|rd|th)?\\s+(?:of\\s+)?(?:${MONTH})(?:,?\\s+20\\d{2})?|\\d{1,2}\\/\\d{1,2}(?:\\/(?:20)?\\d{2})?)`
+
+/** Finds `cue` in any letter case, then reads `value` (case-sensitive: names start with capitals) right after it. */
+function afterCue(text: string, cue: RegExp, value: RegExp): string | null {
+  for (const m of text.matchAll(new RegExp(cue.source, 'gi'))) {
+    const rest = text.slice(m.index + m[0].length, m.index + m[0].length + 160)
+    const v = new RegExp(`^[ \\t]*(?:is|was|:|-|=|as|will be|would be)?[ \\t]*(?:"|')?${value.source}`).exec(rest)
+    if (v) return v[1]!.replace(/\s+/g, ' ').trim()
+  }
+  return null
+}
+
+const LEGAL_VALUE = new RegExp(`((?:[A-Z0-9][\\w&'.-]*,?[ \\t]|(?:and|of|the|&|y|et|und|de)[ \\t]){1,7}?${LEGAL_SUFFIX}(?:,?[ \\t]${LEGAL_SUFFIX})*)(?![\\w])`)
+const LEGAL_CUE = /(?:legal (?:entity name|entity|name|company name|business name)(?: for the (?:contract|agreement))?|entity name|registered (?:name|as)|company name|contracting (?:entity|party)|contract party|raz[oó]n social|(?:contract|agreement) (?:should be|is|will be) (?:with|under|made out to)|make (?:the|it) (?:contract|agreement)? ?out to|made out to|d\/b\/a|doing business as|our entity)/
+const SIGNER_CUE = /(?:(?:the |our )?(?:authori[sz]ed )?(?:signer|signatory|signing party)(?: (?:on our (?:end|side)))?|signed by|will be signed by|send (?:it|the (?:contract|agreement)) to|(?:contract|agreement) (?:goes|should go|can go) to|address (?:it|the (?:contract|agreement)) to)/
+const NAME_VALUE = new RegExp(`(?:our (?:\\w+ ){1,3})?${NAME}`)
+
+function readDetails(text: string): Details {
+  const d: Details = {}
+  const legal = afterCue(text, LEGAL_CUE, LEGAL_VALUE)
+  if (legal) d.legalName = legal.replace(/^(?:The|Our|We|Is|It|With|To|For|And)\s+(?=[A-Z])/, '')
+
+  const signerCue = /(?:sign(?:er|atory|ing|ed by|s)?|signature|authori[sz]ed (?:rep|representative|signatory)|countersign\w*|will be signing|to sign|sign(?:s|ing)? (?:on our (?:end|side|behalf)|for us))/i
+  const billingCue = /(?:invoice|invoices|invoicing|billing|accounts? payable|\bap\b|finance|payment|remittance|accounting)/i
+  const emails = [...text.matchAll(EMAIL)]
+  for (const m of emails) {
+    const lineStart = text.lastIndexOf('\n', m.index) + 1
+    const context = text.slice(Math.max(lineStart, m.index - 140), m.index + m[0].length + 40)
+    const before = text.slice(Math.max(lineStart, m.index - 140), m.index).split(/[.!?]\s/).pop()!
+    if (billingCue.test(before) && !d.billingEmail && !(signerCue.test(before) && !/invoice|billing|payable|finance/i.test(before.slice(-50)))) d.billingEmail = m[0]
+    else if (signerCue.test(context) && !d.signerEmail) d.signerEmail = m[0]
+  }
+  const cued = afterCue(text, SIGNER_CUE, NAME_VALUE)
+  const signer = (cued ? [cued, cued] : null)
+    ?? new RegExp(`${NAME}(?:,? (?:our|my|the) [\\w ]{2,30})?,? (?:will|would|can|is going to|is the one (?:who will|to)|signs?|will be the one) (?:be )?(?:sign(?:ing)?|countersign(?:ing)?|the signer|the signatory|execute|executing)`).exec(text)
+  const signerName = signer?.[1]!.replace(/^(?:LLC|Inc\.?|Ltd\.?|GmbH|Corp\.?|Limited|Co\.?)\s+/, '').trim()
+  if (signerName && !/^(?:The|Our|My|We|I|It|Please|You|Your|This|That|Legal|Finance|Contract|Agreement|Docusign|DocuSign)$/.test(signerName.split(' ')[0]!)) d.signerName = signerName
+
+  const strict = /\b(1Z[0-9A-Z]{16}|9[2-5]\d{20,24}|[A-Z]{2}\d{9}[A-Z]{2})\b/.exec(text)
+  const loose = /tracking(?: (?:number|no\.?|#|code|id|info|link))?\s*(?:is|:|-|#)?\s*#?\s*([A-Z0-9]{8,30})\b/i.exec(text)
+  if (strict) d.trackingNumber = strict[1]!
+  else if (loose && (loose[1]!.match(/\d/g)?.length ?? 0) >= 3) d.trackingNumber = loose[1]!
+
+  const post = new RegExp(`(?:go(?:es|ing)? live|live|post(?:ed|ing)?|publish(?:ed|ing)?|content (?:due|by))\\s(?:\\w+\\s){0,5}?(?:on|by|before|for|around|:|the week of|no later than|is|to|le)\\s(?:the\\s)?(?:\\w+day,?\\s)?(${DATE})`, 'i').exec(text)
+    ?? new RegExp(`(?:post|live|go-?live|posting) date:?\\s(?:is\\s)?(${DATE})|(?:go live|goes live|approved for|go-live on)\\s(${DATE})`, 'i').exec(text)
+  if (post) d.postDate = (post[1] ?? post[2])!
+  return d
+}
+
+export interface SignalRead { signals: Signal[], provides: Details }
+
+/** `body` is the email without quoted thread and signature; `full` keeps the signature, where contact details often are. */
+export function readSignals(body: string, full: string, phase: 'negotiating' | 'agreed' = 'agreed'): SignalRead {
+  body = despell(body)
+  const signals = new Set<Signal>()
+  for (const [signal, re, veto] of [...RULES, ...MORE]) {
+    const flags = re.flags.includes('g') ? re.flags : re.flags + 'g'
+    for (const m of body.matchAll(new RegExp(re.source, flags.includes('i') ? flags : flags + 'i'))) {
+      const lineStart = Math.max(body.lastIndexOf('\n', m.index), body.lastIndexOf('. ', m.index), body.lastIndexOf('? ', m.index)) + 1
+      if (veto && veto.test(body.slice(lineStart, m.index).toLowerCase())) continue
+      signals.add(signal)
+      break
+    }
+  }
+  if (isNonEnglish(body)) signals.add('non_english')
+  const flat = (body.trim() ? body : full).replace(/\s+/g, ' ').trim()
+  if (flat.length > 0 && flat.length < 220 && THANKS_ONLY.test(flat.replace(/[^\w\s']/g, ' ').replace(/\s+/g, ' ').trim())) signals.add('thanks')
+  // a question is never just a thank-you, and "stop emailing me" is not hostility on its own
+  if (/\?/.test(body)) signals.delete('thanks')
+  if (signals.has('cancel')) signals.delete('stall')
+  // "I'll follow up once I hear back" is a promise to write later, not a nudge for our reply
+  if (signals.has('chase') && !/\?/.test(body) && /\b(?:i|we)(?:'ll| will) (?:follow up|circle back|check in|be in touch|get back)/i.test(body)) { signals.delete('chase'); signals.add('stall') }
+  // "the agreement is on its way" is paperwork, not a parcel
+  if (signals.has('contract_sent') && signals.has('product_shipped') && !/\b(?:package|parcel|product|samples?|box|kit|tracking|shipped|dispatched|delivered)\b/i.test(body)) signals.delete('product_shipped')
+  // returning a signed copy is not sending one to sign; an approval with edits attached is not an approval yet
+  if (signals.has('contract_signed') && !/\b(?:please sign|for (?:your )?(?:e-?)?signature|sign and return|to sign|link to sign)\b/i.test(body)) signals.delete('contract_sent')
+  if (signals.has('revision_request')) signals.delete('content_approved')
+  // before agreement a new number is a counter-offer, not a change to agreed terms
+  if (phase !== 'agreed') signals.delete('change_terms')
+  if (signals.has('change_terms') && !/\b(?:cancel|withdraw|call (?:it|this) off|pull out|terminate)\b/i.test(body)) signals.delete('cancel')
+  // cue words are read with slips put right, but a name, address or number is kept only if it is in the email as written
+  const provides = readDetails(despell(full))
+  const written = full.replace(/\s+/g, ' ')
+  for (const k of Object.keys(provides) as (keyof Details)[]) if (!written.includes(provides[k]!.replace(/\s+/g, ' '))) delete provides[k]
+  return { signals: [...signals], provides }
+}

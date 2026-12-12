@@ -1,7 +1,7 @@
 /** One turn: read the email, decide, answer, write, check. */
 import type { Creator } from '../domain/creator.ts'
 import type { Deal } from '../domain/deal.ts'
-import { decide, type Decision } from '../engine/engine.ts'
+import { decide, nudge, type Decision } from '../engine/engine.ts'
 import { readWithLlm, type LlmReaderConfig } from '../llm/reader.ts'
 import { reconcile, type SecondReading } from '../reader/reconcile.ts'
 import { readWithRules } from '../reader/rules.ts'
@@ -16,13 +16,16 @@ export interface Turn {
   decision: Decision
   /** The reply to send, or null when nothing should be sent. */
   email: string | null
-  /** Things only the creator can answer. */
+  /** Things only the creator can answer or decide. */
   escalations: string[]
+  /** What happened this turn, for the host application: deal_agreed, contract_received, product_shipped, ... */
+  events: string[]
 }
 
 export function readContext(deal: Deal): ReadContext {
   const lastProposal = deal.lastProposal?.map(o => ({ label: o.label, fee: o.terms.totalFee, videos: o.terms.videos })) ?? null
-  return { lastProposal, knownVideos: lastProposal ? null : deal.position.videos }
+  const agreed = deal.status === 'agreed' || deal.status === 'complete' || deal.status === 'cancelled'
+  return { lastProposal, knownVideos: lastProposal ? null : deal.position.videos, inThread: deal.turns > 0 || lastProposal !== null, phase: agreed ? 'agreed' : 'negotiating' }
 }
 
 /** `second` is the model reader's output when there is one; without it the rules reader stands alone. */
@@ -33,9 +36,10 @@ export function handleInbound(deal: Deal, emailText: string, creator: Creator, s
   let { decision } = result
   const next = result.deal
   const ratesCovered = decision.options.length > 0 || decision.rateQuote !== null
-  const answers = ['IGNORE', 'WAIT', 'CLOSE', 'DECLINE'].includes(decision.action) ? [] : answerQuestions(reading.questions, creator, ratesCovered)
+  const answers = ['IGNORE', 'WAIT', 'CLOSE', 'DECLINE', 'HOLD'].includes(decision.action) ? [] : answerQuestions(reading.questions, creator, ratesCovered)
   const escalations = answers.filter(a => a.text === null).map(a => `${topicLabel(a.question.category)}: ${a.question.text}`)
   if (decision.action === 'ESCALATE') escalations.push(`Unclear terms: ${decision.clarify.map(u => u.key).join(', ')}`)
+  escalations.push(...decision.escalate)
   next.openQuestions.push(...escalations)
 
   let email = render(decision, next, creator, answers)
@@ -44,16 +48,34 @@ export function handleInbound(deal: Deal, emailText: string, creator: Creator, s
     if (problems.length) {
       // never send a figure the engine did not produce: hold, and hand over to the creator
       next.log.push(`validator blocked reply: ${problems.join('; ')}`)
-      decision = { ...decision, action: 'ESCALATE', options: [], clarify: [] }
-      next.status = 'escalated'
+      decision = { ...decision, action: 'ESCALATE', options: [], clarify: [], notes: [], asks: [] }
+      if (next.status === 'open') next.status = 'escalated'
       escalations.push(`Reply blocked by validator: ${problems.join('; ')}`)
       email = render(decision, next, creator, [])
     }
   }
-  return { deal: next, reading, decision, email, escalations }
+  return { deal: next, reading, decision, email, escalations, events: decision.events }
+}
+
+/** The brand has not replied: a short reminder to send, or null when there is nothing to chase. No model involved. */
+export function followUp(deal: Deal, creator: Creator): { deal: Deal, email: string } | null {
+  const result = nudge(deal)
+  if (!result) return null
+  const email = render(result.decision, result.deal, creator, [])
+  if (!email || validateOutbound(email, result.decision, creator, []).length) return null
+  return { deal: result.deal, email }
+}
+
+/**
+ * Is the model reader worth calling for this message? Machine notices, bulk mail and plain fraud
+ * that the rules recognise with confidence are dropped without spending a call.
+ */
+export function needsModel(rules: Reading): boolean {
+  return !(rules.categoryConfidence === 'high' && (rules.category === 'auto' || rules.category === 'spam' || rules.category === 'scam'))
 }
 
 export async function handleInboundWithLlm(deal: Deal, emailText: string, creator: Creator, config: LlmReaderConfig = {}): Promise<Turn> {
-  const second = await readWithLlm(emailText, readContext(deal), config)
+  const ctx = readContext(deal)
+  const second = needsModel(readWithRules(emailText, ctx)) ? await readWithLlm(emailText, ctx, config) : null
   return handleInbound(deal, emailText, creator, second)
 }

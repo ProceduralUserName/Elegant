@@ -2,8 +2,8 @@
 import type { Creator } from '../domain/creator.ts'
 import type { Deal, Option } from '../domain/deal.ts'
 import { TERM_LABEL, days, money, plural, type FullTerms } from '../domain/terms.ts'
-import type { Decision } from '../engine/engine.ts'
-import type { Unresolved } from '../reader/types.ts'
+import type { Decision, Note } from '../engine/engine.ts'
+import type { Details, Unresolved } from '../reader/types.ts'
 import { topicLabel, type Answer } from './answers.ts'
 
 export function describeTerms(t: FullTerms, includedRevisions: number): string[] {
@@ -59,6 +59,48 @@ function clarifyLine(u: Unresolved): string {
   }
 }
 
+/** Fixed wording for everything that is not a number. `who` is the creator's handle. */
+function noteLine(note: Note, who: string): string {
+  switch (note) {
+    case 'call': return 'I keep everything in writing so that nothing gets lost between us, so email is the best way to reach me. Happy to answer anything here.'
+    case 'attachment': return 'I am not able to open attachments or links from this inbox. Could you paste the key points into your reply: the deliverables, the fee, and any usage rights, Spark Ads access or exclusivity you need?'
+    case 'chase': return 'Thanks for following up.'
+    case 'nudge': return 'Thanks for the note.'
+    case 'handoff': return 'Thanks for the introduction, and good to meet the new point of contact.'
+    case 'english': return 'Thanks for your message. I work in English, so could you send the key points in English? I do not want to misread anything.'
+    case 'cancelled': return `Understood, and thank you for letting me know. I have passed this on to ${who}. If any work has already been delivered I will follow up on that separately.`
+    case 'restate': return 'So that we stay on the same page, these are the terms we agreed:'
+    case 'change_unclear': return 'Could you spell out exactly which of the agreed terms you would like to change, and to what? I will then confirm what is possible.'
+    case 'date_check': return `Noted on the timing. I am confirming the date with ${who} and will come back to you.`
+    case 'checking': return `I am checking this with ${who} and will come back to you shortly.`
+    case 'original_stands': return 'Understood. In that case the terms we originally agreed stay in place:'
+    case 'contract_received': return `Thanks for sending the agreement. ${who} will review and sign, and I will let you know if anything needs changing.`
+    case 'contract_signed': return 'Thanks for the signed copy, that is everything we need on the paperwork.'
+    case 'shipped': return 'Thanks for sending the product. I will confirm once it has arrived.'
+    case 'paid': return 'Thanks for the payment update. I will confirm once it has landed.'
+    case 'brief': return `Thanks for the brief, I have passed it on to ${who}.`
+    case 'revision': return 'Thanks for the feedback. I have passed the changes on and a revised cut will follow.'
+    case 'revision_extra': return `Thanks for the feedback. That goes beyond the revision rounds in our agreement, so I am checking with ${who} how best to handle it and will come back to you.`
+    case 'approved': return 'Great, glad you are happy with it. It will go live as agreed.'
+    case 'status': return `Thanks for checking in. I am getting an exact update from ${who} and will come back to you with timing.`
+    case 'details_thanks': return 'Thanks for the details, noted.'
+    case 'reminder': return 'Just checking in on this, in case my last note got buried.'
+  }
+}
+
+const DETAIL_LABEL: Record<keyof Details, string> = {
+  legalName: 'the company\'s legal name for the agreement',
+  signerName: 'the name of the person signing on your side',
+  signerEmail: 'the email address of the person signing',
+  billingEmail: 'the email address invoices should go to',
+  trackingNumber: 'the tracking number',
+  postDate: 'the date you would like the content live'
+}
+
+function askLine(asks: (keyof Details)[]): string {
+  return `To prepare the agreement, could you send me ${asks.map(k => DETAIL_LABEL[k]).join('; ')}?`
+}
+
 function pick<T>(xs: T[], seed: string): T {
   let h = 0
   for (const ch of seed) h = (h * 31 + ch.charCodeAt(0)) >>> 0
@@ -66,8 +108,10 @@ function pick<T>(xs: T[], seed: string): T {
 }
 
 export function render(decision: Decision, deal: Deal, creator: Creator, answers: Answer[]): string | null {
-  if (decision.action === 'IGNORE' || decision.action === 'WAIT') return null
+  if (decision.action === 'IGNORE' || decision.action === 'WAIT' || decision.action === 'HOLD') return null
   const seed = deal.id + deal.round + decision.action
+  const who = creator.handle
+  const noteBlock = (skip: Note[] = []) => { for (const n of decision.notes) if (!skip.includes(n)) lines.push(noteLine(n, who), '') }
   const lines: string[] = [`Hi${deal.contactName ? ' ' + deal.contactName : ''},`, '']
 
   const answered = answers.filter(a => a.text)
@@ -80,6 +124,7 @@ export function render(decision: Decision, deal: Deal, creator: Creator, answers
   switch (decision.action) {
     case 'INFO': {
       lines.push(pick(['Thanks for reaching out, this sounds like a good fit.', 'Thanks for getting in touch, happy to look at this.', 'Thanks for thinking of us for this.'], seed), '')
+      noteBlock(['chase', 'nudge'])
       answerBlock()
       const q = decision.rateQuote!
       lines.push(`For reference, a single video starts at ${money(q.perVideo)} and a live stream at ${money(q.perLive)}; usage rights, Spark Ads access and exclusivity are priced on top by duration.`, '')
@@ -96,7 +141,10 @@ export function render(decision: Decision, deal: Deal, creator: Creator, answers
     case 'COUNTER': {
       const opts = decision.options
       const opening = deal.round <= 1
-      lines.push(decision.final
+      noteBlock()
+      lines.push(decision.amendment
+        ? 'Thanks for flagging the change. Keeping everything else as we agreed, this is what I can do:'
+        : decision.final
         ? 'Thanks for coming back on this. I have gone as far as I can, so this is my best and final:'
         : opening
           ? pick(['Thanks for the details. Here is what I can do:', 'Thanks for sending this over. Based on what you have outlined:', 'Appreciate the detail. Here is how I can make this work:'], seed)
@@ -112,7 +160,10 @@ export function render(decision: Decision, deal: Deal, creator: Creator, answers
     }
     case 'CONFIRM': {
       const o = decision.options[0]!
-      lines.push('Thanks, I think we are aligned. To make sure I have read everything correctly, here is what I understand the deal to be:', '')
+      noteBlock()
+      lines.push(decision.amendment
+        ? 'Thanks for flagging the change, that works. Here is the updated deal as I understand it:'
+        : 'Thanks, I think we are aligned. To make sure I have read everything correctly, here is what I understand the deal to be:', '')
       lines.push(optionLine(o, creator, false), paymentLine(o.terms, creator), '')
       answerBlock()
       lines.push('If that matches what you have in mind, reply to confirm and I will send the agreement over. If anything is off, tell me what to change.')
@@ -120,14 +171,41 @@ export function render(decision: Decision, deal: Deal, creator: Creator, answers
     }
     case 'ACCEPT': {
       const o = decision.options[0]!
+      if (decision.events.includes('amendment_agreed')) {
+        lines.push('Great, the change is agreed.', '', 'The updated terms:', optionLine(o, creator, false), paymentLine(o.terms, creator), '')
+        answerBlock()
+        lines.push('I will send an updated agreement to reflect this.')
+        break
+      }
       lines.push(pick(['Great, we have a deal.', 'Perfect, happy to move ahead.', 'Wonderful, let us do it.'], seed), '', 'The agreed terms:', optionLine(o, creator, false), paymentLine(o.terms, creator), '')
       answerBlock()
+      if (decision.asks.length) lines.push(askLine(decision.asks), '')
       lines.push('I will send the agreement for signature next. The deal is final once both sides have signed.')
       break
     }
     case 'REPLY': {
+      noteBlock()
       answerBlock()
-      if (decision.options.length) lines.push('The options I sent still stand, so let me know which one works for you.')
+      const opts = decision.options
+      if (opts.length && decision.notes.some(n => n === 'chase' || n === 'handoff' || n === 'nudge' || n === 'reminder')) {
+        // they may not have the earlier email to hand: put the numbers in front of them again
+        lines.push(opts.length > 1 ? 'Here is where we stand:' : 'Here is where we stand. What I can offer is:')
+        for (const o of opts) lines.push(optionLine(o, creator, opts.length > 1))
+        lines.push('', paymentLine(opts[0]!.terms, creator), '', opts.length > 1 ? 'Let me know which option works and I will send the agreement over.' : 'If that works, reply to confirm and I will send the agreement over.')
+      } else if (opts.length && !decision.notes.includes('english')) lines.push(opts.length > 1 ? 'The options I sent still stand, so let me know which one works for you.' : 'The offer I sent still stands, so let me know if it works for you.')
+      break
+    }
+    case 'FOLLOWUP': {
+      const tail: Note[] = ['restate', 'original_stands']
+      noteBlock(tail)
+      answerBlock()
+      for (const n of decision.notes) {
+        if (!tail.includes(n)) continue
+        const o = decision.options[0]!
+        lines.push(noteLine(n, who), optionLine(o, creator, false), paymentLine(o.terms, creator), '')
+        if (n === 'restate') lines.push('If you would like to change any of them, tell me exactly what and I will look at it.', '')
+      }
+      if (decision.asks.length) lines.push(askLine(decision.asks))
       break
     }
     case 'DECLINE':

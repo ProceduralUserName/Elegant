@@ -8,7 +8,9 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "sim": "tsx sim/run.ts",
-    "corpus": "tsx sim/corpus.ts"
+    "corpus": "tsx sim/corpus.ts",
+    "inbox": "tsx sim/inbox.ts",
+    "million": "tsx sim/million.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.20.0",
