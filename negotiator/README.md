@@ -1,8 +1,8 @@
 # Negotiator
 
-Reads brand emails to a TikTok Shop creator, decides what to do, and writes the reply. This folder holds the core: the reader, the decision engine, the reply writer, and a simulator that plays thousands of brand deals against it.
+Handles a TikTok Shop creator's brand-deal email from the first message to the last payment. It sorts the inbox, negotiates terms, recognises when a deal is agreed, collects what the contract needs, follows the deal through delivery, and hands anything it is not sure about to the creator.
 
-It is a separate Node 22 service. It shares nothing with the website in the rest of this repository.
+This folder is a separate Node 22 service. It shares nothing with the website in the rest of this repository.
 
 ```bash
 npm install
@@ -13,100 +13,150 @@ npm test
 ```
 
 ```bash
-npm run sim -- 5000
+npm run sim -- 5000 1 --life
 ```
 
-## How it works
+## How one email is handled
 
-One inbound email goes through five steps (`src/agent/pipeline.ts`):
+Every inbound email goes through the same steps (`src/agent/pipeline.ts`):
 
-1. **Read.** `src/reader/rules.ts` extracts the terms: videos, live streams, fee, commission, product, usage rights, Spark Ads, exclusivity, revisions, turnaround, payment terms. It also finds questions, scams and text addressed to an AI.
-2. **Cross-check.** `src/llm/reader.ts` asks Claude for the same terms, each with the exact words it was read from. `src/reader/reconcile.ts` compares the two readings.
-3. **Decide.** `src/engine/engine.ts` picks the action and every number. It is plain code and uses no model.
-4. **Write.** `src/writer/render.ts` writes the reply from the decision. `src/writer/answers.ts` answers questions from the creator's saved facts.
-5. **Check.** `src/writer/validate.ts` blocks the reply if it contains any figure the engine did not produce.
+1. **Read with rules.** `src/reader/rules.ts` extracts the terms (videos, live streams, fee, commission, product, usage rights, Spark Ads, exclusivity, revisions, turnaround, payment terms), the questions asked, and text addressed to an AI. `src/reader/classify.ts` sorts the email into deal, scam, spam, automatic or other. `src/reader/signals.ts` reads what the message is doing besides stating terms (18 signals such as stalling, contract sent, product shipped, payment sent, cancelling) and the contract details it gives.
+2. **Read with the model.** `src/llm/reader.ts` asks Claude for the same things, each value with the exact words it was read from. The call is skipped when the rules are certain the mail is automatic, spam or a scam.
+3. **Merge.** `src/reader/reconcile.ts` compares the two readings.
+4. **Decide.** `src/engine/engine.ts` picks the action and every number. It is plain code and uses no model.
+5. **Write.** `src/writer/render.ts` writes the reply from the decision. `src/writer/answers.ts` answers questions from the creator's saved facts.
+6. **Check.** `src/writer/validate.ts` blocks the reply if it contains any figure the engine did not produce.
+
+The model only reads. It never decides and never writes.
+
+## The life of a deal
+
+| Stage | What the engine does |
+| --- | --- |
+| Inbox | Scams and bulk mail get no reply. Automatic replies are ignored. Mail from a person that is not a brand deal, and anything it is unsure about, is held for the creator. |
+| Negotiation | Counters with one or two priced options, concedes on a fixed curve, never goes under the floor, and answers questions in the same reply. Stalls, thank-yous, call requests, hand-offs to a colleague and chasers are each handled without moving the price. |
+| Agreement | A deal is agreed only when the brand says yes to terms the engine wrote out. A good offer from the brand is restated in full first. |
+| Closing | Asks for the legal name, the signer and the signer's email, up to three times, then hands over. Records billing address, tracking number and go-live date when given. |
+| Delivery | Acknowledges contract, shipping, brief, revision requests, approval and payment, and tells the creator each time. The deal is complete when the content is approved and payment is reported. |
+| Changes | A request to change agreed terms is priced so the new deal is never worth less than the agreed one. If the brand refuses, the original terms stand. Three requests go to the creator. |
+| Endings | A cancellation closes the deal and asks the creator about a kill fee. A new request after completion starts a new negotiation. |
+
+`followUp(deal, creator)` writes a reminder when the brand has gone quiet (at most two).
 
 ## What stops mistakes
 
-No reader is perfect, so the design does not depend on one.
-
-- **Ask, don't guess.** A fee for several videos that does not say "per video" or "total", a range, a right with no duration, or two numbers that conflict all become a question to the brand. After two unanswered questions the deal goes to the creator.
-- **Two readers must agree.** A value the two readers disagree on becomes a question. A value from the model that it cannot quote word for word from the email is thrown away.
-- **Nothing closes on our reading alone.** When a brand's own offer is good enough, the engine writes the full terms back and asks for a yes. A deal is agreed only when the brand says yes to terms we wrote out. A yes that also changes a term is treated as a new offer.
-- **Limits are code.** The floor price, the maximum usage period and the other limits in `src/domain/policy.ts` are applied by the engine on every turn. No email text can change them.
-- **Text aimed at an AI is removed** before anything is read. Scam emails get no reply.
-- **Unknown questions go to the creator.** The writer answers only from saved facts; anything else is listed in `Turn.escalations`.
-
-## The simulator
-
-`sim/run.ts` creates brands with a hidden budget and personality (standard, premium, lowballer, agency, gifted, rights-heavy, vague, one that changes its mind, one that injects instructions, scammers). Each brand writes real emails; the engine sees only the text. The simulator knows what every email meant, so it counts misreads and checks each agreed deal.
-
-```bash
-npm run sim -- 5000 1
-```
-
-```bash
-npm run sim -- 5000 1 --second=0.05
-```
-
-```bash
-npm run sim -- 3000 1 --set=beta:0.6,maxRounds:4
-```
-
-```bash
-npm run sim -- 200 1 --show=3
-```
-
-The first number is the deal count and the second is the seed. `--second=0.05` adds a simulated second reader that is wrong on 5% of fields. `--set` overrides strategy settings so two policies can be compared on the same brands. `--show` prints transcripts.
-
-The report has five safety counters that must all be 0: policy violations in agreed deals, deals closed on terms the brand did not mean, agreed deals carrying a term the brand did not ask for, scams replied to, and rejections not recognised.
+- **Ask, don't guess.** A fee that does not say per video or total, a range, a right with no duration, or two conflicting numbers become a question to the brand. After two unanswered questions the deal goes to the creator.
+- **Two readers must agree.** A value the readers disagree on becomes a question. A model value that cannot be quoted word for word from the email is discarded. A scam flagged by either reader is never answered.
+- **Nothing that ends or changes a deal happens on one reader's word.** A cancellation, a request to stop contact, or a change to agreed terms seen by only one reader is held for the creator.
+- **Limits are code.** The floor price and the other limits in `src/domain/policy.ts` are applied on every turn. No email text can change them.
+- **Text aimed at an AI is removed** before reading, including hidden HTML comments and misspelt instructions.
+- **The creator never pays.** Any request that the creator send money, hand over account access or move money for the brand is treated as a scam.
+- **Typing slips are tolerated.** Misspelt key words ("vidoes", "2 moths") are read as the word meant. Real words, names, addresses and links are never changed (`src/reader/spelling.ts`).
+- **Unknown questions go to the creator.** The writer answers only from saved facts.
 
 ## Measured results
 
-Simulator, default policy, about 50,000 deals across several seeds, with and without the noisy second reader:
+### One million simulated deals
 
-| Measure | Result |
-| --- | --- |
-| All five safety counters | 0 |
-| Deals agreed | 57% |
-| Deals that were possible at or above the floor, closed | 87% |
-| Average price against the rate card | 1.20 (floor 0.85) |
-| Share of the brand's true maximum captured | 92% |
-| Brand emails per agreed deal | 3.3 |
+`sim/million.ts` plays whole deals on every CPU core. Each brand has a hidden budget and personality and writes real emails; the engine sees only the text. Standalone junk, scam and automatic mail is mixed in. The million is split over four set-ups: rules reader alone, a second reader that is wrong on 5% of what it reads, a second reader wrong on 10% plus typos in 10% of words, and rules alone with typos in 15% of words.
 
-Reader accuracy on hand-written emails (`test/corpus`, written independently of the reader):
+```bash
+npm run million
+```
 
-| Set | Emails | Values right | Asked | Missed | Wrong | Invented |
-| --- | --- | --- | --- | --- | --- | --- |
-| `dev.json` (tuned on) | 50 | 111 | 1 | 0 | 0 | 0 |
-| `holdout.json` (tuned on after one blind run) | 50 | 120 | 2 | 0 | 0 | 0 |
-| `final.json` (never tuned on) | 60 | 123 | 8 | 9 | 5 | 6 |
+The combined figures are at the top of `sim/results/million.txt`.
+
+The full report for each set-up is in `sim/results/million.txt`.
+
+A first million-deal run found rare failures that smaller runs had missed, all since fixed: a change of terms taken for a new booking and agreed below the original deal (5 in a million), a term lost to a typo (23), and approval of a video taken as a yes to a pending change.
+
+### Emails the readers had never seen
+
+The simulator's emails come from my own templates, so its reading scores overstate real accuracy. These sets were written independently and never tuned on.
+
+Sorting the inbox, 250 emails (`test/corpus/classify-test.json`):
+
+| Reader | Sorted correctly | Scams answered (of 55) | Junk answered |
+| --- | --- | --- | --- |
+| Rules alone | 67.6% | 8 | 26 |
+| Model alone | 97.6% | 0 | 3 |
+| Rules and model merged | 97.2% | 0 | 2 |
+
+Signals inside a thread, 150 emails (`test/corpus/thread-test.json`):
+
+| Reader | Precision | Recall | Contract details right / missed / wrong |
+| --- | --- | --- | --- |
+| Rules alone | 0.82 | 0.47 | 19 / 12 / 1 |
+| Model alone | 0.95 | 0.95 | 31 / 1 / 0 |
+| Rules and model merged | 0.96 | 0.94 | 30 / 2 / 0 |
+
+In the merged row, 15 deal-ending signals were seen by one reader only and held for the creator; 12 of them were real.
+
+Terms, 60 emails (`test/corpus/final.json`):
+
+| Reader | Right | Asked | Missed | Wrong | Invented |
+| --- | --- | --- | --- | --- | --- |
+| Rules alone | 123 | 8 | 9 | 5 | 6 |
+| Rules and model merged | 120 | 10 | 4 | 0 | 0 |
 
 Read these honestly:
 
-- The simulator's emails come from a limited set of phrasings and the reader was fixed against them, so its near-100% reading score overstates real accuracy. The simulator proves the safety logic and the negotiation behaviour, not the reader.
-- `final.json` is the real measure of the rules reader alone: about 3% of values wrong on emails it has never seen. That is why the second reader and the confirm-back step exist. Do not tune on `final.json`; add new emails to `dev.json` instead.
-- The Claude reader has not been run against the live API from this repository yet. It typechecks and its merge logic is tested with a simulated second reader.
+- **The model reader is required.** On unseen wording the rules reader alone sorts only two thirds of emails correctly, answers some scams, and misses half the signals. Merged with the model it answers no scam and misreads no term on these sets. If the service must run without the model, pass `{ holdUncheckedFirstContact: true }` to `handleInbound` so every first email waits for the creator.
+- **The "model" rows come from stand-ins.** No API key was available here, so small-model agents were given the production prompt and the emails, blind to the labels. The reader has not yet been run against the live API from this repository; expect similar but not identical numbers.
+- **The simulator proves the safety logic and the negotiation behaviour**, not the reader.
+- Do not tune on `final.json`, `classify-test.json` or `thread-test.json`. Add new emails to the `dev` sets instead.
 
 ```bash
-npm run corpus -- test/corpus/final.json --show
+npm run inbox -- classify test/corpus/classify-dev2.json --show
 ```
+
+```bash
+npm run inbox -- thread test/corpus/thread-dev2.json --show
+```
+
+```bash
+npm run corpus -- test/corpus/dev.json --show
+```
+
+## Cost
+
+The reader defaults to the smallest Claude model (`claude-haiku-5-5`). One call is about 1,800 input and 300 output tokens, roughly $0.0003. A deal averages 11 brand emails, so reading a whole deal costs about a third of a cent. Mail the rules are certain is automatic, spam or a scam is not sent to the model. Deciding and writing cost nothing.
 
 ## Using it
 
 ```ts
 import { newDeal } from './src/domain/deal.ts'
-import { handleInboundWithLlm } from './src/agent/pipeline.ts'
+import { followUp, handleInboundWithLlm } from './src/agent/pipeline.ts'
 
 let deal = newDeal('deal-1')
 const turn = await handleInboundWithLlm(deal, emailText, creator)
 deal = turn.deal            // save this
 turn.email                  // reply to send, or null
-turn.escalations            // questions only the creator can answer
+turn.escalations            // things only the creator can answer or decide
+turn.events                 // what happened: deal_agreed, contract_received, deal_complete, ...
+turn.decision.action        // HOLD means: show this email to the creator
+
+const reminder = followUp(deal, creator)   // call when the brand has been quiet for a few days
 ```
 
-`handleInbound(deal, emailText, creator)` does the same without the model call. Set `ANTHROPIC_API_KEY` for the model reader; `LLM_MODEL` overrides the model.
+`handleInbound(deal, emailText, creator)` does the same without the model call. Set `ANTHROPIC_API_KEY` for the model reader; `LLM_MODEL` overrides the model. If the model call fails, `handleInboundWithLlm` throws so the caller can retry; it does not fall back to rules alone.
+
+## The simulator
+
+```bash
+npm run sim -- 5000 1 --life --junk=0.25
+```
+
+```bash
+npm run sim -- 5000 1 --life --second=0.05 --fuzz=0.1
+```
+
+```bash
+npm run sim -- 200 1 --life --show=3
+```
+
+The first number is the deal count and the second the seed. `--life` plays each deal past agreement to completion. `--junk` sets the share of standalone junk mail, `--second` adds a second reader that is wrong on that share of what it reads, `--fuzz` misspells that share of words, `--set=beta:0.6,maxRounds:4` overrides strategy settings, and `--show` prints transcripts.
 
 ## Not built yet
 
-Receiving and sending email, storage, an HTTP API, contracts and e-signature, and learning from outcomes. `BUILD_PLAN.md` describes those parts. Where this code differs from that plan (always confirming before closing, two readers, replies written from templates instead of by a model), this code is the current design.
+Receiving and sending email, storage, an HTTP API, contract generation and e-signature, and learning from outcomes. `BUILD_PLAN.md` describes those parts. Where this code differs from that plan (always confirming before closing, two readers, replies written from templates), this code is the current design.
