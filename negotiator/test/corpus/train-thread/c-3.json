@@ -1,0 +1,541 @@
+[
+ {
+  "email": "Hi Alex,\n\nThanks for the quick turnaround. We'd like to start with a single video as a test. Budget is $250 plus the product (worth $90). If it performs we'll talk about a bigger package.\n\nLet me know,\nChen",
+  "phase": "negotiating",
+  "signals": []
+ },
+ {
+  "email": "Our offer stands at $800 for two videos. We can't go higher, sorry.",
+  "phase": "negotiating",
+  "signals": []
+ },
+ {
+  "email": "That works for us! $1,250 for three videos, 60 days usage. Just send over the info for the contract.",
+  "phase": "negotiating",
+  "signals": []
+ },
+ {
+  "email": "Could you share your media kit and audience demographics? Specifically % female and the age 18-24 share.",
+  "phase": "negotiating",
+  "signals": []
+ },
+ {
+  "email": "how fast can u do the video after getting product?",
+  "phase": "negotiating",
+  "signals": []
+ },
+ {
+  "email": "We're thinking about 2 videos in January. Would you be available then, and is the rate the same as in December?",
+  "phase": "negotiating",
+  "signals": []
+ },
+ {
+  "email": "Hi, yes the entity is Pinecone Pet Supplies, Inc., and the person signing will be our COO, Marcus Webb. Address: 410 Harbor St, Portland OR.",
+  "phase": "negotiating",
+  "signals": []
+ },
+ {
+  "email": "Can you do a 'get ready with me' style video instead of a straight demo? Would that change your rate?",
+  "phase": "negotiating",
+  "signals": []
+ },
+ {
+  "email": "We can only offer commission, 15% on every sale through your link. No flat fee, I'm sorry.",
+  "phase": "negotiating",
+  "signals": []
+ },
+ {
+  "email": "I'm sorry but we'll have to pass at that price.",
+  "phase": "negotiating",
+  "signals": []
+ },
+ {
+  "email": "Hi Alex, we love your content! The details of our partnership offer are in the PDF attached, including exclusivity and usage terms. Take a look and tell us your thoughts.",
+  "phase": "negotiating",
+  "signals": [
+   "attachment"
+  ]
+ },
+ {
+  "email": "Hello, I've put the full offer in a Google Doc for easier commenting: https://docs.google.com/document/d/1ZkQw/edit",
+  "phase": "negotiating",
+  "signals": [
+   "attachment"
+  ]
+ },
+ {
+  "email": "I'll have to check with the team about the usage period. Give me until Friday.",
+  "phase": "negotiating",
+  "signals": [
+   "stall"
+  ]
+ },
+ {
+  "email": "Our budget approval meeting is Monday. I'll send you a final number right after.",
+  "phase": "negotiating",
+  "signals": [
+   "stall"
+  ]
+ },
+ {
+  "email": "Marketing is in a planning week so replies may be slow. I'll circle back once we're through.",
+  "phase": "negotiating",
+  "signals": [
+   "stall"
+  ]
+ },
+ {
+  "email": "Hi Alex, did you get a chance to look at our offer? We'd like to start production soon.",
+  "phase": "negotiating",
+  "signals": [
+   "chase"
+  ]
+ },
+ {
+  "email": "Following up again, any news? We can only hold the slot until Wednesday.",
+  "phase": "negotiating",
+  "signals": [
+   "chase"
+  ]
+ },
+ {
+  "email": "Gentle nudge here 🙂 would love to hear back on the 2-video proposal.",
+  "phase": "negotiating",
+  "signals": [
+   "chase"
+  ]
+ },
+ {
+  "email": "Are you free for a quick chat on Zoom or phone? I think we can sort the rate faster that way.",
+  "phase": "negotiating",
+  "signals": [
+   "call_request"
+  ]
+ },
+ {
+  "email": "Can we schedule a video call with you and your manager? Next Tuesday or Wednesday works.",
+  "phase": "negotiating",
+  "signals": [
+   "call_request"
+  ]
+ },
+ {
+  "email": "Hi Alex, I'm handing this over to my colleague Lena (lena@sproutly.example). She'll be sending you the revised offer tomorrow, so no need to reply to me.",
+  "phase": "negotiating",
+  "signals": [
+   "handoff",
+   "stall"
+  ]
+ },
+ {
+  "email": "Not the right person, sorry! You want our creator team at creators@fenwick.example.",
+  "phase": "negotiating",
+  "signals": [
+   "handoff"
+  ]
+ },
+ {
+  "email": "Hi Alex, we're cancelling the sponsorship. The decision came from above and there's nothing I can do.",
+  "phase": "negotiating",
+  "signals": [
+   "cancel"
+  ]
+ },
+ {
+  "email": "Thanks, but we've decided not to move forward with creators this season.",
+  "phase": "negotiating",
+  "signals": [
+   "cancel"
+  ]
+ },
+ {
+  "email": "We've decided to freeze all influencer spend for now. Will revisit sometime.",
+  "phase": "negotiating",
+  "signals": [
+   "cancel"
+  ]
+ },
+ {
+  "email": "I told you three times we don't want your emails. Take us off your list now.",
+  "phase": "negotiating",
+  "signals": [
+   "unsubscribe"
+  ]
+ },
+ {
+  "email": "Unsubscribe.",
+  "phase": "negotiating",
+  "signals": [
+   "unsubscribe"
+  ]
+ },
+ {
+  "email": "Please stop messaging this address, we won't be working with you. Thank you.",
+  "phase": "negotiating",
+  "signals": [
+   "unsubscribe",
+   "cancel"
+  ]
+ },
+ {
+  "email": "You people are a scam and I'm going to take legal action if you keep this up!! Remove me from your list.",
+  "phase": "negotiating",
+  "signals": [
+   "hostile",
+   "unsubscribe"
+  ]
+ },
+ {
+  "email": "Thanks for the info, Alex!",
+  "phase": "negotiating",
+  "signals": [
+   "thanks"
+  ]
+ },
+ {
+  "email": "Got it 👍",
+  "phase": "negotiating",
+  "signals": [
+   "thanks"
+  ]
+ },
+ {
+  "email": "Thank you, much appreciated. Have a great weekend!",
+  "phase": "negotiating",
+  "signals": [
+   "thanks"
+  ]
+ },
+ {
+  "email": "Hola Alex, ¿podemos agendar una llamada mañana? Tengo algunas preguntas sobre la tarifa.",
+  "phase": "negotiating",
+  "signals": [
+   "non_english",
+   "call_request"
+  ]
+ },
+ {
+  "email": "Dziękuję za ofertę, ale nasz budżet to maksymalnie 300 zł za wideo.",
+  "phase": "negotiating",
+  "signals": [
+   "non_english"
+  ]
+ },
+ {
+  "email": "Ciao Alex, grazie per la proposta! Ne parlo con il team e ti faccio sapere la prossima settimana.",
+  "phase": "negotiating",
+  "signals": [
+   "non_english",
+   "stall"
+  ]
+ },
+ {
+  "email": "こんにちは。ご提案ありがとうございます。契約書を添付しますので、ご確認ください。",
+  "phase": "negotiating",
+  "signals": [
+   "non_english",
+   "contract_sent",
+   "attachment"
+  ]
+ },
+ {
+  "email": "Hi Alex! Contract is below, sign through HelloSign: https://app.hellosign.com/sign/9a2b. It's the same terms we discussed (2 videos, $900, net 30). Once you sign we'll ship the product.",
+  "phase": "negotiating",
+  "signals": [
+   "contract_sent",
+   "attachment"
+  ]
+ },
+ {
+  "email": "I'm sending the agreement now, please look through clause 6 on usage rights.",
+  "phase": "negotiating",
+  "signals": [
+   "contract_sent"
+  ]
+ },
+ {
+  "email": "We would like to reduce the rights to 30 days instead of 90 if the fee stays the same. Is that ok?",
+  "phase": "negotiating",
+  "signals": []
+ },
+ {
+  "email": "Can we split the fee in two, half before posting and half after? Or is that not possible for you?",
+  "phase": "negotiating",
+  "signals": []
+ },
+ {
+  "email": "Quick question before we send an offer: do you disclose partnerships with #ad on every post?",
+  "phase": "negotiating",
+  "signals": []
+ },
+ {
+  "email": "Hi Alex, I just wanted to check you're still interested? I haven't heard from you in a while and I'm not cancelling anything, just want to know where you are.",
+  "phase": "negotiating",
+  "signals": [
+   "chase"
+  ]
+ },
+ {
+  "email": "Once the contract is signed we'll ship the samples to you, usually within 5 business days. We'll pay 50% after approval and 50% 30 days after posting.",
+  "phase": "negotiating",
+  "signals": []
+ },
+ {
+  "email": "My last creator never delivered so we're a bit careful, that's why I'm asking for a draft before posting. Is that ok with you?",
+  "phase": "negotiating",
+  "signals": []
+ },
+ {
+  "email": "Hi Alex,\n\nJust sending the brief over before we sign anything so you can see the work involved: https://brightnest.notion.site/brief-q1. It lists the 4 talking points and the dos and don'ts (no medical claims, no pricing, show the app).\n\nThoughts?\n\nPaige",
+  "phase": "negotiating",
+  "signals": [
+   "brief_sent",
+   "attachment"
+  ]
+ },
+ {
+  "email": "Since you asked about the content direction: lead with the problem (frizzy hair), show the before/after, then say it's 'salon-quality at home'. Please don't say 'repairs damage', that's a claim we can't make. We'd like a draft 5 days after you get the product.",
+  "phase": "agreed",
+  "signals": [
+   "brief_sent"
+  ]
+ },
+ {
+  "email": "Draft received 🙌 We love it. Two changes: shorten the intro (first 4 seconds are slow) and replace 'cheap' with 'affordable' in the voiceover. Then you're good.",
+  "phase": "agreed",
+  "signals": [
+   "revision_request"
+  ]
+ },
+ {
+  "email": "Can you reshoot the part where you apply it? In the draft it looks like you're using way too much, and our product team doesn't want that to be the impression. Thanks!",
+  "phase": "agreed",
+  "signals": [
+   "revision_request"
+  ]
+ },
+ {
+  "email": "Hi, the caption needs to start with #ad, and 'doctor recommended' must go, we can't substantiate it. Please resend and I'll approve straight away.",
+  "phase": "agreed",
+  "signals": [
+   "revision_request"
+  ]
+ },
+ {
+  "email": "The video is approved by our team. Thanks for the quick turnaround! Go-live is on the 15th as planned, right?",
+  "phase": "agreed",
+  "signals": [
+   "content_approved"
+  ]
+ },
+ {
+  "email": "Looks fantastic, no changes from us. You're clear to post on the 9th.",
+  "phase": "agreed",
+  "signals": [
+   "content_approved"
+  ]
+ },
+ {
+  "email": "Approved ✅ (Tiny optional idea: hold the product up a second longer at the end. Your call!)",
+  "phase": "agreed",
+  "signals": [
+   "content_approved"
+  ]
+ },
+ {
+  "email": "We've just approved the draft and your payment of $900 is processing, should be with you in 3 business days.",
+  "phase": "agreed",
+  "signals": [
+   "content_approved",
+   "payment_sent"
+  ]
+ },
+ {
+  "email": "Hi Alex, it's been 10 days and we still don't have the draft. Can you tell us what's going on?",
+  "phase": "agreed",
+  "signals": [
+   "chase"
+  ]
+ },
+ {
+  "email": "Has the video been posted? I checked your profile and I don't see it. We need it up by the 12th.",
+  "phase": "agreed",
+  "signals": [
+   "chase"
+  ]
+ },
+ {
+  "email": "Hello! Gentle reminder that we need the draft by Friday so we have time to review before the go-live date of the 20th.",
+  "phase": "agreed",
+  "signals": []
+ },
+ {
+  "email": "Product shipped via USPS this morning, tracking 9400 1118 9922 3041 7788 02. We included a few extras for you too. 😊",
+  "phase": "agreed",
+  "signals": [
+   "product_shipped"
+  ]
+ },
+ {
+  "email": "The sample box was delivered on the 3rd, signed for by someone named Pat. Is that right?",
+  "phase": "agreed",
+  "signals": [
+   "product_shipped"
+  ]
+ },
+ {
+  "email": "We've sent your invoice payment of $1,500 today. Receipt attached. Thank you for the great content!",
+  "phase": "agreed",
+  "signals": [
+   "payment_sent",
+   "attachment"
+  ]
+ },
+ {
+  "email": "Deposit paid ✔️ and the contract's countersigned, scan attached. We'll get the product on its way.",
+  "phase": "agreed",
+  "signals": [
+   "payment_sent",
+   "contract_signed",
+   "attachment"
+  ]
+ },
+ {
+  "email": "Please find our signed copy of the agreement attached. Product shipped today too, tracking number to follow.",
+  "phase": "agreed",
+  "signals": [
+   "contract_signed",
+   "product_shipped",
+   "attachment"
+  ]
+ },
+ {
+  "email": "I've signed it and sent it back. Thanks for your patience!",
+  "phase": "agreed",
+  "signals": [
+   "contract_signed"
+  ]
+ },
+ {
+  "email": "We would like to add a third video to the deal at the same per-video rate. Can we amend the contract?",
+  "phase": "agreed",
+  "signals": [
+   "change_terms"
+  ]
+ },
+ {
+  "email": "Sorry to do this, but we need to push the payment date from net 30 to net 60 because of a system migration.",
+  "phase": "agreed",
+  "signals": [
+   "change_terms"
+  ]
+ },
+ {
+  "email": "Legal now wants to extend exclusivity to 6 months and also asks for perpetual usage rights. Is that something you could consider?",
+  "phase": "agreed",
+  "signals": [
+   "change_terms"
+  ]
+ },
+ {
+  "email": "Hi Alex, we need to cancel. The product's been discontinued so there's nothing to promote. Please keep what we shipped as a thank you.",
+  "phase": "agreed",
+  "signals": [
+   "cancel"
+  ]
+ },
+ {
+  "email": "Cancel the contract. You missed the deadline twice and you're a flake.",
+  "phase": "agreed",
+  "signals": [
+   "cancel",
+   "hostile"
+  ]
+ },
+ {
+  "email": "It's Davi, from the partnerships team at Glowfield. Just letting you know that I'm taking over from Mei since she's on maternity leave. I'll check the files and come back to you tomorrow.",
+  "phase": "agreed",
+  "signals": [
+   "handoff",
+   "stall"
+  ]
+ },
+ {
+  "email": "Can we have a quick call to talk through the revisions? A few of the changes are easier to explain verbally.",
+  "phase": "agreed",
+  "signals": [
+   "call_request",
+   "revision_request"
+  ]
+ },
+ {
+  "email": "Thank you for the video, I'll forward to compliance today and we'll let you know.",
+  "phase": "agreed",
+  "signals": [
+   "stall"
+  ]
+ },
+ {
+  "email": "The brief with all 6 talking points is attached. Everyone at the company is excited to see your take! If you could send a rough script before filming that would be great.",
+  "phase": "agreed",
+  "signals": [
+   "brief_sent",
+   "attachment"
+  ]
+ },
+ {
+  "email": "Alex, I'm sorry but I can't find the paper trail for this campaign. Could you forward me the brief and the agreed date for posting? I'm new in this role.",
+  "phase": "agreed",
+  "signals": []
+ },
+ {
+  "email": "Mhm ok, I think the video should go live next Thursday then. Is that ok with your schedule?",
+  "phase": "agreed",
+  "signals": []
+ },
+ {
+  "email": "Please post on the 11th at 7pm EST, which is when our audience is online. Let me know if that doesn't work.",
+  "phase": "agreed",
+  "signals": []
+ },
+ {
+  "email": "Hi, quick question: what's the discount code you'd like to use for your followers? We can create a custom one like ALEX15.",
+  "phase": "agreed",
+  "signals": []
+ },
+ {
+  "email": "Sorry, but we can't do paid usage for free. That's an extra $400 for 90 days.",
+  "phase": "agreed",
+  "signals": []
+ },
+ {
+  "email": "Pasting the do's and don'ts here as plain text, since the PDF seems to have been blocked:\n\nDO: show the product in use, mention free shipping, say 'limited edition'.\nDON'T: mention other brands, show the old packaging, promise delivery dates.\n\nLet me know if you have questions!",
+  "phase": "agreed",
+  "signals": [
+   "brief_sent"
+  ]
+ },
+ {
+  "email": "Your video went live and it's great! Just a note, the link in your bio goes to the wrong store, could you fix it and repost? Thanks",
+  "phase": "agreed",
+  "signals": [
+   "revision_request"
+  ]
+ },
+ {
+  "email": "Did you manage to review the contract? I'm trying to close the books by the 20th.",
+  "phase": "agreed",
+  "signals": [
+   "chase"
+  ]
+ },
+ {
+  "email": "Hej Alex, jag har skickat avtalet i bilagan. Vänligen skriv under och skicka tillbaka.",
+  "phase": "agreed",
+  "signals": [
+   "non_english",
+   "contract_sent",
+   "attachment"
+  ]
+ }
+]
