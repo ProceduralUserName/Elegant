@@ -4,7 +4,7 @@ import type { Deal, Option } from '../domain/deal.ts'
 import { TERM_LABEL, days, money, plural, type FullTerms } from '../domain/terms.ts'
 import type { Decision, Note } from '../engine/engine.ts'
 import type { Details, Unresolved } from '../reader/types.ts'
-import { topicLabel, type Answer } from './answers.ts'
+import { statusText, topicLabel, type Answer } from './answers.ts'
 
 export function describeTerms(t: FullTerms, includedRevisions: number): string[] {
   const parts: string[] = []
@@ -60,7 +60,7 @@ function clarifyLine(u: Unresolved): string {
 }
 
 /** Fixed wording for everything that is not a number. `who` is the creator's handle. */
-function noteLine(note: Note, who: string): string {
+function noteLine(note: Note, who: string, pay?: Decision['money']): string {
   switch (note) {
     case 'call': return 'I keep everything in writing so that nothing gets lost between us, so email is the best way to reach me. Happy to answer anything here.'
     case 'attachment': return 'I am not able to open attachments or links from this inbox. Could you paste the key points into your reply: the deliverables, the fee, and any usage rights, Spark Ads access or exclusivity you need?'
@@ -73,6 +73,15 @@ function noteLine(note: Note, who: string): string {
     case 'change_unclear': return 'Could you spell out exactly which of the agreed terms you would like to change, and to what? I will then confirm what is possible.'
     case 'date_check': return `Noted on the timing. I am confirming the date with ${who} and will come back to you.`
     case 'checking': return `I am checking this with ${who} and will come back to you shortly.`
+    case 'part_paid': return pay
+      ? `Thanks for the payment update. By my count that brings what has been sent to ${money(pay.paid)} of the ${money(pay.fee)} fee, which leaves ${money(pay.due)}. I will confirm each payment once it has landed.`
+      : 'Thanks for the payment update. I will confirm once it has landed.'
+    case 'deposit_due': return pay
+      ? `A quick note on payment: with the agreement signed, the upfront payment of ${money(pay.dep)} is now due. Let me know once it has been sent and I will confirm when it lands.`
+      : 'A quick note on payment: with the agreement signed, the upfront payment is now due. Let me know once it has been sent.'
+    case 'not_shipped': return 'Understood, I have noted that the product has not gone out yet. Send the tracking details when it does.'
+    case 'payment_terms': return `On payment, the schedule stays as we agreed it, including the upfront part. I have put your request to ${who}, and unless I confirm a change in writing the agreed payment terms apply.`
+    case 'terms_stand': return 'Those are not quite the figures we agreed. The terms both sides confirmed earlier in this thread, and the ones the agreement is drawn up on, are:'
     case 'original_stands': return 'Understood. In that case the terms we originally agreed stay in place:'
     case 'contract_received': return `Thanks for sending the agreement. ${who} will review and sign, and I will let you know if anything needs changing.`
     case 'contract_signed': return 'Thanks for the signed copy, that is everything we need on the paperwork.'
@@ -130,7 +139,7 @@ export function render(decision: Decision, deal: Deal, creator: Creator, answers
   if (decision.action === 'IGNORE' || decision.action === 'WAIT' || (decision.action === 'HOLD' && !decision.notes.length)) return null
   const seed = deal.id + deal.round + decision.action
   const who = creator.handle
-  const noteBlock = (skip: Note[] = []) => { const ls = decision.notes.filter(n => !skip.includes(n)).map(n => noteLine(n, who)); for (const l of [...ls.filter(l => !l.endsWith(':')), ...ls.filter(l => l.endsWith(':'))]) lines.push(l, '') }
+  const noteBlock = (skip: Note[] = []) => { const ls = decision.notes.filter(n => !skip.includes(n)).map(n => (n === 'status' && decision.money && !answers.some(x => x.text?.startsWith('Here is where things stand')) ? statusText(deal, creator) : null) ?? noteLine(n, who, decision.money)).filter((l, i, all) => !(l.startsWith('Thanks for checking in') && answers.some(x => x.text?.startsWith('Here is where things stand'))) && all.indexOf(l) === i); for (const l of [...ls.filter(l => !l.endsWith(':')), ...ls.filter(l => l.endsWith(':'))]) lines.push(l, '') }
   const lines: string[] = [`Hi${deal.contactName ? ' ' + deal.contactName : ''},`, '']
 
   // one answer can cover several questions; it is said once
@@ -211,11 +220,14 @@ export function render(decision: Decision, deal: Deal, creator: Creator, answers
     }
     case 'REPLY': {
       noteBlock()
-      answerBlock()
       const opts = decision.options
-      if (opts.length && decision.notes.some(n => n === 'final_stands' || n === 'not_agreed')) {
+      const lead = opts.length > 0 && decision.notes.some(n => n === 'final_stands' || n === 'not_agreed')
+      // a note that ends in a colon introduces the offer: nothing goes between the two
+      if (!lead) answerBlock()
+      if (lead) {
         for (const o of opts) lines.push(optionLine(o, creator, opts.length > 1))
-        lines.push('', paymentLine(opts[0]!.terms, creator), '', opts.length > 1 ? 'Let me know which option works and I will send the agreement over.' : 'If that works, reply to confirm and I will send the agreement over.')
+        lines.push('', paymentLine(opts[0]!.terms, creator), '', opts.length > 1 ? 'Let me know which option works and I will send the agreement over.' : 'If that works, reply to confirm and I will send the agreement over.', '')
+        answerBlock()
       } else if (opts.length && decision.notes.some(n => n === 'chase' || n === 'handoff' || n === 'nudge' || n === 'reminder' || n === 'frustrated' || n === 'no_worries')) {
         // they may not have the earlier email to hand: put the numbers in front of them again
         lines.push(opts.length > 1 ? 'Here is where we stand:' : 'Here is where we stand. What I can offer is:')
@@ -228,14 +240,14 @@ export function render(decision: Decision, deal: Deal, creator: Creator, answers
       noteBlock()
       break
     case 'FOLLOWUP': {
-      const tail: Note[] = ['restate', 'original_stands']
+      const tail: Note[] = ['restate', 'original_stands', 'terms_stand']
       noteBlock(tail)
       answerBlock()
       for (const n of decision.notes) {
         if (!tail.includes(n)) continue
         const o = decision.options[0]!
         lines.push(noteLine(n, who), optionLine(o, creator, false), paymentLine(o.terms, creator), '')
-        if (n === 'restate') lines.push('If you would like to change any of them, tell me exactly what and I will look at it.', '')
+        if (n === 'restate' || n === 'terms_stand') lines.push('If you would like to change any of them, tell me exactly what and I will look at it.', '')
       }
       if (decision.asks.length) lines.push(askLine(decision.asks))
       break

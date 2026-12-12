@@ -36,6 +36,9 @@ export interface Closing {
   depositPaid?: boolean
   /** what the brand says it paid upfront, when it gave a figure */
   depositAmount?: number
+  /** the running total of payments the brand has reported, and the last amount it reported */
+  paidSoFar?: number
+  lastPayment?: number
   /** A reported payment did not match the amount due; the deal is not closed until a person has checked. */
   paymentQuery?: boolean
   paid: boolean
@@ -62,6 +65,8 @@ export interface Deal {
   lastAsk: number | null
   /** Lowest fee we have put in writing for each package (terms without the fee). */
   quoted?: Record<string, number>
+  /** The brand has ruled out commission; no commission option is offered again. */
+  noCommission?: boolean
   lastProposal: Option[] | null
   finalSent: boolean
   clarifyCount: number

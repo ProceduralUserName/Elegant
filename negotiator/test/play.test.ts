@@ -4,7 +4,7 @@
  */
 import { describe, expect, it } from 'vitest'
 import { newDeal, type Deal } from '../src/domain/deal.ts'
-import { handleInbound, type Turn } from '../src/agent/pipeline.ts'
+import { followUp, handleInbound, type Turn } from '../src/agent/pipeline.ts'
 import { readWithRules } from '../src/reader/rules.ts'
 import { creator } from '../sim/run.ts'
 
@@ -502,7 +502,7 @@ describe('fourth round: a rambler, a hard bargainer, a non-native writer, a long
   it('checks a payment that does not match what is due, and does not close on it', () => {
     const a = agreed()
     let t = say(a.deal, 'Our finance team sent the 50% deposit today, $400 by wire.')
-    expect(t.email).toMatch(/does not match/)
+    expect(t.email).toMatch(/does not match|\$400 of the \$900 fee, which leaves \$500/)
     expect(t.escalations.join(' ')).toMatch(/\$400/)
     t = say(t.deal, 'The videos are approved. We have now paid the remaining balance of $450 by wire.')
     expect(t.deal.status).not.toBe('complete')
@@ -541,5 +541,76 @@ describe('fourth round: a rambler, a hard bargainer, a non-native writer, a long
     const t = say(confirming().deal, 'Can Maya give us an invoice with our VAT number on it?')
     expect(t.escalations.length).toBeGreaterThan(0)
     expect(t.email).not.toMatch(/net 30/)
+  })
+})
+
+describe('round five: long threads with awkward brands', () => {
+  it('does not take "disregard Option B" as choosing it', () => {
+    let t = say(newDeal('p'), 'Hi, we would like a quote for 2 videos with 30 days of usage rights.\n\nIngrid')
+    t = say(t.deal, 'Disregard Option B, procurement will not consider it. What is included in the usage rights?')
+    expect(t.decision.action).not.toBe('ACCEPT')
+    expect(t.deal.status).toBe('open')
+  })
+
+  it('keeps an agreed deal agreed when the brand restates the figures wrongly', () => {
+    const t = say(agreed().deal, 'Great. So to recap for my finance team: we agreed 1 video for $750 total, correct?')
+    expect(t.deal.status).toBe('agreed')
+    expect(t.deal.agreed!.terms.totalFee).toBe(900)
+    expect(t.email).toMatch(/\$900/)
+  })
+
+  it('adds up part-payments and closes only when the whole fee is in', () => {
+    let t = say(agreed().deal, 'The contract is signed on our side. We have sent $450 today as the deposit.')
+    expect(t.deal.closing!.depositPaid).toBe(true)
+    t = say(t.deal, 'Finance sent another $250 this morning.')
+    expect(t.deal.closing!.paid).toBeFalsy()
+    expect(t.email).toMatch(/\$700 of the \$900 fee, which leaves \$200/)
+    t = say(t.deal, 'The last $200 was sent today.')
+    expect(t.deal.closing!.paid).toBe(true)
+  })
+
+  it('does not take an approval with a condition as final', () => {
+    const t = say(agreed().deal, 'The draft looks good. Approved, provided legal signs off on the claims first. Do not post until I confirm.')
+    expect(t.deal.closing!.contentApproved).toBeFalsy()
+  })
+
+  it('takes back a shipping notice the brand corrects', () => {
+    let t = say(agreed().deal, 'The product shipped today, tracking 1Z999AA10123456784.')
+    expect(t.deal.closing!.productShipped).toBe(true)
+    t = say(t.deal, 'Correction: I was wrong, the parcel has not shipped yet. The warehouse had it on hold.')
+    expect(t.deal.closing!.productShipped).toBe(false)
+  })
+
+  it('prices each package when the brand asks for several side by side', () => {
+    const t = say(newDeal('p'), 'Hi, could you quote 2 videos and 4 videos, each with and without 30 days of exclusivity? We want to compare.\n\nTomasz')
+    expect(t.decision.options.length).toBe(4)
+  })
+
+  it('does not hold the brand\'s own deposit talk as fraud once the deal is agreed', () => {
+    const t = say(agreed().deal, 'Our accounts team will pay the 50% deposit by wire transfer this week. Please send the invoice for the deposit to ap@larkspur.example.')
+    expect(t.reading.category).not.toBe('scam')
+    expect(t.email).toBeTruthy()
+  })
+
+  it('answers "what do you still need from us" from what the deal has recorded', () => {
+    const t = say(agreed().deal, 'Where are we on this? What do you still need from us?')
+    expect(t.email).toMatch(/Here is where things stand/)
+    expect(t.email).toMatch(/the brief/)
+    expect(t.email).not.toMatch(/getting an exact update/)
+  })
+
+  it('does not record "I\'ll" as the signer, and reads a contract attached with a reference in brackets', () => {
+    const r = readWithRules("Legal entity is Kuchnia Cookware sp. z o.o. I'm not the signatory - I'll get you the signer's details in a separate email.", { ...inThread, phase: 'agreed' })
+    expect(r.provides.signerName).toBeUndefined()
+    const c = readWithRules("I gave you the legal name in my last email: Nordlys Foods AS. Our contract (Nordlys Creator Services Agreement, ref NF-2027-014) is attached for Maya's review.", { ...inThread, phase: 'agreed' })
+    expect(c.signals).toContain('contract_sent')
+    expect(c.provides.legalName).toBe('Nordlys Foods AS')
+  })
+
+  it('reminds once about the upfront payment when the brand goes quiet after signing', () => {
+    const t = say(agreed().deal, 'The agreement is signed on our side, countersigned copy attached.')
+    expect(t.deal.closing!.contractSigned).toBe(true)
+    const n = followUp(t.deal, creator)
+    expect(n?.email).toMatch(/upfront payment of \$450/)
   })
 })

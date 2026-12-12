@@ -21,6 +21,8 @@ export interface CounterInput {
   /** Never quote less than this for option A (the brand already offered it). */
   feeFloor: number
   alternatives: boolean
+  /** The brand has said it does not do commission. */
+  noCommission?: boolean
 }
 
 /**
@@ -41,7 +43,7 @@ export function buildOptions(input: CounterInput, policy: Policy): Option[] {
   }
 
   const gmv = policy.gmvPerVideo[category] ?? policy.gmvPerVideo.default ?? 0
-  if (input.alternatives && policy.strategy.allowCommissionTradeoff && request.videos > 0 && gmv > 0) {
+  if (input.alternatives && !input.noCommission && policy.strategy.allowCommissionTradeoff && request.videos > 0 && gmv > 0) {
     const commissionPct = Math.min(30, Math.max(request.commissionPct + 10, 15))
     const hybrid = price('hybrid', { ...request, commissionPct })
     if (hybrid.terms.totalFee <= a.terms.totalFee * 0.9) options.push(hybrid)

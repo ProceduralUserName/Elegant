@@ -21,6 +21,8 @@ describe('recorded play-test threads', () => {
       const lowest = new Map<string, number>()
       let written = false
       for (const [i, s] of steps.entries()) {
+        // a repeat booking after a finished deal is a new negotiation with its own prices
+        if (i > 0 && steps[i - 1]!.status === 'complete' && s.status === 'open') lowest.clear()
         if (s.status === 'open') {
           for (const o of s.offers) {
             const seen = lowest.get(o.pkg)

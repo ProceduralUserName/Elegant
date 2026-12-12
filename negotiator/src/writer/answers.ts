@@ -1,4 +1,5 @@
 import type { Creator } from '../domain/creator.ts'
+import type { Deal } from '../domain/deal.ts'
 import { days, type FullTerms } from '../domain/terms.ts'
 import type { Question, QuestionCategory } from '../reader/types.ts'
 import { BOT_Q } from '../reader/rules.ts'
@@ -22,12 +23,53 @@ const TOPIC_LABEL: Record<QuestionCategory, string> = {
  * `terms` are the terms on the table or agreed, when there are any: timing and payment are then answered from
  * those, so that an answer never contradicts the offer it sits next to.
  */
-export function answerQuestions(questions: Question[], creator: Creator, ratesCovered: boolean, terms: FullTerms | null = null, agreed = false, progress: { detailsComplete?: boolean, revisionsUsed?: number, depositPaid?: boolean } = {}): Answer[] {
+/**
+ * Where an agreed deal stands, from what has been recorded: what is done, what the brand still owes us,
+ * and what is with the creator. Every figure in it comes from the agreement and the payments reported.
+ */
+export function statusText(deal: Deal, creator: Creator): string | null {
+  const a = deal.agreed
+  const c = deal.closing
+  if (!a || !c) return null
+  const fee = a.terms.totalFee
+  const dep = Math.round(fee * a.terms.upfrontPct) / 100
+  const paid = c.paid ? fee : c.paidSoFar ?? (c.depositPaid ? c.depositAmount ?? dep : 0)
+  if (deal.status === 'complete') return `Everything on this deal is done: the content is approved and the fee of ${usd(fee)} has been reported paid in full. I confirm receipt once ${creator.handle} has seen it land.`
+  const done: string[] = []
+  const need: string[] = []
+  const ours: string[] = []
+  const d = deal.details
+  const missing = [!d.legalName && "the company's legal name", !d.signerName && "the signer's name", !d.signerEmail && "the signer's email address"].filter(Boolean) as string[]
+  if (c.contractSigned) done.push('the agreement is signed')
+  else if (missing.length) need.push(`for the agreement, ${missing.join(' and ')}`)
+  else ours.push(`the agreement is with ${creator.handle} for review and goes to your signer by email`)
+  if (c.productShipped) done.push('the product has been sent')
+  else need.push('the product, with tracking details once it ships')
+  if (c.briefReceived) done.push('we have the brief')
+  else need.push('the brief')
+  if (c.contentApproved) done.push('the content is approved')
+  else if (c.briefReceived && c.productShipped) ours.push(`${creator.handle} is working on the content, and drafts come to you for approval`)
+  if (c.paid) done.push(`the fee of ${usd(fee)} has been reported paid in full`)
+  else if (paid > 0) need.push(`the rest of the fee: ${usd(paid)} of ${usd(fee)} has been reported paid, which leaves ${usd(fee - paid)}`)
+  else if (a.terms.upfrontPct > 0 && a.terms.upfrontPct < 100) need.push(`the upfront payment of ${usd(dep)}, with the balance of ${usd(fee - dep)} due net ${a.terms.netDays} from invoice`)
+  else need.push(`payment of the ${usd(fee)} fee on the agreed terms`)
+  const parts = ['Here is where things stand.']
+  if (done.length) parts.push(`Done so far: ${done.join('; ')}.`)
+  parts.push(need.length ? `Still to come from your side: ${need.join('; ')}.` : 'Nothing is outstanding from your side at the moment.')
+  if (ours.length) parts.push(`On our side: ${ours.join('; ')}.`)
+  return parts.join(' ')
+}
+
+/** Questions about progress that the recorded state of the deal answers. */
+const STATUS_Q = /\bwhere (?:are|do) we (?:at|stand|up to)?\b|\bwhere (?:are things|is (?:this|it) (?:at|up to))\b|\bwhat(?:'s| is) the (?:status|latest|state of play)\b|\bwhat (?:exactly )?are we (?:still )?waiting (?:on|for)\b|\bwhat (?:else |exactly )?do you (?:still )?need\b|\bwhat(?:'s| is) (?:still |else )?(?:missing|outstanding|left|needed|open)\b|\banything (?:else )?(?:you need|outstanding|missing|needed|open)\b|\bare we (?:all )?(?:square|set|good|done)\b|\bhow much is (?:still )?(?:outstanding|left|owed|due)\b|\bdo your records agree\b|\bwhat(?:'s| is) (?:the )?next step|\bwhat happens next\b|\bnothing is outstanding\b|\bstill (?:need|waiting on) (?:anything|something) from (?:us|me|our side)\b/
+
+export function answerQuestions(questions: Question[], creator: Creator, ratesCovered: boolean, terms: FullTerms | null = null, agreed = false, progress: { detailsComplete?: boolean, revisionsUsed?: number, depositPaid?: boolean, status?: string | null } = {}): Answer[] {
   const l = creator.policy.limits
   const d = creator.policy.defaults
   const r = creator.policy.rateCard
   return questions.map((question) => {
     const q = question.text.toLowerCase()
+    if (agreed && progress.status && STATUS_Q.test(q)) return { question, text: progress.status }
     if (terms && agreed && /(?:revision|rounds?|edits)[^?]{0,40}\b(?:left|remaining|still (?:have|open))\b|(?:left|remaining)[^?]{0,20}(?:revision|rounds?)/.test(q)) {
       const left = Math.max(0, terms.revisions - (progress.revisionsUsed ?? 0))
       return { question, text: left > 0
@@ -42,7 +84,7 @@ export function answerQuestions(questions: Question[], creator: Creator, ratesCo
     if (/\binvoices?\b|\bvat\b|\btax\b|\bw-?9\b|\bnip\b|netto|swift|iban|bank (?:details|transfer)/.test(q) && !/still owe|how much|when (?:is|does|will|must|do|should)|due\b|deadline|days\b/.test(q)) return { question, text: null }
     if (terms && agreed && /(?:till|until|by) when|when (?:must|do|should) we pay|payment deadline|days (?:from|after) (?:the )?invoice/.test(q)) return { question, text: `The balance is due net ${terms.netDays} from invoice.` }
     if (agreed && progress.detailsComplete && ((/\b(?:contract|agreement)\b/.test(q) && /when|receive|get|send|sent|did you (?:get|receive)|have (?:you|them)|on file|missing/.test(q)) || /what (?:exactly |else )?is (?:still )?missing|(?:signing )?details already|what (?:else )?do you (?:still )?need/.test(q))) {
-      return { question, text: `I have the signing details, thank you, and nothing is missing. ${creator.handle} is reviewing the agreement and it will go to the signer by email.` }
+      return { question, text: progress.status ?? `I have the signing details, thank you, and nothing is missing. ${creator.handle} is reviewing the agreement and it will go to the signer by email.` }
     }
     if (terms && /still owe|left to pay|owe you|outstanding|remaining (?:balance|amount)|how much (?:is|was) (?:left|the balance)/.test(q)) {
       const up = Math.round(terms.totalFee * terms.upfrontPct) / 100

@@ -102,6 +102,24 @@ export interface Reading {
   misquote: boolean
   /** they drop a requested change and keep what was agreed */
   keepOriginal: boolean
+  /** The brand has ruled out commission: "we do not do commission", "flat fee only". */
+  noCommission: boolean
+  /** The brand asks for prices on more than one package to compare. */
+  /** The brand is checking or disputing figures ("is it $1,400 and 60 days, correct?"), not proposing new ones. */
+  checksTerms: boolean
+  /** "I'm sure we said $1,800, not $2,000": the brand remembers a different figure. */
+  disputesFigure: boolean
+  /** A payment report that says the whole fee is now paid. */
+  paidInFull: boolean
+  /** A payment already reported, mentioned again. */
+  repeatsPayment: boolean
+  /** The report is of a payment made now, not a mention of an earlier one. */
+  freshPayment: boolean
+  /** A shipping notice is taken back: "scratch that, it has not gone out yet". */
+  shipRetracted: boolean
+  wantsOptions: boolean
+  /** ...and wants each priced with and without usage rights. */
+  withAndWithout: boolean
 }
 
 export interface ProposalRef {
@@ -156,6 +174,15 @@ export function emptyReading(): Reading {
     delivered: false,
     gratitude: false,
     misquote: false,
-    keepOriginal: false
+    keepOriginal: false,
+    noCommission: false,
+    checksTerms: false,
+    disputesFigure: false,
+    paidInFull: false,
+    repeatsPayment: false,
+    freshPayment: false,
+    shipRetracted: false,
+    wantsOptions: false,
+    withAndWithout: false
   }
 }

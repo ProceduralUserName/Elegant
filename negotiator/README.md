@@ -245,6 +245,10 @@ npx tsx sim/replay.ts test/corpus/play/r3-terse.json
 
 Faults these rounds found and the simulator had not: a confirmed price quoted higher two emails later; "let me check with my boss" taken as a yes; our own price, quoted back in a complaint, taken as the brand's offer; "video 1" and "one revision request" read as terms on a running deal; signing details typed without capitals or labels; and exasperated messages held as abuse. The engine now answers "are you a bot?" truthfully: it says it is an automated assistant and that the creator approves every agreement.
 
+A fifth round ran five threads of 26 to 34 brand emails each (a contact who relays for a director, a finance team paying in parts, a brand that contradicts itself, a buyer comparing packages, and a legal department). It found, and the code now handles: "disregard Option B" taken as choosing B; an agreed deal reopened because the brand restated the figures wrongly (the agreed terms are now restated and stand); part-payments not added up (each payment is now added to a running total, and the deal closes only when the whole fee has been reported); "approved, provided legal signs off" taken as final approval; a shipping notice the brand later corrected; the brand's own deposit talk held as fraud; a request for several packages side by side answered with a question (each package is now priced, up to four); "what do you still need from us?" answered with a holding line (the reply now lists what is done, what the brand still owes and what is with the creator, from the deal's own record); and no reminder when the upfront payment was not sent after signing.
+
+Still open from that round: questions about individual contract clauses go to the creator, and revision rounds are counted per deal, not per video.
+
 ## Not built yet
 
 - Electronic signature. The agreement is a text draft for the creator to review and send.
