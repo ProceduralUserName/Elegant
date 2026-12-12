@@ -72,6 +72,12 @@ export interface Reading {
   contactName: string | null
   /** True when a second reader confirmed this reading. */
   verified: boolean
+  /** The brand says it has not agreed ("I did not say yes, I still need my boss to approve"). */
+  notAgreed: boolean
+  /** The message says yes in so many words. With terms restated, it is a yes only if they match what we proposed. */
+  affirms: boolean
+  /** A payment was reported, and the email says it is only part of the fee (the upfront share). */
+  partialPayment: boolean
 }
 
 export interface ProposalRef {
@@ -109,6 +115,9 @@ export function emptyReading(): Reading {
     scam: [],
     injection: false,
     contactName: null,
-    verified: false
+    verified: false,
+    notAgreed: false,
+    affirms: false,
+    partialPayment: false
   }
 }

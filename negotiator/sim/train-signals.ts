@@ -99,6 +99,13 @@ for (const s of LEARNED_SIGNALS) {
   console.log(`  ${s.padEnd(18)} precision ${(tp / (tp + fp || 1)).toFixed(2)} recall ${(tp / (tp + fn || 1)).toFixed(2)} (${tp + fn} cases)`)
 }
 
+console.log('rule hits the trained reader would drop (below 0.1): right to drop / wrong to drop')
+for (const s of LEARNED_SIGNALS) {
+  let good = 0, bad = 0
+  docs.forEach((d, i) => { if (d.rules.has(s) && heldP[i]![s]! < 0.1) { if (d.y.has(s)) bad++; else good++ } })
+  console.log(`  ${s.padEnd(18)} ${good} / ${bad}`)
+}
+
 if (!process.argv.includes('--check')) {
   const vocab = vocabOf(docs)
   const out: SignalWeights = {}

@@ -32,6 +32,8 @@ export interface Closing {
   productShipped: boolean
   briefReceived: boolean
   contentApproved: boolean
+  /** The upfront share has been reported paid; the balance is still to come. */
+  depositPaid?: boolean
   paid: boolean
   revisionsUsed: number
 }
@@ -71,6 +73,8 @@ export interface Deal {
   amendFloor: number | null
   /** Messages in a row we could not act on. */
   unknownCount: number
+  /** Times we have held to our final offer against a lower counter. */
+  finalHolds?: number
   /** Reminders we have sent since the brand last wrote. */
   nudges: number
   englishAsked: boolean

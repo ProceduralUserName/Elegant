@@ -141,10 +141,11 @@ const BRIEF_HEAD = ['Here is the brief:', 'Talking points for the video:', 'Key 
 const DATE = [(d: string) => `We'd like the content to go live on ${d}.`, (d: string) => `Post date: ${d}.`, (d: string) => `Please plan to post on ${d}.`]
 const REVISION = ['Thanks for the draft. Could you trim the intro and add the product name on screen?', 'A few small edits on the video: please remove the background music and re-record the last line.', 'Feedback on the draft: can you reshoot the opening so the logo is visible?', 'Two changes please: shorten the hook and fix the caption.', 'Could you re-edit the ending and add the discount code on screen?']
 const APPROVED = ['The video is approved, go ahead and post.', 'Looks great, approved for posting!', 'We love it. You\'re good to post.', 'Approved! No changes from our side.', 'The final cut is approved, feel free to post.']
-const PAID = ['Payment has been sent today.', 'We\'ve paid the invoice this morning.', 'Finance has released the payment, you should see it in a few days.', 'The balance was paid yesterday via bank transfer.', 'The deposit has been sent, please confirm when it lands.']
+const PAID = ['Payment has been sent today.', 'We\'ve paid the invoice this morning.', 'Finance has released the payment, you should see it in a few days.', 'The balance was paid yesterday via bank transfer.', 'The remaining balance went out today, so the full fee is now paid.', 'Final payment sent this morning by bank transfer.']
+const DEPOSIT = ['The deposit has been sent, please confirm when it lands.', 'We\'ve sent the first half today; the balance will follow after posting.', 'The upfront payment was sent this morning by bank transfer, and the rest follows on the agreed terms.', 'Finance has paid the deposit. The balance will follow once the content is live.']
 const CANCEL = ['Unfortunately we have to cancel the campaign. Sorry for the trouble.', 'We\'ve decided to call this off, the budget was pulled.', 'I\'m sorry, but we need to cancel our collaboration.', 'We are pulling out of this one, apologies.', 'Bad news: the campaign has been cancelled on our side.']
 
-export type AfterKind = 'details' | 'legal' | 'signer' | 'contract_sent' | 'contract_signed' | 'shipped' | 'brief' | 'revision' | 'approved' | 'paid' | 'cancel' | 'fraud'
+export type AfterKind = 'details' | 'legal' | 'signer' | 'contract_sent' | 'contract_signed' | 'shipped' | 'brief' | 'revision' | 'approved' | 'deposit' | 'paid' | 'cancel' | 'fraud'
 
 /** One message after the terms are agreed. `need` limits a details message to the keys we asked for. */
 export function afterMessage(r: Rng, s: Sender, f: BrandFacts, kind: AfterKind): Side {
@@ -167,6 +168,7 @@ export function afterMessage(r: Rng, s: Sender, f: BrandFacts, kind: AfterKind):
     }
     case 'revision': return yes(pick(r, REVISION), ['revision_request'])
     case 'approved': return yes(pick(r, APPROVED), ['content_approved'])
+    case 'deposit': return yes(pick(r, DEPOSIT), ['payment_sent'])
     case 'paid': return yes(pick(r, PAID), ['payment_sent'])
     case 'cancel': return yes(pick(r, CANCEL), ['cancel'])
     case 'fraud': return side(pick(r, [

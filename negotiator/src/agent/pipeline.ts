@@ -69,8 +69,14 @@ export function handleInbound(deal: Deal, emailText: string, creator: Creator, s
   let { decision } = result
   const next = result.deal
   const ratesCovered = decision.options.length > 0 || decision.rateQuote !== null
-  const answers = ['IGNORE', 'WAIT', 'CLOSE', 'DECLINE', 'HOLD'].includes(decision.action) ? [] : answerQuestions(reading.questions, creator, ratesCovered)
-  const escalations = answers.filter(a => a.text === null).map(a => `${topicLabel(a.question.category)}: ${a.question.text}`)
+  const onTable = next.agreed?.terms ?? decision.options[0]?.terms ?? next.lastProposal?.[0]?.terms ?? null
+  // "can the code be shown on screen at the end?" inside a revision request is the request, not a question
+  const asked = reading.signals.includes('revision_request') ? reading.questions.filter(q => q.category !== 'other' && q.category !== 'content_process') : reading.questions
+  const answers = ['IGNORE', 'WAIT', 'CLOSE', 'DECLINE', 'HOLD'].includes(decision.action) ? [] : answerQuestions(asked, creator, ratesCovered, onTable)
+  // a question the creator already has is not raised again; the reply still says it is being checked
+  const key = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
+  const waiting = new Set(next.openQuestions.map(key))
+  const escalations = answers.filter(a => a.text === null).map(a => `${topicLabel(a.question.category)}: ${a.question.text}`).filter(e => !waiting.has(key(e)))
   if (decision.action === 'ESCALATE') escalations.push(`Unclear terms: ${decision.clarify.map(u => u.key).join(', ')}`)
   escalations.push(...decision.escalate)
   next.openQuestions.push(...escalations)

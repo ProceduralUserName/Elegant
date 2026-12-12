@@ -122,10 +122,18 @@ describe('decide', () => {
     let deal = newDeal('d')
     let fee = 300
     const fees: number[] = []
-    for (let i = 0; i < 8; i++) {
+    const after: string[] = []
+    for (let i = 0; i < 12; i++) {
       const out = offer(deal, i === 0 ? { videos: 2, totalFee: fee } : { totalFee: fee }, { intent: 'counter' })
       deal = out.deal
-      if (out.decision.action !== 'COUNTER') { expect(out.decision.action).toBe('DECLINE'); break }
+      if (out.decision.action !== 'COUNTER') {
+        // the final offer is held twice before we step back
+        after.push(out.decision.action)
+        if (out.decision.action === 'DECLINE') break
+        expect(out.decision.options[0]!.terms.totalFee).toBe(fees.at(-1))
+        fee += 10
+        continue
+      }
       const a = out.decision.options[0]!
       expect(a.ratio).toBeGreaterThanOrEqual(S.floorRatio - 1e-9)
       fees.push(a.terms.totalFee)
@@ -133,6 +141,7 @@ describe('decide', () => {
     }
     expect(fees.length).toBe(S.maxRounds + 1)
     for (let i = 1; i < fees.length; i++) expect(fees[i]!).toBeLessThan(fees[i - 1]!)
+    expect(after).toEqual(['REPLY', 'REPLY', 'DECLINE'])
     expect(deal.status).toBe('declined')
   })
 

@@ -31,6 +31,7 @@ export type Note =
   | 'call' | 'attachment' | 'chase' | 'nudge' | 'handoff' | 'english' | 'cancelled' | 'restate' | 'change_unclear'
   | 'date_check' | 'checking' | 'original_stands' | 'contract_received' | 'contract_signed' | 'shipped' | 'paid'
   | 'brief' | 'revision' | 'revision_extra' | 'approved' | 'status' | 'details_thanks' | 'reminder'
+  | 'agreed_ack' | 'deposit' | 'final_stands' | 'not_agreed' | 'passed_on' | 'signed'
 
 /** What we need from the brand to write the agreement. */
 export const REQUIRED_DETAILS: (keyof Details)[] = ['legalName', 'signerName', 'signerEmail']
@@ -62,6 +63,16 @@ const MAX_CONFIRMATIONS = 2
 const MAX_UNKNOWN = 2
 const MAX_AMENDMENTS = 2
 const MAX_DETAIL_ASKS = 3
+const MAX_FINAL_HOLDS = 2
+
+/** A later, shorter mention ("signed by Priya") does not replace a fuller value already on file ("Priya Raman"). */
+function mergeDetails(have: Details, got: Details): void {
+  for (const k of Object.keys(got) as (keyof Details)[]) {
+    const now = got[k]!, was = have[k]
+    if (was && was.length > now.length && was.toLowerCase().includes(now.toLowerCase())) continue
+    have[k] = now
+  }
+}
 
 type Result = { decision: Decision, deal: Deal }
 
@@ -136,7 +147,7 @@ export function decide(dealIn: Deal, reading: Reading, policy: Policy): { decisi
   // before agreement a new number is just a counter-offer, so a disputed "change of terms" means nothing there
   const contested = reading.contested.filter(k => k !== 'change_terms' || running)
   if (contested.length) return hold(`may be ending or changing the deal (${contested.join(', ')}); the two readers disagree`)
-  Object.assign(deal.details, reading.provides)
+  mergeDetails(deal.details, reading.provides)
   if (sig.has('unsubscribe')) {
     if (running) return hold('the brand asked not to be contacted, on an agreed deal')
     deal.status = 'lost'
@@ -153,6 +164,19 @@ export function decide(dealIn: Deal, reading: Reading, policy: Policy): { decisi
     return out('REPLY', { notes: ['english'] })
   }
 
+  if (deal.status === 'agreed' && deal.agreed && deal.amendFloor === null && reading.notAgreed && reading.intent !== 'accept'
+    && deal.closing && !deal.closing.contractSigned && !deal.closing.productShipped && !deal.closing.paid && !deal.closing.depositPaid && !deal.closing.contentApproved) {
+    // We recorded a yes the brand says it did not give. Nothing has happened on the deal yet, so it goes back
+    // to being an offer on the table, and the creator is told.
+    const offer = deal.agreed
+    deal.status = 'open'
+    deal.agreed = null
+    deal.closing = null
+    deal.lastProposal = [offer]
+    deal.confirmCount = 0
+    deal.log.push('agreement withdrawn: the brand says it has not agreed yet')
+    return out('REPLY', { options: [offer], notes: ['not_agreed'], events: ['agreement_withdrawn'], escalate: ['The brand says it had not agreed yet. The deal is back to an open offer; any draft agreement should not be sent.'] })
+  }
   if (running && deal.amendFloor !== null && deal.agreed && !sig.has('change_terms')) {
     // "Approved!" about the video is not a yes to a pending change of terms. Once the brand is back to
     // contract, product, content or payment without restating terms, the pending change lapses and the
@@ -203,6 +227,13 @@ export function decide(dealIn: Deal, reading: Reading, policy: Policy): { decisi
   if (reading.acceptedOption && proposal) {
     picked = proposal.find(o => o.label === reading.acceptedOption) ?? (proposal.length === 1 ? proposal[0]! : null)
     if (!picked && !clarify.some(u => u.key === 'option')) clarify.push({ key: 'option', kind: 'ambiguous', candidates: [], evidence: '' })
+  }
+
+  // "Yes, agreed: 1 video, $575, 50% upfront": a yes that repeats our own terms back is a yes to that option
+  if (!picked && reading.affirms && proposal && Object.keys(stated).length > 0 && !reading.budgetMax && !clarify.length) {
+    const same = proposal.filter(o => TERM_KEYS.every(k => stated[k] === undefined || stated[k] === o.terms[k])
+      && (!reading.feePerVideo || reading.feePerVideo.value * o.terms.videos === o.terms.totalFee))
+    if (same.length === 1 && (stated.totalFee !== undefined || proposal.length === 1)) picked = same[0]!
   }
 
   let base: Terms = deal.position
@@ -284,7 +315,10 @@ export function decide(dealIn: Deal, reading: Reading, policy: Policy): { decisi
   const brandMove = cashOffered && deal.lastBrandRatio !== null ? r - deal.lastBrandRatio : 0
   const amending = deal.amendFloor !== null
   // a change to agreed terms is priced at the value ratio already agreed, never below it
-  let ask = amending ? Math.max(S.floorRatio, deal.amendFloor!) : deal.finalSent ? S.floorRatio : nextAsk(deal.lastAsk, deal.round, brandMove, policy)
+  // We move on price only in answer to a price. A change of scope with no figure is re-quoted at the same level.
+  const priced = feeStated || reading.budgetMax !== null
+  const holdAsk = !priced && deal.lastAsk !== null && !deal.finalSent
+  let ask = amending ? Math.max(S.floorRatio, deal.amendFloor!) : deal.finalSent ? S.floorRatio : holdAsk ? deal.lastAsk! : nextAsk(deal.lastAsk, deal.round, brandMove, policy)
   const threshold = amending ? ask - 1e-9 : Math.max(S.floorRatio, Math.min(ask, S.autoAcceptRatio))
   const acceptable = cashOffered && changes.length === 0 && r >= threshold && full.totalFee >= minCash(full, policy)
 
@@ -292,6 +326,9 @@ export function decide(dealIn: Deal, reading: Reading, policy: Policy): { decisi
     const option: Option = { label: 'A', kind: 'confirm', terms: full, cost: cost(full, policy), ratio: r }
     // A deal only closes on terms we have written out in full and the brand has said yes to.
     // Their own offer is never accepted straight from our reading of it: we restate it first.
+    // the count is of restatements of the same terms: a new offer is a new thing to confirm
+    const last = proposal?.length === 1 && proposal[0]!.kind === 'confirm' ? proposal[0]!.terms : null
+    if (!last || !TERM_KEYS.every(k => last[k] === full[k])) deal.confirmCount = 0
     if (deal.confirmCount >= MAX_CONFIRMATIONS) {
       deal.status = 'escalated'
       return out('ESCALATE', { options: [option], ask, reasons: ['terms restated twice without a clear yes'] })
@@ -301,12 +338,21 @@ export function decide(dealIn: Deal, reading: Reading, policy: Policy): { decisi
     return out('CONFIRM', { options: [option], ask, notes, reasons: [`offer at ${r.toFixed(2)} of rate card, threshold ${threshold.toFixed(2)}: confirming exact terms`] })
   }
 
-  if (deal.finalSent) {
-    deal.status = 'declined'
-    return out('DECLINE', { ask, reasons: ['below floor after final offer'] })
+  const lastTerms = proposal?.[0]?.terms
+  const sameAsLast = !!lastTerms && TERM_KEYS.every(k => k === 'totalFee' || k === 'productValue' || lastTerms[k] === request[k])
+  if (deal.finalSent && sameAsLast) {
+    // Our final offer is on the table and they ask for less. Say once or twice that it stands; only then step back.
+    deal.finalHolds = (deal.finalHolds ?? 0) + 1
+    if (deal.finalHolds > MAX_FINAL_HOLDS) {
+      deal.status = 'declined'
+      return out('DECLINE', { ask, reasons: ['below floor after final offer'] })
+    }
+    // their lower figure is not carried forward: a later "ok, I'll take your offer" is about our number
+    deal.position = { ...deal.position, totalFee: null }
+    return out('REPLY', { options: proposal!, ask, notes: [...notes, 'final_stands'], reasons: ['below floor after final offer: final offer stands'] })
   }
 
-  const final = amending || deal.round >= S.maxRounds
+  const final = amending || deal.finalSent || deal.round >= S.maxRounds
   const build = (at: number) => buildOptions({
     request,
     ask: at,
@@ -320,13 +366,14 @@ export function decide(dealIn: Deal, reading: Reading, policy: Policy): { decisi
   // step the ask down until the price visibly moves, never past the floor.
   const before = proposal?.[0]
   const samePackage = before && TERM_KEYS.every(k => k === 'totalFee' || before.terms[k] === options[0]!.terms[k])
-  if (samePackage && anythingStated && !amending) {
+  if (samePackage && priced && !amending) {
     while (options[0]!.terms.totalFee >= before.terms.totalFee && ask > S.floorRatio + 1e-9) {
       ask = Math.max(S.floorRatio, ask - 0.01)
       options = build(ask)
     }
   }
-  deal.round++
+  if (!holdAsk) deal.round++
+  deal.confirmCount = 0
   deal.lastAsk = ask
   deal.lastProposal = options
   deal.finalSent = final
@@ -394,9 +441,22 @@ function after(
   }
 
   if (sig.has('contract_sent')) { c.contractSent = true; notes.push('contract_received'); events.push('contract_received') }
-  if (sig.has('contract_signed')) { c.contractSigned = true; notes.push('contract_signed'); events.push('contract_signed') }
-  if (sig.has('product_shipped')) { c.productShipped = true; notes.push('shipped'); events.push('product_shipped') }
-  if (sig.has('payment_sent')) { c.paid = true; notes.push('paid'); events.push('payment_reported') }
+  if (sig.has('contract_signed')) {
+    // they can only have signed what they received
+    notes.push(sig.has('attachment') ? 'contract_signed' : 'signed')
+    c.contractSent = true
+    c.contractSigned = true
+    events.push('contract_signed')
+  }
+  const newTracking = reading.provides.trackingNumber !== undefined && reading.provides.trackingNumber !== before.details.trackingNumber
+  if (sig.has('product_shipped') || (newTracking && !c.productShipped)) { c.productShipped = true; notes.push('shipped'); events.push('product_shipped') }
+  if (sig.has('payment_sent')) {
+    if (reading.partialPayment && agreed.terms.upfrontPct < 100 && !c.depositPaid) {
+      c.depositPaid = true
+      notes.push('deposit')
+      events.push('deposit_reported')
+    } else { c.paid = true; notes.push('paid'); events.push('payment_reported') }
+  }
   if (sig.has('brief_sent') || (sig.has('attachment') && !sig.has('contract_sent') && !sig.has('contract_signed') && !sig.has('payment_sent'))) {
     c.briefReceived = true
     notes.push('brief')
@@ -421,9 +481,23 @@ function after(
   const restate = differing.length > 0 || unclear
   if (restate) notes.push('restate')
 
+  // "um, I said yes? 575 for 1 video... can you send the contract": a yes to what is already agreed
+  if (!notes.length && !reading.questions.length && reading.affirms && !sig.has('thanks')) {
+    const missing = REQUIRED_DETAILS.filter(k => !deal.details[k])
+    if (!c.contractSent && missing.length && c.asked < MAX_DETAIL_ASKS) {
+      c.asked++
+      return out('FOLLOWUP', { notes: ['agreed_ack'], asks: missing })
+    }
+    if (!c.contractSent && before.turns > 0 && /\b(?:contract|agreement|paperwork)\b/i.test(reading.questions.map(q => q.text).join(' ') + ' ' + (reading.terms.totalFee?.evidence ?? ''))) return out('FOLLOWUP', { notes: ['agreed_ack'] })
+  }
   if (!notes.length && !reading.questions.length) {
     if (sig.has('stall') || sig.has('thanks') || reading.intent === 'accept' || reading.acceptedOption || deal.amendFloor !== null) return out('WAIT', { reasons: ['nothing to answer'] })
-    return hold('message on an agreed deal that needs a person')
+    // We cannot tell what this is. The creator gets it; the brand gets a line saying so, never silence, and
+    // nothing in that line commits to anything. A third such message in a row is held without a reply.
+    if (deal.unknownCount >= MAX_UNKNOWN) return hold('message on an agreed deal that needs a person')
+    deal.unknownCount++
+    const why = 'message on an agreed deal that needs a person'
+    return out('FOLLOWUP', { notes: ['passed_on'], reasons: [why], escalate: [why] })
   }
   deal.unknownCount = 0
   const missing = REQUIRED_DETAILS.filter(k => !deal.details[k])

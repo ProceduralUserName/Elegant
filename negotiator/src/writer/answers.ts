@@ -1,5 +1,5 @@
 import type { Creator } from '../domain/creator.ts'
-import { days } from '../domain/terms.ts'
+import { days, type FullTerms } from '../domain/terms.ts'
 import type { Question, QuestionCategory } from '../reader/types.ts'
 
 export interface Answer {
@@ -14,17 +14,36 @@ const TOPIC_LABEL: Record<QuestionCategory, string> = {
   contract: 'the contract question', shipping: 'shipping details', payment: 'payment details', other: 'your question'
 }
 
-/** Answer from the creator's own facts and policy only. Anything else goes to the creator; nothing is made up. */
-export function answerQuestions(questions: Question[], creator: Creator, ratesCovered: boolean): Answer[] {
+/**
+ * Answer from the creator's own facts and policy only. Anything else goes to the creator; nothing is made up.
+ * `terms` are the terms on the table or agreed, when there are any: timing and payment are then answered from
+ * those, so that an answer never contradicts the offer it sits next to.
+ */
+export function answerQuestions(questions: Question[], creator: Creator, ratesCovered: boolean, terms: FullTerms | null = null): Answer[] {
   const l = creator.policy.limits
   const d = creator.policy.defaults
+  const r = creator.policy.rateCard
   return questions.map((question) => {
+    const q = question.text.toLowerCase()
+    if (/revisions?|re-?edits?|rounds? of (?:changes|edits|feedback)/.test(q) && /includ|come with|how many|cover|\brate\b|price|fee|offer|get\b|allow/.test(q)) {
+      const n = terms?.revisions ?? r.includedRevisions
+      return { question, text: `${n === 1 ? 'One round' : n + ' rounds'} of revisions ${n === 1 ? 'is' : 'are'} included in the fee.` }
+    }
+    if (question.category === 'availability' && terms) {
+      return { question, text: `Content goes live within ${days(terms.turnaroundDays)} of the product arriving.` }
+    }
+    if (question.category === 'payment' && terms && /upfront|deposit|when|due|on (?:signature|signing|delivery)|after|before|net\b|terms|balance/.test(q)) {
+      return { question, text: terms.upfrontPct >= 100 ? 'Payment is due in full on signing the agreement.' : terms.upfrontPct <= 0 ? `Payment is due net ${terms.netDays} after posting.` : `The ${terms.upfrontPct}% upfront is due on signing the agreement, and the balance is due net ${terms.netDays} after the content is posted.` }
+    }
     const facts = creator.facts.filter(f => f.topic === question.category).map(f => f.text)
     if (facts.length) return { question, text: facts.join(' ') }
     switch (question.category) {
       case 'rates':
         return { question, text: ratesCovered ? '' : null }
       case 'usage_rights':
+        if (/commission/.test(q)) return { question, text: null }
+        if (/\bowns?\b|ownership/.test(q)) return { question, text: 'The creator keeps ownership of the content. Usage rights give you a licence to use it on your own channels for the agreed period.' }
+        if (/spark/.test(q) && /what (?:is|are|does|do)|explain|understand|mean|need (?:it|them)/.test(q)) return { question, text: 'Spark Ads access lets you run the video as a paid ad from the creator\'s account for an agreed period. It is optional and priced separately, so it is only included if you ask for it.' }
         return { question, text: `Usage rights, Spark Ads access and exclusivity are all available and priced by duration: up to ${days(l.maxUsageDays)} of usage, ${days(l.maxSparkDays)} of Spark Ads access and ${days(l.maxExclusivityDays)} of exclusivity.` }
       case 'payment':
         return { question, text: `Payment is ${d.upfrontPct}% upfront with the balance due net ${d.netDays} from invoice.` }

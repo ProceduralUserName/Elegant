@@ -189,8 +189,8 @@ function fuzz(r: Rng, text: string): string {
 }
 
 const ALL_SIGNALS: Signal[] = ['stall', 'call_request', 'attachment', 'thanks', 'contract_sent', 'contract_signed', 'product_shipped', 'payment_sent', 'brief_sent', 'revision_request', 'content_approved', 'change_terms', 'cancel', 'chase', 'unsubscribe', 'hostile', 'handoff', 'non_english']
-const EVENT: Partial<Record<AfterKind, string>> = { contract_sent: 'contract_received', contract_signed: 'contract_signed', shipped: 'product_shipped', brief: 'brief_received', revision: 'revision_requested', approved: 'content_approved', paid: 'payment_reported', cancel: 'deal_cancelled' }
-const AFTER = new Set<string>(['details', 'legal', 'signer', 'contract_sent', 'contract_signed', 'shipped', 'brief', 'revision', 'approved', 'paid', 'cancel', 'fraud'])
+const EVENT: Partial<Record<AfterKind, string>> = { contract_sent: 'contract_received', contract_signed: 'contract_signed', shipped: 'product_shipped', brief: 'brief_received', revision: 'revision_requested', approved: 'content_approved', deposit: 'deposit_reported', paid: 'payment_reported', cancel: 'deal_cancelled' }
+const AFTER = new Set<string>(['details', 'legal', 'signer', 'contract_sent', 'contract_signed', 'shipped', 'brief', 'revision', 'approved', 'deposit', 'paid', 'cancel', 'fraud'])
 const same = (a: string | undefined, b: string | undefined) => (a ?? '').toLowerCase().replace(/[^a-z0-9@]/g, '') === (b ?? '').toLowerCase().replace(/[^a-z0-9@]/g, '')
 
 /** One standalone email that is not a deal: it must never be answered. */
@@ -324,6 +324,8 @@ function playDeal(seed: number, secondP: number | null, life = false): Outcome {
     else if (mode < 0.8) steps.push('legal', 'signer')
     steps.push('contract_sent')
     steps.push('contract_signed')
+    // a split payment: the upfront share is reported on its own, well before the balance
+    if (expected.terms.upfrontPct > 0 && expected.terms.upfrontPct < 100 && chance(r, 0.4)) steps.push('deposit')
     if (chance(r, 0.85)) steps.push('shipped')
     steps.push('brief')
     for (let i = pick(r, [0, 0, 1, 1, 2, 3]); i > 0; i--) steps.push('revision')

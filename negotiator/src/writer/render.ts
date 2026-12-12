@@ -13,7 +13,7 @@ export function describeTerms(t: FullTerms, includedRevisions: number): string[]
   if (t.usageRightsDays) parts.push(`usage rights ${t.usageRightsDays >= 36500 ? 'in perpetuity' : 'for ' + days(t.usageRightsDays)}`)
   if (t.sparkAdsDays) parts.push(`Spark Ads access for ${days(t.sparkAdsDays)}`)
   if (t.exclusivityDays) parts.push(`category exclusivity for ${days(t.exclusivityDays)}`)
-  if (t.revisions !== includedRevisions) parts.push(plural(t.revisions, 'round') + ' of revisions')
+  void includedRevisions // revisions are stated once, on the payment line
   const pay: string[] = [money(t.totalFee)]
   if (t.commissionPct) pay.push(`${t.commissionPct}% commission`)
   if (t.productValue) pay.push(`product worth ${money(t.productValue)}`)
@@ -27,7 +27,7 @@ function optionLine(o: Option, creator: Creator, withLabel: boolean): string {
 
 function paymentLine(t: FullTerms, creator: Creator): string {
   const upfront = t.upfrontPct >= 100 ? 'Payment in full upfront' : t.upfrontPct <= 0 ? `Payment net ${t.netDays} after posting` : `${t.upfrontPct}% upfront, balance net ${t.netDays}`
-  const rev = `${plural(creator.policy.rateCard.includedRevisions, 'round')} of revisions included`
+  const rev = `${plural(t.revisions, 'round')} of revisions included`
   return `${upfront}. Posting within ${days(t.turnaroundDays)} of receiving the product. ${rev}.`
 }
 
@@ -85,6 +85,12 @@ function noteLine(note: Note, who: string): string {
     case 'status': return `Thanks for checking in. I am getting an exact update from ${who} and will come back to you with timing.`
     case 'details_thanks': return 'Thanks for the details, noted.'
     case 'reminder': return 'Just checking in on this, in case my last note got buried.'
+    case 'deposit': return 'Thanks for sending the upfront payment. I will confirm once it has landed; the balance follows on the agreed terms.'
+    case 'final_stands': return 'Thank you for coming back to me. I understand the budget is tight, but I have gone as far as I can on this one, so the offer below is where I have to stay. It remains open if you would like to go ahead.'
+    case 'not_agreed': return 'Apologies, I read your last note as a yes. Nothing is agreed until you confirm, and no agreement will go out before then. For when you are ready, the offer on the table is:'
+    case 'passed_on': return `Thanks for this. I have passed it on to ${who} and will come back to you.`
+    case 'agreed_ack': return 'Yes, we are agreed on the terms above in this thread, thank you. The agreement for signature is the next step.'
+    case 'signed': return 'Thanks for signing, that is everything we need on the paperwork.'
   }
 }
 
@@ -118,7 +124,11 @@ export function render(decision: Decision, deal: Deal, creator: Creator, answers
   const pending = answers.filter(a => a.text === null)
   const answerBlock = () => {
     for (const a of answered) lines.push(a.text!, '')
-    if (pending.length) lines.push(`I'm confirming ${pending.map(p => topicLabel(p.question.category)).join(' and ')} and will follow up on that separately.`, '')
+    const topics = [...new Set(pending.map(p => topicLabel(p.question.category)))]
+    const named = topics.filter(t => t !== topicLabel('other'))
+    if (pending.length) lines.push(named.length
+      ? `I'm confirming ${named.join(' and ')}${named.length < topics.length ? ' and your other question' : ''} with ${who} and will follow up on that separately.`
+      : `I'm checking your ${pending.length > 1 ? 'questions' : 'question'} with ${who} and will follow up on that separately.`, '')
   }
 
   switch (decision.action) {
@@ -187,7 +197,10 @@ export function render(decision: Decision, deal: Deal, creator: Creator, answers
       noteBlock()
       answerBlock()
       const opts = decision.options
-      if (opts.length && decision.notes.some(n => n === 'chase' || n === 'handoff' || n === 'nudge' || n === 'reminder')) {
+      if (opts.length && decision.notes.some(n => n === 'final_stands' || n === 'not_agreed')) {
+        for (const o of opts) lines.push(optionLine(o, creator, opts.length > 1))
+        lines.push('', paymentLine(opts[0]!.terms, creator), '', opts.length > 1 ? 'Let me know which option works and I will send the agreement over.' : 'If that works, reply to confirm and I will send the agreement over.')
+      } else if (opts.length && decision.notes.some(n => n === 'chase' || n === 'handoff' || n === 'nudge' || n === 'reminder')) {
         // they may not have the earlier email to hand: put the numbers in front of them again
         lines.push(opts.length > 1 ? 'Here is where we stand:' : 'Here is where we stand. What I can offer is:')
         for (const o of opts) lines.push(optionLine(o, creator, opts.length > 1))

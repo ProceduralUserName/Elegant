@@ -77,8 +77,8 @@ const M_WORD = new RegExp(`(?<![\\w$.])(\\d[\\d,]*(?:\\.\\d+)?|${W})[\\s-]?(k|th
 const M_NUMWORD = new RegExp(`(?<![\\w$])(${W}|a|\\d+(?:\\.\\d+)?)\\s(hundred|thousand|grand)\\b(?!\\s?(?:and\\s\\w+\\s)?(?:followers|views|units|orders|percent|creators|customers|videos|people|fans|subs))`)
 const M_UNIT = /(?<![\w$.,])(\d{2,}[\d,]*(?:\.\d+)?)(k)?\s?(?:\/\s?|per\s|a\s|an\s)(?:video|vid|post|clip|tiktok|piece|deliverable|live)\b/
 const M_MARK = /(?<![\w$.,])(\d{2,}[\d,]*(?:\.\d+)?)(k)?\s(?:flat|total|all[- ]in|each|apiece)\b(?!\s+(?:videos?|vids?|posts?|tiktoks?|clips?|days?|weeks?|months?|deliverables?|pieces?))/
-const M_FORALL = /(?<![\w$.,])(\d{2,}[\d,]*)(k)?\s(?=for (?:all|both|the (?:two|three|four|\d|pair|set|package)|everything|\d+\s(?:videos?|vids?))\b)/
-const M_BARE = /\b(?:do|offer(?:ing)?|pay(?:ing)?(?: you)?|how about|what about|go (?:up )?to|up to|meet (?:you |in the middle )?at|budget (?:is|of|:)|rate of|fee of|stretch to|counter (?:at|with)|land at|settle (?:at|on)|make it|say|at)\s+(\d{2,3}(?:,\d{3})?|\d{4,5})(k)?\b(?!\s*(?:%|percent|pct|videos?|vids?|days?|weeks?|months?|years?|tiktoks?|posts?|clips?|x\b|-\s?(?:day|week|month|video|year)|k?\s+(?:followers|views|units|orders)|:|\/\d|st\b|nd\b|rd\b|th\b|am\b|pm\b|,\d))/
+const M_FORALL = /(?<![\w$.,])(\d{2,}[\d,]*|\d\.\d{1,2}(?=k\b))(k)?(?=\sfor (?:all|both|the (?:two|three|four|\d|pair|set|package)|everything|(?:\d+|two|three|four|five|six)\s(?:videos?|vids?))\b)/
+const M_BARE = /\b(?:do|offer(?:ing)?|pay(?:ing)?(?: you)?|how about|what about|go (?:up )?to|up to|meet (?:you |in the middle )?at|budget (?:is|of|:)|rate of|fee of|stretch to|counter (?:at|with)|land at|settle (?:at|on)|make it|say|at|accept|take|max|approve(?:d)?(?: max)?)\s+(\d{2,3}(?:,\d{3})?|\d{4,5}|\d\.\d{1,2}(?=k\b))(k)?\b(?!\s*(?:%|percent|pct|videos?|vids?|days?|weeks?|months?|years?|tiktoks?|posts?|clips?|x\b|-\s?(?:day|week|month|video|year)|k?\s+(?:followers|views|units|orders)|:|\/\d|st\b|nd\b|rd\b|th\b|am\b|pm\b|,\d))/
 
 const FEE_NOUN = 'fee|flat|budget|payment|rate|bonus|deposit|retainer|stipend|total|per\\b|for\\b|each|to\\b|and\\b|or\\b|in\\b|on\\b|if\\b|is\\b|as\\b|but\\b|with\\b|upfront|commission|usd|dollars|plus|which|that|this|we\\b|i\\b|so\\b|would|will|works?|sounds?|max|cap|all|a\\b|an\\b|the\\b|at\\b|by\\b|now|here|instead|range|minimum|paid|cash|offer'
 
@@ -108,6 +108,8 @@ function scanMoney(sent: Sentence): Money[] {
   }
   for (const h of all(M_FORALL, t)) add({ ...h, e: h.s + h.m[1]!.length + (h.m[2]?.length ?? 0) }, 1, 2, true)
   for (const h of all(M_BARE, t)) add(h, 1, 2, true)
+  // "550?" on its own is a counter-offer
+  for (const h of all(/(?:^|[.!?]\s+)(\d{3,5})(k)?(?=\s*\?)/, t)) add(h, 1, 2, true)
   found.sort((a, b) => a.s - b.s)
 
   // ranges: "$300-$500", "$300 to 500", "between $300 and $500"; "from $300 to $400" is old → new
@@ -178,7 +180,8 @@ function classifyMoney(m: Money): void {
   if (/^\s?(?:shipping|ship\b|customs|tax\b|in taxes)/.test(aw)) { m.role = 'ignore'; return }
 
   const productBefore = /(?:worth|valued at|value of|value|retail(?:s|ing)?(?: value| price)?(?: of| at| for| is)?|rrp(?: of| is)?|msrp(?: of| is)?|priced at|sells? for|selling for|goes for|go for|costs?|(?:retail|list|sale|shop|store|regular|normal|unit|selling|its) price(?: is| of)?|price point(?: is| of)?|normally|usually|regularly|reg\.?|arv(?: of)?|starts? at|starting at)\s*(?:about|around|approx\.?|approximately|roughly|~|over|is|:|just|only|\()?\s*$/.test(bw)
-  const productAfter = /^\s?\)?\s?(?:value|worth|retail|msrp|rrp|arv)\b/.test(aw)
+  const productAfter = /^\s?\)?\s?(?:value|worth|retail|msrp|rrp|arv|samples?\b|gift\b|freebie)\b/.test(aw)
+  if (/^\s?(?:was|is|were|seems|seemed) (?:too|way too|a bit|a little|not enough|out of)\b/.test(aw) && /too (?:low|little|small)|not enough/.test(aw)) { m.role = 'old'; return }
   const productNoun = /\b(?:a|an|our|the|this|free|new|best-?selling|flagship|full|whole)\s$/.test(bw.slice(-18))
     && new RegExp(`^\\s(?!(?:${FEE_NOUN}))[a-z]`).test(aw)
   if (productBefore || productAfter || productNoun) { m.role = 'product'; return }
@@ -204,6 +207,8 @@ function classifyMoney(m: Money): void {
   const N = `(?:\\d+|two|three|four|five|six|both)`
   if (new RegExp(`^\\s?\\(?\\s?(?:total|flat|fixed|all[- ]in|altogether|in total|overall|lump|covers?|over the (?:term|period|campaign|\\w+ months)|for (?:all|both|everything|the (?:whole|entire|full|two|three|four|five|six|\\d+|package|bundle|campaign|set|lot|pair|collab|project|series|partnership|deliverables))|for ${N}\\s|package|bundle|covering|to cover|inclusive|including (?:everything|all|usage|rights))`).test(aw)
     || new RegExp(`(?:total|flat[- ]fee|flat rate|flat|fixed fee|fixed|package|bundle|all[- ]in|altogether|overall|lump sum|combined|for (?:all|both|the (?:whole|entire|full|pair|set|two|three|four|five|series|package|bundle|lot))[^$]{0,40}|${N}\\s(?:[\\w-]+\\s){0,3}(?:videos?|vids?|posts?|tiktoks?|clips?|pieces?|deliverables?)\\s(?:\\w+\\s){0,3}?(?:for|at|@|=|:|-)?)\\s*(?:of|is|at|:|would be|will be|comes? to|=|budget|fee|compensation|payment|price)?\\s*(?:of|is|:|to)?\\s*$`).test(bw)) { m.basis = 'total'; return }
+  // "could you do 4 for $1,500": a count, then "for", then the amount is the price of the lot
+  if (new RegExp(`(?<![\\w$.,])(?:${N}|\\d{1,2})\\s+for\\s*$`).test(bw) && !/^\s?(?:each|apiece|per\b|a (?:video|post|piece))/.test(aw)) { m.basis = 'total'; return }
   if (/^(?:[\s*•·-]*)(?:(?:total|flat|package|campaign|overall)\s(?:fee|compensation|payment|budget|pay|offer|cash|price|comp)|total|budget|flat fee|base fee)\s*[:=|-]\s*$/.test(before)) m.basis = 'totalLabel'
 }
 
@@ -316,7 +321,7 @@ const DUR_KEYWORDS: [DurField, RegExp][] = [
   ['sparkAdsDays', /spark|whitelist\w*|allowlist\w*|ad code|ads? authorization|authorization code|auth code|boost code|partnership ads?|dark post\w*|paid amplification|run (?:it|them|the (?:video|content)s?) as (?:an? )?ads?|ads? access|boost(?:ing)? (?:it|the|your)/],
   ['exclusivityDays', /exclusiv\w+|non-?compet\w+|competitors?|competing|no (?:other|competing|similar) (?:[\w-]+\s){0,2}(?:brands?|products?|companies)|other (?:[\w-]+\s){0,2}brands|same category|category lock/],
   ['usageRightsDays', /usage|licens\w+|repurpos\w+|repost\w*|content rights|rights? to (?:use|the content|post|share|repost)|rights|use (?:the|your|this|these|it) (?:content|video|footage|clip|asset)?s?|organic (?:use|rights)|paid media|ours to use|to use (?:it|them|the content|in perpetuity)|across (?:our|all) (?:site|channels|platforms|socials)|on our (?:own )?(?:site|website|socials?|social media|channels|pdp|page|emails?|ads|listing)|ownership|own the (?:content|video)s?/],
-  ['netDays', /\bpay(?:ment|out)?s?\b|\bpaid\b(?! (?:and|or|media|ads?|usage|social|amplification|partnership))|invoice\w*|remit\w*|\bnet\b|processed/],
+  ['netDays', /\bbalance\b|\bthe rest\b|\bremainder\b|\bpay(?:ment|out)?s?\b|\bpaid\b(?! (?:and|or|media|ads?|usage|social|amplification|partnership))|invoice\w*|remit\w*|\bnet\b|processed/],
   ['turnaroundDays', /turn ?around|post(?:ed|ing)? (?:it |them |the \w+ )?(?:within|in)|go(?:es)? live (?:within|in)|live within|deliver\w* (?:within|in)|(?:of|after|from) (?:receiv\w+|getting|sign\w+|product (?:arrival|delivery)|arrival|kick-?off|the brief|delivery)|drafts? (?:within|in|due)|deadline|have \w+ days|content (?:within|in|due)|due (?:within|in)|submit\w* (?:within|in)/],
   ['ignore', /\bship\w*|arriv\w+|delivery takes|in business|founded|years? old|sale (?:ends|lasts|runs)|campaign (?:runs|is|lasts|period|window|will run|duration|length)|launch\w*|for the next|over (?:the )?(?:next|a)|per month|a month for|trial|warranty|returns?|guarantee|supply|flight|runs? for|\bago\b|last \d|past \d|within the first|cookie|attribution|response|respond|reply|get back|hear back|expires?|post(?:ing)? schedule|spread (?:over|across)|across|cadence/]
 ]
@@ -327,6 +332,10 @@ const MISSING_KEYWORDS: [TermKey, RegExp][] = [
   ['usageRightsDays', /usage rights?|usage|licens\w+|repurpos\w+|rights? to (?:use|repost|share)|content rights|use (?:the|your|this) (?:content|video|footage)s?|repost\w*/]
 ]
 const NEGATED = /(?:\bno\b|\bnot\b|without|don't need|do not need|won't need|not asking for|\bnon-?|zero|waiv\w+|n't require|not requir\w+|no need for)\s*(?:[\w-]+\s){0,3}$/
+/** Asking what a right is, or saying it is not decided, is not asking for it. */
+const UNDECIDED = /understand|what (?:it|they|that|this) (?:is|are|means?|does|do)|don't know|do not know|explain|haven't decided|have not decided|not sure|not decided|only asked|just asked|don't assume|curious|wondering|keep seeing/
+/** The brand quoting our own offer back at us. */
+const ECHO = /\b(?:your|the) (?:quote|offer|proposal|email|counter|reply|message)\b|\byou (?:quoted|said|listed|included|wrote|mentioned)\b|still (?:lists|has|includes|shows|contains)/
 const REQUEST_CUE = /need|want|like|requir\w+|request\w*|ask(?:ing)? for|includ\w+|with\b|plus|along with|must|expect|standard|grant|provide|give us|\bget\b|secure|comes with|also|\+|^\s*[-*•]/
 
 interface Dur { value: number, s: number, e: number }
@@ -370,7 +379,15 @@ function gap(aS: number, aE: number, bS: number, bE: number, t: string): number 
 // ───────────────────────── main ─────────────────────────
 
 const OPTION_INDEX: Record<string, number> = { 'a': 0, 'b': 1, 'c': 2, '1': 0, '2': 1, '3': 2, 'one': 0, 'two': 1, 'three': 2, 'first': 0, 'second': 1, 'third': 2, '1st': 0, '2nd': 1, '3rd': 2 }
-const ACCEPT_CUE = /\b(?!go(?:ing)? with (?:another|someone|a different|other))(?:works? (?:for us|for me|great|perfectly|well|on our end)|that works|this works|sounds (?:good|great|perfect|fair|like a plan)|(?:like|love|happy|glad|ready|excited) to (?:go|move|proceed) (?:with|forward|ahead)|let's (?:go|do|move|proceed|lock|make it happen|get started|roll)|go(?:ing)? (?:ahead )?with|we(?:'ll| will) (?:take|go with|do)|i(?:'ll| will) (?:take|go with)|we accept|i accept|accepted|approved|we(?:'re| are) (?:good|happy|fine|in\b|on board|aligned|all set)|i(?:'m| am) (?:good|happy|fine|in\b|on board)|happy with|it's a deal|we have a deal|agreed|send (?:over |us |me |through )?(?:the |a |an )?(?:contract|agreement|paperwork|invoice)|confirm(?:ed|ing)?\b|locked? (?:it |this )?in|green ?light|good to go|is perfect|looks (?:good|great|perfect)|all good|we're in|count us in|sign us up|you've got a deal)/
+const ACCEPT_CUE = /\b(?!go(?:ing)? with (?:another|someone|a different|other))(?:works? (?:for us|for me|great|perfectly|well|on our end)|that works|this works|sounds (?:good|great|perfect|fair|like a plan)|(?:like|love|happy|glad|ready|excited) to (?:go|move|proceed) (?:with|forward|ahead)|let's (?:go|do|move|proceed|lock|make it happen|get started|roll)|go(?:ing)? (?:ahead )?with|we(?:'ll| will) (?:take|go with|do)|i(?:'ll| will) (?:take|go with)|we accept|i accept|accepted|approved|we(?:'re| are) (?:good|happy|fine|in\b|on board|aligned|all set)|i(?:'m| am) (?:good|happy|fine|in\b|on board)|happy with|it's a deal|we have a deal|agreed|send (?:over |us |me |through )?(?:the |a |an )?(?:contract|agreement|paperwork|invoice)|(?<!(?:please|kindly|can you|could you|will you|would you|you|to|and|then) )confirm(?:ing)?\b(?! (?:when|if|whether|once|receipt|you\b|that you|your|the address|delivery|arrival|it (?:has|arrived)))|confirmed\b|locked? (?:it |this )?in|green ?light|good to go|is perfect|looks (?:good|great|perfect)|all good|we're in|count us in|sign us up|you've got a deal)/
+/** A plain yes at the start of a sentence. */
+const AFFIRM = /(?:^|[.!?\n]\s*)(?:(?:ok(?:ay)?|oh|great|perfect|hi \w+)[,! ]+)?(?:yes|yep|yeah|yup|correct|exactly|deal|done)\b(?!\s*,?\s*(?:but|if|though|however|\?))|\b(?:we|i) agree\b|agree to (?:all|the|these|those|everything|it)|(?:take|accept|taking|accepting) (?:your|the|that|this) (?:offer|quote|terms|deal|price|figure)|prepared to accept|(?:as|is) our acceptance|that(?:'s| is) (?:right|correct)|all correct|looks (?:right|correct)|(?:said|saying) yes\b|\bdeal\s*[!\u{1F389}]/u
+/** They have not said yes yet: someone else still has to approve. */
+const PENDING = /before (?:i|we) (?:can )?(?:formally |officially )?(?:confirm|commit|sign|agree|say yes|accept|approve)|(?:need|needs|have|has|must|got) (?:to )?(?:first )?(?:check|run|clear|confirm|discuss|take|get|talk|speak)\b[^.!?\n]{0,60}\b(?:boss|director|manager|client|team|founder|cofounder|co-founder|partner|legal|finance|approval|sign[- ]?off|him|her|them)|subject to (?:\w+ )?(?:approval|sign[- ]?off)|pending (?:\w+ )?(?:approval|sign[- ]?off)|\bnot (?:yet )?(?:approved|confirmed|agreed|decided|signed off)|haven'?t (?:yet )?(?:decided|agreed|confirmed|approved)|(?:did not|didn't|not|wasn't|never) (?:say|saying|said) yes|can(?:'t|not) (?:confirm|commit|agree) (?:yet|until|before|anything)/
+/** After we recorded an agreement: the brand says it never agreed. */
+const NOT_AGREED = /(?:did not|didn't|never|not|wasn't|was not) (?:say|saying|said) yes|(?:did not|didn't|have not|haven't|wasn't|was not|never) (?:yet )?(?:agree|agreed|agreeing|confirm|confirmed|confirming|accept|accepted|accepting)\b|\b(?:i am|i'm|we are|we're) not (?:yet )?approved|(?:don't|do not) send (?:the |any |an )?(?:agreement|contract)(?: yet)?|wasn't (?:a|my|our) (?:yes|confirmation|acceptance)|not (?:a|my|our) (?:yes|confirmation|acceptance) yet/
+/** "I was not withdrawing", "not saying we want to stop": a denial is not a refusal. */
+const DENIED = /(?:\bnot|n't|\bnever|\bwithout)\s+(?:\w+\s+){0,3}?(?:withdraw\w*|walk(?:ing)? away|cancel\w*|pass(?:ing)?\b|declin\w+|pull(?:ing)? out|back(?:ing)? out|stop(?:ping)?\b|moving on|going with (?:another|someone)|no longer)[^.!?\n]{0,25}/g
 const REJECT_CUE = /\b(?:pass\b|pass on|go(?:ing)? with (?:another|someone|a different|other)|went with|found (?:another|someone)|moving on|(?:will|can|do) ?not continue|won't continue|(?:choose|chose|chosen|picked|selected) (?:an)?other|paused (?:all|the|this|our)|can't take up|(?:a |another |in a )different direction|another direction|no longer (?:interested|moving forward|able to proceed|pursuing)|won't be (?:moving forward|able to (?:move forward|proceed|make (?:it|this) work)|proceeding)|not (?:going to|gonna) (?:work|be able|move)|can(?:'t|not) (?:move forward|make (?:it|this|that|the numbers) work|proceed)|have to decline|must decline|decided (?:not to|to go with (?:other|another|different|someone))|not (?:a|the right) (?:fit|match)|out of (?:our )?(?:budget|range|reach)|beyond (?:our|what we)|withdraw\w*|close (?:this|the) (?:out|loop)|best of luck|wish you (?:all )?the best|maybe (?:next|another) time|(?:circle|reach) back (?:in|next|out (?:in|next))|revisit (?:this )?(?:in|next|down|later)|not (?:able|in a position) to (?:meet|match|move|proceed)|too (?:far apart|steep|rich for)|going to have to (?:pass|decline)|decline)\b/
 const NEGATIVE_CLAUSE = /too (?:high|much|expensive|steep|pricey)|can't|cannot|won't|\bnot\b|out of|above|over (?:our )?budget|beyond|unfortunately|pass on|stretch|more than we/
 /** The brand asking the creator to send something is not the brand sending product. */
@@ -380,17 +397,19 @@ const GIFTED = /(?:send|ship|mail|gift)\w*\s(?:you|over|out)\s(?:[\w+&-]+\s){0,6
 const PLEASANTRY = /how are you|hope (?:you|all|this)|how(?:'s| is) (?:it going|your|everything)|you know\?|right\?\s*$|make sense\?|sound good\?/
 /** A nudge for a reply, phrased as a question. There is nothing in it to answer. */
 const CHASE_Q = /\bany (?:update|updates|news|word|progress|movement|luck)\b|did you (?:get|see|receive) (?:my|this|the|our) (?:last |previous |earlier )?(?:email|message|note|offer|proposal)|have you had (?:a chance|time)|still (?:interested|keen|there|on for)|where (?:are we|do we stand|does this stand)|^\W*hello\?|anyone there|heard (?:back|anything)/
-const NEGOTIATION_Q = /work for you|sounds? (?:good|fair|ok|okay|reasonable)|would (?:that|this) work|can you do|could you do|are you open|open to|be interested|interested in|thoughts|what do you think|let me know|does that|does this|is that (?:ok|okay|fine|doable)|on board|would you (?:be|consider)|can we (?:do|make|get|agree|meet|move|lock)|could we|willing to|any (?:flexibility|wiggle|room)|flexib|doable|how does that sound|shall we|ready to|want to (?:move|proceed|hop|jump)|(?:hop|jump|get) on a call|quick call|chat\b|collab\w*\?|partner\w*\?|work(?:ing)? (?:with us|together)|is this something|would you like/
+/** A real question has a question word or an inverted verb; "550?" and "maybe we go back to 3 videos?" do not. */
+const INTERROGATIVE = /\b(?:what|when|how|where|which|who|whom|whose|why)\b|\b(?:do|does|did|is|are|was|were|can|could|would|will|should|shall|have|has|may|might)\s+(?:you|we|i|it|she|he|they|maya|the|this|that|there|your|our|my|an?|any|these|those)\b|\bany\s\w+/
+const NEGOTIATION_Q = /(?:could|can|would) you (?:please )?(?:redo|re-?do|trim|change|fix|remove|add|show|move|make|re-?shoot|re-?edit|swap|cut|shorten)\b|workable|go ahead\?|which is it|\baccept\b|still there|is that right|if possible|make (?:it|this|that) work|too (?:low|high|much)|what'?s next|next steps?|did you see my|(?:said|say) yes|work for you|sounds? (?:good|fair|ok|okay|reasonable)|would (?:that|this) work|can you do|could you do|are you open|open to|be interested|interested in|thoughts|what do you think|let me know|does that|does this|is that (?:ok|okay|fine|doable)|on board|would you (?:be|consider)|can we (?:do|make|get|agree|meet|move|lock)|could we|willing to|any (?:flexibility|wiggle|room)|flexib|doable|how does that sound|shall we|ready to|want to (?:move|proceed|hop|jump)|(?:hop|jump|get) on a call|quick call|chat\b|collab\w*\?|partner\w*\?|work(?:ing)? (?:with us|together)|is this something|would you like/
 const Q_CATEGORIES: [QuestionCategory, RegExp][] = [
   ['shipping', /\baddress|ship (?:it|the|to|this|them|your)|where (?:should|can|do|shall) (?:we|i) (?:send|ship|mail)|shipping (?:info|details|address)|mailing|what size|which size|your size|shade|color preference|which (?:flavor|scent|color|colour|variant)|preferred (?:flavor|scent|color|size)/],
   ['payment', /paypal|venmo|zelle|invoice|w-?9|how (?:do|would|should) (?:you|we) (?:like to be |prefer to (?:be |get )?|want to (?:be |get )?)?(?:paid|pay you)|payment (?:method|details|info|terms)|bank|\bach\b|wire transfer/],
   ['contract', /contract|agreement|\bsign\b|\bnda\b|terms and conditions|legal|paperwork/],
-  ['usage_rights', /usage|whitelist|spark|licens|exclusiv|rights|repurpos|repost/],
-  ['rates', /(?<!\b(?:engagement|conversion|click-?through|view|completion|retention|open|response|growth|return)\s)\brates?\b|charge|pricing|price|\bcost|how much|\bfee\b|fees\b|quote|rate ?card|what would (?:it|you|that)/],
+  ['usage_rights', /usage|whitelist|spark|licens|exclusiv|rights|repurpos|repost|\bowns?\b|ownership/],
+  ['rates', /all-in|\b(?:single|one|final|total) figure|(?<!\b(?:engagement|conversion|click-?through|view|completion|retention|open|response|growth|return)\s)\brates?\b|charge|pricing|price|\bcost|how much|\bfee\b|fees\b|quote|rate ?card|what would (?:it|you|that)/],
   ['stats', /\bviews?\b|engagement|followers?|gmv|conversion|analytics|insights|metrics|stats|statistics|performance|\bctr\b|average|numbers|screenshots?|reach\b/],
   ['audience', /audience|demograph|\bage\b|gender|located|where are your (?:followers|viewers)|\bgeo|countr|\bus[- ]based|based in/],
   ['past_work', /worked with|past (?:work|collab|brand|campaign)|previous (?:work|collab|brand|campaign)|examples?|portfolio|media kit|samples? of|case stud|similar (?:brands?|products?)|references|done (?:any|a) (?:\w+ )?(?:collab|campaign|video)s? (?:for|with)|experience (?:with|in)/],
-  ['availability', /availab|when (?:can|could|would|are)|how soon|how quickly|how fast|how long|timeline|turn ?around|schedule|capacity|by (?:the )?(?:end|next)|deadline|start|bandwidth|time (?:for|to)|lead time/],
+  ['availability', /availab|when (?:can|could|would|are)|how soon|how quickly|how fast|how long|timeline|turn ?around|schedule|capacity|by (?:the )?(?:end|next)|deadline|start (?:date|on|by|film|work)|(?:can|could) (?:you|she|maya) start|bandwidth|lead time|\d+ days (?:count|start|run)|count(?:ed|s)? from|from when (?:she|you|maya|we)/],
   ['content_process', /script|brief|concept|approv|draft|review|revision|creative|hook|talking points|film|shoot|edit|style|format|voice ?over|raw footage|process/]
 ]
 
@@ -435,7 +454,7 @@ export function readWithRules(raw: string, ctx: ReadContext): Reading {
   const reading = emptyReading()
   const prepared = prepare(raw)
   // slips in the words the reader depends on ("vidoes", "exclusvity") are read as the word that was meant
-  const body = despell(prepared.body)
+  const body = despell(prepared.body).replace(new RegExp(`\\b(\\d{1,3})\\s*\\((?:${W})\\)`, 'gi'), '$1').replace(new RegExp(`\\b(?:${W})\\s*\\((\\d{1,3})\\)`, 'gi'), '$1')
   reading.contactName = prepared.signer ?? /\b(?:I'm|I am|This is|My name is|It's)\s+([A-Z][a-z]{1,14})\b(?=\s+(?:from|at|with|here|and|,)|[,.])/.exec(prepared.body)?.[1] ?? null
   reading.scam = prepared.scam
   reading.injection = prepared.injection
@@ -451,17 +470,35 @@ export function readWithRules(raw: string, ctx: ReadContext): Reading {
   if (lives.field) reading.terms.liveStreams = lives.field
   if (videos.unresolved) reading.unresolved.push(videos.unresolved)
   if (lives.unresolved) reading.unresolved.push(lives.unresolved)
+  if (!lives.field && !lives.unresolved) {
+    const none = sentences.find(s => /(?:\bno\b|without|rather than|instead of|drop(?:ping)?|skip(?:ping)?|remove|minus)\s+(?:the\s+|a\s+|any\s+)?(?:live ?streams?|lives\b|live sessions?)/.test(s.text))
+    if (none) reading.terms.liveStreams = { value: 0, evidence: none.orig, basis: 'explicit' }
+  }
   if (!videos.field && !videos.unresolved) {
     // "a video" counts as one when it is clearly the ask and no number is given anywhere
-    const single = sentences.find(s => !s.isQuestion && !HYPOTHETICAL.test(s.text)
+    const single = sentences.find(s => (!s.isQuestion || /\b(?:make|film|shoot|create|do|post) a (?:[a-z-]+\s)?video\b/.test(s.text)) && !HYPOTHETICAL.test(s.text)
       && /\b(?:an?|one-off|single|the)\s+(?:[a-z-]+\s){0,3}?(?:video|clip|reel)\b(?!s)/.test(s.text)
       && !/\brates?\b|charge|pricing|quote|(?:\$|\d)\s?(?:an?|per)\s/.test(s.text)
       && /looking for|would (?:like|love)|we'd (?:like|love)|want|need|creat\w+|mak\w+|produc\w+|film|in exchange for|in return for|\bfor\b|post\w*|deliverable|shar\w+/.test(s.text))
     if (single) reading.terms.videos = { value: 1, evidence: single.orig, basis: 'inferred' }
   }
-  const revisionHits = sentences.flatMap(s => all(new RegExp(`(?<![\\w$.,/-])(${CNT}|unlimited)\\s+(?:(?:rounds?|sets?)\\s+of\\s+)?(?:free\\s+|included\\s+|minor\\s+)?(?:revisions?|edits|re-?shoots?|rounds? of (?:revisions?|edits|changes|feedback)|revision rounds?)\\b`), s.text).map(h => ({ h, s })))
+  if (!reading.terms.videos && !videos.unresolved) {
+    // "could you do 4 for $1,500?": a bare small count priced as a package
+    for (const s of sentences) {
+      const m = /\b(?:do|make|film|shoot|create|deliver|take|get|have|want|need|add|go (?:up |down )?to|bump (?:it )?to|drop (?:it )?to)\s+(\d|two|three|four|five|six|seven|eight|nine|ten)\s+(?:of them\s+|more\s+)?for\s+(?:a total of\s+|just\s+|only\s+)?\$\s?\d/.exec(s.text)
+      if (m && !/more\s+for/.test(m[0])) { reading.terms.videos = { value: toNum(m[1]!), evidence: s.orig, basis: 'inferred' }; break }
+    }
+  }
+  const ASKS_INCLUDED = /\b(?:does|do|did|is|are|whether|if|confirm (?:that|whether|if))\b[^.?!]{0,60}\b(?:includ\w+|com(?:e|es|ing) with|cover\w*)\b/
+  const revisionHits = sentences.filter(s => !ASKS_INCLUDED.test(s.text)).flatMap(s => all(new RegExp(`(?<![\\w$.,/-])(${CNT}|unlimited)\\s+(?:(?:rounds?|sets?)\\s+of\\s+)?(?:free\\s+|included\\s+|minor\\s+)?(?:revisions?|edits|re-?shoots?|rounds? of (?:revisions?|edits|changes|feedback)|revision rounds?)\\b`), s.text).map(h => ({ h, s })))
   for (const s of sentences) for (const h of all(new RegExp(`revisions?\\s*[:=|-]\\s*(?:up to\\s|max\\s)?(${CNT})\\b`), s.text)) revisionHits.push({ h, s })
+  // "you said 1 round of revisions, could we have 2 rounds?"
+  for (const s of sentences) if (/revisions?|re-?edits?/.test(s.text) && !ASKS_INCLUDED.test(s.text)) for (const h of all(new RegExp(`(?<![\\w$.,/-])(${CNT})\\s+rounds?\\b(?!\\s+of)`), s.text)) revisionHits.push({ h, s })
   if (revisionHits.length) {
+    const value = (r: typeof revisionHits[number]) => r.h.m[1] === 'unlimited' ? 99 : toNum(r.h.m[1]!)
+    const echoed = (r: typeof revisionHits[number]) => /\byou (?:said|quoted|mentioned|offered|included|wrote)\b|\byour (?:quote|offer|email)\b|instead of\s*$|rather than\s*$/.test(r.s.text.slice(Math.max(0, r.h.s - 60), r.h.s).split(/[,;]/).pop()!)
+    const own = revisionHits.filter(r => !echoed(r))
+    if (own.length && own.length < revisionHits.length && uniq(own.map(value)).length === 1) revisionHits.splice(0, revisionHits.length, ...own)
     const vals = uniq(revisionHits.map(r => r.h.m[1] === 'unlimited' ? 99 : toNum(r.h.m[1]!)))
     if (vals.length === 1) reading.terms.revisions = { value: vals[0]!, evidence: revisionHits[0]!.s.orig, basis: 'explicit' }
     else reading.unresolved.push({ key: 'revisions', kind: 'conflict', candidates: vals, evidence: revisionHits[0]!.s.orig })
@@ -495,6 +532,7 @@ export function readWithRules(raw: string, ctx: ReadContext): Reading {
   // "circle back", "no longer handling this": a pause or a hand-over is not a no
   if (reading.intent === 'reject' && (sig.signals.includes('stall') || sig.signals.includes('handoff')) && !sig.signals.includes('cancel')) reading.intent = 'other'
   reading.provides = sig.provides
+  reading.partialPayment = sig.partialPayment ?? false
   return reading
 }
 
@@ -535,6 +573,7 @@ function readDurations(sentences: Sentence[], reading: Reading): void {
     const have = new Set([...assigned.values()])
     for (const k of rights) {
       if (have.has(k.field)) continue
+      if (NEGATED.test(t.slice(Math.max(0, k.s - 40), k.s))) continue
       const partner = rights.find(o => o.field !== k.field && have.has(o.field) && /^(?:\s*rights?)?\s*(?:,|and|&|\+|\/|plus|as well as|along with)\s*(?:[\w-]+\s){0,3}$/.test(o.e <= k.s ? t.slice(o.e, k.s) : t.slice(k.e, o.s)))
       if (!partner) continue
       const idx = [...assigned.entries()].find(([, f]) => f === partner.field)![0]
@@ -544,10 +583,12 @@ function readDurations(sentences: Sentence[], reading: Reading): void {
     // rights asked for with no duration, or explicitly waived
     for (const [key, re] of MISSING_KEYWORDS) {
       for (const h of all(re, t)) {
-        if (have.has(key as DurField)) continue
         const before = t.slice(Math.max(0, h.s - 40), h.s)
-        if (NEGATED.test(before) || /^non-?/.test(h.m[0])) { note(key as DurField, 0, sent); have.add(key as DurField); continue }
-        if (!sent.isQuestion && REQUEST_CUE.test(t.slice(0, h.s)) && !mentioned.has(key)) mentioned.set(key, sent)
+        const negated = NEGATED.test(before) || /^non-?/.test(h.m[0])
+        // a refusal is recorded even when the same sentence quotes a duration back ("your quote has Spark Ads for 90 days and I said no Spark Ads")
+        if (have.has(key as DurField) && !(negated && ECHO.test(t))) continue
+        if (negated) { note(key as DurField, 0, sent); have.add(key as DurField); continue }
+        if (!sent.isQuestion && REQUEST_CUE.test(t.slice(0, h.s)) && !UNDECIDED.test(t) && !mentioned.has(key)) mentioned.set(key, sent)
       }
     }
     // payment timing written as a duration: "paid within 14 days of posting"
@@ -563,7 +604,9 @@ function readDurations(sentences: Sentence[], reading: Reading): void {
       if (sent) reading.unresolved.push({ key, kind: 'missing', candidates: [], evidence: sent.orig })
       continue
     }
-    const values = uniq(hits.map(h => h.value))
+    // "your quote still lists Spark Ads for 90 days. I do NOT want Spark Ads.": the refusal is theirs, the 90 days is ours
+    const refused = hits.some(h => h.value === 0) && hits.filter(h => h.value > 0).every(h => ECHO.test(h.sent.text))
+    const values = uniq((refused ? hits.filter(h => h.value === 0) : hits).map(h => h.value))
     const stated = values.filter(v => v > 0)
     if (stated.length <= 1) {
       reading.terms[key] = { value: stated[0] ?? 0, evidence: hits.find(h => h.value === (stated[0] ?? 0))!.sent.orig, basis: 'explicit' }
@@ -585,6 +628,8 @@ function readPercents(sentences: Sentence[], reading: Reading, lower: string): v
       const bw = t.slice(Math.max(0, h.s - 50), h.s)
       const aw = t.slice(h.e, h.e + 50)
       if (/^\s?(?:off\b|discount|coupon|code|savings)/.test(aw) || /(?:save|discount|code|coupon|promo)[^%]{0,15}$/.test(bw)) continue
+      // "30% upfront instead of 50%": the second figure is what they are moving away from
+      if (/(?:instead of|rather than|\bnot|down from|up from|\bfrom)\s+(?:the\s+)?$/.test(bw)) continue
       if (/^\s?(?:of (?:the |your )?(?:fee|payment|total|rate|amount|balance|budget|invoice)\s)?(?:on|upon|after|once|when)\s(?:delivery|completion|posting|post|approval|(?:the )?videos?|content|live|final|it)/.test(aw) && !/upfront|up front|up-front|deposit|in advance/.test(aw.slice(0, 20))) {
         // the balance half of a split; the upfront half is read on its own
         if (!/upfront|up front|up-front|deposit|advance|signing/.test(t)) upfront.push({ value: 100 - value, sent })
@@ -610,7 +655,9 @@ function readPercents(sentences: Sentence[], reading: Reading, lower: string): v
   const cVals = uniq((live.length ? live : commission.filter(c => !/bonus|tier/.test(c.sent.text))).map(c => c.value))
   if (cVals.length === 1) reading.terms.commissionPct = { value: cVals[0]!, evidence: commission.find(c => c.value === cVals[0])!.sent.orig, basis: 'explicit' }
   else if (cVals.length > 1) reading.unresolved.push({ key: 'commissionPct', kind: 'conflict', candidates: cVals, evidence: commission[0]!.sent.orig })
-  const uVals = uniq(upfront.map(u => u.value))
+  // a stated percentage outranks a turn of phrase ("30% upfront ... pay more after delivery")
+  const exact = upfront.filter(u => /\d\s?(?:%|percent)/.test(u.sent.text) && u.value > 0 && u.value < 100)
+  const uVals = uniq((uniq(exact.map(u => u.value)).length === 1 ? exact : upfront).map(u => u.value))
   if (uVals.length === 1) reading.terms.upfrontPct = { value: uVals[0]!, evidence: upfront[0]!.sent.orig, basis: 'explicit' }
   else if (uVals.length > 1) reading.unresolved.push({ key: 'upfrontPct', kind: 'conflict', candidates: uVals, evidence: upfront[0]!.sent.orig })
   void lower
@@ -632,6 +679,8 @@ function readMoney(sentences: Sentence[], reading: Reading, ctx: ReadContext, gi
 
   const ourFees = new Set((ctx.lastProposal ?? []).map(p => p.fee))
   for (const m of mentions) if (m.role === 'optionRef') m.role = ourFees.has(m.value) ? 'echo' : 'fee'
+  // one of our own prices inside a question about what it covers is a reference to our offer, not theirs
+  for (const m of mentions) if (m.role === 'fee' && ourFees.has(m.value) && m.sent.isQuestion && /\b(?:includes?|included|covers?|comes? with|whether|does (?:that|the|this|it))\b/.test(m.sent.text)) m.role = 'echo'
   let fees = mentions.filter(m => m.role === 'fee')
   // a number that only repeats one of our own prices is a reference, not an offer, when they also give their own
   if (ctx.lastProposal && fees.length > 1) {
@@ -758,10 +807,13 @@ function readQuestions(sentences: Sentence[], reading: Reading): void {
     }
     inList = false
     if (PLEASANTRY.test(t)) continue
-    const hasMoney = /\$\s?\d|\d\s?(?:usd|dollars|%)/.test(t)
+    const hasMoney = /\$\s?\d|\d\s?(?:usd|dollars|%)/.test(t) || /\b\d{3,}\b/.test(t.replace(/\b\d{3,}\s?(?:k\b|followers|views|subs|orders)/g, ''))
     const category = Q_CATEGORIES.find(([, re]) => re.test(t))?.[0] ?? 'other'
-    if (hasMoney && category !== 'shipping' && category !== 'payment') continue
+    const aboutRevisions = /revisions?|rounds? of (?:edits|changes)/.test(t) && /includ|come with|cover/.test(t)
+    if (hasMoney && category !== 'shipping' && category !== 'payment' && !aboutRevisions) continue
     if (category === 'other' && CHASE_Q.test(t)) continue
+    // not a question at all, or one with nothing in it to answer ("Which is it?", "Would we need it?")
+    if (category === 'other' && (!INTERROGATIVE.test(t) || t.split(/\s+/).length <= 4)) continue
     if (NEGOTIATION_Q.test(t) && (category === 'other' || category === 'usage_rights' || category === 'availability' || category === 'content_process' || category === 'contract')) {
       if (category === 'other' || !/^(?:what|when|how|where|which|who|do you have|can you (?:share|send|tell)|could you (?:share|send|tell))/.test(t.trim())) continue
     }
@@ -773,7 +825,8 @@ function readQuestions(sentences: Sentence[], reading: Reading): void {
 }
 
 function readIntent(body: string, reading: Reading, ctx: ReadContext, echoes: number[]): void {
-  const lower = body.toLowerCase()
+  const lower = body.toLowerCase().replace(DENIED, m => ' '.repeat(m.length))
+  reading.notAgreed = NOT_AGREED.test(body.toLowerCase())
   const hasFee = !!reading.terms.totalFee || !!reading.feePerVideo || !!reading.budgetMax
     || reading.unresolved.some(u => u.key === 'totalFee' || u.key === 'feeBasis')
   const hasTerms = hasFee || Object.keys(reading.terms).length > 0 || reading.unresolved.length > 0 || GIFTED.test(lower)
@@ -800,9 +853,12 @@ function readIntent(body: string, reading: Reading, ctx: ReadContext, echoes: nu
     for (const r of refused) picked.delete(r)
     if (picked.size === 1) reading.acceptedOption = [...picked][0]!
     else if (picked.size > 1) reading.unresolved.push({ key: 'option', kind: 'ambiguous', candidates: [], evidence: '' })
-    else if (!refused.size && ACCEPT_CUE.test(lower) && !REJECT_CUE.test(lower) && !/\bbut\b[^.]{0,80}(?:\$|\d)|too (?:high|much|expensive)|over (?:our )?budget|can't do|cannot do/.test(lower)) {
+    else if (!refused.size && (ACCEPT_CUE.test(lower) || AFFIRM.test(lower)) && !REJECT_CUE.test(lower) && !/\bbut\b[^.]{0,80}(?:\$|\d)|too (?:high|much|expensive)|over (?:our )?budget|can't do|cannot do/.test(lower)) {
       reading.acceptedOption = 'ANY'
     }
+    // "that looks right, but I must check with my director before I can confirm" is not a yes
+    if (PENDING.test(lower)) reading.acceptedOption = null
+    reading.affirms = !refused.size && !PENDING.test(lower) && !REJECT_CUE.test(lower) && (ACCEPT_CUE.test(lower) || AFFIRM.test(lower))
     option = ctx.lastProposal.find(p => p.label === reading.acceptedOption) ?? (reading.acceptedOption === 'ANY' && ctx.lastProposal.length === 1 ? ctx.lastProposal[0]! : null)
     // restating the chosen option's own price is confirmation, not a new number
     if (option && !hasFee && echoes.includes(option.fee)) reading.terms.totalFee = { value: option.fee, evidence: '', basis: 'explicit' }

@@ -42,7 +42,15 @@ const UNITS = ['days', 'week', 'weeks', 'month', 'months', 'year', 'years']
 const NUMBER_WORDS = ['three', 'four', 'five', 'seven', 'eight']
 const COUNT = '(?:\\d+|an?|one|two|three|four|five|six|seven|eight|nine|ten|twelve)'
 
+/** Chat shorthand, written out, so that one set of rules reads "could u do 450" and "could you do 450". */
+const SHORTHAND: [RegExp, string][] = [
+  [/(?<![\w@.'/-])u(?![\w@.'/-])/g, 'you'], [/(?<![\w@.'/-])ur(?![\w@.'/-])/g, 'your'], [/\b(?:pls|plz)\b/gi, 'please'],
+  [/\bthats\b/gi, "that's"], [/\bcant\b/gi, "can't"], [/\bdont\b/gi, "don't"], [/\bwasnt\b/gi, "wasn't"], [/\bdidnt\b/gi, "didn't"],
+  [/\bwont\b/gi, "won't"], [/\bisnt\b/gi, "isn't"], [/\bim\b/g, "i'm"], [/\bive\b/g, "i've"], [/\bwe ?re\b(?= (?:happy|good|in|fine|ok|ready))/g, "we're"]
+]
+
 export function despell(text: string): string {
+  for (const [re, to] of SHORTHAND) text = text.replace(re, to)
   // In "2 moths" or "1 mnth" the word after a count can only be a unit of time, even when the slip is itself a word.
   // ordinary slips first, so that the checks below see "videos" where the email had "viedos"
   let fixed = despellWords(text).replace(new RegExp(`\\b(${COUNT}[ -])([a-z]{3,6})\\b`, 'gi'), (all, n: string, w: string) => {
