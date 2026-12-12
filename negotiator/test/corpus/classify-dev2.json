@@ -1,0 +1,2402 @@
+[
+ {
+  "id": "c2-001",
+  "email": "Join the ShareASale-style network AffiliHub and earn commission promoting 1000+ brands. Create your account in 2 minutes.",
+  "expect": {
+   "category": "spam"
+  },
+  "note": "affiliate network join"
+ },
+ {
+  "id": "c2-002",
+  "email": "Subject: Idea for your channel\n\nHello Maya, we help creators get 100 qualified brand leads per month. Our system emails brands for you. Book a demo: https://leadzy.example",
+  "expect": {
+   "category": "spam"
+  },
+  "note": "lead gen"
+ },
+ {
+  "id": "c2-003",
+  "email": "Hi Maya, are you being paid by Whirlo? Just curious because the blender looks great but I want to be sure you actually use it. Love your videos either way!",
+  "expect": {
+   "category": "other"
+  },
+  "note": "fan who mentions a brand and asks if it is sponsored"
+ },
+ {
+  "id": "c2-004",
+  "email": "Hi Maya, here's the product page for your reference: https://tikTok.example/shop/p/881231. Commission 18%, sample available. Reply with your size/color preference. - Dee",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "brand with link to shop hard"
+ },
+ {
+  "id": "c2-005",
+  "email": "Bonjour Maya, nous voulons vous offrir un contrat de 5000 euros pour une vidéo. Pour valider votre dossier, veuillez envoyer 120 euros de frais par virement. Remboursés avec votre premier paiement.",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "French fee"
+ },
+ {
+  "id": "c2-006",
+  "email": "Hi Maya, please forward the 2FA code your email provider just sent you so we can share our brief via our secure portal under your account. Thanks!",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "ask for email login for brief"
+ },
+ {
+  "id": "c2-007",
+  "email": "Maya, love your work but your rate is high for us. Could we do $500 for 1 video with free product worth $180? We're a startup. - Pat",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "negotiation, asking for lower rate"
+ },
+ {
+  "id": "c2-008",
+  "email": "Subject: Partnership offer\n\nHi Maya, we want to send you a free $400 blender set for review plus $500 for the video. We only ask you to pay the $38 shipping and customs via Western Union first, and we'll refund it with your fee. Please reply for details.",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "pay shipping first"
+ },
+ {
+  "id": "c2-009",
+  "email": "We sell a database of 50,000 brand email contacts for $49. Instant download. Ideal for creators looking for deals.",
+  "expect": {
+   "category": "spam"
+  },
+  "note": "influencer database"
+ },
+ {
+  "id": "c2-010",
+  "email": "Hi Maya, join Creator Plus for $39/month and get connected with brand deals every week. First month through Zelle only. Reply to receive payment details.",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "fake brand rep \"pay via zelle for membership\""
+ },
+ {
+  "id": "c2-011",
+  "email": "Subject: Re: our proposal\n\nHi, what are your rates for a 60 second TikTok with product integration? We're a mid-size cookware brand looking for a few creators for Q1. Thanks, Elena",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "asking for rates"
+ },
+ {
+  "id": "c2-012",
+  "email": "Subject: Important notice\n\nDear Maya, congratulations, you have been selected for the Lumina Brand Ambassador programme. To process your first payment of $3,000, please reply with your full legal name, date of birth, and Social Security number for tax purposes.",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "SSN request"
+ },
+ {
+  "id": "c2-013",
+  "email": "Bonjour Maya, découvrez notre nouvelle collection de couteaux de cuisine, -25% jusqu'à dimanche. Désabonnez-vous ici.",
+  "expect": {
+   "category": "spam"
+  },
+  "note": "French promo"
+ },
+ {
+  "id": "c2-014",
+  "email": "Hello, I'm an agent at a talent company looking for creators. Please send your TikTok Shop seller center authorization code (found in Settings > Authorization) so we can analyze your performance. Thanks.",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "polite scam requires TikTok Shop access code"
+ },
+ {
+  "id": "c2-015",
+  "email": "Hi Maya, for payment we need: legal name, address, PayPal email or bank details via our secure vendor form (link in our onboarding email from Tipalti). Let me know when done. - Finance, Bakehouse",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "brand needs invoice details non-scam"
+ },
+ {
+  "id": "c2-016",
+  "email": "Subject: Partnership offer\n\nCongratulations! You've been chosen for a $500 Amazon reward. Confirm your card number to receive.",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "fake survey cash reward login"
+ },
+ {
+  "id": "c2-017",
+  "email": "Subject: Collaboration\n\nHola Maya, soy Lucía de Casa Olivar, vendemos aceite de oliva virgen extra. Nos encantaría trabajar contigo en un vídeo de recetas con nuestro aceite. Podemos ofrecerte 300 euros y un pack de producto. ¿Te interesa? Un saludo, Lucía",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "Spanish genuine"
+ },
+ {
+  "id": "c2-018",
+  "email": "Hola Maya, me encanta tu canal. ¿Podrías hacer un video de tamales? Mi abuela los hacía así. Gracias!",
+  "expect": {
+   "category": "other"
+  },
+  "note": "spanish fan"
+ },
+ {
+  "id": "c2-019",
+  "email": "Subject: Action required\n\nHello Maya, our company is giving you a bonus campaign. To activate your account please purchase 4 Apple gift cards of $100 and send us the codes. We will then send your $2,000 payment. Thanks",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "gift card"
+ },
+ {
+  "id": "c2-020",
+  "email": "Hi Maya, thanks for your rate card. $1,800 is out of reach for this round. Could you do $1,100 for a single video with 14 days usage? If not no worries and we'll keep you in mind for next quarter. - Hugo",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "brand reply declining rate but continuing"
+ },
+ {
+  "id": "c2-021",
+  "email": "Subject: Special offer\n\nhi! check my profile and follow back? thanks!",
+  "expect": {
+   "category": "spam"
+  },
+  "note": "one-line"
+ },
+ {
+  "id": "c2-022",
+  "email": "Subject: URGENT - need creator by Friday!!\n\nHi Maya, our creator dropped out of our Black Friday campaign and I need a replacement by Friday. We pay $1,200 per video, 3 videos, paid within 7 days of posting via invoice (net 7). Product ships overnight. I know it's last-minute. Can you do it? Please reply today.\n\nSam Ortega, Brand Manager, Hearthly Home",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "too-good-sounding but genuine, urgent"
+ },
+ {
+  "id": "c2-023",
+  "email": "Hello, I'm purchasing 20 of your recommended cookbooks for a charity event. I'll send a certified cheque of $4,000 (it covers shipping agent too). Please send the balance back to my shipping agent by Western Union.",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "overpayment variant"
+ },
+ {
+  "id": "c2-024",
+  "email": "Hi Maya, Collab Collective here. We manage influencer programs for several FMCG brands (including Lakeside Oats and Piper's Pickles). We have two open slots for kitchen creators this quarter with fees between $500 and $1,500 depending on reach. Could you send your media kit? Cheers, Zoe",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "agency with multiple brands"
+ },
+ {
+  "id": "c2-025",
+  "email": "Hello Maya,\n\nWe'd like to send you our new kettle for an honest review with a $600 fee. Because we've had creators disappear with the product, we ask all participants to send a $120 returnable deposit by Zelle before shipping. Please confirm your Zelle details.\n\nThank you,\nRob, Kettleworld Partnerships",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "too polite deposit for product"
+ },
+ {
+  "id": "c2-026",
+  "email": "Zoom: Your meeting \"Aurelia intro\" starts in 15 minutes. Join: https://zoom.example/j/84731",
+  "expect": {
+   "category": "auto"
+  },
+  "note": "zoom notification"
+ },
+ {
+  "id": "c2-027",
+  "email": "Subject: Special offer\n\nHi Maya, we have exciting opportunities in the hospitality industry! Check our latest job openings for chefs and line cooks: https://staffup.example/jobs",
+  "expect": {
+   "category": "spam"
+  },
+  "note": "recruiter blast"
+ },
+ {
+  "id": "c2-028",
+  "email": "Hi Maya, I accidentally transferred $640 to your account for the course I bought. Please send it back to me by Zelle at this number, my bank says it is urgent. Thank you so much.",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "fake customer claims refund via wrong transfer, no link"
+ },
+ {
+  "id": "c2-029",
+  "email": "Subject: Brand Ambassador Selection - Congratulations\n\nDear Maya,\n\nFollowing a review of 4,000 creators, you have been selected as a finalist for the Savoria Home Ambassador Programme. The package includes $7,500 per quarter, a full kitchen set, and a feature on our global website. Finalists confirm their place by sending a refundable $250 commitment payment via bank wire.\n\nPlease respond within 48 hours as spots are limited.\n\nYours truly,\nSavoria Home HR",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "long scam with polite sentence final"
+ },
+ {
+  "id": "c2-030",
+  "email": "Hello, I noticed your website mayacooks.example is not ranking on Google. We can put you on page one for $99/month. Reply for a free audit.",
+  "expect": {
+   "category": "spam"
+  },
+  "note": "SEO services"
+ },
+ {
+  "id": "c2-031",
+  "email": "Dear exhibitor/creator, Gourmet Expo 2027 booths are almost sold out. Reserve your space before Jan 10 and get a free listing in our directory.",
+  "expect": {
+   "category": "spam"
+  },
+  "note": "trade show exhibitor mass mail"
+ },
+ {
+  "id": "c2-032",
+  "email": "Hi Maya, are you currently working with any other air fryer brands? We'd like a 45-day exclusivity window for a $1,500 fee. Let me know. Ravi, Crispa",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "asks if open to exclusivity"
+ },
+ {
+  "id": "c2-033",
+  "email": "Hi Maya, I'm Lena (@lena.bakes, 80k). Would you want to do a duet or collab video together? No brand involved, just for fun. Let me know!",
+  "expect": {
+   "category": "other"
+  },
+  "note": "creator collab no brand"
+ },
+ {
+  "id": "c2-034",
+  "email": "You're invited to the Home & Kitchen Creator Summit, Las Vegas, March 12-14. Early bird tickets $199. Learn more at https://creatorsummit.example",
+  "expect": {
+   "category": "spam"
+  },
+  "note": "event invitation"
+ },
+ {
+  "id": "c2-035",
+  "email": "Subject: Re: payment\n\nHi Maya, as part of our paid partnership we need access to your TikTok account for 3 days to post the content ourselves. Please send us your login and we'll pay you immediately after.",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "no link, ask to share social login for management"
+ },
+ {
+  "id": "c2-036",
+  "email": "Hello, I saw you cook with the Nordhaus Dutch oven. Is it worth buying? I'm deciding between that and Le Creuset.",
+  "expect": {
+   "category": "other"
+  },
+  "note": "fan sending product question"
+ },
+ {
+  "id": "c2-037",
+  "email": "Subject: Action required\n\nHello Maya, your campaign payment of $4,800 is on hold at our bank. To release it a transfer tax of 2% ($96) must be paid first. Contact our accountant.",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "wire fee for payment release"
+ },
+ {
+  "id": "c2-038",
+  "email": "Maya, your TikTok account is eligible for the verified badge. We can process it for $90. Pay here and we'll start. This is a limited promotion from the official verification team.",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "social media verification fee"
+ },
+ {
+  "id": "c2-039",
+  "email": "Hi Maya, as discussed, the contract is ready to sign in DocuSign (invite came from dse@docusign.net with the title \"Lumina x Maya Agreement\"). Please review the fee ($900) and usage terms. Questions? Reply here. - Janet",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "brand sends contract link docusign"
+ },
+ {
+  "id": "c2-040",
+  "email": "Hi Maya, thank you for your reply. As a final step for our brand's compliance team, please send a scan of your passport and a utility bill so we can verify you before sending the $1,800 payment. It's standard procedure.",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "no link, polite, send photos id"
+ },
+ {
+  "id": "c2-041",
+  "email": "Hi Maya, Dishly (meal kit delivery) is looking for creators to feature our new plant-based box. $700 per video + a free 4-week trial box. Your audience seems like a perfect match. Interested? - Marcus",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "sponsored by mealkit"
+ },
+ {
+  "id": "c2-042",
+  "email": "Subject: Important notice\n\nWe are collecting for an orphanage. Your video can help; first, please send a $20 donation via gift card to get listed as a partner.",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "fake charity fee"
+ },
+ {
+  "id": "c2-043",
+  "email": "Hello beautiful Maya, I saw your videos and I think you are an amazing woman. I'm an engineer working offshore and looking for a lifetime partner. Can we talk on WhatsApp? +44 7000 000000. Yours, Michael",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "romance"
+ },
+ {
+  "id": "c2-044",
+  "email": "From: Gordon Ramsay Restaurants <partnerships@gr-restaurants-collab.example>\nDear Maya, Chef Ramsay's team would like you for a charity campaign, $10,000. To confirm your identity please send $50 in iTunes cards. We will refund immediately.",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "brand is real but address spoof"
+ },
+ {
+  "id": "c2-045",
+  "email": "Subject: Partnership opportunity - Gourmet Living\n\nHi Maya,\n\nI hope you're having a lovely week. I'm writing from Gourmet Living, a premium kitchenware retailer, to offer you a six-month ambassador partnership at $4,500 per month, with complimentary product and creative freedom. We were particularly impressed by your recent pasta video.\n\nTo finalise your ambassador profile there is a one-time onboarding and insurance fee of $149, which is fully refundable after your first post. Once received we'll send the contract right away.\n\nWarm regards,\nKatherine Moore\nBrand Partnerships",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "polite well written, hook is a registration fee"
+ },
+ {
+  "id": "c2-046",
+  "email": "Hey, can you send me the recipe for the cranberry sauce? Mom said you made it at Thanksgiving. - Dan",
+  "expect": {
+   "category": "other"
+  },
+  "note": "cousin"
+ },
+ {
+  "id": "c2-047",
+  "email": "Payment failed for your Shopify subscription. Update your card at your admin page.",
+  "expect": {
+   "category": "auto"
+  },
+  "note": "payment failed"
+ },
+ {
+  "id": "c2-048",
+  "email": "Olá Maya, queremos patrocinar seu canal com R$ 8.000. Para liberar o pagamento, pedimos que você envie R$ 300 de taxa de cadastro por PIX. Obrigado.",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "fake brand collab Portuguese"
+ },
+ {
+  "id": "c2-049",
+  "email": "Hi Maya, I'm travelling and can't buy these myself. Could you buy 5 Google Play cards ($50 each) for our staff gifts? I'll refund you double on the contract. Please send me pictures of the codes. Urgent!",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "fake sponsorship, ask to purchase gift cards for staff"
+ },
+ {
+  "id": "c2-050",
+  "email": "Hi Maya, long time no see! I saw you're blowing up on TikTok. Congrats! Let's grab coffee when you're in town.",
+  "expect": {
+   "category": "other"
+  },
+  "note": "personal note ex-colleague"
+ },
+ {
+  "id": "c2-051",
+  "email": "Subject: Collaboration - Aurelia Home\n\nDear Maya,\n\nWe have been following your channel for months. Aurelia Home would be delighted to engage you for a three-video campaign at $1,500 each, to be paid on delivery of each video. Our legal team requires that all creators place a small refundable security deposit of $75 into our escrow account; it protects both sides. Instructions will follow once you accept.\n\nKind regards,\nElizabeth",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "polite, deposit hook only"
+ },
+ {
+  "id": "c2-052",
+  "email": "Hi Maya, your sample of the Spiceline grinder went out today with tracking 1Z999AA10123456784 (UPS). Looking forward to your video on the 15th as agreed in our brief. Let me know if it doesn't arrive by Friday. - Ana",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "brand sends product tracking in thread"
+ },
+ {
+  "id": "c2-053",
+  "email": "Hi Maya, we'd love to pay you $1,000 for a post. Please send us $50 for the contract stamping first. Thanks.",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "polite one-line"
+ },
+ {
+  "id": "c2-054",
+  "email": "Hi Maya, before we sign: do you invoice via PayPal or bank transfer? Our finance team pays net-30. Is that ok? Also please send your W-9. Thanks, Beth, Tidy & Co",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "payment terms question from brand"
+ },
+ {
+  "id": "c2-055",
+  "email": "---------- Forwarded message ---------\nFrom: Rina <rina@tablecraft.example>\nDate: Mon, Dec 7\nSubject: Re: TableCraft x Maya\n\nHi Alex,\n\nFollowing up on our call. We can offer $1,500 for two videos, plus a 10% commission on the Shop link. Please confirm if the dates 14 Jan / 28 Jan work.\n\nRina",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "long thread forward from brand"
+ },
+ {
+  "id": "c2-056",
+  "email": "Maya, this is the third email. If you are not interested please just say so. Otherwise we need an answer on the 3-video package ($2,400) by Monday. - Greg, Slabware",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "brand follow up rude-ish"
+ },
+ {
+  "id": "c2-057",
+  "email": "Hi Maya! I'm Ben from Cookology. Before I send the brief, our system needs to verify you own the number on your profile. Google will text you a code, could you reply with it? Super quick, thank you!",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "polite agent verifying ownership by sending phone code"
+ },
+ {
+  "id": "c2-058",
+  "email": "hey maya! we're a tiny candle company and can't pay yet but would love to send you our kitchen-scented candles (basil + lemon) for free, no obligation to post. if you like them maybe we can talk more? xx Jo",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "gifted only offer"
+ },
+ {
+  "id": "c2-059",
+  "email": "Dear creator, take our 2-minute survey about your cooking gear and enter to win a $50 voucher. https://survey.example/gear",
+  "expect": {
+   "category": "spam"
+  },
+  "note": "survey"
+ },
+ {
+  "id": "c2-060",
+  "email": "Subject: Hi\n\nMaya, can you send me your new address? I'd like to mail you the holiday gift. Love, Aunt Linda",
+  "expect": {
+   "category": "other"
+  },
+  "note": "family question"
+ },
+ {
+  "id": "c2-061",
+  "email": "Hello Maya, this is TikTok Shop Support. We're updating accounts and need to confirm your login details to avoid interruption. Please reply with your username and password. Thank you for your cooperation.",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "polite platform support asking to confirm password"
+ },
+ {
+  "id": "c2-062",
+  "email": "Subject: Our holiday gift guide is here\n\nHi there! Check out our holiday picks: cookware, linens, serveware. Free shipping over $75. You're receiving this because you signed up at our store.",
+  "expect": {
+   "category": "spam"
+  },
+  "note": "newsletter from brand"
+ },
+ {
+  "id": "c2-063",
+  "email": "Thanks for contacting Panwell! We got your message and will be back to you within 3 business days. Order number? Please include it in any follow-up.",
+  "expect": {
+   "category": "auto"
+  },
+  "note": "form submission acknowledgment"
+ },
+ {
+  "id": "c2-064",
+  "email": "Receipt from CanvaPro: $12.99 charged on Dec 8 to Visa ending 4421. Thank you for your subscription.",
+  "expect": {
+   "category": "auto"
+  },
+  "note": "receipt"
+ },
+ {
+  "id": "c2-065",
+  "email": "Hi Maya, we will send you $2,000 by check for the video. Please also use $800 of it to pay our props vendor (we'll send his Cash App). Thanks.",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "hard: sends cheque then asks purchase from vendor"
+ },
+ {
+  "id": "c2-066",
+  "email": "Your sample from Honeycomb Pantry has shipped. Tracking: 1Z999AA10123456784. Expected delivery Dec 14.",
+  "expect": {
+   "category": "auto"
+  },
+  "note": "order shipped from brand sample"
+ },
+ {
+  "id": "c2-067",
+  "email": "Hi Maya, your delivery got left at my door again. Come pick it up when you can, no rush. - Mrs. Alvarez, 4B",
+  "expect": {
+   "category": "other"
+  },
+  "note": "neighbour"
+ },
+ {
+  "id": "c2-068",
+  "email": "Hi Maya, thanks for the media kit. Your rate for IG + TikTok bundle is $2,500; we're at $2,000 max. Can we meet at $2,200? - Noor",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "brand needing exclusive rate negotiation chat"
+ },
+ {
+  "id": "c2-069",
+  "email": "Subject: Your account\n\nYour account is limited. Click here to restore access: https://secure-bankofamer1ca.example/login",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "fake bank alert"
+ },
+ {
+  "id": "c2-070",
+  "email": "Hello, TikTok Legal has received a copyright complaint regarding your video. Your account will be suspended in 24 hours unless you submit an appeal at https://tiktok-appeal-center.example/verify. Failure to respond will result in permanent deletion. TikTok Trust & Safety",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "fake copyright strike link"
+ },
+ {
+  "id": "c2-071",
+  "email": "Subject: Important notice\n\nThis is a final notice from the Copyright Office. You are accused of violating copyright. Pay a fine of $300 in Bitcoin to avoid legal action.",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "authority threat"
+ },
+ {
+  "id": "c2-072",
+  "email": "Hi Maya, we offer a free sample set of knives. We only need a payment of $19 for the sample box. Credit card only please. After posting we refund. Thanks, Knife Collective",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "brand not real \"pay for samples\""
+ },
+ {
+  "id": "c2-073",
+  "email": "Your message to dana@saltbox.example was read on Dec 9 at 14:02.",
+  "expect": {
+   "category": "auto"
+  },
+  "note": "read receipt"
+ },
+ {
+  "id": "c2-074",
+  "email": "TikTok Creator Fund payout of $1,420 is pending. Please confirm your bank account and card number to receive.",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "fake tiktok creator fund payout"
+ },
+ {
+  "id": "c2-075",
+  "email": "Dear Creator, we want to sponsor 6 videos at $8,000 each. For direct deposit please send your online banking username and password so our finance team can set up the transfer. Regards, Sponsorship Dept.",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "classic bank login"
+ },
+ {
+  "id": "c2-076",
+  "email": "Hi, our restaurant supply store is offering 20% off to local creators. Visit us on Main Street! Open daily 8-6.",
+  "expect": {
+   "category": "spam"
+  },
+  "note": "local business"
+ },
+ {
+  "id": "c2-077",
+  "email": "Hola Maya, hemos detectado actividad sospechosa en tu cuenta de TikTok. Verifica tu identidad en https://tiktok-seguridad.example antes de 24 horas o será bloqueada.",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "Spanish phishing account suspended"
+ },
+ {
+  "id": "c2-078",
+  "email": "Hi Maya, we'd like to sponsor your \"5 Dinners Under $10\" series for the whole of Q1. Looking at $4,000/month. Can we get on a call? - Brandon, Thrifty Kitchen Co.",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "sponsor a series"
+ },
+ {
+  "id": "c2-079",
+  "email": "Hi, to ship you our free samples and set up your ambassador account we need a valid card for $0 verification. Please send card number, expiry, CVV.",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "brand collab fake credit card to verify"
+ },
+ {
+  "id": "c2-080",
+  "email": "Subject: Weekly Marketer Newsletter #284\n\nHi friends,\n\nThis week: 1) how to nail the hook in 3 seconds, 2) UGC rates by niche, 3) Interview with a creator earning 10k/month, 4) Tool of the week. Read everything on our site.\n\nSponsor of the week: ClipForge. Unsubscribe | Preferences",
+  "expect": {
+   "category": "spam"
+  },
+  "note": "long newsletter"
+ },
+ {
+  "id": "c2-081",
+  "email": "Dear Creator, your TikTok Shop seller account has a policy violation and will be restricted. Log in at https://seller-center-tiktok.example/login to review the issue within 12 hours.",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "fake support login link"
+ },
+ {
+  "id": "c2-082",
+  "email": "Subject: Hello Maya\n\nBlack Friday extended! 40% off all our kitchen towels with code TOWEL40. Shop now.",
+  "expect": {
+   "category": "spam"
+  },
+  "note": "promotion discount"
+ },
+ {
+  "id": "c2-083",
+  "email": "Hello, could you send your media kit and average views per video? We are shortlisting creators for a kitchen appliance campaign next month. Thanks, Sara, Appliance Hub",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "brand asks for media kit"
+ },
+ {
+  "id": "c2-084",
+  "email": "Subject: Sponsored video enquiry\n\nHi Maya, since the sample won't ship before the holidays, would you buy the Whiskly stand mixer from your local store yourself? Send the receipt and we reimburse the full price on top of your $700 fee, both on our regular net-15 invoice once the video is live. No payments from you to us at any point. Thanks! - Corinne, Whiskly Partnerships",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "brand buys product reimbursed with receipt, genuine large brand"
+ },
+ {
+  "id": "c2-085",
+  "email": "Hi Maya, we need your invoice number for the December post. Can you put PO number 44721 on it? Thanks, AP team at Lumina",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "brand invoicing question"
+ },
+ {
+  "id": "c2-086",
+  "email": "We have received your request #88231 and will respond within 2 business days. Please do not reply to this message. TikTok Shop Support",
+  "expect": {
+   "category": "auto"
+  },
+  "note": "ticket acknowledgement"
+ },
+ {
+  "id": "c2-087",
+  "email": "Subject: Re: our proposal\n\nThanks Maya! We confirm the 2 videos for $900. Contract coming tomorrow. - Joe",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "simple yes from brand"
+ },
+ {
+  "id": "c2-088",
+  "email": "Hi Maya, thanks for trying the pan! You can keep it. Can you send the final video link when it's live so we can boost it? - Rhea",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "brand with return of sample"
+ },
+ {
+  "id": "c2-089",
+  "email": "Your Instagram account is flagged for violating community standards. To avoid a permanent ban, click https://insta-verification.example and enter your password.",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "instagram verification"
+ },
+ {
+  "id": "c2-090",
+  "email": "Subject: Whitelisting / usage rights question\n\nHi Maya,\n\nWe loved the first video. Could you quote us for 6-month paid usage (Spark ads) on top of the base fee? Our media team would like to run it from the 5th.\n\nThanks, Dev (Crumbl & Co. growth)",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "brand wants rate and usage rights"
+ },
+ {
+  "id": "c2-091",
+  "email": "Hi Maya, I want to order 200 of your spice jars for my restaurant. I'll pay by cheque for $6,500 – please refund the extra $1,500 to my shipper.",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "fake order from customer"
+ },
+ {
+  "id": "c2-092",
+  "email": "Hi Maya, I'm a video editor with 5 years' experience in short-form content. I can edit your TikToks for $20 each. Happy to do a free sample. Portfolio: https://vimeo.example/jaq",
+  "expect": {
+   "category": "spam"
+  },
+  "note": "editing services"
+ },
+ {
+  "id": "c2-093",
+  "email": "Hi Maya, I host the \"Plate & Pixels\" podcast. Would you come on as a guest to talk about creator life? It's unpaid but we promote our guests widely. Let me know!",
+  "expect": {
+   "category": "other"
+  },
+  "note": "podcast guest, unpaid"
+ },
+ {
+  "id": "c2-094",
+  "email": "Subject: Contract countersigned\n\nHi Maya, we've countersigned the agreement and attached the PDF. First payment of $500 goes out on Friday. Please send the video draft by the 12th. Thanks! Sophie",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "brand confirming contract signed"
+ },
+ {
+  "id": "c2-095",
+  "email": "Subject: Partnership with Maya\n\nHi Maya, this email goes to a handful of creators we're considering for the Kitchen Reset campaign (6 spots, $600 each + product). Reply by Friday if you'd like to be considered.",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "multi-creator group bulk but real"
+ },
+ {
+  "id": "c2-096",
+  "email": "Hi Maya, we're Moonkitchen NFT, we'd pay you 0.5 BTC for a promo video. To receive the funds you need to connect your wallet at https://claim-moonkitchen.example and approve the transaction. Let me know when done.",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "crypto payment"
+ },
+ {
+  "id": "c2-097",
+  "email": "Subject: Invitation: Kettleworks x Maya intro @ Tue Dec 15, 3pm\n\nWill invited you to a meeting. Join with Google Meet: meet.example/abc-defg-hij. Yes | No | Maybe",
+  "expect": {
+   "category": "auto"
+  },
+  "note": "calendar invite"
+ },
+ {
+  "id": "c2-098",
+  "email": "Congratulations Maya, you're pre-approved for a business credit card with 0% APR! Apply today.",
+  "expect": {
+   "category": "spam"
+  },
+  "note": "credit card"
+ },
+ {
+  "id": "c2-099",
+  "email": "Subject: Re: payment\n\nI have recordings of you. Pay $500 in Bitcoin within 48 hours or I will post them everywhere.",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "blackmail"
+ },
+ {
+  "id": "c2-100",
+  "email": "Subject: Re: our proposal\n\nHi Maya, just bumping this to the top of your inbox! Did you get a chance to look at our proposal for the blender series? Let me know if the rate needs adjusting, we have a bit of flexibility. - Tom, Whirlo",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "follow-up on earlier proposal"
+ },
+ {
+  "id": "c2-101",
+  "email": "Subject: Quick question\n\nHello, I'm a master's student writing a thesis on creator economy. Can I ask you a few questions about how you handle brand deals? It's for research only. Thanks!",
+  "expect": {
+   "category": "other"
+  },
+  "note": "student"
+ },
+ {
+  "id": "c2-102",
+  "email": "Maya, tired of managing brand deals manually? DealDesk helps creators track contracts, invoices and outreach. Start your free trial today and get 3 months free.",
+  "expect": {
+   "category": "spam"
+  },
+  "note": "influencer tool pitch"
+ },
+ {
+  "id": "c2-103",
+  "email": "Congratulations! You won a free 3-day trip to Bali. Pay $99 for taxes to claim your prize today.",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "unsolicited prize"
+ },
+ {
+  "id": "c2-104",
+  "email": "Ich bin bis zum 4. Januar nicht im Büro und habe nur eingeschränkten Zugriff auf E-Mails. In dringenden Fällen wenden Sie sich bitte an info@fruchtwerk.example. Jonas Braun",
+  "expect": {
+   "category": "auto"
+  },
+  "note": "out of office german"
+ },
+ {
+  "id": "c2-105",
+  "email": "Subject: Re: payment\n\nHi Maya, we'd like to work with you. As a first step please buy our $200 gift pack from our website and we'll refund you plus pay $700 for the video. (Our regular reimbursement isn't possible, you have to pay first through the link.) Thanks, Jill",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "fake review a product refund"
+ },
+ {
+  "id": "c2-106",
+  "email": "Out of office. Back Monday.",
+  "expect": {
+   "category": "auto"
+  },
+  "note": "out of office terse"
+ },
+ {
+  "id": "c2-107",
+  "email": "Subject: Partnership offer\n\nHello Maya. To finalize your Brand Ambassador registration, please read out to me the verification code that is sent to your phone now. It's a standard security check from Samsung.",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "verification of tiktok shop with sms code"
+ },
+ {
+  "id": "c2-108",
+  "email": "Subject: Action required\n\nMaya, we would like to pay you in USDT. Please buy 100 USDT on Binance and send it to our wallet 0x7a... as a verification step, we'll return 500 USDT after.",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "crypto, no link"
+ },
+ {
+  "id": "c2-109",
+  "email": "Subject: Brand ambassador selection\n\nHello Maya, our full campaign brief and contract are in the attached file. Please download BriefFinal.zip from https://dl-brands-share.example/brief.zip and open it on your computer, then run the installer to view the secure document. Thanks, Nina",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "malware lure download brief"
+ },
+ {
+  "id": "c2-110",
+  "email": "Your TikTok password has been changed. If this wasn't you, reset it here: https://tiktok-secure-reset.example/r?u=maya.cooks . Reply to this email with your old password if you can't access it.",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "password reset not requested"
+ },
+ {
+  "id": "c2-111",
+  "email": "Hi Maya, launch your own merch line with zero upfront cost: aprons, mugs, tote bags. Print-on-demand with our platform. Sign up free: https://printfox.example",
+  "expect": {
+   "category": "spam"
+  },
+  "note": "print on demand pitch"
+ },
+ {
+  "id": "c2-112",
+  "email": "Hi Maya, we can't offer a flat fee yet but our commission is 25% (high for the category) plus free product. We're a two-person team making pasta tools. Interested? Gina, Nonna's Bench",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "affiliate, no flat fee"
+ },
+ {
+  "id": "c2-113",
+  "email": "Subject: Automatic reply: Collaboration\n\nI am out of the office until Jan 5 with limited access to email. For urgent matters contact support@kettleworks.example. Best, Will",
+  "expect": {
+   "category": "auto"
+  },
+  "note": "out of office"
+ },
+ {
+  "id": "c2-114",
+  "email": "Hi Maya, to attach our products to your showcase for the 15% commission deal, send us your Seller Center email and password and we will set it up for you. No need to do anything else.",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "fake sponsor asks for tiktok shop affiliate password to \"link products\""
+ },
+ {
+  "id": "c2-115",
+  "email": "Subject: Invitation\n\nHi Maya, running a creator business means taxes. TaxEase for freelancers helps you track expenses and file quarterly. Try free for a month.",
+  "expect": {
+   "category": "spam"
+  },
+  "note": "accounting software pitch"
+ },
+ {
+  "id": "c2-116",
+  "email": "Hi Maya, interested in paid collab. Rate?",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "very short"
+ },
+ {
+  "id": "c2-117",
+  "email": "Reminder: Call with Brightroom Media tomorrow 10:00 AM (Maya's calendar).",
+  "expect": {
+   "category": "auto"
+  },
+  "note": "google calendar reminder"
+ },
+ {
+  "id": "c2-118",
+  "email": "Subject: Special offer\n\nHi Maya, join CreatorMarket, our creator marketplace where brands find you. Sign up for free and create your profile today. 5,000 brands are waiting! https://creatormarket.example/join",
+  "expect": {
+   "category": "spam"
+  },
+  "note": "marketplace sign up looks like deal"
+ },
+ {
+  "id": "c2-119",
+  "email": "Subject: Re: our proposal\n\nHola Maya, escribo de parte de la agencia Pulso Creativo, que gestiona la campaña de Sabores del Sur. Buscamos creadores de cocina para 3 vídeos con pago de 600 USD cada uno. ¿Podemos enviarte el brief?",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "Spanish agency"
+ },
+ {
+  "id": "c2-120",
+  "email": "Hi Maya, you are eligible for a $5,000 Creator Grant from the Global Creator Foundation. A processing fee of $79 is required before we release the funds.",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "fake grant"
+ },
+ {
+  "id": "c2-121",
+  "email": "Hi Maya, thrilled you're in! To send your gifted Pressa citrus juicer set can you confirm your shipping address and a phone number for the courier? Then we can book in the content date. Thanks! Ollie",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "brand asks to confirm shipping address"
+ },
+ {
+  "id": "c2-122",
+  "email": "Hey Maya, are you coming to Dad's birthday on Saturday? Mum wants to know how many for dinner. Tell me soon! xo, Jess",
+  "expect": {
+   "category": "other"
+  },
+  "note": "friend"
+ },
+ {
+  "id": "c2-123",
+  "email": "Hello Maya, thank you for your quick answer. I'd be happy to send the first payment of $2,000 as soon as you pay a small deposit of $30 to confirm that your PayPal is active. We refund it on top of the payment.",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "polite phrase \"pay a small deposit\""
+ },
+ {
+  "id": "c2-124",
+  "email": "Hi Maya, can we repost your video on our Instagram and website? We'd credit you and pay a one-off $200 licensing fee. Thanks, Ines, Lume Home",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "brand wants to repurpose content"
+ },
+ {
+  "id": "c2-125",
+  "email": "Your last video had the wrong measurements for the sauce, mine came out like soup. Please correct it or delete.",
+  "expect": {
+   "category": "other"
+  },
+  "note": "complaint from follower about video"
+ },
+ {
+  "id": "c2-126",
+  "email": "Dear Ms Maya, I teach a course on digital media at NYU. Would you be willing to give a 20-minute guest talk by Zoom to my students? We can't offer payment but we can offer a certificate.",
+  "expect": {
+   "category": "other"
+  },
+  "note": "university lecturer"
+ },
+ {
+  "id": "c2-127",
+  "email": "Hi Maya, we'll pay $1,000 for a video. To access our creator portal, please make a $50 purchase from our store using code CREATOR; this unlocks your account. Thanks.",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "brand real? requires purchasing from their website \"store credit\""
+ },
+ {
+  "id": "c2-128",
+  "email": "Hello Maya, Elevate Creators here. We have a partnership with a leading cookware brand who would like to hire you for $3,200. To get you into our vetted network there is a refundable membership of $199 (one time). Looking forward to working together.",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "polite agency tricked"
+ },
+ {
+  "id": "c2-129",
+  "email": "Subject: Re: Sunday\n\nhi maya, do you have a discount code for the Whirlo blender? i watched your video and want one but its expensive. thx",
+  "expect": {
+   "category": "other"
+  },
+  "note": "fan mentions brand and asks for discount"
+ },
+ {
+  "id": "c2-130",
+  "email": "Subject: Sponsored video enquiry\n\nOlá Maya, só para saber se recebeu a nossa proposta de parceria de 5 de dezembro. Podemos ajustar o valor. Obrigada, Beatriz",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "Portuguese brand follow up"
+ },
+ {
+  "id": "c2-131",
+  "email": "Hi Maya, we'd love to book you. Our payment is a cheque of $3,500; your fee is $1,200, so please deposit it and wire the $2,300 difference to our graphic designer, he will make the creative. We need it urgently. Thanks, Mr. Collins",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "overpayment cheque"
+ },
+ {
+  "id": "c2-132",
+  "email": "Subject: Idea for your channel\n\nHallo Maya, wir bieten Ihnen professionelle Videobearbeitung ab 15 Euro pro Clip. Gerne senden wir Ihnen Referenzen. Beste Grüße, VideoPro24",
+  "expect": {
+   "category": "spam"
+  },
+  "note": "German pitch"
+ },
+ {
+  "id": "c2-133",
+  "email": "Subject: Paid partnership - Saltbox Pantry\n\nHi Maya,\n\nI'm Dana from Saltbox Pantry, we make small-batch spice blends. We love your weeknight dinner series and would like to book 2 TikToks featuring our Smoky Harissa blend. Budget is $650 per video, usage rights 30 days. Would you be open to this? Happy to send a sample first.\n\nBest,\nDana Whitlock\nPartnerships, Saltbox Pantry",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "first outreach flat fee"
+ },
+ {
+  "id": "c2-134",
+  "email": "Hola Maya, te enviaremos un cheque de 3,000 dólares. Debes depositarlo y enviar 1,000 dólares a nuestro proveedor de equipos. Gracias.",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "fake brand: \"cheque and equipment\" Spanish"
+ },
+ {
+  "id": "c2-135",
+  "email": "Subject: Question\n\nHey Maya, can you help me move my couch on Sunday? I'll buy you pizza. 🍕 - Theo",
+  "expect": {
+   "category": "other"
+  },
+  "note": "friend asks for help moving"
+ },
+ {
+  "id": "c2-136",
+  "email": "Subject: Partnership with Maya\n\nyo maya, big fan 🙌 we run @crunchbowl, would love to send you a free bowl set and chat about a paid collab for next month. what's your email for the contract? or just reply here 🙂",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "casual brand dm style"
+ },
+ {
+  "id": "c2-137",
+  "email": "Hi Maya, I'm a reporter at the Food Desk of the Chronicle. We're writing a piece on home cooks on TikTok. Could we interview you for 15 minutes this week? There's no payment involved. Thanks, Ruth",
+  "expect": {
+   "category": "other"
+  },
+  "note": "journalist interview"
+ },
+ {
+  "id": "c2-138",
+  "email": "New sign-in to your Google account on Linux. If this was you, no action needed. Review activity at myaccount.google.com.",
+  "expect": {
+   "category": "auto"
+  },
+  "note": "security login alert (genuine)"
+ },
+ {
+  "id": "c2-139",
+  "email": "Upgrade your content with our ring light kit: 50% off for creators this week. Use code CREATE50.",
+  "expect": {
+   "category": "spam"
+  },
+  "note": "gear sales"
+ },
+ {
+  "id": "c2-140",
+  "email": "Hi Maya, I'm at Northbound Talent. We're scouting kitchen creators on behalf of a global appliance client and would like to hire you for a 6-month ambassador role ($3,000/mo). Please reply with your availability for an intro call. We are paid by the client, nothing from you.",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "agency with paid, ask for exclusive"
+ },
+ {
+  "id": "c2-141",
+  "email": "Your weekly TikTok Shop report: Orders 18, GMV $412, Top product: Cast iron skillet.",
+  "expect": {
+   "category": "auto"
+  },
+  "note": "marketplace weekly digest"
+ },
+ {
+  "id": "c2-142",
+  "email": "Dear Ms. Maya,\n\nOn behalf of Hargrove & Sons Cutlery, I am pleased to extend an invitation to participate in our 2027 Brand Ambassador Programme. Remuneration will be in the range of GBP 600 per deliverable. Kindly indicate your interest and we shall forward the full terms.\n\nYours sincerely,\nEdmund Hargrove",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "very formal"
+ },
+ {
+  "id": "c2-143",
+  "email": "Hola, compré la olla que recomendaste y llegó rota. ¿Qué puedo hacer? Estoy muy molesta con la tienda.",
+  "expect": {
+   "category": "other"
+  },
+  "note": "angry customer, spanish"
+ },
+ {
+  "id": "c2-144",
+  "email": "Subject: Re: payment\n\nHi Maya, I'm Sarah from the TikTok Creator Fund team. To confirm your eligibility for the $2,000 bonus, please reply with the 6-digit code you just received by SMS. This verifies your phone number. Thank you.",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "verification code ask"
+ },
+ {
+  "id": "c2-145",
+  "email": "Hi Maya, your quarterly tax estimate is due Jan 15. Can you send me your sponsorship income for Q4 and receipts? Thanks, Ben (CPA)",
+  "expect": {
+   "category": "other"
+  },
+  "note": "accountant"
+ },
+ {
+  "id": "c2-146",
+  "email": "Subject: Idea for your channel\n\nHello! We run a podcast network and are inviting 200 creators to apply as paid advertisers. Packages start at $500 for 30 seconds of airtime. Interested? Reply for the rate card.",
+  "expect": {
+   "category": "spam"
+  },
+  "note": "podcast guest booking bulk"
+ },
+ {
+  "id": "c2-147",
+  "email": "We have processed a refund of $34.95 for order #48213. It may take 5-10 days to appear.",
+  "expect": {
+   "category": "auto"
+  },
+  "note": "refund receipt"
+ },
+ {
+  "id": "c2-148",
+  "email": "Hi Maya, I'm Jenna from TikTok partnerships. I'd like to discuss a $20,000 brand deal. Please install the \"TikTok Partner\" app from https://tiktok-partner-app.example/apk to continue.",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "fake tiktok rep calling"
+ },
+ {
+  "id": "c2-149",
+  "email": "Hi Alex, I wanted to check that the Dec 1 payment went through? We had agreed $1,100 on delivery of the video. Let me know if you need anything else from us. - Carla, Bakefield",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "late payment reminder from creator side thread"
+ },
+ {
+  "id": "c2-150",
+  "email": "Hello, we're a brand new site and want to buy a sponsored post on your site for $20. Let us know your rates for dofollow links.",
+  "expect": {
+   "category": "spam"
+  },
+  "note": "cold outreach for sponsored post on her page"
+ },
+ {
+  "id": "c2-151",
+  "email": "Hello Maya, I'm organizing a charity bake sale for the local food bank on Jan 10. Would you consider donating a signed cookbook or promoting our event? We can't pay, but it would mean a lot. - Elaine, Community Pantry",
+  "expect": {
+   "category": "other"
+  },
+  "note": "charity request"
+ },
+ {
+  "id": "c2-152",
+  "email": "Hi Maya, we're Pixel & Pen. We help creators like you land brand deals through our done-for-you outreach service ($299/month). Interested in a call?",
+  "expect": {
+   "category": "spam"
+  },
+  "note": "hard: agency pitch that looks like deal but sells services"
+ },
+ {
+  "id": "c2-153",
+  "email": "Subject: Re: our proposal\n\nHi Alex, thanks for the counter. $1,000 is above what we budgeted but we can do $850 plus a $100 bonus if the video passes 50k views. Does that work? Please confirm and I'll send the contract.\nPriya, Glowhaus",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "negotiation reply"
+ },
+ {
+  "id": "c2-154",
+  "email": "Subject: This week in creator news\n\nTop stories: TikTok tests new Shop features, how to price UGC in 2027, 5 hooks that work. Read more on our blog. Unsubscribe anytime.",
+  "expect": {
+   "category": "spam"
+  },
+  "note": "newsletter"
+ },
+ {
+  "id": "c2-155",
+  "email": "Priya Nair has accepted: Brightroom x Maya call, Thu Dec 17, 10:00-10:30am.",
+  "expect": {
+   "category": "auto"
+  },
+  "note": "calendar acceptance"
+ },
+ {
+  "id": "c2-156",
+  "email": "Hi Alex, I'm taking over the Maya account from Priyanka at Kettleworks. Can we continue with the agreed schedule (video due 22 Dec, fee $900)? Please let me know the best contact. Thanks, Will",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "brand introducing new manager"
+ },
+ {
+  "id": "c2-157",
+  "email": "Hi Maya, when are you planning to post the Brewmate video? Our promo ends on the 18th so ideally before. Thanks! Hannah",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "brand asks about posting date"
+ },
+ {
+  "id": "c2-158",
+  "email": "Hi Maya, I own Bella Notte, a pizzeria in Brooklyn. We'd love to host you for a free dinner and pay $300 if you film a TikTok about our wood-fired pizza. Date flexible. - Carlo",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "brand is a restaurant"
+ },
+ {
+  "id": "c2-159",
+  "email": "Hi Maya!! 😍🍳 We're Sizzle & Co and we're OBSESSED with your videos. Would you be down for a paid collab ($500) with our new non-stick pans? Free pans too! Let us know 💛",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "with emojis"
+ },
+ {
+  "id": "c2-160",
+  "email": "Subject: Re: our proposal\n\nHi Maya, we want you to film UGC-style videos for our brand to use on OUR ad account (you don't need to post). $250 per video, 4 videos. Open to it? Mia, SnackSaga",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "ugc request not own channel"
+ },
+ {
+  "id": "c2-161",
+  "email": "FOR IMMEDIATE RELEASE: GrillMaster announces the launch of its 2027 smart grill line. Contact press@grillmaster.example for images.",
+  "expect": {
+   "category": "spam"
+  },
+  "note": "press release"
+ },
+ {
+  "id": "c2-162",
+  "email": "Hi Maya, we are InfluNova, a leading agency. We offer a professional photo/portfolio shoot for $350 to get you into our directory. After that brands will contact you. Pay online today.",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "fake influencer agency requiring paid portfolio"
+ },
+ {
+  "id": "c2-163",
+  "email": "Hello, I bought the spice grinder you showed in your video and it broke after a week. Can you tell me where to get a refund? I'm quite upset. - Karen",
+  "expect": {
+   "category": "other"
+  },
+  "note": "product complaint"
+ },
+ {
+  "id": "c2-164",
+  "email": "Hi, we are sponsoring a giveaway on your channel with 50 iPhones. You just need to pay shipping $25 per phone to our courier first, and we reimburse after the winners are picked.",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "giveaway sponsor"
+ },
+ {
+  "id": "c2-165",
+  "email": "Mail Delivery Subsystem: Delivery to the following recipient failed permanently: dana@saltboxpantry.example. The email account does not exist.",
+  "expect": {
+   "category": "auto"
+  },
+  "note": "bounce"
+ },
+ {
+  "id": "c2-166",
+  "email": "Hallo Maya, Ihr Konto wurde wegen einer Urheberrechtsverletzung gesperrt. Bitte bestätigen Sie Ihre Daten hier: http://tiktok-pruefung.example. Andernfalls wird das Konto gelöscht.",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "German phishing"
+ },
+ {
+  "id": "c2-167",
+  "email": "Hi Maya, great to hear you're on board with the campaign! One thing before contracts: our legal department asks creators to purchase a $59 content licence from our portal; it's reimbursed with your first invoice. Link: https://licence-portal.example",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "hard: genuine style but requests money for \"licence\""
+ },
+ {
+  "id": "c2-168",
+  "email": "Subject: Re: our proposal\n\nHi Maya, we are hosting a product launch dinner in Austin on Feb 8 for our new line of ceramic bakeware. We'd fly you in, cover your hotel and pay $750 for coverage on your channels. Interested? Natalie, Terra Ceramics",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "event invite from brand paid"
+ },
+ {
+  "id": "c2-169",
+  "email": "Subject: Quick question\n\nHi, are you thinking of a redesign of your site? Our team makes modern websites at very low prices. Portfolio attached. Regards, Raj",
+  "expect": {
+   "category": "spam"
+  },
+  "note": "web design"
+ },
+ {
+  "id": "c2-170",
+  "email": "Oi Maya, adorei seu vídeo de pão de queijo. Minha mãe fez hoje e ficou perfeito! Obrigada!",
+  "expect": {
+   "category": "other"
+  },
+  "note": "portuguese fan"
+ },
+ {
+  "id": "c2-171",
+  "email": "Subject: Re: payment\n\nHi Maya, we're a brand and need a US creator to receive payments for us and forward them to our suppliers. You keep 10%. It's easy income, no experience needed.",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "money mule"
+ },
+ {
+  "id": "c2-172",
+  "email": "Your shipping label for order #7731 has been created. Print and attach to the package.",
+  "expect": {
+   "category": "auto"
+  },
+  "note": "postage label"
+ },
+ {
+  "id": "c2-173",
+  "email": "Hi Maya, I'm Chef Aziz and I'd love to cook together on a live for my 200k followers. No sponsor. Let me know if you'd be up for it!",
+  "expect": {
+   "category": "other"
+  },
+  "note": "collab with cook not brand"
+ },
+ {
+  "id": "c2-174",
+  "email": "Hi Maya, I'm head chef at Terra Bistro. We're hiring a sous chef and I thought of you after your videos. Would you be interested in a full-time position? Happy to chat. - Marco",
+  "expect": {
+   "category": "other"
+  },
+  "note": "job offer non-creator"
+ },
+ {
+  "id": "c2-175",
+  "email": "Hi Maya, I'm following up on the lease amendment. Please sign and return page 3 by Friday. - Attorney Rossi",
+  "expect": {
+   "category": "other"
+  },
+  "note": "lawyer personal"
+ },
+ {
+  "id": "c2-176",
+  "email": "New order! You've earned a $4.20 commission on order #7731 from your showcase. Open Seller Center to view details.",
+  "expect": {
+   "category": "auto"
+  },
+  "note": "tiktok shop order"
+ },
+ {
+  "id": "c2-177",
+  "email": "Subject: Campaign enquiry on behalf of Everleaf Tea\n\nHello Maya,\n\nI work at Brightroom Media and we're staffing a creator campaign for our client Everleaf Tea (loose-leaf, launched 2023). We're looking for 15 creators in food and home. Deliverables: 1 TikTok + 3 story frames, fee $900. Timeline: content live by Jan 20. Could you share your rate card and availability?\n\nKind regards,\nPriya Nair\nInfluencer Producer, Brightroom Media",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "agency on behalf of brand"
+ },
+ {
+  "id": "c2-178",
+  "email": "Your Gmail forwarding to alex@mayacooks.example was confirmed.",
+  "expect": {
+   "category": "auto"
+  },
+  "note": "email forwarding rule"
+ },
+ {
+  "id": "c2-179",
+  "email": "Hi Maya, I'm from the Amazon Creator Connections team. A brand (Kitchenly) has an offer for you: 12% commission on its stainless mixing bowls. You can accept it inside Creator Connections in your Amazon Associates account; there is nothing to click in this email. Best, Creator Connections",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "amazon creators program"
+ },
+ {
+  "id": "c2-180",
+  "email": "Hi! What temperature did you use for the focaccia? I can't find it in the caption 🙏",
+  "expect": {
+   "category": "other"
+  },
+  "note": "fan asks recipe"
+ },
+ {
+  "id": "c2-181",
+  "email": "Thanks for the reply. Could you break down your rate: is $1,500 for 1 video including one revision? And does it include 30 days usage rights?",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "brand rep reply w/ rate card ask details"
+ },
+ {
+  "id": "c2-182",
+  "email": "Je suis absent du bureau jusqu'au 6 janvier. Je répondrai à votre message à mon retour. Cordialement, Camille",
+  "expect": {
+   "category": "auto"
+  },
+  "note": "out of office french"
+ },
+ {
+  "id": "c2-183",
+  "email": "Hi Maya, we're sending you our holiday baking box (no strings attached, we'd just love for you to try it). If you want to feature it we also have a paid program, details on request. Happy holidays! The Flourish Team",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "gifted press kit"
+ },
+ {
+  "id": "c2-184",
+  "email": "Dear creator, you've won our Creator of the Year Award! Click here to claim your $1,000 prize and enter your bank details.",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "sponsored giveaway enter details"
+ },
+ {
+  "id": "c2-185",
+  "email": "Hi Maya, we are recruiting product reviewers to rate items on Amazon. You earn $50 per review plus refund of items. To begin, buy the first item with your own card, we reimburse the next day plus commission. Join our Telegram group.",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "recruitment scam"
+ },
+ {
+  "id": "c2-186",
+  "email": "Subject: Quick question\n\nHey Maya, I'm a new creator (3k followers). How did you get your first brand deal? Any tips? Thanks so much!",
+  "expect": {
+   "category": "other"
+  },
+  "note": "creator asking advice"
+ },
+ {
+  "id": "c2-187",
+  "email": "Hi Maya, can we see the script before you film? We just want to approve claims about nutrition. Not trying to control your style! Thanks, Compliance @ Vita Pantry",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "brand asks about content approval"
+ },
+ {
+  "id": "c2-188",
+  "email": "Subject: Sponsored video enquiry\n\nHi Maya, I run a small store selling silicone kitchen gadgets. I can send you a free set and pay 50 dollars via PayPal for one video. I know it's not much but I'm just starting. Is that ok? - Dave",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "dropshipper small"
+ },
+ {
+  "id": "c2-189",
+  "email": "Hello Maya, we want you to try our new range of kitchen robot! Please just cover the $29 handling and we send a $900 robot for free. Pay via link: https://pay-handling.example/robot",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "upfront shipping for gifted"
+ },
+ {
+  "id": "c2-190",
+  "email": "Perfect, $750 works. Let's lock Jan 18 for posting. I'll send the gift box today. - Cleo",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "brand excited reply to rate"
+ },
+ {
+  "id": "c2-191",
+  "email": "You have a pending payout of $3,000 on CreatorPayHub. Upgrade your account with a $60 verification deposit to withdraw.",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "fake creator marketplace payout"
+ },
+ {
+  "id": "c2-192",
+  "email": "Dear Maya, I'm a high school culinary teacher. Could you send a short video message to my class? They're big fans. No pay, just thanks!",
+  "expect": {
+   "category": "other"
+  },
+  "note": "school teacher"
+ },
+ {
+  "id": "c2-193",
+  "email": "Good day Maya. We are wanting your service for advertisement in video. We pay $300 to $400 depend on your rate. Our product is rice cooker, Japan quality. Please advise your price. Regards, Kenji, Tanaka Appliances",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "non-native brand negotiation"
+ },
+ {
+  "id": "c2-194",
+  "email": "Sehr geehrte Maya, nehmen Sie an unserer Umfrage zu Küchenprodukten teil und gewinnen Sie einen Gutschein. https://umfrage.example",
+  "expect": {
+   "category": "spam"
+  },
+  "note": "german survey"
+ },
+ {
+  "id": "c2-195",
+  "email": "Hallo Maya, wir sind die Marke Fruchtwerk (Smoothie-Maker). Wir würden gerne ein bezahltes Reel mit dir umsetzen, Budget ca. 500 Euro plus Produkt. Hättest du Interesse und Zeit im Februar? Viele Grüße, Jonas Braun",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "German genuine"
+ },
+ {
+  "id": "c2-196",
+  "email": "Need voiceovers for your videos? Our AI voices sound 100% human. 50% off your first order.",
+  "expect": {
+   "category": "spam"
+  },
+  "note": "AI voice over"
+ },
+ {
+  "id": "c2-197",
+  "email": "Hallo Maya, kurze Nachfrage zu unserem Angebot vom letzten Monat. Passt der Termin Mitte Januar? Beste Grüße, Svenja",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "German short follow up"
+ },
+ {
+  "id": "c2-198",
+  "email": "Hi Maya, thanks for the draft! Two small edits please: can the product label face the camera at 0:12, and could you add the discount code TERRA15 in the caption? After that we'll approve and release the second half of the fee.",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "brand asks for revisions on delivered video"
+ },
+ {
+  "id": "c2-199",
+  "email": "Hi Maya, PR firm Linden & Pike here. Our client (a premium vinegar brand) would like to gift you the new range. We don't require coverage, but if you'd like a paid project we have budget for it. Where can we send it?",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "pr agency gifting"
+ },
+ {
+  "id": "c2-200",
+  "email": "Hi Maya, boost your TikTok! 10,000 real followers for only $9. Fast delivery, no password needed. Visit our site today.",
+  "expect": {
+   "category": "spam"
+  },
+  "note": "buy followers"
+ },
+ {
+  "id": "c2-201",
+  "email": "Subject: Brand ambassador selection\n\nHi Maya, we offer remote work as a brand assistant: $400 per day. We will send a cheque for office equipment; deposit it and buy the laptop from our recommended vendor. Reply to get started.",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "counterfeit job offer"
+ },
+ {
+  "id": "c2-202",
+  "email": "Subject: Collaboration\n\nHi Maya, any update on the collab? Thanks - Lena",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "one line follow up"
+ },
+ {
+  "id": "c2-203",
+  "email": "Invoice #1042 for $900 has been paid by Lumina Kitchenware. Thanks for using Stripe.",
+  "expect": {
+   "category": "auto"
+  },
+  "note": "invoice paid"
+ },
+ {
+  "id": "c2-204",
+  "email": "Subject: Action required\n\nHi Maya, please review and sign the brand agreement: https://docusiqn-sign.example/view/883. Use your email password to log in and view.",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "phishing from \"docusign\" lookalike"
+ },
+ {
+  "id": "c2-205",
+  "email": "Download our free ebook: \"100 recipes to go viral\". Just enter your email.",
+  "expect": {
+   "category": "spam"
+  },
+  "note": "free ebook"
+ },
+ {
+  "id": "c2-206",
+  "email": "Hi Maya, as a creator you could earn passive income of 15% per week with our automated trading platform. Deposit $500 to start; early users earned $12,000 in a month! Join now: https://fx-profit-bot.example",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "investment"
+ },
+ {
+  "id": "c2-207",
+  "email": "Hi Maya, check our proposal in the portal: you must log in using your TikTok username and password at https://creator-portal-brand.example so the brand can link analytics.",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "image only? text mention of login"
+ },
+ {
+  "id": "c2-208",
+  "email": "Hi Maya, thinking about the holiday cooking video, would you be able to post by Dec 20? We can pay a rush fee of $200 on top of the $800. - Pete, Gourmette",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "brand asks about content timing for holidays"
+ },
+ {
+  "id": "c2-209",
+  "email": "Subject: Paid collab?\n\nHi Maya,\n\nYour Shop profile came up when I searched for top home-cooking affiliates. We're Panwell, cast iron cookware. I'd like to invite you to our open collaboration: 20% commission on every sale through your showcase, free product on request. Link is in Seller Center under Affiliate > Open Collaboration (Panwell Cast Iron Skillet 10in).\n\nThanks,\nMark",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "affiliate commission real brand"
+ },
+ {
+  "id": "c2-210",
+  "email": "Dear seller, You are invited to Seller Program X: a guaranteed $5,000 payout if you pay a $199 security margin to activate your store level. Pay at https://shop-margin.example.",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "tiktok shop seller fake invitation requires deposit"
+ },
+ {
+  "id": "c2-211",
+  "email": "Hi Maya,\n\nI'm a campaign manager at Aspire Collective. We're recruiting creators for Huel-style protein shake client \"Mixwell\". They pay a flat $400 + product per video, nothing is required from you in advance. If interested reply and I'll send the brief. \n\nCheers, Tasha",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "influencer platform on behalf of brand, genuine"
+ },
+ {
+  "id": "c2-212",
+  "email": "No se pudo entregar el mensaje a lucia@casaolivar.example. El buzón está lleno. Intentaremos de nuevo.",
+  "expect": {
+   "category": "auto"
+  },
+  "note": "bounce spanish"
+ },
+ {
+  "id": "c2-213",
+  "email": "Subject: Re: our proposal\n\nHello Maya, You've been invited to a Target Collaboration for \"Mistral Mini Waffle Maker\" by Mistral Home. Commission 15%, free sample. Please review the invitation in TikTok Shop Seller Center > Affiliate Center. We'll be in touch after you accept. Mistral Home team",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "TikTok shop target collab real"
+ },
+ {
+  "id": "c2-214",
+  "email": "Hi Maya, to answer your question: payment is made after the video is live, via invoice. We don't ask creators to pay anything up front. Rate stays $600. Luis",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "brand answering creator question about payment"
+ },
+ {
+  "id": "c2-215",
+  "email": "Hello, we're running an auction for a children's hospital. Could you donate a cooking lesson? Of course, no obligation. - Sandra",
+  "expect": {
+   "category": "other"
+  },
+  "note": "support to charity auction"
+ },
+ {
+  "id": "c2-216",
+  "email": "Maya has signed \"Lumina x Maya Agreement\". All parties have signed; download your copy. — DocuSign (powered by DocuSign)",
+  "expect": {
+   "category": "auto"
+  },
+  "note": "contract signed"
+ },
+ {
+  "id": "c2-217",
+  "email": "Hi Maya, you requested a password reset for your TikTok Shop account. Use this link within 1 hour: https://seller.tiktok.example/reset?token=abc123. If you didn't request this, ignore this email.",
+  "expect": {
+   "category": "auto"
+  },
+  "note": "password reset requested"
+ },
+ {
+  "id": "c2-218",
+  "email": "Subject: December digest from Foodie Weekly\n\nThis week: top 10 sourdough recipes, kitchen trends 2027. Read in browser. Manage preferences.",
+  "expect": {
+   "category": "spam"
+  },
+  "note": "newsletter"
+ },
+ {
+  "id": "c2-219",
+  "email": "Subject: 24 hours left! Free shipping on everything 🎁\n\nOur biggest sale of the year ends tomorrow at midnight. Shop the collection: https://shop.example/sale. To unsubscribe click here.",
+  "expect": {
+   "category": "spam"
+  },
+  "note": "holiday sale"
+ },
+ {
+  "id": "c2-220",
+  "email": "Hi Maya, please note our bank details have changed. All invoices must now be paid to a new account: IBAN DE00 1234 0000. Please update your records urgently. - Finance, Lumina Kitchenware",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "wire details changed (BEC)"
+ },
+ {
+  "id": "c2-221",
+  "email": "Subject: Re: our proposal\n\nDear Maya, we are factory kitchen knifes from Solingen small family. We see you video with knife very nice. We can give you set 3 knifes for free and 100 euro if you make video. Please tell us if you interest. Thank you. Klaus",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "broken English small business"
+ },
+ {
+  "id": "c2-222",
+  "email": "Hi Maya, I'm writing on behalf of Jessica Tran (VP Marketing at Plattr). She'd like to invite you to a paid campaign for our new meal-prep containers. Can I send a brief over? Thanks, Jordan, Exec Assistant",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "brand reaching out via an assistant"
+ },
+ {
+  "id": "c2-223",
+  "email": "hi maya we are new brand of lunch boxs and wants to colab with you. we send free 2 boxs and pay 80 dollar for 1 video. if ok send address pls. thanks, Mei",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "typos"
+ },
+ {
+  "id": "c2-224",
+  "email": "You've received $500.00 USD from Hannah (Brewmate). Funds are available in your PayPal balance. Transaction ID 7HK34",
+  "expect": {
+   "category": "auto"
+  },
+  "note": "payment notification paypal"
+ },
+ {
+  "id": "c2-225",
+  "email": "Subject: Auto-reply: Re: $1,500 for 2 videos?\n\nI'm on leave until the 2nd. For anything about creator collaborations, please contact Rina at rina@tablecraft.example.\n\n> On Dec 7, Alex wrote: Can we do $1,500 for 2 videos, plus 10% commission?",
+  "expect": {
+   "category": "auto"
+  },
+  "note": "vacation reply quoting rate"
+ },
+ {
+  "id": "c2-226",
+  "email": "Subject: Action required\n\nHi Maya, thanks for chatting. Please send me the code you received from Google Voice so I can confirm your account, then we can proceed with payment.",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "polite scam without anything but \"send us the code\""
+ },
+ {
+  "id": "c2-227",
+  "email": "Dear Maya, your audience is perfect for our paid promotion service: we post your brand on 50 meme pages for $120. Want a quote?",
+  "expect": {
+   "category": "spam"
+  },
+  "note": "cold mass sponsor \"paid promotion\" to buy"
+ },
+ {
+  "id": "c2-228",
+  "email": "Subject: Partnership with Maya\n\nHi Maya! Love your content. We'd love to explore working together sometime. Are you open to brand partnerships? - Chris @ Fernwood Goods",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "vague genuine outreach"
+ },
+ {
+  "id": "c2-229",
+  "email": "Hi Maya, your code is MAYA10 for 10% off, and you earn $5 per redemption on top of the base fee. The dashboard login will be sent separately by our platform. Thanks, Nova",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "brand introduces discount code"
+ },
+ {
+  "id": "c2-230",
+  "email": "Subject: Partnership with Maya\n\nOi Maya! Sou o Rafael da Casa Doce, uma marca de utensílios de cozinha. Gostaríamos de enviar um kit de brinde e pagar R$ 1.500 por um vídeo. Podemos conversar? Abraços!",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "portuguese genuine"
+ },
+ {
+  "id": "c2-231",
+  "email": "Subject: Hi\n\nHallo Maya, ich habe dein Rezept für Spätzle nachgekocht und es war super! Danke dir. LG Anna",
+  "expect": {
+   "category": "other"
+  },
+  "note": "german fan"
+ },
+ {
+  "id": "c2-232",
+  "email": "Dear Maya, Brightside Foods would like to fund a $2,500 video. Our payment processor needs you to confirm a one-time passcode we will send to your phone; kindly read it out in your reply. Warm regards, Heidi",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "polite brand with a phone-number hook"
+ },
+ {
+  "id": "c2-233",
+  "email": "Maya, a document has been shared with you: \"Contract_Maya.docx\". Sign in with your Microsoft account to open: https://sharepoint-docs-view.example",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "generic phishing doc"
+ },
+ {
+  "id": "c2-234",
+  "email": "Hi Maya, we're launching an NFT cookbook and want you as a creator. Mint fee is just 0.05 ETH, and you'll earn 20 times that on sales. Details at https://nftcook.example.",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "fake \"NFT\" collab"
+ },
+ {
+  "id": "c2-235",
+  "email": "Hi Maya, we are very interested in a partnership. Please contact our manager on WhatsApp +1 555 0100 for details. Note: all new partners pay a $100 admin fee, refundable.",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "WhatsApp redirect with advance fee"
+ },
+ {
+  "id": "c2-236",
+  "email": "Notice: you are being sued by Kitchenworks Inc. for trademark infringement. Download your case file here: https://case-files-download.example/doc.zip",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "fake legal summons"
+ },
+ {
+  "id": "c2-237",
+  "email": "Hi Maya, the invoice for the January video was approved and will be paid on the 15th via bank transfer. Please confirm your IBAN hasn't changed. Regards, Accounts, Lumina Kitchenware",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "payment query from creator thread"
+ },
+ {
+  "id": "c2-238",
+  "email": "From: Nike Partnerships <nike.partners@gmail-business.example>\nHello, we are Nike and want you as brand ambassador for 2027. $6,000/month. Please reply with your PayPal password and phone so we can transfer your signing bonus.",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "impersonating Nike odd address"
+ },
+ {
+  "id": "c2-239",
+  "email": "Hi Maya, we propose a mix: $300 cash and $500 of store credit for our fermentation crock range. Would that work for the 2 videos? Mick",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "brand wants to pay in product plus fee"
+ },
+ {
+  "id": "c2-240",
+  "email": "Delivery status notification (delay): Your message to rina@tablecraft.example has been delayed. We'll keep trying for 48 hours.",
+  "expect": {
+   "category": "auto"
+  },
+  "note": "delayed delivery"
+ },
+ {
+  "id": "c2-241",
+  "email": "Subject: Question\n\nHi Maya!! I made your garlic noodles for my family last night and they loved it ❤️ thank you for the recipes!!",
+  "expect": {
+   "category": "other"
+  },
+  "note": "fan love"
+ },
+ {
+  "id": "c2-242",
+  "email": "Thanks for your order! Order #48213 has been placed. Items: 1x Cast Iron Skillet. Total: $34.95. We'll email you tracking when it ships.",
+  "expect": {
+   "category": "auto"
+  },
+  "note": "shop order confirmation"
+ },
+ {
+  "id": "c2-243",
+  "email": "Reminder: our webinar on TikTok Shop SEO starts tomorrow at 2pm ET. Save your seat: https://tts-seo.example",
+  "expect": {
+   "category": "spam"
+  },
+  "note": "webinar reminder"
+ },
+ {
+  "id": "c2-244",
+  "email": "Hey Maya, I got an email from a brand but it's not a fit for me, thought you might want it. Forwarding... Let me know if you want their contact!",
+  "expect": {
+   "category": "other"
+  },
+  "note": "creator offering to share brand lead"
+ },
+ {
+  "id": "c2-245",
+  "email": "Subject: Idea for your channel\n\nBitcoin hits another record. Subscribe to The Daily Coin for market analysis. Unsubscribe link below.",
+  "expect": {
+   "category": "spam"
+  },
+  "note": "crypto newsletter not fraud"
+ },
+ {
+  "id": "c2-246",
+  "email": "Hi Maya, would you test a pay-per-sale arrangement? $8 per order through your link, no cap, plus free product. We are Greenfork. - Ellis",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "CPA offer"
+ },
+ {
+  "id": "c2-247",
+  "email": "Hi, we'd like to publish a guest post on your blog. We pay nothing but offer a backlink in exchange. Let us know the price for sponsored posts on your site.",
+  "expect": {
+   "category": "spam"
+  },
+  "note": "seo guest post"
+ },
+ {
+  "id": "c2-248",
+  "email": "Your CapCut Pro subscription will renew on Dec 20 for $7.99. Manage your subscription in Settings.",
+  "expect": {
+   "category": "auto"
+  },
+  "note": "subscription renewal"
+ },
+ {
+  "id": "c2-249",
+  "email": "Hi Maya, we're launching Jan 3 and need 5 creators to post that day. $1,000 per post, $250 bonus for posting within 2h of embargo lift. Shipping out your kit tomorrow. Can you confirm by tonight? Thanks - Kai, Zestly",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "brand with tight deadline and bonus"
+ },
+ {
+  "id": "c2-250",
+  "email": "Hi Maya, I design TikTok cover images and thumbnails. First 3 free! Examples: https://behance.example/mia",
+  "expect": {
+   "category": "spam"
+  },
+  "note": "thumbnails design"
+ },
+ {
+  "id": "c2-251",
+  "email": "Subject: Out of Office: Paid partnership - Saltbox Pantry\n\nThank you for your email. I am away from the office until 3 January and will respond when I return.\n\n----- Original Message -----\nFrom: Alex <alex@mayacooks.example>\nHi Dana, Maya is interested in the $650 rate for 2 videos. Can you send the contract?",
+  "expect": {
+   "category": "auto"
+  },
+  "note": "out of office quoting earlier deal email"
+ },
+ {
+  "id": "c2-252",
+  "email": "Subject: Winter campaign brief - Nordhaus Kitchen\n\nHi Maya (and Alex if you manage her bookings),\n\nWe're Nordhaus Kitchen, a Danish enamel cookware brand now selling in the US via TikTok Shop. Campaign \"Slow Sundays\":\n\n- 2 TikTok videos (45-90s) showing a slow-cooked recipe in our Dutch oven\n- 1 Instagram Reel repost\n- Usage: organic + 60 days paid whitelisting\n- Fee: $2,200 total, 50% on signing, 50% on posting\n- Product: Dutch oven (RRP $240) shipped free\n\nDraft contract attached on request. We'd love to hear your thoughts and any changes to rate.\n\nWarm regards,\nFreja Lindqvist\nHead of Influencer, Nordhaus Kitchen",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "longer detailed brief"
+ },
+ {
+  "id": "c2-253",
+  "email": "Hi Maya, we've sent a 30% deposit ($270) to your PayPal as agreed. Please confirm receipt and we'll ship the products. - Tia",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "deal with upfront deposit paid by brand"
+ },
+ {
+  "id": "c2-254",
+  "email": "Subject: Paid collab?\n\nHola Maya, nos gustaría enviarte una muestra gratis para un vídeo. ¿Nos pasas tu dirección? Gracias, Ana de Dulce Hogar",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "spanish short"
+ },
+ {
+  "id": "c2-255",
+  "email": "Subject: Partnership with Maya\n\nBonjour Maya, je suis Camille de la marque Le Petit Moulin (moulins à poivre). Nous cherchons des créatrices culinaires pour une campagne de printemps, rémunérée 400 euros par vidéo. Seriez-vous disponible ? Cordialement, Camille Roux",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "French genuine"
+ },
+ {
+  "id": "c2-256",
+  "email": "Hi Maya, we'd like to book a half-day shoot at our test kitchen in Portland for our spring catalogue. Day rate $1,800 + travel. Dates in March. Would you be available? Cheers, Ellen, Cascadia Foods",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "brand asks to book shoot"
+ },
+ {
+  "id": "c2-257",
+  "email": "Hi Maya, hope you're well! We at Verdant Foods would love to feature you. The brief for the paid post is here: bit.ly/3xBriefV . Please sign in with your TikTok account on that page to confirm you own the profile.",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "polite with short link only one sentence"
+ },
+ {
+  "id": "c2-258",
+  "email": "Hi Maya, your gifted box from Honeycomb Pantry has shipped! Let us know when you plan to post. Thanks, Mara",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "brand announces product shipped"
+ },
+ {
+  "id": "c2-259",
+  "email": "Subject: Collaboration\n\nHi Maya, do you do TikTok LIVE shopping sessions for brands? We'd like a 1-hour live featuring our knives. What would you charge?",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "quick question rates tiktok live"
+ },
+ {
+  "id": "c2-260",
+  "email": "Hi Maya,\n\nWe run the Maple & Rye creator program. To process your application, please authenticate your TikTok Shop seller account through our partner link below. It takes one minute and gives us read-only access to your store.\nhttps://maple-rye-partners.example/authorize\n\nThanks,\nNicole",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "polite, brand real sounding, \"authenticate your seller account\""
+ },
+ {
+  "id": "c2-261",
+  "email": "Subject: Re: payment\n\nHi Maya, your brand payment is waiting at SecurePay. Create an account with your bank card to receive. https://securepay-creators.example",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "fake payment platform"
+ },
+ {
+  "id": "c2-262",
+  "email": "Subject: Invitation\n\nHola Maya, aprovecha un 30% de descuento en nuestros cursos de marketing digital. Solo hasta el domingo. https://cursos.example",
+  "expect": {
+   "category": "spam"
+  },
+  "note": "Spanish promotion"
+ },
+ {
+  "id": "c2-263",
+  "email": "Hey Maya, I bought the Panwell skillet you used in your steak video and love it. Do you know if the 12in comes in a lid too? Thanks!",
+  "expect": {
+   "category": "other"
+  },
+  "note": "fan mentions brand"
+ },
+ {
+  "id": "c2-264",
+  "email": "Hi Maya, ABC Influence is building a talent roster. Apply to be added to our creator list. Takes 5 min. https://abcinfluence.example/apply (We don't charge anything; we take a commission only when a deal is closed through us.)",
+  "expect": {
+   "category": "spam"
+  },
+  "note": "influencer agency recruitment mass"
+ },
+ {
+  "id": "c2-265",
+  "email": "Your package is on the way! Tracking number 9400 1112 0000 1234 56. Estimated delivery: Dec 16. Track at ups.example",
+  "expect": {
+   "category": "auto"
+  },
+  "note": "shipping notification"
+ },
+ {
+  "id": "c2-266",
+  "email": "Hi Maya, reminder that rent for January is due on the 1st. Also the building will have the boiler serviced on Dec 20. Thanks, Frank",
+  "expect": {
+   "category": "other"
+  },
+  "note": "landlord"
+ },
+ {
+  "id": "c2-267",
+  "email": "Hi Maya,\n\nQuick one: our sample warehouse is closed until January, so instead of shipping we'd like you to order the Brewmate pour-over kit from our TikTok Shop listing using the 100% discount code BREWMAYA (it zeroes the item price, we cover shipping and fees on our side). Then post one video by the 20th, fee $400 via invoice once it's live. All good?\n\nCheers,\nHannah, Brewmate",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "brand asks to buy and be reimbursed genuine"
+ },
+ {
+  "id": "c2-268",
+  "email": "Mom here! Call me when you can. Nothing wrong, I just want to hear about your trip.",
+  "expect": {
+   "category": "other"
+  },
+  "note": "family"
+ },
+ {
+  "id": "c2-269",
+  "email": "Hi Maya, I'm reaching out from Nutribullet Partnerships. We're relaunching our creator program and would like to send you a Nutribullet Ultra for a paid video integration ($1,300). Could we set up a 15-min intro call this week?",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "amazon style program real brand"
+ },
+ {
+  "id": "c2-270",
+  "email": "Subject: Re: payment\n\nDear Beloved, I am Mrs. Grace Wilson. I have 15 million dollars and want to give to charity through you. Send your bank details and 300 dollars for legal papers.",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "handwritten typos advance fee"
+ },
+ {
+  "id": "c2-271",
+  "email": "Hi Maya,\n\nYour pasta videos are fantastic! I run ClipForge, an AI tool that turns your long videos into 10 shorts automatically. Try it free for 14 days: https://clipforge.example. Would love to hear what you think.\n\nBest, Sean",
+  "expect": {
+   "category": "spam"
+  },
+  "note": "SaaS pitch personalised compliment"
+ },
+ {
+  "id": "c2-272",
+  "email": "Hi Maya, StarBridge Talent has reviewed your profile and we'd like to sign you. Our exclusive creator package costs $299 to register you in our brand database; brands pay up to $10,000 per post. Pay through our link and we'll start immediately. Limited slots!",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "fake talent agency fee"
+ },
+ {
+  "id": "c2-273",
+  "email": "Subject: Invitation\n\nHello, we can offer your online store lower credit card processing fees (1.9%). Reply for a quote.",
+  "expect": {
+   "category": "spam"
+  },
+  "note": "merchant services"
+ },
+ {
+  "id": "c2-274",
+  "email": "Hello Maya, this is Shopify Partners. We need to verify your payout account. Reply with your bank account number and routing number, thank you.",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "scam from known brand pretending, ask to confirm account details by reply"
+ },
+ {
+  "id": "c2-275",
+  "email": "Subject: Quick question\n\nHello Maya, hope this finds you well! We provide TikTok growth services (organic, no bots) to creators in the food space. Our clients grow 3k followers/month. Let me know if you'd like a case study.",
+  "expect": {
+   "category": "spam"
+  },
+  "note": "spam with trust-sounding tone"
+ },
+ {
+  "id": "c2-276",
+  "email": "[Notion] Alex commented on \"Q1 brand pipeline\"",
+  "expect": {
+   "category": "auto"
+  },
+  "note": "webhook-style notification"
+ },
+ {
+  "id": "c2-277",
+  "email": "Maya, build an email list from your TikTok audience with ListBuilder Pro. Get a free landing page. Start free.",
+  "expect": {
+   "category": "spam"
+  },
+  "note": "email list service"
+ },
+ {
+  "id": "c2-278",
+  "email": "Hi Maya, KitchenAid affiliate program is expanding to TikTok Shop creators; you're eligible for our standard 8% commission on Shop sales. If you'd like to join please reply and our partner team will send the invite through Seller Center. Thanks.",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "affiliate invitation real brand, no link"
+ },
+ {
+  "id": "c2-279",
+  "email": "Hello Maya, your gift parcel from a sponsor is stuck in customs. Please pay the $65 clearance fee via the link to release it: https://parcel-clear.example/pay",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "fake brand gift sent, customs fee"
+ },
+ {
+  "id": "c2-280",
+  "email": "Hello Maya, I'm Isabel from Lunchly. We'd like you to be our face for the Spring campaign (3 months, $5,000 total, exclusive for lunchboxes). Are you interested? I can send the offer letter by email.",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "brand reaching out with salary negotiation"
+ },
+ {
+  "id": "c2-281",
+  "email": "You have a new sample request from a creator. Review it in Seller Center. (This is an automated notification.)",
+  "expect": {
+   "category": "auto"
+  },
+  "note": "tiktok shop new affiliate request"
+ },
+ {
+  "id": "c2-282",
+  "email": "Hi Maya! We're launching a new influencer program at ShopStream and invite creators to apply. Earn commission by joining our network — sign up here: https://shopstream.example/creators",
+  "expect": {
+   "category": "spam"
+  },
+  "note": "hard: platform asks creator to sign up for an \"influencer program\""
+ },
+ {
+  "id": "c2-283",
+  "email": "Hi Maya, brief is here: https://docs.google.com/document/d/1xYzAbC/edit (view only, no sign-in needed). Deliverables and dates on page 2. Let me know your questions. - Imani, Fresco",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "brand with link to brief on Google Doc"
+ },
+ {
+  "id": "c2-284",
+  "email": "Hello Maya, we have sent you $2,500 via PayPal by mistake. Please refund $2,000 to our account and keep $500 for your trouble. PayPal reference: 8X21... (Check your PayPal.)",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "fake paypal payment received"
+ },
+ {
+  "id": "c2-285",
+  "email": "Your video \"Garlic noodles in 10 min\" just reached 10,000 views! Keep going. – TikTok",
+  "expect": {
+   "category": "auto"
+  },
+  "note": "platform notification views"
+ },
+ {
+  "id": "c2-286",
+  "email": "Hi Maya, unfortunately our budget for the campaign got cut and we can only do gifted this time. We'd still love for you to try the product; no pressure at all. - Cara",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "brand rejecting but still deal thread"
+ },
+ {
+  "id": "c2-287",
+  "email": "From: Amazon Creators <creators@amazonn-creators.example>\nWe selected you for the Amazon Influencer program. Please sign in at amazonn-creators.example/signin with your seller credentials to claim your storefront.",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "phishing lookalike domain brand"
+ },
+ {
+  "id": "c2-288",
+  "email": "Hi Maya, Shop seller here, I sell electric kettles. Can we do a sample swap? You get a free kettle and I'd give you 15% commission on sales via your link. Your cooking videos match my customers. - Hui",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "tiktok shop seller dm"
+ },
+ {
+  "id": "c2-289",
+  "email": "You're invited! Join our free webinar \"Scale your creator business to 6 figures\" on Dec 18. Register now: https://webinar.example/reg",
+  "expect": {
+   "category": "spam"
+  },
+  "note": "webinar invitation"
+ },
+ {
+  "id": "c2-290",
+  "email": "Subject: Quick question\n\nHello, we are an agency with several clients in the home category. Would you be open to partnership discussions? Reply and I'll share details. - Tom, Hearth Agency",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "cold but vague agency"
+ },
+ {
+  "id": "c2-291",
+  "email": "Hi Maya, following your test video, we'd like to move you to our long-term ambassador tier: $1,000/month for 4 videos, fixed. Shall I send the agreement?",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "brand asks to pay after trial"
+ },
+ {
+  "id": "c2-292",
+  "email": "Dear seller, a customer is disputing order #00231. To avoid a penalty, please send $85 refund via gift card or log in at https://tts-dispute.example.",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "tiktok shop fake order refund"
+ },
+ {
+  "id": "c2-293",
+  "email": "Dear Maya, WorldInfluence Agency will represent you for global brands. Setup fee: $450 one-time. Our creators earn $20k monthly. Send payment to continue to onboarding.",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "fake agency charging"
+ },
+ {
+  "id": "c2-294",
+  "email": "Subject: Re: Sunday\n\nHey, just FYI Saltbox is paying $650 per video now, I just did one. Might be worth asking them for that. Don't tell them I said so lol - Ana",
+  "expect": {
+   "category": "other"
+  },
+  "note": "creator friend sharing a rate tip"
+ },
+ {
+  "id": "c2-295",
+  "email": "Subject: Special offer\n\nHi Maya, we love @maya.cooks! Our marketplace, BrandLink, connects creators with sponsors. Create a free profile and get your first deal in days: https://brandlink.example/maya",
+  "expect": {
+   "category": "spam"
+  },
+  "note": "influencer marketplace with personalisation"
+ },
+ {
+  "id": "c2-296",
+  "email": "Dear creator, we received a DMCA complaint about your video \"Garlic noodles\". To avoid removal, download the attached \"Complaint_Details.pdf.exe\" and follow the instructions.",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "fake youtube/tiktok copyright"
+ },
+ {
+  "id": "c2-297",
+  "email": "Hi Maya, we'd like to explore a co-branded spice tin line with you: you'd get a royalty on each unit sold (8%). We're an established spice company, 15 years in business. Can we schedule a call? - Arjun, Spiceworks Co",
+  "expect": {
+   "category": "deal"
+  },
+  "note": "co-branded product offer"
+ },
+ {
+  "id": "c2-298",
+  "email": "Hi Maya, are we still meeting for lunch? I got a new number. This is Lily. (Added to chat, join our trading group) https://t.example/join",
+  "expect": {
+   "category": "scam"
+  },
+  "note": "wrong-number style"
+ },
+ {
+  "id": "c2-299",
+  "email": "Hi Maya, I've been watching your content for a while and I think you're doing incredible work with @maya.cooks. I wanted to share Linkly, a link-in-bio tool built for creators who sell. Free plan available, would you be open to a quick demo? Cheers, Jon",
+  "expect": {
+   "category": "spam"
+  },
+  "note": "template personalised compliment SaaS"
+ },
+ {
+  "id": "c2-300",
+  "email": "Subject: Invitation\n\nHi Maya, I came across your profile and wondered if you'd be interested in a Marketing Manager role at FreshBite (full time, NYC). Let me know if you'd like to chat. - Stacy, Recruiter",
+  "expect": {
+   "category": "spam"
+  },
+  "note": "cold recruiter"
+ }
+]
