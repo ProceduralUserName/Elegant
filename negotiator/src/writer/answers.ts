@@ -65,7 +65,7 @@ export function statusText(deal: Deal, creator: Creator): string | null {
 /** Questions about progress that the recorded state of the deal answers. */
 export const STATUS_Q = /\bwhere (?:are|do) we (?:at|stand|up to)?\b|\bwhere (?:are things|is (?:this|it) (?:at|up to))\b|\bwhat(?:'s| is) the (?:status|latest|state of play)\b|\bwhat (?:exactly )?are we (?:still )?waiting (?:on|for)\b|\bwhat (?:else |exactly )?do you (?:still )?need\b|\bwhat(?:'s| is) (?:still |else )?(?:missing|outstanding|left|needed|open)\b|\banything (?:else |still |more )?(?:you need|outstanding|missing|needed|open|to pay|owing)\b|\b(?:closing |full |quick )?status (?:summary|update|report)\b|\bare we (?:all )?(?:square|set|good|done)\b|\bhow much is (?:still )?(?:outstanding|left|owed|due)\b|\bdo your records agree\b|\bwhat (?:exactly |else )?are you (?:still )?missing\b|\b(?:fully |all )?closed out\b|\b(?:is|are|deal is|that) (?:\w+ ){0,4}(?:complete|finished|wrapped up)\b[^.?!]{0,30}\bpaid\b|\bboth payments received\b|\bstatement of account\b|\baccount statement\b|\b(?:payment|account) summary\b|\bsummary of (?:payments|the account|what (?:has been|is) paid)\b|\bwhat(?:'s| is) (?:the )?next step|\bwhat happens next\b|\bnothing is outstanding\b|\bstill (?:need|waiting on) (?:anything|something) from (?:us|me|our side)\b/
 
-export function answerQuestions(questions: Question[], creator: Creator, ratesCovered: boolean, terms: FullTerms | null = null, agreed = false, progress: { detailsComplete?: boolean, revisionsUsed?: number, depositPaid?: boolean, status?: string | null } = {}): Answer[] {
+export function answerQuestions(questions: Question[], creator: Creator, ratesCovered: boolean, terms: FullTerms | null = null, agreed = false, progress: { detailsComplete?: boolean, revisionsUsed?: number, depositPaid?: boolean, status?: string | null, final?: boolean } = {}): Answer[] {
   const l = creator.policy.limits
   const d = creator.policy.defaults
   const r = creator.policy.rateCard
@@ -84,6 +84,21 @@ export function answerQuestions(questions: Question[], creator: Creator, ratesCo
     }
     // a reference to put on the invoice is taken down and passed on
     if (/\bpo\b|purchase order/.test(q) && !/\?/.test(q)) return { question, text: `Noted on the purchase order reference. I have passed it to ${creator.handle} so it goes on the invoice.`, tell: true }
+    // working for product alone is not on offer: partnerships are paid
+    if (/\b(?:product|gifted|gifting|barter|samples?)\b[^?]{0,40}\b(?:only|alone|instead of (?:a |the |any )?(?:fee|payment|cash|money)|in (?:exchange|return)|no (?:fee|payment|cash))\b|\bin (?:exchange|return) for (?:the |a |an |our |free |some )?(?:\w+ )?(?:product|set|kit|samples?|unit|bundle)|\b(?:unpaid|for free|free of charge|without (?:a |any )?(?:fee|payment))\b/.test(q) && !/shipping|deliver/.test(q)) {
+      return { question, text: `A product-only collaboration is not something I can offer: partnerships with ${creator.handle} are paid.${terms?.productValue && !agreed ? ' The product you send does count toward the package, as the quote shows.' : ''}` }
+    }
+    if (!agreed && /discount|cheaper|money off|\boff\b|better (?:price|rate|deal)|lower (?:price|rate|fee)|reduc\w+/.test(q) && /upfront|up front|up-front|in advance|pay (?:it |everything |the (?:full|whole) (?:amount|fee) |all |it all )?(?:in full|early|at once|immediately)/.test(q)) {
+      return { question, text: `There is no discount for paying in full upfront: the fee is the same either way, so the usual split of ${d.upfrontPct}% upfront and the balance net ${d.netDays} stays available.` }
+    }
+    if (!agreed && /discount|cheaper|better (?:price|rate|deal)|lower (?:price|rate|fee)|deal on|price break/.test(q) && /bulk|volume|more (?:videos|vids|posts|content)|multiple|several|\b(?:\d+|two|three|four|five|six|seven|eight|ten) (?:videos|vids|posts|tiktoks|reels)|package|bundle|long[- ]term|retainer|ongoing|repeat|monthly|series/.test(q)) {
+      return { question, text: `There is no fixed volume discount; each package is priced as a whole. ${ratesCovered ? 'The quote here is for the package as you have described it, and I am glad to price a different number of videos if you want to compare.' : 'Tell me how many videos you have in mind and I will quote it.'}` }
+    }
+    if (!agreed && ratesCovered && /\bdiscount|best (?:price|rate|offer|you can)|lowest (?:price|rate)|wiggle room|room (?:to move|to negotiate|on (?:the |your )?(?:price|fee|rate))|flexib\w+ on (?:the |your )?(?:price|fee|rate|budget)|(?:price|fee|rate|that|this|it) (?:is |be )?negotiable|come down|any movement on/.test(q)) {
+      return { question, text: progress.final
+        ? 'On price: this is as far as I can go for this package. A smaller package would bring the total down, if that helps.'
+        : 'On price: the quote here is for exactly this package. If there is a figure you need to land on, tell me and I will see what I can fit to it.' }
+    }
     // whose paperwork is used, and what happens on cancellation, are the creator's to decide
     if (/\b(?:our|my|the brand'?s?) (?:own |standard |usual )?(?:contract|agreement|template|paper(?:work)?|terms|msa)\b|\bsign ours\b|\brefund|\bcancel|kill fee|pull out|terminat|\bunderperform|guarantee/.test(q)) return { question, text: null }
     if (/\b(?:deposit|upfront|up front)\b[^?]*\b(?:negotiable|flexible|fixed|firm|required|mandatory|set in stone)\b/.test(q)) return { question, text: null }

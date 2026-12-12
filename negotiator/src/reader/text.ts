@@ -59,8 +59,20 @@ export function cleanBody(raw: string): Cleaned {
       break
     }
   }
+  if (!signer) {
+    // a name and a company on the last lines, with no "Best," above them
+    const all = lines.map(l => l.trim())
+    while (all.length && !all[all.length - 1]) all.pop()
+    const gap = all.lastIndexOf('')
+    const block = gap >= 0 ? all.slice(gap + 1) : []
+    if (gap > 0 && block.length >= 1 && block.length <= 4 && block.every(l => l.length <= 45 && !/[.?!:,;]$/.test(l) && !/\d{3}/.test(l.replace(/[\d\s()+-]{7,}/, '')))
+      && (block.length >= 2 || /\s/.test(block[0]!)) && /^\p{Lu}\p{Ll}{1,14}(?: \p{Lu}[\p{L}'.-]{0,20}){0,2}$/u.test(block[0]!)
+      && !NOT_A_NAME.test(block[0]!)) signer = firstName(block[0]!)
+  }
   return { body: lines.join('\n').trim(), signer }
 }
+
+const NOT_A_NAME = /^(?:thanks?|thank|best|regards|cheers|hi|hello|hey|yes|no|ok|okay|deal|sounds|option|perfect|great|looking|talk|speak|please|let|see|kind|warm|sincerely|sent|many|agreed|confirmed|done|signed|approved|paid|total|fee|budget|videos?|usage|note|dear|team|the|we|our|my|payment|deposit|tracking|invoice|order|net|spark|exclusivity|live|draft|brief|product|contract|agreement|company|legal|signer|billing|address|po|ps|update|reminder|question|questions|urgent|important|fyi|also|and|but|so|then|next|first|second|final|new|more|all|both|each|per|for|to|from|with|on|in|at|by|is|are|was|will|can|could|would|should|may|might|do|does|did|have|has|had|not|if|or|as|it|this|that|these|those|what|when|where|which|who|why|how)\b/i
 
 function firstName(line: string): string | null {
   const m = /^\s*-?\s*(\p{Lu}[\p{L}'-]{1,20})(?![\p{L}])/u.exec(line)

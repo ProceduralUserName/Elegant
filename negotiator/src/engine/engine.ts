@@ -59,6 +59,8 @@ export interface Decision {
   amendment: boolean
   /** Payments reported so far against the fee, for replies that state them. */
   money?: { paid: number, fee: number, due: number, dep: number, netDays: number }
+  /** What this email said that the reply should acknowledge: a budget, a currency other than dollars, content already live. */
+  heard?: { budget?: number, currency?: string, live?: boolean }
 }
 
 const MATERIAL = new Set<Unresolved['key']>(['videos', 'liveStreams', 'totalFee', 'feeBasis', 'option', 'usageRightsDays', 'sparkAdsDays', 'exclusivityDays', 'commissionPct'])

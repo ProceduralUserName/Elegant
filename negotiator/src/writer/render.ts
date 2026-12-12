@@ -60,7 +60,7 @@ function clarifyLine(u: Unresolved): string {
 }
 
 /** Fixed wording for everything that is not a number. `who` is the creator's handle. */
-function noteLine(note: Note, who: string, pay?: Decision['money']): string {
+function noteLine(note: Note, who: string, pay?: Decision['money'], live = false): string {
   switch (note) {
     case 'call': return 'I keep everything in writing so that nothing gets lost between us, so email is the best way to reach me. Happy to answer anything here.'
     case 'attachment': return 'I am not able to open attachments or links from this inbox. Could you paste the key points into your reply: the deliverables, the fee, and any usage rights, Spark Ads access or exclusivity you need?'
@@ -90,7 +90,7 @@ function noteLine(note: Note, who: string, pay?: Decision['money']): string {
     case 'brief': return `Thanks for the brief, I have passed it on to ${who}.`
     case 'revision': return 'Thanks for the feedback. I have passed the changes on and a revised cut will follow.'
     case 'revision_extra': return `Thanks for the feedback. That goes beyond the revision rounds in our agreement, so I am checking with ${who} how best to handle it and will come back to you.`
-    case 'approved': return 'Great, glad you are happy with it. It will go live as agreed.'
+    case 'approved': return live ? 'Great, glad you are happy with it, and thanks for confirming it is live.' : 'Great, glad you are happy with it. It will go live as agreed.'
     case 'status': return `Thanks for checking in. I am getting an exact update from ${who} and will come back to you with timing.`
     case 'details_thanks': return 'Thanks for the details, noted.'
     case 'reminder': return 'Just checking in on this, in case my last note got buried.'
@@ -140,7 +140,7 @@ export function render(decision: Decision, deal: Deal, creator: Creator, answers
   if (decision.action === 'IGNORE' || decision.action === 'WAIT' || (decision.action === 'HOLD' && !decision.notes.length)) return null
   const seed = deal.id + deal.round + decision.action
   const who = creator.handle
-  const noteBlock = (skip: Note[] = []) => { const ls = decision.notes.filter(n => !skip.includes(n)).map(n => (n === 'status' && decision.money && !answers.some(x => !!x.text && (x.text.startsWith('Here is where things stand') || x.text.startsWith('Everything on this deal is done'))) ? statusText(deal, creator) : null) ?? noteLine(n, who, decision.money)).filter((l, i, all) => !(l.startsWith('Thanks for checking in') && answers.some(x => !!x.text && (x.text.startsWith('Here is where things stand') || x.text.startsWith('Everything on this deal is done')))) && all.indexOf(l) === i); for (const l of [...ls.filter(l => !l.endsWith(':')), ...ls.filter(l => l.endsWith(':'))]) lines.push(l, '') }
+  const noteBlock = (skip: Note[] = []) => { const ls = decision.notes.filter(n => !skip.includes(n)).map(n => (n === 'status' && decision.money && !answers.some(x => !!x.text && (x.text.startsWith('Here is where things stand') || x.text.startsWith('Everything on this deal is done'))) ? statusText(deal, creator) : null) ?? noteLine(n, who, decision.money, !!decision.heard?.live)).filter((l, i, all) => !(l.startsWith('Thanks for checking in') && answers.some(x => !!x.text && (x.text.startsWith('Here is where things stand') || x.text.startsWith('Everything on this deal is done')))) && all.indexOf(l) === i); for (const l of [...ls.filter(l => !l.endsWith(':')), ...ls.filter(l => l.endsWith(':'))]) lines.push(l, '') }
   const lines: string[] = [`Hi${deal.contactName ? ' ' + deal.contactName : ''},`, '']
 
   // one answer can cover several questions; it is said once
@@ -160,6 +160,8 @@ export function render(decision: Decision, deal: Deal, creator: Creator, answers
       : `I'm checking your ${pending.length > 1 ? 'questions' : 'question'} with ${who} and will follow up on that separately.`, '')
   }
 
+  const currencyLine = () => { if (decision.heard?.currency) lines.push(`A note on currency: you mentioned ${decision.heard.currency}, and all of my figures are in US dollars.`, '') }
+
   switch (decision.action) {
     case 'INFO': {
       lines.push(pick(['Thanks for reaching out, this sounds like a good fit.', 'Thanks for getting in touch, happy to look at this.', 'Thanks for thinking of us for this.'], seed), '')
@@ -174,6 +176,7 @@ export function render(decision: Decision, deal: Deal, creator: Creator, answers
       lines.push(pick(['Thanks for this. Before I put numbers together, I want to be sure I have it right:', 'Thanks, nearly there. One thing to pin down first:', 'Thanks for the details. A quick check so I quote the right thing:'], seed), '')
       for (const u of decision.clarify) lines.push('- ' + clarifyLine(u).replace(/^./, c => c.toUpperCase()))
       lines.push('')
+      currencyLine()
       answerBlock()
       break
     }
@@ -190,9 +193,19 @@ export function render(decision: Decision, deal: Deal, creator: Creator, answers
           : pick(['Thanks for coming back to me. I have sharpened the numbers:', 'Understood. Here is where I can get to:', 'Thanks. I have looked at this again and can do the following:'], seed), '')
       for (const o of opts) lines.push(optionLine(o, creator, opts.length > 1))
       lines.push('', paymentLine(opts[0]!.terms, creator), '')
+      const hybrid = opts.find(o => o.kind === 'hybrid')
+      if (hybrid && opts.length > 1 && !opts.some(o => o.kind !== 'hybrid' && o.terms.commissionPct)) lines.push(`Option ${hybrid.label} swaps part of the fixed fee for a commission on the sales the content drives.`, '')
       for (const c of decision.changes) {
         lines.push(`One note: the ${typeof c.from === 'number' && typeof c.to === 'number' && c.to > c.from ? 'least I can work with' : 'most I can offer'} on ${TERM_LABEL[c.key]} is ${c.key.endsWith('Days') ? days(c.to) : c.key.endsWith('Pct') ? c.to + '%' : String(c.to)}, so the above is built on that.`, '')
       }
+      if (decision.heard?.budget !== undefined && !decision.amendment) {
+        const b = decision.heard.budget
+        const shown = decision.heard.currency ? b.toLocaleString('en-US') : money(b)
+        const fits = opts.filter(o => o.terms.totalFee <= b)
+        if (fits.length && fits.length < opts.length) lines.push(`On your budget of ${shown}: Option ${fits[fits.length - 1]!.label} is built to fit within it.`, '')
+        else if (!fits.length) lines.push(`I know that is above the ${shown} you mentioned. If that figure is fixed, tell me and I will look at what I can fit to it.`, '')
+      }
+      currencyLine()
       answerBlock()
       lines.push(opts.length > 1 ? 'Let me know which option works and I will send the agreement over.' : 'If that works, reply to confirm and I will send the agreement over.')
       break
@@ -206,6 +219,7 @@ export function render(decision: Decision, deal: Deal, creator: Creator, answers
         : waiting ? 'Understood, take the time you need to get that approved on your side. So that you have it in one place, this is the deal as I understand it:'
         : 'Thanks, I think we are aligned. To make sure I have read everything correctly, here is what I understand the deal to be:', '')
       lines.push(optionLine(o, creator, false), paymentLine(o.terms, creator), '')
+      currencyLine()
       answerBlock()
       lines.push(waiting ? 'Once it is approved, reply to confirm and I will send the agreement over. If anything is off, tell me what to change.' : 'If that matches what you have in mind, reply to confirm and I will send the agreement over. If anything is off, tell me what to change.')
       break
@@ -219,6 +233,7 @@ export function render(decision: Decision, deal: Deal, creator: Creator, answers
         break
       }
       lines.push(pick(['Great, we have a deal.', 'Perfect, happy to move ahead.', 'Wonderful, let us do it.'], seed), '', 'The agreed terms:', optionLine(o, creator, false), paymentLine(o.terms, creator), '')
+      currencyLine()
       answerBlock()
       if (decision.asks.length) lines.push(askLine(decision.asks), '')
       lines.push('I will send the agreement for signature next. The deal is final once both sides have signed.')

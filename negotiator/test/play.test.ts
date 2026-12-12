@@ -892,3 +892,39 @@ describe('round seven: a haggler, a chatty marketer and a procurement lead', () 
     expect(t.email).toMatch(/live streams are available/)
   })
 })
+
+describe('replies that react to what the brand said', () => {
+  const first = () => say(newDeal('p'), "Hi Maya, I'm Priya Raman from Lumen Skincare. We'd love 2 TikTok videos featuring our serum. Our budget is around EUR 700 all in. Is that workable?\n\nPriya Raman\nLumen Skincare")
+
+  it('greets by first name, acknowledges the budget, and says its figures are in dollars', () => {
+    const t = first()
+    expect(t.email).toMatch(/^Hi Priya,/)
+    expect(t.email).toMatch(/On your budget of 700: Option B is built to fit within it/)
+    expect(t.email).toMatch(/all of my figures are in US dollars/)
+    // the currency is noted once, not in every reply
+    expect(say(t.deal, 'We could stretch to EUR 800.').email).not.toMatch(/US dollars/)
+  })
+
+  it('answers a question about a discount for paying upfront, and leaves the payment terms alone', () => {
+    const t = say(first().deal, 'What if we pay everything upfront, is there a discount for that?')
+    expect(t.email).toMatch(/There is no discount for paying in full upfront/)
+    expect(t.reading.terms.upfrontPct).toBeUndefined()
+    expect(t.escalations).toHaveLength(0)
+  })
+
+  it('answers best-price, volume-discount and product-only questions itself', () => {
+    let t = say(first().deal, 'Is that your best price?')
+    expect(t.email).toMatch(/On price: the quote here is for exactly this package/)
+    t = say(first().deal, 'Do you offer a discount for a bundle of several videos?')
+    expect(t.email).toMatch(/no fixed volume discount/)
+    t = say(first().deal, 'Would Maya do it in exchange for product only?')
+    expect(t.email).toMatch(/product-only collaboration is not something I can offer/)
+    expect(t.escalations).toHaveLength(0)
+  })
+
+  it('does not promise content will go live when the brand says it already is', () => {
+    const t = say(agreed().deal, 'Both videos went live yesterday and we are really happy with them, approved on our side.')
+    expect(t.email).toMatch(/thanks for confirming it is live/)
+    expect(t.email).not.toMatch(/will go live as agreed/)
+  })
+})

@@ -73,6 +73,13 @@ export function handleInbound(deal: Deal, emailText: string, creator: Creator, s
   const result = decide(deal, reading, creator.policy)
   let { decision } = result
   const next = result.deal
+  const cur = /(?:€|\beur(?:os?)?\b)\s?\d|\d[\d,.]*k?\s?(?:€|eur\b|euros?\b)/i.test(emailText) ? 'euros' : /(?:£|\bgbp\b)\s?\d|\d[\d,.]*k?\s?(?:£|gbp\b|pounds\b|quid\b)/i.test(emailText) ? 'pounds' : /\b(?:cad|aud|chf|pln|sek|nok|dkk|inr|jpy)\s?\d|\d[\d,.]*k?\s?(?:cad|aud|chf|pln|sek|nok|dkk|inr|jpy|zł)\b/i.test(emailText) ? 'another currency' : undefined
+  const heard: NonNullable<typeof decision.heard> = {}
+  if (reading.budgetMax && decision.options.length && !next.agreed) heard.budget = reading.budgetMax.value
+  else if (reading.terms.totalFee && /\bbudget\b/i.test(reading.terms.totalFee.evidence) && decision.action === 'COUNTER' && !next.agreed) heard.budget = reading.terms.totalFee.value
+  if (cur && !next.log.includes(`currency noted: ${cur}`)) { heard.currency = cur; next.log.push(`currency noted: ${cur}`) }
+  if (/\b(?:went|gone|is|are|now|already) live\b|\b(?:is|are) (?:both |all |now |already )?(?:up|posted|published)\b/i.test(emailText)) heard.live = true
+  if (Object.keys(heard).length) decision = { ...decision, heard }
   const ratesCovered = decision.options.length > 0 || decision.rateQuote !== null
   const onTable = next.agreed?.terms ?? decision.options[0]?.terms ?? next.lastProposal?.[0]?.terms ?? null
   // "can the code be shown on screen at the end?" inside a revision request is the request, not a question
@@ -82,7 +89,7 @@ export function handleInbound(deal: Deal, emailText: string, creator: Creator, s
   const po = next.agreed ? emailText.split(/(?<=[.!?\n])\s+/).find(s => /\b(?:PO|P\.O\.|purchase order)\b[^?]*$/i.test(s) && /\d/.test(s) && !/\?/.test(s)) : undefined
   const poRef = po ? /\b(?:PO|P\.O\.)[\s#:.-]*(?:number|no\.?|ref(?:erence)?)?[\s#:.-]*(?:is\s+)?([A-Z0-9][A-Z0-9-]{2,})/i.exec(po)?.[1]?.toUpperCase() ?? po.trim().toLowerCase() : null
   if (po && poRef && !next.log.includes(`po reference: ${poRef}`)) { next.log.push(`po reference: ${poRef}`); asked = [...asked, { text: po.trim().slice(0, 200), category: 'payment' }] }
-  const answers = ['IGNORE', 'WAIT', 'CLOSE', 'DECLINE', 'HOLD'].includes(decision.action) ? [] : answerQuestions(asked, creator, ratesCovered, onTable, !!next.agreed, { detailsComplete: !!(next.details.legalName && next.details.signerName && next.details.signerEmail), status: statusText(next, creator), revisionsUsed: next.closing?.revisionsUsed, depositPaid: next.closing?.depositPaid })
+  const answers = ['IGNORE', 'WAIT', 'CLOSE', 'DECLINE', 'HOLD'].includes(decision.action) ? [] : answerQuestions(asked, creator, ratesCovered, onTable, !!next.agreed, { detailsComplete: !!(next.details.legalName && next.details.signerName && next.details.signerEmail), status: statusText(next, creator), revisionsUsed: next.closing?.revisionsUsed, depositPaid: next.closing?.depositPaid, final: decision.final })
   // a question the creator already has is not raised again; the reply still says it is being checked
   const key = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
   const waiting = new Set(next.openQuestions.map(key))

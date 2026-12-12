@@ -533,7 +533,7 @@ export function readWithRules(raw: string, ctx: ReadContext): Reading {
   prepared.body = plainFigures(prepared.body)
   // slips in the words the reader depends on ("vidoes", "exclusvity") are read as the word that was meant
   const body = despell(prepared.body).replace(new RegExp(`\\b(\\d{1,3})\\s*\\((?:${W})\\)`, 'gi'), '$1').replace(new RegExp(`\\b(?:${W})\\s*\\((\\d{1,3})\\)`, 'gi'), '$1')
-  reading.contactName = prepared.signer ?? /(?:^|[\s,.!])(\p{Lu}\p{Ll}{1,14}) here(?:,| from| at| with)/u.exec(prepared.body)?.[1] ?? /\b(?:I'm|I am|This is|My name is|It's)\s+(\p{Lu}\p{Ll}{1,14})(?=\s+(?:from|at|with|here|and|,)|[,.])/u.exec(prepared.body)?.[1] ?? null
+  reading.contactName = prepared.signer ?? /(?:^|[\s,.!])(\p{Lu}\p{Ll}{1,14}) here(?:,| from| at| with)/u.exec(prepared.body)?.[1] ?? /\b(?:I'm|I am|This is|My name is|It's)\s+(\p{Lu}\p{Ll}{1,14})(?=(?:\s+\p{Lu}[\p{L}'-]{1,20})?(?:\s+(?:from|at|with|here|and|,)|[,.]))/u.exec(prepared.body)?.[1] ?? null
   reading.scam = prepared.scam
   reading.injection = prepared.injection
 
@@ -722,6 +722,9 @@ export function readWithRules(raw: string, ctx: ReadContext): Reading {
   // "total fee 1000 instead of 1100" on an agreed deal asks for a change, whatever else the message says
   if (ctx.phase === 'agreed' && ctx.agreedFee !== undefined && reading.terms.totalFee && reading.terms.totalFee.value !== ctx.agreedFee && /\binstead of\b|\brather than\b|\b(?:reduce|lower|drop|cut|knock|discount)\b/i.test(body) && !reading.signals.includes('payment_sent') && !reading.signals.includes('change_terms')) { reading.signals.push('change_terms'); reading.contested = reading.contested.filter(k => k !== 'change_terms') }
   if (ctx.phase === 'agreed' && !!reading.terms.totalFee && !!ctx.lastProposal?.some(p => p.fee === reading.terms.totalFee!.value) && /\b(?:we|i) accept\b|\bconfirmed\b|\baccepted\b|\bwe said yes\b/i.test(body)) reading.contested = reading.contested.filter(k => k !== 'change_terms')
+  // "is there a discount if we pay everything upfront?" asks about a discount; it does not change the payment terms
+  const up = reading.terms.upfrontPct
+  if (up && /\?/.test(up.evidence) && /discount|cheaper|money off|better (?:price|rate|deal)|lower (?:price|rate|fee)/i.test(up.evidence)) delete reading.terms.upfrontPct
   return reading
 }
 

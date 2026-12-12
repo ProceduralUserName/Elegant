@@ -14,6 +14,7 @@ export function validateOutbound(body: string, decision: Decision, creator: Crea
   for (const u of decision.clarify) for (const c of u.candidates) allowed.add(c)
   for (const c of decision.changes) allowed.add(c.to)
   if (decision.money) for (const n of [decision.money.paid, decision.money.fee, decision.money.due, decision.money.dep, decision.money.fee - decision.money.dep, decision.money.dep - decision.money.paid, decision.money.netDays]) allowed.add(n)
+  if (decision.heard?.budget !== undefined) allowed.add(decision.heard.budget)
   if (decision.rateQuote) { allowed.add(decision.rateQuote.perVideo); allowed.add(decision.rateQuote.perLive) }
   for (const n of [p.rateCard.includedRevisions, p.defaults.upfrontPct, p.defaults.netDays, p.limits.maxUsageDays, p.limits.maxSparkDays, p.limits.maxExclusivityDays]) allowed.add(n)
   for (const a of answers) if (a.text) for (const n of numbersIn(a.text)) allowed.add(n)
