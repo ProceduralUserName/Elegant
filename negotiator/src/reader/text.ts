@@ -63,7 +63,7 @@ export function cleanBody(raw: string): Cleaned {
 }
 
 function firstName(line: string): string | null {
-  const m = /^\s*-?\s*([A-Z][a-zA-Z'-]{1,20})\b/.exec(line)
+  const m = /^\s*-?\s*(\p{Lu}[\p{L}'-]{1,20})(?![\p{L}])/u.exec(line)
   return m ? m[1]! : null
 }
 

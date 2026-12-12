@@ -33,6 +33,7 @@ export type Note =
   | 'date_check' | 'checking' | 'original_stands' | 'contract_received' | 'contract_signed' | 'shipped' | 'paid'
   | 'brief' | 'revision' | 'revision_extra' | 'approved' | 'status' | 'details_thanks' | 'reminder'
   | 'agreed_ack' | 'deposit' | 'final_stands' | 'not_agreed' | 'passed_on' | 'signed' | 'refinal' | 'contract_differs' | 'misaddressed' | 'product_problem'
+  | 'frustrated' | 'no_worries' | 'pending'
 
 /** What we need from the brand to write the agreement. */
 export const REQUIRED_DETAILS: (keyof Details)[] = ['legalName', 'signerName', 'signerEmail']
@@ -146,7 +147,8 @@ export function decide(dealIn: Deal, reading: Reading, policy: Policy): { decisi
   if (deal.status === 'cancelled') return hold('message on a cancelled deal')
 
   // before agreement a new number is just a counter-offer, so a disputed "change of terms" means nothing there
-  const contested = reading.contested.filter(k => k !== 'change_terms' || running)
+  // "we're out." before anything is agreed is a plain no, whatever the second reader makes of it
+  const contested = reading.contested.filter(k => (k !== 'change_terms' || running) && !(k === 'cancel' && !running && reading.intent === 'reject'))
   // "Marco, can you check the PO?": written to someone else and sent to us by mistake. Nothing in it is acted on.
   if (reading.misaddressed && reading.category === 'deal' && !fresh) return out(running ? 'FOLLOWUP' : 'REPLY', { notes: ['misaddressed'], options: running ? [] : (deal.lastProposal ?? []), reasons: ['addressed to someone else'] })
   if (contested.length) {
@@ -160,7 +162,9 @@ export function decide(dealIn: Deal, reading: Reading, policy: Policy): { decisi
     deal.status = 'lost'
     return out('WAIT', { reasons: ['asked not to be contacted'], events: ['do_not_contact'] })
   }
-  if (sig.has('hostile')) {
+  // abuse is never answered; someone who is only exasperated in a negotiation still gets a reply
+  const frustrated = sig.has('hostile') && reading.rude && !running && !sig.has('cancel')
+  if (sig.has('hostile') && !frustrated) {
     if (sig.has('cancel') && !running) deal.status = 'lost'
     return hold('hostile message, not answered')
   }
@@ -229,6 +233,11 @@ export function decide(dealIn: Deal, reading: Reading, policy: Policy): { decisi
   for (const k of TERM_KEYS) if (reading.terms[k]) stated[k] = reading.terms[k]!.value
   const proposal = deal.lastProposal
   const clarify = reading.unresolved.filter(u => MATERIAL.has(u.key))
+  // "split the difference?": the midpoint between our price and their last figure is their offer
+  if (reading.splitDifference && proposal && deal.position.totalFee !== null && stated.totalFee === undefined && !reading.feePerVideo && !reading.acceptedOption
+    && proposal[0]!.terms.totalFee > deal.position.totalFee) {
+    stated.totalFee = Math.round((proposal[0]!.terms.totalFee + deal.position.totalFee) / 10) * 5
+  }
 
   let picked: Option | null = null
   if (reading.acceptedOption && proposal) {
@@ -273,6 +282,11 @@ export function decide(dealIn: Deal, reading: Reading, policy: Policy): { decisi
     return out('CLARIFY', { clarify, reasons: clarify.map(u => `${u.key} ${u.kind}`) })
   }
 
+  // Signing details sent in answer to "reply to confirm and I will send the agreement" are the confirmation.
+  if (!picked && proposal?.length === 1 && !clarify.length && TERM_KEYS.every(k => stated[k] === undefined || stated[k] === proposal[0]!.terms[k]) && !feeStated && !reading.budgetMax
+    && reading.provides.legalName && reading.provides.signerName && !reading.pending && !reading.notAgreed
+    && reading.intent !== 'reject' && !sig.has('stall')) picked = proposal[0]!
+
   // ── a clean yes to one of our options ──
   if (picked && !deliverablesChanged && TERM_KEYS.every(k => stated[k] === undefined || stated[k] === picked!.terms[k])
     && (!reading.feePerVideo || reading.feePerVideo.value * picked.terms.videos === picked.terms.totalFee)) {
@@ -289,6 +303,8 @@ export function decide(dealIn: Deal, reading: Reading, policy: Policy): { decisi
     if (sig.has('handoff')) { notes.push('handoff'); deal.contactName = null }
     if (sig.has('attachment')) notes.push('attachment')
     if (sig.has('chase')) notes.push('chase')
+    if (frustrated) notes.push('frustrated')
+    if (reading.apology && proposal) notes.push('no_worries')
     const asked = reading.questions.length > 0
     if (!notes.length && !asked && (sig.has('stall') || sig.has('thanks'))) return out('WAIT', { reasons: ['nothing to answer yet'] })
     if (proposal) {
@@ -306,6 +322,7 @@ export function decide(dealIn: Deal, reading: Reading, policy: Policy): { decisi
     // a counter-offer that also asks for a call or introduces a colleague still gets that answered
     if (sig.has('call_request')) notes.push('call')
     if (sig.has('handoff')) { notes.push('handoff'); deal.contactName = null }
+    if (frustrated) notes.push('frustrated')
   }
 
   const full = resolve(offered, policy)
@@ -349,6 +366,12 @@ export function decide(dealIn: Deal, reading: Reading, policy: Policy): { decisi
     }
     deal.confirmCount++
     deal.lastProposal = [option]
+    // having said yes to this level, we never come back asking for more than it
+    if (!amending) {
+      deal.lastAsk = Math.min(deal.lastAsk ?? r, r)
+      deal.lastBrandRatio = r
+    }
+    if (reading.pending) notes.push('pending')
     return out('CONFIRM', { options: [option], ask, notes, reasons: [`offer at ${r.toFixed(2)} of rate card, threshold ${threshold.toFixed(2)}: confirming exact terms`] })
   }
 

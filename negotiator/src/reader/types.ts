@@ -84,6 +84,14 @@ export interface Reading {
   misaddressed: boolean
   /** The product arrived damaged, spoiled, wrong or not at all. */
   productProblem: boolean
+  /** Rude or exasperated, but not abusive: it still gets an answer. */
+  rude: boolean
+  /** "Split the difference?": offers the midpoint between our price and theirs. */
+  splitDifference: boolean
+  /** Says someone else still has to approve before this is a yes. */
+  pending: boolean
+  /** An apology with nothing else in it. */
+  apology: boolean
 }
 
 export interface ProposalRef {
@@ -129,6 +137,10 @@ export function emptyReading(): Reading {
     partialPayment: false,
     newWork: false,
     misaddressed: false,
-    productProblem: false
+    productProblem: false,
+    rude: false,
+    splitDifference: false,
+    pending: false,
+    apology: false
   }
 }

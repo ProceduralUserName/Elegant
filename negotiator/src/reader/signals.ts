@@ -37,6 +37,9 @@ const MORE: Rule[] = [
   ['contract_sent', /\b(?:(?:contract|agreement) (?:is )?(?:attached|ready)(?! for your review)|find the (?:contract|agreement) attached|link to sign|sign and return|review, sign|e-?sign(?:ature)? request|for e-?signature|sending the agreement over|(?:contract|agreement) is in the (?:shared folder|attached)|enviado el contrato|vertrag (?:anbei|im anhang)|contrat (?:ci-joint|en pi[eè]ce jointe))\b/i, NOT_YET],
   ['payment_sent', /\b(?:sent|paid|wired|transferred|released) (?:you |over |out )?(?:the |an? |our )?(?:other |remaining |rest of the |last |final |first |second )?(?:\$\s?\d[\d,.]*(?! worth| of product)|\d{2,5}\b(?=[^.\n]{0,30}(?:paypal|venmo|zelle|wire|\bach\b|bank|transfer|just now|today|yesterday|on (?:mon|tues|wednes|thurs|fri|satur|sun)day|total paid)))|\bpaid (?:the )?(?:half|rest|remainder)\b/i, NOT_YET],
   ['revision_request', /\b(?:we|i|the (?:team|client|founder)) (?:have|has|had|do have|need|would like) (?:one|a|1|two|2|some|a few|a couple of|just a few|only a few) (?:more |small |minor |quick )?(?:rounds? of )?(?:changes|revisions?|edits|tweaks|notes|comments|amends|corrections)\b(?! (?:included|in the (?:fee|rate|price|agreement)))/i],
+  ['payment_sent', /(?:^|[.!\n]\s*)(?:all |now |just |invoice |it's |its |that's )?paid\b(?=\s*(?:[.!,]|\u{1F44D}|\u2705|$|today\b|yesterday\b|just now\b|this (?:morning|afternoon)\b|btw\b))/iu, NOT_YET],
+  ['revision_request', /\b(?:hook|intro|opening|ending|outro|caption|audio|voice ?over|music|pacing|lighting|thumbnail|first (?:few )?seconds?|cta) (?:is|was|feels|seems|looks|sounds|needs|falls) (?:\w+ ){0,2}?(?:weak|off|flat|slow|too (?:long|short|quiet|loud|dark|fast|slow|busy)|wrong|missing|boring|not (?:working|right|great|there|strong)|work|a (?:change|fix|tweak))|\b(?:video|clip|draft|cut) ?\d?:? needs? (?:a |one |another |some )?(?:change|fix|edit|tweak|correction)|\bopen (?:on|with) the \w+,? (?:not|instead)/i],
+  ['content_approved', /\b(?:videos?|clips?|drafts?|cuts?) ?\d?(?: (?:and|&) \d)?(?: \([^)\n]{0,40}\))?\s*[:\u2013-]\s*approved\b/i],
   ['contract_signed', /(?:^|[.!\n]\s*)signed\b(?! (?:up|off|in)\b)(?=\s*(?:[.!,]|\u{1F44D}|\u2705|$|and\b|btw\b))/iu, NOT_YET],
   ['product_shipped', /\bsent (?:it|them)\b[^.\n]{0,12}\u{1F4E6}/iu],
   ['payment_sent', /\b(?:(?:wired|paid|released|sent|transferred) (?:you )?(?:the |our |your )?(?:first |final |remaining |outstanding |upfront |full )?(?:\d+ ?(?:%|percent) )?(?:upfront )?(?:deposit|balance|invoice|payment|first half|second half|half|fee)|payment sent\b|(?:sent|paid|wired|transferred) (?:you )?(?:the )?(?:first |remaining |other |last |final )?\d+ ?(?:%|percent)|(?:has|have) (?:now |all |also )?been paid|is (?:now )?paid\b|payment of [^.\n]{0,40}\b(?:went out|was sent|has (?:also )?been sent|is on its way)|balance paid|invoice paid|payment [^.\n]{0,30}has (?:also )?been sent|pagamento foi feito|pago (?:fue )?realizado|paiement (?:a [ée]t[ée] )?effectu[ée]|zahlung (?:ist )?(?:raus|erfolgt))\b/i, NOT_YET],
@@ -119,6 +122,17 @@ function readDetails(text: string): Details {
     if (!signerName && plain[2] && !/\b(?:is|the|and|we|you|will|me|my|our|for|please|thanks)\b/.test(plain[2])) signerName = cap(plain[2])
   }
   if (!signerName) {
+    // "Kat Brandt signs.", "I'll be signing - Tomás Herrera"
+    const terse = new RegExp(`${NAME} (?:signs|is signing|countersigns)\\b`).exec(text) ?? new RegExp(`\\b(?:I'll|I will|I am|I'm|i'll|i'm) (?:be )?(?:signing|the signer|the one signing)\\s*[-\u2013\u2014:,]\\s*${NAME}`).exec(text)
+    const n = terse?.[1]!.replace(/^(?:LLC|Inc\.?|Ltd\.?|GmbH|Corp\.?|Limited|Co\.?)\s+/, '').replace(/[.,]+$/, '').trim()
+    if (n && n.split(' ').length >= 2) signerName = n
+  }
+  if (!d.legalName && /\bsign(?:s|er|ing|atory)?\b|\blegal\b/i.test(text)) {
+    // a company name standing as a sentence of its own next to the signer: "Copperline Cookware Inc. Kat Brandt signs."
+    const own = new RegExp(`(?:^|[\\n.:]\\s*)${LEGAL_VALUE.source}(?=\\s*(?:$|\\n|[A-Z]))`, 'm').exec(text)
+    if (own && own[1]!.split(/\s+/).length >= 2 && !/^(?:The|Our|We|Is|It|With|To|For|And|Please|Thanks|Hi|Hello)\b/.test(own[1]!)) d.legalName = own[1]!.replace(/\s+/g, ' ').trim()
+  }
+  if (!signerName) {
     const me = /\b(?:me|i|myself),? ([a-z][a-z'-]+(?: [a-z][a-z'-]+)?),? (?:is|am|will be|'m) (?:the one )?signing\b|\b([a-z][a-z'-]+ [a-z][a-z'-]+) (?:is|will be) signing\b/i.exec(text)
     const n = me?.[1] ?? me?.[2]
     if (n && !/\b(?:who|the|that|person|team|legal|nobody|someone|which|he|she|it)\b/i.test(n)) signerName = cap(n)
@@ -141,7 +155,7 @@ function readDetails(text: string): Details {
 export interface SignalRead { signals: Signal[], provides: Details, partialPayment?: boolean }
 
 /** A payment report that covers only part of the fee: the upfront share, with the balance still to come. */
-const PART_PAID = /\bpaid (?:the )?half\b|\bhalf (?:is |was )?(?:paid|sent)\b|\b(?:first|upfront|up-front|initial) (?:\d+ ?(?:%|percent)|half|payment|instal?lment|deposit)|\b(?:\d+ ?(?:%|percent)|half) (?:upfront|up front|deposit|now)|\bdeposit\b|(?:balance|the rest|remainder|remaining|second half)\b[^.!?\n]{0,40}\b(?:will|to follow|follows?|later|after|in \d+ days|net ?\d+|once|when)\b/i
+const PART_PAID = /\bone[- ]third\b|\ba third\b|\b1\/3\b|\bfirst (?:invoice|of (?:two|three|2|3))\b|\bpart(?:ial)? payment\b|\bpaid (?:the )?half\b|\bhalf (?:is |was )?(?:paid|sent)\b|\b(?:first|upfront|up-front|initial) (?:\d+ ?(?:%|percent)|half|payment|instal?lment|deposit)|\b(?:\d+ ?(?:%|percent)|half) (?:upfront|up front|deposit|now)|\bdeposit\b|(?:balance|the rest|remainder|remaining|second half)\b[^.!?\n]{0,40}\b(?:will|to follow|follows?|later|after|in \d+ days|net ?\d+|once|when)\b/i
 const ALL_PAID = /\b(?:the other (?:half|\$?\d)|the rest\b(?! (?:will|to follow|follows|later|after|in\b|within|net|on\b|when|once))|squared up|settled up|total paid|paid in full|in full|full (?:amount|fee|payment|\$|usd)|final (?:balance|payment|instal?lment)|(?:remaining|outstanding) (?:balance|amount|\$?\d)|balance (?:as well|too|has|is|was)|second half (?:has|is|was)|everything is paid|all paid|fully paid)\b/i
 export const isPartialPayment = (body: string): boolean => PART_PAID.test(body) && !ALL_PAID.test(body)
 
@@ -171,6 +185,7 @@ export function readSignalsByRules(body: string, full: string, phase: 'negotiati
   const unsigned = (body.trim() ? body : full).trim().replace(/\n\s*-*\s*[A-Z][a-zA-Z'.-]+(?: [A-Z][a-zA-Z'.-]+){0,2}\s*$/, '')
   const flat = unsigned.replace(/\s+/g, ' ').trim()
   if (flat.length > 0 && flat.length < 220 && THANKS_ONLY.test(flat.replace(/[^\w\s']/g, ' ').replace(/\s+/g, ' ').trim())) signals.add('thanks')
+  if (/^\W*(?:ok(?:ay)?,? )?(?:never ?mind|nvm|ignore (?:that|my last(?: (?:email|message))?)|scratch that|disregard(?: that)?|forget it)\W*$/i.test(flat)) signals.add('thanks')
   // a question is never just a thank-you, and "stop emailing me" is not hostility on its own
   if (/\?/.test(body)) signals.delete('thanks')
   if (signals.has('cancel')) signals.delete('stall')
@@ -215,7 +230,7 @@ const FINAL: Signal[] = ['cancel', 'unsubscribe', 'change_terms']
  */
 const DROPPABLE: Signal[] = ['revision_request']
 /** Wording that leaves no doubt a change to the content is being asked for. */
-const STRONG_REVISION = /\b(?:(?:have|has|need|needs|want|wants|request\w*|asking for|here (?:is|are)) (?:[\w-]+ ){0,3}?(?:round of (?:changes|revisions|edits|feedback)|revisions?\b|changes\b|edits\b|tweaks?\b)|please (?:move|fix|change|crop|re-?shoot|redo|re-?edit|swap|cut|trim)|can (?:she|maya|you) (?:redo|re-?shoot|re-?edit|swap|fix|change))/i
+const STRONG_REVISION = /\b(?:(?:hook|intro|opening|caption|audio|pacing) (?:is|feels|seems) (?:\w+ ){0,2}?(?:weak|off|flat|slow|wrong)|needs? (?:a |one |another )(?:change|fix|edit|tweak|correction) (?:to|on|in)\b|open (?:on|with) the \w+,? not\b|(?:have|has|need|needs|want|wants|request\w*|asking for|here (?:is|are)) (?:[\w-]+ ){0,3}?(?:round of (?:changes|revisions|edits|feedback)|revisions?\b|changes\b|edits\b|tweaks?\b)|please (?:move|fix|change|crop|re-?shoot|redo|re-?edit|swap|cut|trim)|can (?:she|maya|you) (?:redo|re-?shoot|re-?edit|swap|fix|change))/i
 const ADD = 0.6
 const DROP = 0.1
 const FINAL_KEEP = 0.3

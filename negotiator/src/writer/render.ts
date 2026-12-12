@@ -94,6 +94,9 @@ function noteLine(note: Note, who: string): string {
     case 'contract_differs': return `Thanks for sending the agreement. Before it can be signed I need to flag that it goes beyond what we agreed, so I am checking it with ${who} and will come back to you.`
     case 'misaddressed': return 'This one looks as if it was meant for someone else, so I have not acted on anything in it. If it was for me, just let me know.'
     case 'product_problem': return `Sorry to hear about the parcel. I have asked ${who} to check it and will come back to you on what is needed and on timing.`
+    case 'frustrated': return 'I am sorry for the frustration, and I do want to make this work.'
+    case 'no_worries': return 'No problem at all, and thank you for the note.'
+    case 'pending': return ''
     case 'signed': return 'Thanks for signing, that is everything we need on the paperwork.'
   }
 }
@@ -175,13 +178,15 @@ export function render(decision: Decision, deal: Deal, creator: Creator, answers
     }
     case 'CONFIRM': {
       const o = decision.options[0]!
-      noteBlock()
+      const waiting = decision.notes.includes('pending')
+      noteBlock(['pending'])
       lines.push(decision.amendment
         ? 'Thanks for flagging the change, that works. Here is the updated deal as I understand it:'
+        : waiting ? 'Understood, take the time you need to get that approved on your side. So that you have it in one place, this is the deal as I understand it:'
         : 'Thanks, I think we are aligned. To make sure I have read everything correctly, here is what I understand the deal to be:', '')
       lines.push(optionLine(o, creator, false), paymentLine(o.terms, creator), '')
       answerBlock()
-      lines.push('If that matches what you have in mind, reply to confirm and I will send the agreement over. If anything is off, tell me what to change.')
+      lines.push(waiting ? 'Once it is approved, reply to confirm and I will send the agreement over. If anything is off, tell me what to change.' : 'If that matches what you have in mind, reply to confirm and I will send the agreement over. If anything is off, tell me what to change.')
       break
     }
     case 'ACCEPT': {
@@ -205,7 +210,7 @@ export function render(decision: Decision, deal: Deal, creator: Creator, answers
       if (opts.length && decision.notes.some(n => n === 'final_stands' || n === 'not_agreed')) {
         for (const o of opts) lines.push(optionLine(o, creator, opts.length > 1))
         lines.push('', paymentLine(opts[0]!.terms, creator), '', opts.length > 1 ? 'Let me know which option works and I will send the agreement over.' : 'If that works, reply to confirm and I will send the agreement over.')
-      } else if (opts.length && decision.notes.some(n => n === 'chase' || n === 'handoff' || n === 'nudge' || n === 'reminder')) {
+      } else if (opts.length && decision.notes.some(n => n === 'chase' || n === 'handoff' || n === 'nudge' || n === 'reminder' || n === 'frustrated' || n === 'no_worries')) {
         // they may not have the earlier email to hand: put the numbers in front of them again
         lines.push(opts.length > 1 ? 'Here is where we stand:' : 'Here is where we stand. What I can offer is:')
         for (const o of opts) lines.push(optionLine(o, creator, opts.length > 1))

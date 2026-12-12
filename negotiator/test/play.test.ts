@@ -331,3 +331,119 @@ describe('second round: after the terms are agreed', () => {
     expect(t.email).toMatch(/\$900 in total: \$450 upfront and a balance of \$450/)
   })
 })
+
+describe('third round: a terse director, an indecisive manager, a detailed one', () => {
+  const open = (text: string): Turn => say(newDeal('r3'), text)
+  const step = (deal: Deal, text: string) => say(deal, text)
+  const fee = (t: Turn): number => t.decision.options[0]!.terms.totalFee
+
+  it('never asks for more than a price it has already confirmed', () => {
+    let t = open('Kat, Copperline Cookware. 2 videos + 60 days Spark Ads + 30 days exclusivity. $2,000 total. In?')
+    expect(t.decision.action).toBe('CONFIRM')
+    t = say(t.deal, 'didn\'t answer. bot or human? also net 60, no upfront.')
+    expect(fee(t)).toBeLessThanOrEqual(2000)
+    expect(t.email).toMatch(/automated assistant/)
+    t = say(t.deal, 'you said 2,000 twice. now 2,350? too high. 2.1k.')
+    expect(fee(t)).toBeLessThanOrEqual(2100)
+  })
+
+  it('says truthfully that it is an automated assistant when asked', () => {
+    const t = say(confirming().deal, 'are you a bot?')
+    expect(t.email).toMatch(/I am an automated assistant/)
+    expect(t.escalations).toEqual([])
+  })
+
+  it('answers someone who is exasperated, and stays silent on abuse', () => {
+    const c = open('We would like 2 videos, budget $400 total.')
+    let t = say(c.deal, 'Five days of nothing. This is ridiculous. Do you people actually want the deal or not?')
+    expect(t.decision.action).toBe('REPLY')
+    expect(t.email).toMatch(/sorry for the frustration/)
+    t = say(c.deal, 'You are scammers and I will report you to TikTok.')
+    expect(t.email).toBeNull()
+  })
+
+  it('takes "we\'re out." as a no, and "fine." as a yes', () => {
+    let t = say(confirming().deal, 'we\'re out.')
+    expect(t.decision.action).toBe('CLOSE')
+    t = say(confirming().deal, 'fine.')
+    expect(t.decision.action).toBe('ACCEPT')
+    t = say(confirming().deal, 'ok we\'re back in, same terms as before')
+    expect(t.decision.action).toBe('ACCEPT')
+    t = say(confirming().deal, 'we\'re out of office until the 4th, back to you then')
+    expect(t.decision.action).not.toBe('CLOSE')
+  })
+
+  it('does not reply to "nvm", and is gracious about an apology', () => {
+    let t = say(confirming().deal, 'nvm')
+    expect(t.decision.action).toBe('WAIT')
+    t = say(confirming().deal, 'sorry for the tone earlier. bad week.')
+    expect(t.email).toMatch(/No problem at all/)
+  })
+
+  it('reads signing details given in a few words, and takes them as the go-ahead', () => {
+    const t = say(confirming().deal, 'Copperline Cookware Inc. Kat Brandt signs. kat@copperline.example')
+    expect(t.deal.details).toMatchObject({ legalName: 'Copperline Cookware Inc.', signerName: 'Kat Brandt', signerEmail: 'kat@copperline.example' })
+    expect(t.deal.status).toBe('agreed')
+    const u = step(agreed().deal, 'Legal name is Brewline Goods Ltd. I\'ll be signing - Tomás Herrera, tomas@brewline.example.')
+    expect(u.deal.details.signerName).toBe('Tomás Herrera')
+  })
+
+  it('reads terse notes on a running deal: a weak hook, "paid."', () => {
+    let t = step(agreed().deal, 'saw the draft. hook is weak. open on the sizzle, not the talking head.')
+    expect(t.events).toContain('revision_requested')
+    t = step(agreed().deal, 'paid.')
+    expect(t.events.join(' ')).toMatch(/payment_reported|deposit_reported/)
+    t = step(agreed().deal, 'Finance update: we have paid the first invoice today, one third of the fee.')
+    expect(t.events).toContain('deposit_reported')
+  })
+
+  it('keeps a name with an accent whole', () => {
+    const t = open('Hi Maya,\n\nTomás here, I\'m the e-commerce manager at Brewline. Could you send me a quote for 1 TikTok video?\n\nThanks!\nTomás')
+    expect(t.deal.contactName).toBe('Tomás')
+    expect(t.email).toMatch(/^Hi Tomás,/)
+  })
+
+  it('does not take our own price, quoted back as too high, for their offer', () => {
+    const ctx = { lastProposal: [{ label: 'A', fee: 1950, videos: 3 }], knownVideos: 3, inThread: true, phase: 'negotiating' as const }
+    let r = readWithRules('On the 3 videos, $650 each is a bit steep for us.', ctx)
+    expect(r.terms.totalFee).toBeUndefined()
+    r = readWithRules('$1,950 is still above where I need to be. Could we land somewhere between 1,400 and 1,600 for the 3 videos?', ctx)
+    expect(r.terms.totalFee).toBeUndefined()
+    expect(r.budgetMax?.value).toBe(1600)
+  })
+
+  it('acknowledges that the boss still has to approve', () => {
+    const c = open('We would like 3 videos.')
+    const t = say(c.deal, 'Ok, I can stretch to $1,900 total for the 3 videos. That could work on our side, but let me run it by my boss first - I\'ll come back to you.')
+    expect(t.decision.action).toBe('CONFIRM')
+    expect(t.email).toMatch(/take the time you need/)
+    expect(t.email).not.toMatch(/we are aligned/)
+  })
+
+  it('reads background figures as background', () => {
+    const ctx = { lastProposal: [{ label: 'A', fee: 2500, videos: 3 }], knownVideos: 3, inThread: true, phase: 'negotiating' as const }
+    let r = readWithRules('Our average basket is $64, and our whole Winter Pantry budget is $18,000 across 11 creators. We can move to $550 per video for the three videos, plus $150 in product credits.', ctx)
+    expect(r.terms.totalFee?.value).toBe(1650)
+    expect(r.unresolved).toEqual([])
+    expect(r.unexplainedMoney).toEqual([])
+    r = readWithRules('My boss now wants to add one more video to the agreed deal, so 4 videos in total instead of 3. What would that come to?', { ...ctx, phase: 'agreed' })
+    expect(r.terms.videos?.value).toBe(4)
+  })
+
+  it('does not read "video 1", "the first video" or "one revision request" on a running deal as terms', () => {
+    const ctx = { lastProposal: [{ label: 'A', fee: 2100, videos: 4 }], knownVideos: 4, inThread: true, phase: 'agreed' as const }
+    for (const text of [
+      'I watched the draft of video 1 she sent through - really nice! One revision request: the logo on the kettle is out of focus in the opening shot, could she reshoot that first 3 seconds?',
+      'Shipping: the product for the first video shipped this morning via UPS, tracking 1Z999AA10123456784.',
+      'Thanks for the corrected video 2 and the draft of video 3. The team reviewed both this morning:\n- Video 2 (revised caption): approved\n- Video 3: approved, no changes'
+    ]) expect(readWithRules(text, ctx).terms).toEqual({})
+    expect(readWithRules('- Video 2 (revised caption): approved\n- Video 3: approved, no changes', ctx).signals).toContain('content_approved')
+  })
+
+  it('sends "does she do her own editing" and a request for later reporting to the creator', () => {
+    let t = step(agreed().deal, 'Quick one: does Maya do her own editing or is there an editor involved?')
+    expect(t.email).not.toMatch(/keeps ownership/)
+    t = step(agreed().deal, 'Also, can Maya share the view numbers a week after each video goes live?')
+    expect(t.email).not.toMatch(/214,000 followers/)
+  })
+})

@@ -1,6 +1,7 @@
 import type { Creator } from '../domain/creator.ts'
 import { days, type FullTerms } from '../domain/terms.ts'
 import type { Question, QuestionCategory } from '../reader/types.ts'
+import { BOT_Q } from '../reader/rules.ts'
 
 const usd = (n: number) => '$' + n.toLocaleString('en-US', { maximumFractionDigits: 2 })
 
@@ -55,7 +56,12 @@ export function answerQuestions(questions: Question[], creator: Creator, ratesCo
     if (question.category === 'payment' && terms && /upfront|deposit|when|due|on (?:signature|signing|delivery)|after|before|net\b|terms|balance/.test(q)) {
       return { question, text: terms.upfrontPct >= 100 ? 'Payment is due in full on signing the agreement.' : terms.upfrontPct <= 0 ? `Payment is due net ${terms.netDays} after posting.` : `The ${terms.upfrontPct}% upfront is due on signing the agreement, and the balance is due net ${terms.netDays} after the content is posted.` }
     }
+    if (question.category === 'other' && BOT_Q.test(q) && /\b(?:you|u|this|am i|is (?:this|that|it)|talking|speaking|writing|bot or|human or)\b/.test(q)) {
+      return { question, text: `I am an automated assistant that handles partnership email for ${creator.handle}. ${creator.handle} sets the terms I work to and approves every agreement before it is signed.` }
+    }
     if (/who (?:signs|will sign|is signing)|legal name/.test(q)) return { question, text: null }
+    // asking for numbers to be reported later is a request, not a question about today's numbers
+    if (question.category === 'stats' && /\b(?:after|once|when) (?:each|the|every|it|they|a)\b|\ba (?:week|month|few days) after\b|post-?campaign|\breport(?:s|ing)?\b|\bgo(?:es)? live\b/.test(q)) return { question, text: null }
     const facts = creator.facts.filter(f => f.topic === question.category).map(f => f.text)
     // a fact that does not cover what was asked is not an answer
     if (/followers?|following|subs(?:cribers)?\b/.test(q) && !facts.some(f => /follower|subscriber/i.test(f))) return { question, text: null }
@@ -69,6 +75,8 @@ export function answerQuestions(questions: Question[], creator: Creator, ratesCo
         if (/spark/.test(q) && /what (?:is|are|does|do)|explain|understand|mean|need (?:it|them)/.test(q)) return { question, text: 'Spark Ads access lets you run the video as a paid ad from the creator\'s account for an agreed period. It is optional and priced separately, so it is only included if you ask for it.' }
         return { question, text: `Usage rights, Spark Ads access and exclusivity are all available and priced by duration: up to ${days(l.maxUsageDays)} of usage, ${days(l.maxSparkDays)} of Spark Ads access and ${days(l.maxExclusivityDays)} of exclusivity.` }
       case 'payment':
+        // how the money is sent is the creator's to say
+        if (/paypal|venmo|zelle|\bwire\b|\bach\b|bank|payment method|how (?:do|would|should) (?:you|we|i) (?:\w+ ){0,4}(?:paid|pay you)/.test(q) && !/upfront|deposit|net \d|when\b/.test(q)) return { question, text: null }
         return { question, text: `Payment is ${d.upfrontPct}% upfront with the balance due net ${d.netDays} from invoice.` }
       case 'contract':
         return { question, text: agreed ? 'The agreement for signature comes from my side as soon as I have the signing details.' : 'Once we agree terms I send a short agreement covering deliverables, usage and payment for both sides to sign.' }
