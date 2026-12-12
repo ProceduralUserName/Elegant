@@ -35,10 +35,13 @@ const MORE: Rule[] = [
   ['call_request', /\b(?:\d+[- ]?min(?:ute)?s? call|quick call|a call (?:tomorrow|this week|next week|on|at)|(?:schedule|set up|book) a (?:short |quick |brief )?(?:sync|catch[- ]?up)|kurzes telefonat|telefonat am|pour un appel|un appel de|una llamada|hop on a|jump on a)\b/i],
   ['handoff', /\b(?:(?:i am|i'm|i will be|i'll be) taking over\b|taking over (?:from|for) [A-Z]|send everything to me\b|introducing [A-Z]|who is taking over|taking over (?:this|the) (?:campaign|account|project|deal)|no longer (?:handling|managing|with|working on|looking after|running|leading|overseeing|in charge of|on (?:this|the) )|(?:she|he|they)(?:'s| is|'re| are)? taking over|(?:talk|speak|reach out|write) to my colleague|pick (?:it|this) up from here|moved to a new (?:role|team)|moving to a new (?:role|team)|send everything [^.\n]{0,60}\bto [A-Z]|(?:be|am) your (?:new )?point of contact|not the right person|please reach out to [A-Z])/],
   ['contract_sent', /\b(?:(?:contract|agreement) (?:is )?(?:attached|ready)(?! for your review)|find the (?:contract|agreement) attached|link to sign|sign and return|review, sign|e-?sign(?:ature)? request|for e-?signature|sending the agreement over|(?:contract|agreement) is in the (?:shared folder|attached)|enviado el contrato|vertrag (?:anbei|im anhang)|contrat (?:ci-joint|en pi[eè]ce jointe))\b/i, NOT_YET],
+  ['payment_sent', /\b(?:sent|paid|wired|transferred|released) (?:you |over |out )?(?:the |an? |our )?(?:other |remaining |rest of the |last |final |first |second )?(?:\$\s?\d[\d,.]*(?! worth| of product)|\d{2,5}\b(?=[^.\n]{0,30}(?:paypal|venmo|zelle|wire|\bach\b|bank|transfer|just now|today|yesterday|on (?:mon|tues|wednes|thurs|fri|satur|sun)day|total paid)))|\bpaid (?:the )?(?:half|rest|remainder)\b/i, NOT_YET],
+  ['contract_signed', /(?:^|[.!\n]\s*)signed\b(?! (?:up|off|in)\b)(?=\s*(?:[.!,]|\u{1F44D}|\u2705|$|and\b|btw\b))/iu, NOT_YET],
+  ['product_shipped', /\bsent (?:it|them)\b[^.\n]{0,12}\u{1F4E6}/iu],
   ['payment_sent', /\b(?:(?:wired|paid|released|sent|transferred) (?:you )?(?:the |our |your )?(?:first |final |remaining |outstanding |upfront |full )?(?:\d+ ?(?:%|percent) )?(?:upfront )?(?:deposit|balance|invoice|payment|first half|second half|half|fee)|payment sent\b|(?:sent|paid|wired|transferred) (?:you )?(?:the )?(?:first |remaining |other |last |final )?\d+ ?(?:%|percent)|(?:has|have) (?:now |all |also )?been paid|is (?:now )?paid\b|payment of [^.\n]{0,40}\b(?:went out|was sent|has (?:also )?been sent|is on its way)|balance paid|invoice paid|payment [^.\n]{0,30}has (?:also )?been sent|pagamento foi feito|pago (?:fue )?realizado|paiement (?:a [ée]t[ée] )?effectu[ée]|zahlung (?:ist )?(?:raus|erfolgt))\b/i, NOT_YET],
   ['brief_sent', /\b(?:brief time\b|here is (?:the|our) brief|(?:the|our) (?:creative )?brief (?:for|is) (?:maya|the|below|as follows)|key things:|(?:please find|find) (?:the|our) (?:creative )?brief below|creative brief\b[^\n]{0,80}key points|talking points (?:for|i promised|below)|brief below|key points:)/i],
   ['revision_request', /\b(?:(?:one|a|another|just one|only one) (?:small |minor |quick |tiny |little |last )?(?:change|tweak|edit|revision|adjustment|fix|thing|request|note)\b(?! (?:to|on|in) (?:the|our) (?:terms|deal|agreement|contract|scope|fee|payment))|(?:only |just )?(?:a few |some )?small things?:|(?:could|can|would) (?:you|she|maya|we) (?:please )?(?:redo|re-?do|trim|show|move|make|have|get)\s(?:\w+\s){0,8}?(?:intro|video|clip|logo|bottle|product|tin|code|music|caption|start|end|frame|screen|camera)|re-?shoot|re-?record|re-?shot|can (?:we|you) trim|please (?:remove|add|change|fix|avoid|cut)\b|can you (?:fix|edit|change|re-?do)|needs to come out|two requests|feedback from our team|edit the caption)\b/i],
-  ['content_approved', /(?:\b(?:we|i|the team|our team|the founder|both of us) (?:all |both |now |have |has |happily )?approved? (?:it|this|them|both|the (?:final|revised|new|second|first|video|videos|cut|draft|content)|all)\b|\b(?:is|are) approved (?:for posting|to post|by us|from our side|on our end)|\bapproved,? (?:go ahead|please post|post it|you can post)|\bapproved by us\b|\bcontent approved\b|no (?:more|further) changes (?:needed|required)|\bapproved!|\bpost away\b|\bapproved from my side|\bcontent is approved|nous l'approuvons|\bsigned off on the (?:cut|video|draft)|\bfreigegeben\b|\baprobado\b)/i],
+  ['content_approved', /(?:\bapproves? (?:the |this |both |all |your )?(?:final |revised |new )?(?:video|videos|content|cut|draft|edit)\b|approved for posting|(?:video|cut|content|draft) is approved|go ahead and post|(?:she|maya|you) can post(?: it)?\b(?!\s*(?:\?|once|after|when|if))|\b(?:we|i|the team|our team|the founder|both of us) (?:all |both |now |have |has |happily )?approved? (?:it|this|them|both|the (?:final|revised|new|second|first|video|videos|cut|draft|content)|all)\b|\b(?:is|are) approved (?:for posting|to post|by us|from our side|on our end)|\bapproved,? (?:go ahead|please post|post it|you can post)|\bapproved by us\b|\bcontent approved\b|no (?:more|further) changes (?:needed|required)|\bapproved!|\bpost away\b|\bapproved from my side|\bcontent is approved|nous l'approuvons|\bsigned off on the (?:cut|video|draft)|\bfreigegeben\b|\baprobado\b)/i],
   ['change_terms', /\b(?:from (?:\$\s?[\d,]+|net ?\d+|\d+ videos?|\d+ ?%|\w+ \d{1,2})\b[^.\n]{0,12} to (?:\$\s?[\d,]+|net ?\d+|\d+\b|\w+ \d{1,2})|needs? to be net ?\d+|reducing the (?:commission|fee|rate)|(?:we'd|we would) (?:also )?like to (?:also )?have rights|push the (?:posting|post|go-?live) date|not what we agreed)/i],
   ['chase', /\b(?:check(?:ing)? in on the status|status of the (?:video|draft|content)|send an eta|when can we expect|what'?s going on\?|when (?:will )?the video (?:will )?go(?:es)? live|update us on|bumping this|late again|was supposed to be (?:live|up|posted))/i],
   ['product_shipped', /\b(?:(?:went|goes|going|gone) out (?:today|yesterday|this (?:morning|afternoon|week)|on (?:mon|tues|wednes|thurs|fri|satur|sun)day|via|with|by)\b|dropped (?:it|them|the (?:box|package|parcel))? ?(?:off )?at the (?:post office|ups|fedex|courier|dhl)|(?:shipped|dispatched|posted|mailed) (?:it |them |the [\w -]{2,30} )?(?:today|yesterday|this morning|via|with|by (?:dhl|ups|fedex|usps|courier|post|royal mail))|tracking (?:number|no\.?|#|code|id) (?=[A-Z0-9][A-Z0-9 -]{6,})|wurde (?:heute |gestern )?(?:verschickt|versendet)|a [ée]t[ée] exp[ée]di[ée]|ha sido enviado|foi enviado|product delivered)\b/i],
@@ -80,7 +83,7 @@ function afterCue(text: string, cue: RegExp, value: RegExp): string | null {
 const LEGAL_VALUE = new RegExp(`((?:[A-Z0-9][\\w&'.-]*,?[ \\t]|(?:and|of|the|&|y|et|und|de)[ \\t]){1,7}?${LEGAL_SUFFIX}(?:,?[ \\t]${LEGAL_SUFFIX})*)(?![\\w])`)
 const LEGAL_CUE = /(?:legal (?:entity name|entity|name|company name|business name)(?: for the (?:contract|agreement))?|entity name|registered (?:name|as)|company name|contracting (?:entity|party)|contract party|raz[oó]n social|(?:contract|agreement) (?:should be|is|will be) (?:with|under|made out to)|make (?:the|it) (?:contract|agreement)? ?out to|made out to|d\/b\/a|doing business as|our entity)/
 const SIGNER_CUE = /(?:the person signing(?: (?:on our (?:end|side)|for us))?(?: is| will be)?(?: me,| myself,)?|(?:the |our )?(?:authori[sz]ed )?(?:signer|signatory|signing party)(?: (?:on our (?:end|side)))?(?: is| will be)?(?: me,| myself,)?|signed by|will be signed by|send (?:it|the (?:contract|agreement)) to|(?:contract|agreement) (?:goes|should go|can go) to|address (?:it|the (?:contract|agreement)) to)/
-const NAME_VALUE = new RegExp(`(?:our (?:\\w+ ){1,3})?${NAME}`)
+const NAME_VALUE = new RegExp(`(?:(?:our|the|my) (?:[\\w-]+,? ){1,5}?(?=[A-ZÀ-Ý][a-zÀ-ÿ'-]+ [A-ZÀ-Ý][a-zÀ-ÿ'-]+\\b(?! of\\b))|me,? )?${NAME}`)
 
 function readDetails(text: string): Details {
   const d: Details = {}
@@ -104,7 +107,22 @@ function readDetails(text: string): Details {
   const cued = afterCue(text, SIGNER_CUE, NAME_VALUE)
   const signer = (cued ? [cued, cued] : null)
     ?? new RegExp(`${NAME}(?:,? (?:our|my|the) [\\w ]{2,30})?,? (?:will|would|can|is going to|is the one (?:who will|to)|signs?|will be the one) (?:be )?(?:sign(?:ing)?|countersign(?:ing)?|the signer|the signatory|execute|executing)`).exec(text)
-  const signerName = signer?.[1]!.replace(/^(?:LLC|Inc\.?|Ltd\.?|GmbH|Corp\.?|Limited|Co\.?)\s+/, '').trim()
+  let signerName = signer?.[1]!.replace(/^(?:LLC|Inc\.?|Ltd\.?|GmbH|Corp\.?|Limited|Co\.?)\s+/, '').replace(/[.,]+$/, '').trim()
+  // written from a phone, with no capitals and no labels: "scorch mama llc, jess okafor. jess@scorchmama.co"
+  const cap = (x: string) => x.replace(/\b[a-z]/g, c => c.toUpperCase()).replace(/\b(Llc|Gmbh|Plc)\b/g, m => m.toUpperCase())
+  const plain = /\b((?:[a-z0-9&'-]+ ){1,3}(?:llc|inc|ltd|gmbh|corp|plc))\b\.?(?:,\s*([a-z][a-z'-]+ [a-z][a-z'-]+)\s*(?=[.,\n]|$))?/m.exec(text.replace(/[^\x00-\x7F]/g, ' ').toLowerCase())
+  // only for text typed without capitals; a capitalised name is read by the rule above or not at all
+  if (plain && !/[A-Z]/.test(text.slice(Math.max(0, plain.index - 40), plain.index + plain[0].length))) {
+    const name = cap(plain[1]!.replace(/^(?:(?:its|it's|it|is|the|and|ok|so|yes|already|told|you|deal|name|company|legal|entity|under|with|as|of|for|to|by|be|our|my|we|are|i'm|im|she|he|they|work|works|worked|working|like|such|a|an|at|from|me|signing|signer)\s+)+/, ''))
+    if (!d.legalName && name.split(' ').length >= 2) d.legalName = name
+    if (!signerName && plain[2] && !/\b(?:is|the|and|we|you|will|me|my|our|for|please|thanks)\b/.test(plain[2])) signerName = cap(plain[2])
+  }
+  if (!signerName) {
+    const me = /\b(?:me|i|myself),? ([a-z][a-z'-]+(?: [a-z][a-z'-]+)?),? (?:is|am|will be|'m) (?:the one )?signing\b|\b([a-z][a-z'-]+ [a-z][a-z'-]+) (?:is|will be) signing\b/i.exec(text)
+    const n = me?.[1] ?? me?.[2]
+    if (n && !/\b(?:who|the|that|person|team|legal|nobody|someone|which|he|she|it)\b/i.test(n)) signerName = cap(n)
+  }
+  if ((d.legalName || signerName) && !d.signerEmail && emails.length === 1 && emails[0]![0] !== d.billingEmail) d.signerEmail = emails[0]![0]
   if (signerName && !/^(?:The|Our|My|We|I|It|Please|You|Your|This|That|Legal|Finance|Contract|Agreement|Docusign|DocuSign)$/.test(signerName.split(' ')[0]!)) d.signerName = signerName
 
   const strict = /\b(1Z[0-9A-Z]{16}|9[2-5]\d{20,24}|[A-Z]{2}\d{9}[A-Z]{2})\b/.exec(text)
@@ -122,8 +140,8 @@ function readDetails(text: string): Details {
 export interface SignalRead { signals: Signal[], provides: Details, partialPayment?: boolean }
 
 /** A payment report that covers only part of the fee: the upfront share, with the balance still to come. */
-const PART_PAID = /\b(?:first|upfront|up-front|initial) (?:\d+ ?(?:%|percent)|half|payment|instal?lment|deposit)|\b(?:\d+ ?(?:%|percent)|half) (?:upfront|up front|deposit|now)|\bdeposit\b|(?:balance|the rest|remainder|remaining|second half)\b[^.!?\n]{0,40}\b(?:will|to follow|follows?|later|after|in \d+ days|net ?\d+|once|when)\b/i
-const ALL_PAID = /\b(?:paid in full|in full|full (?:amount|fee|payment|\$|usd)|final (?:balance|payment|instal?lment)|(?:remaining|outstanding) (?:balance|amount|\$?\d)|balance (?:as well|too|has|is|was)|second half (?:has|is|was)|everything is paid|all paid|fully paid)\b/i
+const PART_PAID = /\bpaid (?:the )?half\b|\bhalf (?:is |was )?(?:paid|sent)\b|\b(?:first|upfront|up-front|initial) (?:\d+ ?(?:%|percent)|half|payment|instal?lment|deposit)|\b(?:\d+ ?(?:%|percent)|half) (?:upfront|up front|deposit|now)|\bdeposit\b|(?:balance|the rest|remainder|remaining|second half)\b[^.!?\n]{0,40}\b(?:will|to follow|follows?|later|after|in \d+ days|net ?\d+|once|when)\b/i
+const ALL_PAID = /\b(?:the other (?:half|\$?\d)|the rest\b(?! (?:will|to follow|follows|later|after|in\b|within|net|on\b|when|once))|squared up|settled up|total paid|paid in full|in full|full (?:amount|fee|payment|\$|usd)|final (?:balance|payment|instal?lment)|(?:remaining|outstanding) (?:balance|amount|\$?\d)|balance (?:as well|too|has|is|was)|second half (?:has|is|was)|everything is paid|all paid|fully paid)\b/i
 export const isPartialPayment = (body: string): boolean => PART_PAID.test(body) && !ALL_PAID.test(body)
 
 /** `body` is the email without quoted thread and signature; `full` keeps the signature, where contact details often are. */
@@ -137,6 +155,12 @@ export function readSignalsByRules(body: string, full: string, phase: 'negotiati
     for (const m of (signal === 'cancel' ? undenied : body).matchAll(new RegExp(re.source, flags.includes('i') ? flags : flags + 'i'))) {
       const lineStart = Math.max(body.lastIndexOf('\n', m.index), body.lastIndexOf('. ', m.index), body.lastIndexOf('? ', m.index)) + 1
       if (veto && veto.test(body.slice(lineStart, m.index).toLowerCase())) continue
+      if (signal === 'cancel') {
+        // "is there a kill fee if we have to cancel after signing?" asks about cancelling; it does not cancel
+        const end = body.slice(m.index).search(/[.!?\n]/)
+        const sentence = body.slice(lineStart, end < 0 ? body.length : m.index + end + 1).toLowerCase()
+        if (/\b(?:if|in case|should (?:we|either|the)|what happens|kill fee|cancellation (?:policy|terms|clause|fee))\b/.test(sentence) && /\?|\bif\b/.test(sentence)) continue
+      }
       signals.add(signal)
       break
     }
@@ -178,7 +202,7 @@ export function readSignalsByRules(body: string, full: string, phase: 'negotiati
   // cue words are read with slips put right, but a name, address or number is kept only if it is in the email as written
   const provides = readDetails(despell(full))
   const written = full.replace(/\s+/g, ' ')
-  for (const k of Object.keys(provides) as (keyof Details)[]) if (!written.includes(provides[k]!.replace(/\s+/g, ' '))) delete provides[k]
+  for (const k of Object.keys(provides) as (keyof Details)[]) if (!written.toLowerCase().includes(provides[k]!.replace(/\s+/g, ' ').toLowerCase())) delete provides[k]
   return { signals: [...signals], provides }
 }
 
@@ -189,6 +213,8 @@ const FINAL: Signal[] = ['cancel', 'unsubscribe', 'change_terms']
  * below 0.1 was right 6 times in 7 for revision requests and wrong more often than right for every other signal.
  */
 const DROPPABLE: Signal[] = ['revision_request']
+/** Wording that leaves no doubt a change to the content is being asked for. */
+const STRONG_REVISION = /\b(?:round of (?:changes|revisions|edits|feedback)|(?:one|a|two|few|some|small|minor|couple of) (?:more )?(?:revisions?|changes|edits|tweaks?|fix(?:es)?)\b|(?:1|2|3) (?:more )?(?:revisions?|changes|edits|tweaks?)|please (?:move|fix|change|crop|re-?shoot|redo|re-?edit|swap|cut|trim)|needs? (?:a |1 |one )?(?:revision|re-?edit|re-?shoot)|can (?:she|maya|you) (?:redo|re-?shoot|re-?edit|swap|fix|change))\b/i
 const ADD = 0.6
 const DROP = 0.1
 const FINAL_KEEP = 0.3
@@ -211,7 +237,7 @@ export function readSignals(body: string, full: string, phase: 'negotiating' | '
       if (s === 'change_terms' && phase !== 'agreed') continue
       if (signals.has(s) ? prob < FINAL_KEEP : prob >= FINAL_SUSPECT) { signals.delete(s); contested.push(s) }
     } else if (prob >= ADD) signals.add(s)
-    else if (prob < DROP && DROPPABLE.includes(s)) signals.delete(s)
+    else if (prob < DROP && DROPPABLE.includes(s) && !STRONG_REVISION.test(body)) signals.delete(s)
   }
   // the same consistency rules as the hand-written reader
   if (signals.has('hostile') || signals.has('unsubscribe')) { signals.delete('stall'); signals.delete('handoff'); signals.delete('revision_request') }

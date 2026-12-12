@@ -102,7 +102,7 @@ const MASKS: RegExp[] = [
   /\b\d{2}\s?-\s?\d{2}\s?(?:year[- ]olds?|y\/?o|demo(?:graphic)?)\b/g,
   /\btop\s?\d+\b/g,
   /\b24\/7\b/g,
-  /\b(?:no\.?|number)\s?\d+\b/g,
+  /\b(?:no\.?|number)\s?\d+\b(?!\s+(?:vids?|videos?|tiktoks?|posts?|clips?|lives?|live|rounds?|days?|weeks?|months?))/g,
   /\b\d+(?:\.\d+)?x\s+(?:roas|roi|return|growth|faster|more|better)\b/g,
   /\b(?:suite|ste\.?|apt\.?|unit|floor|fl\.?|room|bldg\.?|p\.?o\.? box)\s?#?\d+\b/g,
   /\b\d{2,5}\s+(?:[a-z]+\s){1,3}(?:street|st\.?|avenue|ave\.?|road|rd\.?|blvd\.?|boulevard|drive|dr\.?|lane|ln\.?|way|court|ct\.?|plaza|parkway|pkwy)\b/g,
