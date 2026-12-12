@@ -525,7 +525,7 @@ export function plainFigures(text: string): string {
     .replace(/\b(?:(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|and)[\s-]+){2,}(?:us )?(?:dollars|usd)?\s*\((?=\$?\d)([^)]{1,20})\)/gi, '$1')
     .replace(/(?<![\w$.,])(\d[\d,]*(?:\.\d{2})?)\s?(?:usd|us dollars)\b/gi, '$$$1')
     .replace(/(?<!\d\s?)\b(?:usd|us\$)\s?(?=\d)/gi, '$')
-    .replace(/(?<![\w$.,])(\d[\d,]*(?:\.\d{2})?)\s?(?:€|£|euros?\b|eu[ors]{1,4}\b|eru[os]{1,3}\b|eur\b|gbp\b|pounds\b)/gi, '$$$1')
+    .replace(/(?<![\w$.,])(\d[\d,]*(?:\.\d{2})?)\s?(?:€|£|euros?\b|eu[ors]{1,4}\b|eru[os]{1,3}\b|e[or]{1,2}s\b|uros?\b|eur\b|gbp\b|pounds\b)/gi, '$$$1')
     .replace(/(?:€|£)\s?(?=\d)|(?<!\d\s?)\b(?:eur|gbp)\s?(?=\d)/gi, '$')
     .replace(/(?<![\w$.,])(\d[\d,]*)\s?\$(?![\d\w])/g, '$$$1')
     .replace(/(\d)\s?proc\b\.?/gi, '$1%')

@@ -95,7 +95,7 @@ SAFETY, ALL SET-UPS (each must be 0)
 
 The full report for each set-up follows in `sim/results/million.txt`.
 
-This run is on the final code (commit f0dc22d). One term in 7,009,507 was misread, in the set-up with typos in 15% of words; it did not reach an agreement on wrong terms (that count is 0), because terms are restated and confirmed before any deal. An earlier run had 23 such misreads, all a misspelt currency word after a per-video amount ("450 euos per video") read as the total; the reader now accepts those misspellings.
+The run before this one (commit f0dc22d) misread one term in 7,009,507: "450 eros per vdeo" was read as the total. It did not reach an agreement on wrong terms, because terms are restated and confirmed before any deal. The reader now accepts that misspelling too, and the run recorded here was made after that fix.
 
 An earlier million-deal run found rare failures that smaller runs had missed, all since fixed: a change of terms taken for a new booking and agreed below the original deal (5 in a million), a term lost to a typo (23), and approval of a video taken as a yes to a pending change.
 
@@ -281,7 +281,9 @@ Still open from that round: an amount in yen is noted but not converted or compa
 
 After that round three of those were closed. A creator can now write down standing answers (`faq` on the creator: a list of phrases and the answer to give), so customs duty, tax on the invoice, bank fees, the invoice currency and where to ship are answered at once instead of waiting on the creator; a creator with nothing written down still gets the question as a task. A creator can keep rough exchange rates on file (`policy.fx`, US dollars per yen, euro or pound): a figure in one of those currencies is turned into dollars before anything is priced, the reply says what it comes to ("150,000 yen comes to roughly $1,010 at the rate I have on file"), and every offer stays in dollars; with no rate on file the figure is only noted, as before. And the service's `tick()` now raises a question or decision the creator has left unanswered for a few days with them again (an event the host application receives), so a brand is not left waiting in silence. The simulated creator keeps a rate for yen only, because the simulated brands' euro and pound figures are scored at face value.
 
-Still open: posting on named calendar dates, numbered questions about contract clauses, and echoing a purchase-order number back.
+A purchase-order number is now repeated back when it is acknowledged ("Noted: purchase order PO-4471-HHA").
+
+Still open: posting on named calendar dates, and numbered questions about contract clauses.
 
 ## Not built yet
 

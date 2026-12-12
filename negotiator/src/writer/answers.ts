@@ -104,7 +104,11 @@ export function answerQuestions(questions: Question[], creator: Creator, ratesCo
       return { question, text: `${n === 1 ? 'One round' : n + ' rounds'} of revisions ${n === 1 ? 'is' : 'are'} included in the fee.` }
     }
     // a reference to put on the invoice is taken down and passed on
-    if (/\bpo\b|purchase order/.test(q) && !/\?/.test(q)) return { question, text: `Noted on the purchase order reference. I have passed it to ${creator.handle} so it goes on the invoice.`, tell: true }
+    if (/\bpo\b|purchase order/.test(q) && !/\?/.test(q)) {
+      const ref = /\b(PO-[\w-]*\d[\w-]*)|\b(?:PO|P\.O\.|purchase order)(?: number| no\.?| ref(?:erence)?)?(?: for this \w+)?(?: is|:)?\s*#?\s*((?=[\w-]*\d)[A-Z0-9][\w-]+)/i.exec(question.text)
+      const po = (ref?.[1] ?? ref?.[2])?.replace(/[-.,;]+$/, '')
+      return { question, text: po ? `Noted: purchase order ${po}. I have passed it to ${creator.handle} so it goes on the invoice.` : `Noted on the purchase order reference. I have passed it to ${creator.handle} so it goes on the invoice.`, tell: true }
+    }
     // working for product alone is not on offer: partnerships are paid
     if (/\b(?:product|gifted|gifting|barter|samples?)\b[^?]{0,40}\b(?:only|alone|instead of (?:a |the |any )?(?:fee|payment|cash|money)|in (?:exchange|return)|no (?:fee|payment|cash))\b|\bin (?:exchange|return) for (?:the |a |an |our |free |some )?(?:\w+ )?(?:product|set|kit|samples?|unit|bundle)|\b(?:unpaid|for free|free of charge|without (?:a |any )?(?:fee|payment))\b/.test(q) && !/shipping|deliver/.test(q)) {
       return { question, text: `A product-only collaboration is not something I can offer: partnerships with ${creator.handle} are paid.${terms?.productValue && !agreed ? ' The product you send does count toward the package, as the quote shows.' : ''}` }

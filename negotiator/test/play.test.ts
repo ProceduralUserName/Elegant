@@ -748,7 +748,7 @@ describe('emails with many questions', () => {
 
   it('notes a purchase order reference and passes it on', () => {
     const t = say(agreed().deal, 'Please put our PO number on the invoice, it is PO-44812.')
-    expect(t.email).toMatch(/Noted on the purchase order reference/)
+    expect(t.email).toMatch(/Noted: purchase order PO-44812\./)
     expect(t.escalations.some(e => /PO-44812/.test(e))).toBe(true)
   })
 
@@ -1198,6 +1198,19 @@ describe('standing answers and other currencies', () => {
     t = handleInbound(t.deal, 'Our director asks, could it be 1100 euro for the 2 videos?', abroad)
     expect(t.email).toMatch(/1,100 euros comes to roughly \$1,190/)
     expect(t.decision.options[0]!.terms.totalFee).toBe(1190)
+  })
+
+  it('reads "450 eros per video" as a per-video amount, however euros is misspelt', () => {
+    for (const w of ['eros', 'uros', 'eors', 'euos', 'eruos']) {
+      const r = readWithRules(`Deliverables: 3 TikTok videos We can pay 450 ${w} per vdeo. We'd want to repost the content for 1 month.`, { phase: 'open', inThread: false } as never)
+      expect(r.feePerVideo?.value).toBe(450)
+      expect(r.terms.totalFee?.value).toBe(1350)
+    }
+  })
+
+  it('repeats a purchase-order number back so the brand can see it was taken down', () => {
+    const t = say(agreed().deal, 'Our PO number for this engagement is PO-4471-HHA. Please put it on every invoice.')
+    expect(t.email).toMatch(/purchase order PO-4471-HHA/)
   })
 
   it('with no rate on file a foreign figure is only noted', () => {
