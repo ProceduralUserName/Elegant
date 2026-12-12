@@ -15,7 +15,8 @@
     "inbox": "tsx sim/inbox.ts",
     "million": "tsx sim/million.ts",
     "live": "tsx sim/live.ts",
-    "train": "tsx sim/train-classifier.ts"
+    "train": "tsx sim/train-classifier.ts",
+    "train-signals": "tsx sim/train-signals.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.20.0",

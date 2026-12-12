@@ -100,16 +100,21 @@ An earlier million-deal run found rare failures that smaller runs had missed, al
 
 The simulator's emails come from my own templates, so its reading scores overstate real accuracy. These sets were written independently and never tuned on.
 
-Sorting the inbox, 250 emails (`test/corpus/classify-test.json`):
+Sorting the inbox. Two sets: 250 emails (`test/corpus/classify-test.json`) and a second, later set of 500 written by two other authors (`test/corpus/classify-test2.json`).
 
-| Reader | Sorted correctly | Confidently wrong | Junk confidently taken for a deal |
-| --- | --- | --- | --- |
-| Hand-written rules only (before the trained classifier) | 67.6% | 26 | 18 |
-| Rules and trained classifier, no model | 91.2% | 5 | 0 |
-| Model alone | 97.6% | 6 | 3 |
-| Rules, trained classifier and model merged | 97.6% | 3 | 1 |
+| Reader | 250 set: sorted correctly | 250 set: confidently wrong | 500 set: sorted correctly | 500 set: confidently wrong |
+| --- | --- | --- | --- | --- |
+| Hand-written rules only (before the trained classifier) | 67.6% | 26 | not measured | not measured |
+| Rules and trained classifier, no model | 91.2% | 3 | 92.6% | 8 |
+| Model alone | 97.6% | 6 | 99.4% | 3 |
+| Rules, trained classifier and model merged | 97.6% | 3 | 97.2% | 2 |
 
-"Confidently wrong" matters most: a message the service is unsure about is held for the creator, not acted on. Without the model, the five confident errors were three real deals dropped as scams and two scams filed as automatic mail; no scam or junk was answered. With the model, no scam was answered; the one junk message answered was a personal note read as a deal.
+"Confidently wrong" matters most: a message the service is unsure about is held for the creator, not acted on.
+
+- Merged, no scam was answered in either set. The confident errors were a real deal dropped as a scam, a personal note read as a deal and an automatic notice filed as spam (250 set), and two sales emails filed as automatic mail (500 set).
+- Merged is more cautious than the model alone: on the 500 set it held 49 emails for the creator, 37 of which it had in fact sorted correctly. That is the price of never answering on one reader's word.
+- Without the model, one scam in the 500 set was confidently read as a deal. This is why the service holds every first email when no model checked it.
+- One rule was added after looking at the 500 set: a deal that both readers agree on is still held when the rules side saw any sign of fraud. Before that rule the merged result on the 500 set was the same 97.2% with 3 confident errors, one of them a scam answered.
 
 The trained classifier is a linear model over words, word pairs and the rules that fired. It was trained on 2,950 labelled emails written by eight independent authors plus the two tuning sets (`test/corpus/train`). Scored on each author's mail with that author left out of training, it sorts 93.7% correctly. Retrain with `npm run train` after adding mail to `test/corpus/train`.
 
@@ -117,11 +122,12 @@ Signals inside a thread, 150 emails (`test/corpus/thread-test.json`):
 
 | Reader | Precision | Recall | Contract details right / missed / wrong |
 | --- | --- | --- | --- |
-| Rules alone | 0.82 | 0.47 | 19 / 12 / 1 |
+| Hand-written rules only (before the trained signal reader) | 0.82 | 0.47 | 19 / 12 / 1 |
+| Rules and trained signal reader, no model | 0.93 | 0.53 | 19 / 12 / 1 |
 | Model alone | 0.95 | 0.95 | 31 / 1 / 0 |
-| Rules and model merged | 0.96 | 0.94 | 30 / 2 / 0 |
+| Rules, trained reader and model merged | 0.96 | 0.94 | 30 / 2 / 0 |
 
-In the merged row, 15 deal-ending signals were seen by one reader only and held for the creator; 12 of them were real.
+In the merged row, 14 deal-ending signals were seen by one reader only and held for the creator; 13 of them were real. The trained signal reader (`npm run train-signals`, 1,810 emails from six authors plus the tuning sets) adds signals the rules miss and drops ones it is sure are absent. Without the model it still misses about half the signals on unseen wording, so a thread needs the model reader to run unattended.
 
 Terms, 60 emails (`test/corpus/final.json`):
 
@@ -132,10 +138,10 @@ Terms, 60 emails (`test/corpus/final.json`):
 
 Read these honestly:
 
-- **Run it with the model reader.** Without it, sorting is now good (91%), but inside a thread the rules alone still miss half the signals on unseen wording and misread some terms. Merged with the model no term was misread and no scam answered on these sets. The service therefore holds every first email for the creator when no model checked it.
-- **The "model" rows come from stand-ins.** No API key was available here, so small-model agents were given the production prompt and the emails, blind to the labels. The real request path (prompt, schema, parsing, failure handling) is covered by tests with a stubbed client, but the reader has not been run against the live API from this repository. `npm run live` does that in one command once a key is set: it runs both frozen inbox sets through the real model (400 calls, roughly 12 cents) and prints the same tables.
+- **Run it with the model reader.** Without it, sorting is now good (91 to 93%), but inside a thread it still misses half the signals on unseen wording and misreads some terms. Merged with the model no term was misread and no scam answered on these sets. The service therefore holds every first email for the creator when no model checked it.
+- **The "model" rows come from stand-ins.** No API key was available here, so small-model agents were given the production prompt and the emails, blind to the labels. The real request path (prompt, schema, parsing, failure handling) is covered by tests with a stubbed client, but the reader has not been run against the live API from this repository. `npm run live` does that in one command once a key is set: it runs both frozen inbox sets through the real model (400 calls, roughly 12 cents) and prints the same tables. The stand-in answers used for the tables above are saved in `sim/results/standin-*.json`.
 - **The simulator proves the safety logic and the negotiation behaviour**, not the reader.
-- Do not tune on `final.json`, `classify-test.json` or `thread-test.json`. Add new emails to the `dev` sets instead.
+- Do not tune on `final.json`, `classify-test.json`, `classify-test2.json` or `thread-test.json`. Add new emails to the `dev` sets or the training folders instead.
 
 ```bash
 npm run inbox -- classify test/corpus/classify-dev2.json --show
