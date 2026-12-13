@@ -109,6 +109,8 @@ export interface Deal {
   history: Option[]
   /** A finished deal set aside while a repeat booking is discussed; it comes back if the idea is parked. */
   past?: { agreed: Option, closing: Closing } | null
+  /** Every earlier deal in this thread that ran to completion before a new booking began, oldest first. */
+  finished?: { agreed: Option, closing: Closing }[]
   /** Questions waiting on the creator. */
   openQuestions: string[]
   log: string[]

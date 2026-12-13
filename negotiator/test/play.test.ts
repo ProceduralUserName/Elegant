@@ -2023,3 +2023,28 @@ describe('round seventeen: a non-answer gets concrete options, not the same ques
       expect(play([e])[0]!.email).toMatch(/^Hi,/)
   })
 })
+
+describe('round seventeen: a new brief after a finished deal, and how payment works', () => {
+  const done = () => {
+    let deal = newDeal('r17c')
+    for (const e of ['Hi, Sam from Kestrel & Pine. 3 videos for $1,950 total?', 'Yes, confirmed, that works.']) deal = handleInbound(deal, e, creator).deal
+    return { ...deal, status: 'complete' as const, closing: { ...deal.closing!, contractSigned: true, productShipped: true, contentApproved: true, paid: true, depositPaid: true } }
+  }
+
+  it('negotiates a full new brief sent after the first deal is finished, and keeps the finished deal on record', () => {
+    const t = handleInbound(done(), "Good morning,\n\nI'm Sam from Kestrel & Pine, we make a vitamin C serum.\nWe're launching on March 1.\n\nDeliverables: 3 videos Compensation: USD 1,200 Payment is 50% upfront and the balance net 30.\n\nBest,\nSam", creator)
+    expect(t.decision.action).toBe('COUNTER')
+    expect(t.deal.status).toBe('open')
+    expect(t.deal.finished).toHaveLength(1)
+    expect(t.deal.finished![0]!.agreed.terms.totalFee).toBe(1950)
+    expect(t.deal.finished![0]!.closing.paid).toBe(true)
+  })
+
+  it('answers "how do payments usually work" from the agreed terms', () => {
+    let deal = newDeal('r17d')
+    for (const e of ['Hi, Sam from Kestrel & Pine. 3 videos for $1,950 total?', 'Yes, confirmed, that works.']) deal = handleInbound(deal, e, creator).deal
+    const t = handleInbound(deal, 'How do payments usually work on your side?', creator)
+    expect(t.email).toMatch(/Payment is 50% upfront with the balance due net 30 from invoice\./)
+    expect(t.escalations).toEqual([])
+  })
+})

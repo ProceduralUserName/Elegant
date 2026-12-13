@@ -428,6 +428,22 @@ Found by replaying a recorded thread for the person who commissioned this, and f
 
 The simulation, the corpus and the frozen reading and classification sets are unchanged by these changes.
 
+### Round seventeen: questions that went unanswered, a non-answer to our own question, and a new brief after a finished deal
+
+Found by replaying the recorded founder thread and by writing short threads where the brand does not answer what was asked.
+
+- **Platform, timing and "how does this work".** "is that tiktok or reels or both?", "when would it actually post" and "how does this work" were not answered. Each now gets an answer from what the agreement itself says (TikTok videos on the creator's account, live within the turnaround after the product arrives, the steps from terms to posting); a standing answer the creator has written wins where there is one.
+- **Questions with no question mark.** "what does she usually charge and how does this work", "when would it post, we launch on the 20th" and a chase that restates its questions ("i asked a few things, mainly is it tiktok or reels and when it would post") are read as questions.
+- **Not a question.** "not totally sure what yet, maybe a couple of videos??" floats an idea and is no longer sent to the creator as an open question. "Could Maya come to our launch party?" is no longer filed under price because of the words "come to".
+- **A non-answer to a clarifying question.** "not sure, what do you suggest?" used to get the starting-rates note, and the same note again word for word on the next message. The engine now remembers what it asked and, when nothing comes back to price, puts concrete priced options on the table (one and two videos; with and without 30 days of usage when usage was asked for without a length). The same happens the second time a message names nothing to price.
+- **Ranges.** "2 or 3 videos, what would that cost?" is priced as two options at once. "2-4 videos" is asked about as a range rather than as "2 or 4?".
+- **Choosing an option.** "ok B then" and "A pls" are read as choosing that option.
+- **Names in the greeting.** "hey!! kofi here from ember & ash" and "Hi Maya, Sam from Brightleaf Tea." now give "Hi Kofi," and "Hi Sam,"; "Fans from Germany here" and "Proposal from Oat Co" do not give a name.
+- **A new brief after a finished deal.** A full new brief ("Deliverables: 3 videos. Compensation: USD 1,200") sent after everything was delivered and paid was answered as if it were about the old agreement. It is now negotiated as a new booking, and the finished deal is kept on the record in full (`deal.finished`). In the 3,000-deal simulation this took the "repeat booking not negotiated" note from 25 to 0.
+- **"How do payments usually work on your side?"** is answered from the terms instead of going to the creator.
+
+The 25 "AMEND not priced" notes that remain in the simulation are refusals the policy requires (the brand asks for payment terms longer than the creator allows), not misses.
+
 ## Not built yet
 
 - Electronic signature. The agreement is a text draft for the creator to review and send.

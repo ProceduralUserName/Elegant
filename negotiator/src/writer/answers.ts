@@ -121,6 +121,8 @@ export function answerQuestions(questions: Question[], creator: Creator, ratesCo
         if (!agreed && /\bhow (?:does|do|would|will) (?:this|it|that|these|things|the (?:whole )?(?:process|thing)|a (?:collab|partnership|deal))\b[^?]{0,20}\bwork\b|\bwhat(?:'?s| is) the process\b|\bhow do(?:es)? (?:we|i) (?:get )?(?:start|started|go about)\b/.test(q))
           bits.push(`How it works: we settle the terms by email, I send a short agreement for both sides to sign, you ship the product, I send a draft for your review, and the content goes live within ${terms?.turnaroundDays ?? 14} days of the product arriving. Payment is ${terms?.upfrontPct ?? d.upfrontPct}% upfront with the balance due net ${terms?.netDays ?? d.netDays} from invoice.`)
       }
+      if (!bits.length && /\bhow (?:do|does|would|will) (?:the )?(?:payments?|billing|invoicing|paying you|getting paid) (?:usually |normally |typically |generally )?(?:work|go|happen)\b|\bhow (?:do|does) (?:it|this|that) work (?:with|for) (?:the )?(?:payments?|money|invoic\w+)\b/.test(q))
+        bits.push(`Payment is ${terms?.upfrontPct ?? d.upfrontPct}% upfront with the balance due net ${terms?.netDays ?? d.netDays} from invoice.`)
       if (bits.length) return { question, text: bits.join(' ') }
       // "what do you suggest?" is answered by the quote itself
       if (ratesCovered && !agreed && /\bwhat (?:do|would|wld|d) ?(?:you|u|she|maya) (?:suggest|recommend|advise|propose)\b|\b(?:you|u) tell me\b|\bwhat(?:'?s| is| would be) (?:normal|typical|standard|usual|best)\b|\bany (?:suggestions?|recommendations?)\b/.test(q)) return { question, text: '' }

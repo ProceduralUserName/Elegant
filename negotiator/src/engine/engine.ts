@@ -737,6 +737,8 @@ function after(
   }
   if (deal.status === 'complete' && (reading.terms.videos || (reading.newWork && reading.unresolved.some(u => u.key === 'videos'))) && (reading.newWork || freshOffer) && (!sig.has('change_terms') || reading.newWork) && reading.intent !== 'accept' && !reading.extendsBy) {
     deal.history.push(agreed)
+    // the finished deal stays on record in full: what was agreed and how it closed
+    ;(deal.finished ??= []).push({ agreed, closing: deal.closing! })
     deal.past = { agreed, closing: deal.closing! }
     Object.assign(deal, { status: 'open', agreed: null, closing: null, round: 0, lastAsk: null, lastBrandRatio: null, lastProposal: null, finalSent: false, clarifyCount: 0, confirmCount: 0, budgetMax: null, amendments: 0, spreadDays: null, postDates: null, quoted: { [packageKey(agreed.terms)]: agreed.terms.totalFee } })
     deal.position = Object.fromEntries(TERM_KEYS.map(k => [k, null])) as Terms
