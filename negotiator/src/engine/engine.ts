@@ -33,7 +33,7 @@ export type Note =
   | 'date_check' | 'checking' | 'original_stands' | 'contract_received' | 'contract_signed' | 'shipped' | 'paid'
   | 'brief' | 'revision' | 'revision_extra' | 'approved' | 'status' | 'details_thanks' | 'reminder'
   | 'agreed_ack' | 'deposit' | 'final_stands' | 'not_agreed' | 'parked' | 'passed_on' | 'signed' | 'refinal' | 'contract_differs' | 'misaddressed' | 'product_problem'
-  | 'not_approved' | 'paused' | 'limit_stands' | 'yes_check' | 'next_enquiry' | 'nothing_booked' | 'cancel_check' | 'reinstated' | 'frustrated' | 'no_worries' | 'pending' | 'delivered' | 'payment_check' | 'what_if' | 'no_change' | 'farewell' | 'misquote' | 'our_price' | 'next_campaign' | 'terms_stand' | 'payment_terms' | 'part_paid' | 'not_shipped' | 'deposit_due' | 'good_news' | 'approved_part'
+  | 'not_approved' | 'paused' | 'limit_stands' | 'yes_check' | 'next_enquiry' | 'nothing_booked' | 'cancel_check' | 'reinstated' | 'frustrated' | 'no_worries' | 'pending' | 'delivered' | 'payment_check' | 'what_if' | 'no_change' | 'farewell' | 'misquote' | 'our_price' | 'next_campaign' | 'terms_stand' | 'payment_terms' | 'part_paid' | 'not_shipped' | 'deposit_due' | 'good_news' | 'approved_part' | 'signed_unseen'
 
 /** What we need from the brand to write the agreement. */
 export const REQUIRED_DETAILS: (keyof Details)[] = ['legalName', 'signerName', 'signerEmail']
@@ -750,7 +750,7 @@ function after(
   if (sig.has('contract_signed') && !beyond.length) {
     // they can only have signed what they received
     // said once: a second mention of the signature is not thanked again
-    if (!before.closing?.contractSigned) { notes.push(sig.has('attachment') ? 'contract_signed' : 'signed'); events.push('contract_signed') }
+    if (!before.closing?.contractSigned) { notes.push(sig.has('attachment') ? 'contract_signed' : before.closing?.contractSent || REQUIRED_DETAILS.every(k => !!before.details[k]) ? 'signed' : 'signed_unseen'); events.push('contract_signed') }
     c.contractSent = true
     c.contractSigned = true
   }
@@ -882,7 +882,8 @@ function after(
   // not on a payment, parcel, contract or content update, and not when they are only asking something
   const later = deal.status === 'agreed' && reading.newWork && (reading.terms.videos !== undefined || !!more) && !sig.has('change_terms') && !lifecycle && !notes.length
   if (later) { notes.push('next_campaign'); escalate.push('The brand asks about further work once this deal is done. Decide whether to plan it.') }
-  const restate = (differing.length > 0 || unclear) && !lifecycle && !notes.length && reading.intent !== 'question' && !(reading.questions.length > 0 && reading.terms.totalFee === undefined && !reading.feePerVideo)
+  const figureAsked = reading.questions.length > 0 && !!reading.terms.totalFee && /\?\s*$/.test(reading.terms.totalFee.evidence.trim()) && differing.every(k => k === 'totalFee')
+  const restate = (differing.length > 0 || unclear) && !lifecycle && !notes.length && reading.intent !== 'question' && !figureAsked && !(reading.questions.length > 0 && reading.terms.totalFee === undefined && !reading.feePerVideo)
   if (restate) notes.push('restate')
 
   // "um, I said yes? 575 for 1 video... can you send the contract": a yes to what is already agreed

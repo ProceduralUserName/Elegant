@@ -384,7 +384,18 @@ More training mail went in with this round: 690 first emails for the inbox class
 
 The simulator's count of agreed changes fell from 87 to 56 in 3,000 deals, on purpose: when the brand asks for a lower fee, gets the agreed terms back and says yes to them, that is now answered as "the original terms stay in place" and no longer counted as a change.
 
-Still open from these threads: options the brand labels itself (A, B, C) are answered under our own letters; a direct yes-or-no question about a figure can still get the terms restated instead of a yes or no; a remark that only quotes our words can be queued as a question; a signed agreement is taken at the brand's word even when ours has not gone out; the same clarification can be asked about a term the brand has already stated plainly when two people at the brand say different things; and several asks in one late email (a caption change, a disclosure check, a question about revision rounds) can still get a single line.
+Still open from these threads (the other four listed here were closed in round fifteen, below): a remark that only quotes our words can be queued as a question; and the same clarification can be asked about a term the brand has already stated plainly when two people at the brand say different things.
+
+### Round fifteen: the brand's own option letters, questions that name a figure, and several asks at once
+
+Four faults left open by round fourteen, each fixed and covered by a test in `test/play.test.ts`:
+
+- **The brand's own option letters.** "Option A: 2 videos + 30 days usage = $1,400 / Option B: A + Spark Ads for 30 days = ? / Option C: B + 30 days exclusivity = ?" is now priced as A, B and C in the brand's order. A line may end in a price or a blank, and may build on an earlier line ("B: A + ..."). Before, the options came back under our own letters in a different order and the middle one was left out.
+- **A question that names a video or a figure.** "(1) Can video 1 post on Tuesday the 24th and video 2 on the 31st? (2) Has the $787.50 deposit arrived?" and "am I being charged $50 for the caption fix, yes or no?" are read as questions. Before, "video 1" was read as a count of one video and "$50" as a fee, and the reply restated the agreed terms. Whether money has arrived and whether a charge applies are the creator's to answer, so both go to the creator and the reply says so. A discount for paying in full upfront is answered from policy.
+- **"We signed" before our agreement can have gone out.** While the legal name, signer or signer email is still missing, our agreement cannot have been sent, so the reply is "Thanks for letting me know it is signed. I will confirm once the signed copy is with the creator" rather than "that is everything we need on the paperwork". The deal still moves on, so nothing stalls.
+- **An approval, a change and a question in one email.** "Video 1: APPROVED ... b) caption: please swap the hashtags ... c) please confirm the #ad label will be on ... If (b) is done we consider video 2 approved" now marks video 1 approved, passes on the caption change as a revision for video 2, answers the disclosure question, and does not treat the conditional approval as given.
+
+The 3,000-deal simulation, the corpus and every frozen reading and classification set measure the same as before these changes.
 
 These play-tests, like the simulator, run without the model reader. No live model call has been made from this repository yet, because no API key was available where it was built: `npm run live` is the check to run first once there is one.
 

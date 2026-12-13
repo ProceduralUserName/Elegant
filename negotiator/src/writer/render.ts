@@ -110,6 +110,7 @@ function noteLine(note: Note, who: string, pay?: Decision['money'], live = false
     case 'approved': return live ? 'Great, glad you are happy with it, and thanks for confirming it is live.' : 'Great, glad you are happy with it. It will go live as agreed.'
     case 'status': return `Thanks for checking in. I am getting an exact update from ${who} and will come back to you with timing.`
     case 'details_thanks': return 'Thanks for the details, noted.'
+    case 'signed_unseen': return `Thanks for letting me know it is signed. I will confirm once the signed copy is with ${who}.`
     case 'approved_part': return 'Great, glad that one is approved; I have marked it as such. The rest stay open until you have approved them too.'
     case 'good_news': return `That is great to hear, thank you for sharing it. I will make sure ${who} sees it.`
     case 'reminder': return 'Just checking in on this, in case my last note got buried.'

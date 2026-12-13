@@ -1706,3 +1706,55 @@ describe('round fourteen play-tests: a list-maker and a two-person team with for
     expect(t.deal.agreed!.terms.sparkAdsDays).toBe(0)
   })
 })
+
+describe('round fifteen: the brand\'s own option letters, questions that name a figure, and several asks at once', () => {
+  const two = (): Turn => {
+    let t = say(newDeal('p'), 'Hi, we would like 2 videos with 30 days of usage rights and can pay $1,400 total.\n\nRenata')
+    t = say(t.deal, 'Yes, confirmed. Legal name is Brightfold Pantry Inc, the signer is Renata Ortiz, renata@brightfold.example.')
+    expect(t.deal.status).toBe('agreed')
+    return t
+  }
+
+  it('prices options the brand lettered itself under the brand\'s letters, including ones built on another', () => {
+    const first = say(newDeal('p'), 'Hi, we would like 2 videos with 30 days of usage rights. What would that cost?\n\nRenata')
+    const t = say(first.deal, 'Before I confirm, my director asked me to price a few variations. Could you quote each?\n\n  Option A: 2 videos + 30 days usage (what we have)\n  Option B: A + Spark Ads authorisation for 30 days = ?\n  Option C: B + 30 days category exclusivity (spice blends) = ?')
+    expect(t.email).toMatch(/Option A: 2 videos, usage rights for 30 days: \$/)
+    expect(t.email).toMatch(/Option B: 2 videos, usage rights for 30 days, Spark Ads access for 30 days: \$/)
+    expect(t.email).toMatch(/Option C: 2 videos, usage rights for 30 days, Spark Ads access for 30 days, category exclusivity for 30 days: \$/)
+  })
+
+  it('answers numbered questions that name a video or a figure instead of restating the terms', () => {
+    for (const text of [
+      'Alex - you answered (3) but skipped (1) and (2). Again:\n(1) Can video 1 post on Tuesday the 24th and video 2 on the 31st, ~6pm Eastern?\n(2) Has the $700 deposit arrived?',
+      'My email had four numbered questions. Number 3 is still open: am I being charged $50 for the caption fix, yes or no?'
+    ]) {
+      const t = say(two().deal, text)
+      expect(t.decision.notes).not.toContain('restate')
+      expect(t.email).not.toMatch(/these are the terms we agreed/)
+      expect(t.reading.questions.length).toBeGreaterThan(0)
+      expect(t.deal.agreed!.terms.videos).toBe(2)
+      expect(t.deal.agreed!.terms.totalFee).toBe(1400)
+    }
+    const r = readWithRules('(1) Can video 1 post on Tuesday the 24th and video 2 on the 31st?\n(2) Has the $700 deposit arrived?', { lastProposal: null, knownVideos: 2, inThread: true, phase: 'agreed', agreedFee: 1400 })
+    expect(r.terms.videos).toBeUndefined()
+    expect(r.questions.map(q => q.category)).toContain('payment')
+  })
+
+  it('does not call the paperwork done on "we signed" while the details for our agreement are still missing', () => {
+    let t = say(newDeal('p'), 'Hi, we would like 1 video and can pay $900 total.\n\nDana')
+    t = say(t.deal, 'Yes, confirmed.')
+    expect(t.deal.status).toBe('agreed')
+    t = say(t.deal, 'We signed it this morning.')
+    expect(t.email).toMatch(/signed copy/)
+    expect(t.email).not.toMatch(/everything we need on the paperwork/)
+  })
+
+  it('takes up an approval, a caption change and a question sent in one email', () => {
+    const t = say(two().deal, 'Video 1: APPROVED. Dana signed off on the cut with the MAYA15 caption.\n\nVideo 2 draft feedback:\n  a) love it, no changes to the footage\n  b) caption: please swap #WeeknightTrio to come first, before #BrightfoldWeeknight\n  c) please confirm the #ad label will be on\n\nIf (b) is done we consider video 2 approved as well - no need to send it back to us.')
+    expect(t.decision.notes).toContain('approved_part')
+    expect(t.decision.notes).toContain('revision')
+    expect(t.deal.closing!.approvedVideos).toEqual([1])
+    expect(t.deal.closing!.contentApproved).toBe(false)
+    expect(t.email).toMatch(/#ad/)
+  })
+})

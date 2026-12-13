@@ -276,6 +276,7 @@ export function answerQuestions(questions: Question[], creator: Creator, ratesCo
     if (question.category === 'availability' && terms) {
       return { question, text: `Content goes live within ${days(terms.turnaroundDays)} of the product arriving.` }
     }
+    if (question.category === 'payment' && /\b(?:deposit|payment|transfer|wire|money|funds)\b[^?]{0,30}\b(?:arrived?|landed|come through|came through|received|reached|shown up|show up|cleared|gone through|go through)\b/.test(q)) return { question, text: null }
     if (question.category === 'payment' && terms && /upfront|deposit|when|due|on (?:signature|signing|delivery)|after|before|net\b|terms|balance/.test(q)) {
       return { question, text: terms.upfrontPct >= 100 ? 'Payment is due in full on signing the agreement.' : terms.upfrontPct <= 0 ? `Payment is due net ${terms.netDays} from invoice.` : `The ${terms.upfrontPct}% upfront is due on signing the agreement, and the balance is due net ${terms.netDays} from invoice.` }
     }
