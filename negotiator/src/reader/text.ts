@@ -62,6 +62,11 @@ export function cleanBody(raw: string): Cleaned {
     }
   }
   if (!signer) {
+    // "Tobias Lund | Brand Manager | Oatbarn Foods Inc." and whatever follows it
+    const i = lines.findIndex(l => /^\s*\p{Lu}\p{Ll}{1,14} \p{Lu}[\p{L}'-]{1,24} \| \S/u.test(l))
+    if (i > 0 && lines.slice(i).filter(l => l.trim()).length <= 8) { signer = firstName(lines[i]!.split('|')[0]!.trim()); lines = lines.slice(0, i) }
+  }
+  if (!signer) {
     // a name and a company on the last lines, with no "Best," above them
     const all = lines.map(l => l.trim())
     while (all.length && !all[all.length - 1]) all.pop()

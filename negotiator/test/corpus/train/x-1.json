@@ -1,0 +1,402 @@
+[
+ {
+  "email": "Subject: Representation\n\nHello,\n\nI'm a talent manager at Northlight Creators. I'd love to represent you and bring you brand deals. We work a little differently from old-school agencies: there's a one-time onboarding fee of $299 and then $99 a month, and you keep 100% of your deals. I have openings on my roster this month. Shall we hop on a call?\n\nDerek Sloan",
+  "category": "spam"
+ },
+ {
+  "email": "Hi love, it's Carys from the Sundrop Tanning brand team. So excited to have you on the campaign!! Next step, I'm adding your account as a partner in our business centre. You'll get a 6-digit code by text from TikTok in a minute, just reply to this email with the code so I can finish the link and release your first payment of £400 x",
+  "category": "scam"
+ },
+ {
+  "email": "collab? we can get u 50 brand deal leads a month. you only pay per lead ($4). book a call calendly-style link: dealflowly.example/call",
+  "category": "spam"
+ },
+ {
+  "email": "Gentile creator, il tuo profilo è stato scelto per la campagna Vero Gusto. Compenso 900 euro. Per visualizzare il brief accedi con le tue credenziali TikTok a questo indirizzo: verogusto-partner.example/accedi. Il link scade tra 12 ore.",
+  "category": "scam"
+ },
+ {
+  "email": "Subject: URGENT - need answer by Friday - $12,000 campaign\n\nHello,\n\nI'll be blunt because we're out of time: our launch creator dropped out and we have a slot to fill. Kessel & Rowe (carbon steel cookware, new to the US market, you won't have heard of us) would like 3 TikToks plus one month of whitelisting for $12,000 flat.\n\nPayment is net-15 by bank transfer against your invoice, contract comes from our counsel, and you keep the pans. If you have a manager, point me to them. I need a yes/no/counter by Friday 5pm ET.\n\nTheo Lindqvist\nHead of Growth, Kessel & Rowe\ntheo@kesselrowe.example",
+  "category": "deal"
+ },
+ {
+  "email": "Hi, this is a bit embarrassing to write because I know what creators normally charge. I make soy candles at my kitchen table (Hearth & Tallow) and I can only offer $50 plus a box of candles for a short video. If that's insulting just ignore me! If not I'd be thrilled. - Kate",
+  "category": "deal"
+ },
+ {
+  "email": "Subject: Your gifted Auralite console bundle is held at customs\n\nHello, this is the logistics department for the Auralite creator seeding programme. Your bundle (value $1,150) is held and a clearance fee of $150 is due. To settle quickly please purchase Steam or Apple gift cards for that amount and send photos of the codes to this address. The parcel will be released the same day.",
+  "category": "scam"
+ },
+ {
+  "email": "Subject: affiliate + free blender\n\nHi, Renata from Vortexa Blenders. We run an affiliate programme for the V9 personal blender: 20% commission on every sale through your code, 30-day cookie, monthly payouts. We ship you the V9 (retail $89) up front to keep regardless. No minimum posts, but most creators do one smoothie video to kick off. Want me to set up a code for you?",
+  "category": "deal"
+ },
+ {
+  "email": "Subject: You're invited: Saltmarsh Kitchen opening night (Thu 14th)\n\nHi!\n\nWe're opening Saltmarsh Kitchen on Harbour Street next week and would love to have you at the preview dinner, plus one, everything on us. In return we'd ask for one TikTok or a few stories within the week, and we can add a £200 fee for your time. Menu is seafood-heavy, let us know dietary needs.\n\nWarmly,\nIsla & the Saltmarsh team",
+  "category": "deal"
+ },
+ {
+  "email": "Subject: Your parcel is on its way\n\nGood news, your parcel from VORTEXA BLENDERS is out for delivery today between 13:10 and 14:10. Tracking number: ZX 4481 0092 7GB. Not going to be in? Manage your delivery in the app. This is an automated notification.",
+  "category": "auto"
+ },
+ {
+  "email": "Olá! Você foi selecionada para a campanha da marca Bella Trama com cachê de R$ 3.000. Para liberar o envio dos produtos e o contrato, é necessário pagar a taxa de cadastro de R$ 97 via Pix. Chave Pix: cadastro@bellatrama.example. Depois é só mandar o comprovante. Corre que as vagas estão acabando!",
+  "category": "scam"
+ },
+ {
+  "email": "Congratulations! Your account has been selected for the Verified Creator Badge. To complete verification, confirm your identity within 48h: enter your username, password and the email linked to your account at verify-badge-center.example. Unverified accounts will lose eligibility for monetisation.",
+  "category": "scam"
+ },
+ {
+  "email": "omg hi!! I made your miso butter pasta for my boyfriend's parents and they asked for the recipe TWICE. you're literally the reason I can cook now. no need to reply just wanted u to know 🥹",
+  "category": "other"
+ },
+ {
+  "email": "Subject: Sponsorship grant approved\n\nGood day. The Hartwell Creator Fund has approved you for a $5,000 no-strings sponsorship grant. The funds are ready for release by our agent. The only requirement is the processing and clearance fee of $120, payable by Zelle or Cash App to the agent before transfer. Reply YES to proceed.",
+  "category": "scam"
+ },
+ {
+  "email": "yo it's Deshawn, new email. you still owe me $40 for the Costco run btw 😂 no rush. also are we filming the wings thing saturday or nah",
+  "category": "other"
+ },
+ {
+  "email": "Subject: Q4 estimated tax - need your 1099s\n\nHi, it's Dennis from the office. To finish your Q4 estimate I need the total sponsorship income for Oct-Dec and any 1099s that have come in, plus receipts for the new camera if you want to depreciate it. Estimated payment is due 15 Jan. Can you get these to me by the 5th?\n\nDennis Marchetti, EA",
+  "category": "other"
+ },
+ {
+  "email": "Subject: Your captions could be better\n\nHi, CaptionPilot adds animated subtitles to your videos automatically in 40 languages. Creators using it see 23% more watch time. I'd love to partner with you: use my link for 30% off your first year. - Jo from CaptionPilot",
+  "category": "spam"
+ },
+ {
+  "email": "Subject: gifted carrier for your little one?\n\nHi mama! I'm Odile, I run Petit Koala, we sew ergonomic baby carriers in Lyon and ship worldwide. I'd love to gift you one (your choice of print) in exchange for an honest video if you end up loving it. I can't pay a fee right now, being upfront about that, but we do give 15% affiliate. No pressure at all!\n\nOdile",
+  "category": "deal"
+ },
+ {
+  "email": "Betreff: Abwesenheitsnotiz: Kooperationsanfrage Proteinriegel\n\nVielen Dank für Ihre Nachricht. Ich bin bis einschließlich 6. Januar nicht im Büro. Ihre E-Mail wird nicht weitergeleitet. In dringenden Fällen wenden Sie sich bitte an marketing@kraftwerk-snacks.example.\n\nMit freundlichen Grüßen\nJonas Brettschneider",
+  "category": "auto"
+ },
+ {
+  "email": "Subject: Campaign brief - Nordhaven Kitchen\n\nHi!\n\nLoved your one-pan series. We'd like to book you for our spring campaign, fee $1,800.\n\nThe full brief and contract are in our creator portal. For security the portal uses your TikTok login so we can verify you are the account owner:\n\nhttps://nordhaven-creators.example/brief/login\n\nOnce you sign in you'll see deliverables and can accept.\n\nBest,\nMaja\nNordhaven Kitchen",
+  "category": "scam"
+ },
+ {
+  "email": "Subject: Request for proposal - Vellum Skin SPF launch\n\nDear Creator,\n\nVellum Skin is preparing the launch of a mineral SPF 50 and is assembling a roster of beauty creators.\n\nScope\n- 1 x GRWM-style video featuring the product\n- 1 x 15s cutdown delivered as a file\n- Posting window: 3-17 March\n\nCommercials\n- Please propose your fee; our indicative range is $900-$1,400\n- Paid usage for 60 days to be quoted separately\n\nProcess\n- Contract and brief issued by email as PDF\n- One round of feedback before posting\n\nKindly respond with a proposal by 20 February.\n\nRegards,\nNadia Okafor\nInfluencer Marketing Manager, Vellum Skin",
+  "category": "deal"
+ },
+ {
+  "email": "Subject: Partnership opportunity 🤝\n\nHi! I've been following your page and I think we could build something great together. We're a creator growth studio and our partners typically gain 10-30k real followers a month. Partnership plans start at $149/mo. Want me to send the options?\n\nKyle, ReachRocket",
+  "category": "spam"
+ },
+ {
+  "email": "Hi sweetheart, it's Mum. I tried to ring but your phone goes to voicemail. Auntie Jean wants to know which brand of slow cooker you used in the lamb video because hers has packed in. Also are you coming Sunday? Dad says bring the good gravy. Love you xx",
+  "category": "other"
+ },
+ {
+  "email": "Hi, I'm on the PTA at Maple Grove Primary. We're doing a bake sale on the 20th to raise money for the library and one of the mums said you live nearby! Any chance you'd donate a tray of something, or judge the kids' cupcake contest? Totally understand if you're too busy.\n\nFiona",
+  "category": "other"
+ },
+ {
+  "email": "Bonjour, vous êtes créatrice de contenu et vous n'arrivez pas à vivre de vos partenariats ? Notre formation 'Créateur Pro' vous apprend à négocier avec les marques en 6 semaines. Places limitées, 349 € au lieu de 590 €. Inscription : createurpro.example",
+  "category": "spam"
+ },
+ {
+  "email": "Betreff: Kooperationsanfrage Proteinriegel\n\nHallo,\n\nich bin Jonas von Kraftwerk Snacks aus Leipzig. Wir bringen im Februar einen neuen Riegel (Haselnuss-Salz) raus und suchen Fitness-Creator für je ein Reel/TikTok. Vergütung: 400 € netto plus Produktpaket. Hast du Interesse und ein Mediakit?\n\nViele Grüße\nJonas Brettschneider",
+  "category": "deal"
+ },
+ {
+  "email": "Subject: Invitation to join AffiliStack\n\nDear Publisher,\n\nYou are invited to join AffiliStack, the network with 4,000+ advertisers across every vertical. Sign up, browse offers, grab your links and start earning up to 70% commission. Register today at affilistack.example/join.\n\nThe AffiliStack Team",
+  "category": "spam"
+ },
+ {
+  "email": "Subject: Reset your password\n\nWe received a request to reset the password for your Linkpage account. Click the button below to choose a new one. This link expires in 60 minutes. If you didn't request this, you can safely ignore this email, your password will not change.\n\n- The Linkpage Team",
+  "category": "auto"
+ },
+ {
+  "email": "Hola, te escribimos de la marca Dulce Raíz. Queremos que seas nuestra embajadora con un pago de 1.200 € al mes. Para darte de alta en el programa solo tienes que abonar la cuota de registro de 45 € (se devuelve con la primera nómina). Envíanos el justificante del Bizum y te mandamos el contrato hoy mismo.",
+  "category": "scam"
+ },
+ {
+  "email": "Subject: Please confirm your subscription\n\nYou (or someone using your email) asked to subscribe to The Sponsorship Digest. Click to confirm: Confirm subscription. If this wasn't you, no action is needed and you will not be subscribed.",
+  "category": "auto"
+ },
+ {
+  "email": "🚨 CREATORS WANTED 🚨\n\n💋 Glowdrip Lip Oils is casting 40 creators for our Cherry Cola drop!! 💋\n\n✅ FREE PR box (all 6 shades)\n✅ $75 per posted video\n✅ top 5 performers get a $500 bonus\n\n👉 reply with your @ and shipping address and we'll confirm within 48h\n\nxoxo Team Glowdrip 🍒\nhello@glowdrip.example",
+  "category": "deal"
+ },
+ {
+  "email": "Hola! Me encantan tus videos, los veo con mi hija. Una pregunta: ¿qué marca es la sartén de hierro que usas? La quiero comprar para mi mamá pero no encuentro el nombre. Gracias y saludos desde Guadalajara!",
+  "category": "other"
+ },
+ {
+  "email": "Subject: Collaboration with Alderbrook Home\n\nDear Creator,\n\nWe have followed your content with admiration and would be delighted to work with you on our winter cookware collection. The proposed fee is $2,000 for two videos, and the full set (retail value $640) is yours to keep.\n\nAs the parcel ships internationally, our courier requires a refundable insurance deposit of $89 from the recipient before dispatch. This is returned with your first payment. Please confirm and we will send the payment link for the deposit.\n\nKind regards,\nEleanor Whitcombe\nBrand Partnerships, Alderbrook Home",
+  "category": "scam"
+ },
+ {
+  "email": "Subject: Delivery Status Notification (Failure)\n\nThis is an automatically generated Delivery Status Notification.\n\nDelivery to the following recipient failed permanently:\n\n     brandteam@kesselrowe.example\n\nTechnical details of permanent failure: 550 5.1.1 The email account that you tried to reach does not exist.\n\n----- Original message -----\nSubject: Re: Rates for sponsored video",
+  "category": "auto"
+ },
+ {
+  "email": "Hi, brief attached as a normal PDF (two pages, no sign-up or portal, promise). TL;DR: Larder Lane, we do jarred curry pastes, want one weeknight-dinner video, $550, you choose the recipe. Have a read and tell me what you think?\n\nSami",
+  "category": "deal"
+ },
+ {
+  "email": "Subject: Booking confirmed - magazine shoot\n\nDear talent,\n\nYou have been chosen for a paid editorial shoot for Maison Verrault, fee £3,000 for one day. The studio requires that talent secure the booking with a deposit of £250 paid to the studio manager, which we reimburse on the day together with travel. Please confirm today so I can send the manager's account details.\n\nBest wishes,\nJulian Mercer, Casting",
+  "category": "scam"
+ },
+ {
+  "email": "Subject: Copyright Infringement Notice - Action Required Within 24 Hours\n\nDear account holder,\n\nA rights holder has reported that a video on your profile uses protected audio without licence. Your account is scheduled for permanent removal.\n\nIf you believe this is a mistake you must file a counter-notification within 24 hours by signing in here:\n\nhttps://tiktok-copyright-appeals.example/login?case=88213\n\nFailure to respond will result in removal of the account and all content.\n\nCopyright Support Team",
+  "category": "scam"
+ },
+ {
+  "email": "Subject: Creator Rewards - payout on hold\n\nYour payout of $1,284.50 could not be processed because your payment profile is incomplete. Verify your details to release funds: creator-rewards-payouts.example/verify\n\nYou will be asked for your login and the card you wish to receive the funds on (including security code).\n\nCreator Rewards Team",
+  "category": "scam"
+ },
+ {
+  "email": "Buongiorno,\n\nsiamo il Pastificio Colombaro, pasta trafilata al bronzo dal 1961, provincia di Benevento. Cerchiamo creator di cucina per una collaborazione retribuita: una video ricetta con i nostri paccheri, compenso 350 euro più fornitura di pasta. Se è interessata/o ci faccia sapere, inviamo tutto noi.\n\nCordiali saluti,\nGiulia Colombaro",
+  "category": "deal"
+ },
+ {
+  "email": "heyyy fellow foodtok person! i'm @bakedbybrielle (22k). wanna do a duet series? like you do savoury i do sweet, same ingredient each week. no money in it obviously just cross-promo lol. lmk!",
+  "category": "other"
+ },
+ {
+  "email": "Hi, we want to work with you. Our requirements and the contract are in the attached archive (Brief_and_Contract.zip, password 1234). Please open 'Contract.pdf.scr' on a Windows computer, it does not display correctly on phones. Budget $2,000. Reply after reading. - Media dept, Solenne Cosmetics",
+  "category": "scam"
+ },
+ {
+  "email": "Subject: Get featured in the Top 500 Food Creators directory\n\nBrands search our directory every day looking for creators to sponsor. Your basic listing is free; a Featured listing ($79/yr) puts you at the top of your category with a verified tick. Claim your profile: creatorindex.example/claim",
+  "category": "spam"
+ },
+ {
+  "email": "Subject: Use of the name 'Spoonfed' - without prejudice\n\nDear Sir or Madam,\n\nI act for Spoonfed Catering Ltd, proprietor of the registered trade mark SPOONFED in class 43. It has come to my client's attention that you use the name 'Spoonfed by Sam' on social media. My client would prefer to resolve this amicably and I'd be grateful if you or your representative would contact me to discuss.\n\nYours faithfully,\nHelen Arkwright, Solicitor",
+  "category": "other"
+ },
+ {
+  "email": "helo i own smal bakery in Leeds (Crumb n Co) wud u come try our new cruffin n post about it? we pay £100 n free box of w/e u want. sorry for speling im dyslexic. ta, Gaz",
+  "category": "deal"
+ },
+ {
+  "email": "Dear friend,\n\nI am Lily from Shenzhen Oukai kitchen tool company. We look your video and very like. We want cooperate with you for our vegetable chopper 12-in-1. We send free sample to you and pay 80-150 USD for one video, pay by PayPal after video is post. Please tell me your price and address if agree.\n\nBest regard\nLily Zhou",
+  "category": "deal"
+ },
+ {
+  "email": "Hey! Ever thought about merch? We'll set up your own store with your recipes on aprons, mugs and tees. Setup package is $249 and we take care of printing and shipping. Lots of food creators are partnering with us right now. Want a mockup?\n\nPrintNest",
+  "category": "spam"
+ },
+ {
+  "email": "Hey! Zuri from Ember Grill Co. We do things a bit differently: buy the Ember Pro on our site with your own card ($349) so the review is an 'authentic verified purchase', post your video, and we refund the full amount plus your $600 fee within 3 days. Here's the checkout link: embergrillco-shop.example/pro. Let me know once the order is in!",
+  "category": "scam"
+ },
+ {
+  "email": "Subject: Invoice INV-0047 has been paid\n\nBrightloaf Ltd paid invoice INV-0047 for $450.00 on 11 Dec 2026. Funds will arrive in your bank account in 1-2 business days. View invoice in your dashboard.\n\nSent by LedgerLeaf on behalf of your business.",
+  "category": "auto"
+ },
+ {
+  "email": "Bonjour,\n\nJe suis Camille de Pixelune, une jeune marque française de claviers mécaniques. On prépare la sortie du modèle Brume 75 et on aimerait vous proposer une vidéo sponsorisée (test + avis honnête). Budget prévu : 600 € HT, clavier offert. Est-ce que vous auriez vos tarifs et vos disponibilités pour janvier ?\n\nBien cordialement,\nCamille Roussel\ncamille@pixelune.example",
+  "category": "deal"
+ },
+ {
+  "email": "Subject: Fennick x you - Q1 air fryer push\n\nHi there,\n\nI'm an account exec at Marlowe Social and I'm reaching out on behalf of our client Fennick, who make a 5L dual-basket air fryer. They've asked us to line up six food creators for January.\n\nWhat we'd need: one dedicated recipe video and one follow-up 'what I cooked this week' mention. Client budget is in the $1,500-2,000 range per creator depending on reach. Could you send over your rate card and recent 30-day analytics screenshots?\n\nThanks so much,\nPriya Venkataraman\nMarlowe Social | priya.v@marlowesocial.example",
+  "category": "deal"
+ },
+ {
+  "email": "Subject: Payment setup - Harrow & Finch sponsorship\n\nHi,\n\nGreat news, finance approved your $2,400 fee. We pay by direct deposit through our payroll partner. So that they can verify the receiving account, please reply with your online banking username and password, or log in via the secure verification page they provide. They only use it once and you can change your password afterwards.\n\nThanks,\nGrant\nHarrow & Finch",
+  "category": "scam"
+ },
+ {
+  "email": "Hi, I'm a reporter at the Tri-County Ledger working on a piece about creators and undisclosed sponsorships in food content. I'd like to ask you a few questions about how you label paid posts and whether brands have ever asked you not to. Deadline is Thursday. Could we speak? - Marcus Bell",
+  "category": "other"
+ },
+ {
+  "email": "Subject: Could you help our food bank?\n\nHello,\n\nI volunteer with Eastside Community Pantry. Donations drop sharply after the holidays and we wondered whether you'd consider making a short video about us, or sharing our appeal. We can't pay, we're entirely volunteer-run, but it would mean a great deal to the 300 families we serve.\n\nWith thanks,\nGloria Pettway",
+  "category": "other"
+ },
+ {
+  "email": "Olá! Somos a Impulso Digital. Fazemos gestão completa de redes sociais para criadores: roteiros, edição, legendas e prospecção de marcas. Planos a partir de R$ 490/mês. Vamos marcar uma conversa sem compromisso?",
+  "category": "spam"
+ },
+ {
+  "email": "rates for 1 tiktok + link in bio 7 days? brand = Nomu Matcha",
+  "category": "deal"
+ },
+ {
+  "email": "Subject: [Ticket #58213] We've received your request\n\nHello,\n\nThanks for contacting PayBridge Support. Your request (#58213) 'Payout from brand not received' has been received and is being reviewed by our team. We aim to respond within 2 business days.\n\nPlease do not reply to this email; replies to this address are not monitored.",
+  "category": "auto"
+ },
+ {
+  "email": "Hi, tired of copyright claims on your audio? TuneVault gives you unlimited royalty-free music for $12.99/mo. As a partner creator you'd get the first month free. Start here: tunevault.example/creators",
+  "category": "spam"
+ },
+ {
+  "email": "FOR IMMEDIATE RELEASE\n\nGrindhaus Coffee Announces Limited-Edition Winter Roast\n\nPORTLAND - Grindhaus Coffee today announced the release of its Winter Solstice roast, available in stores from 1 December. 'We are thrilled,' said founder Lena Aho. High-resolution images available on request. Media contact: press@grindhaus.example",
+  "category": "spam"
+ },
+ {
+  "email": "Betreff: Kooperation Küchenmaschine\n\nGuten Tag,\n\nwir sind die Firma Brandt & Söhne Haushaltsgeräte und möchten Ihnen unsere Küchenmaschine im Wert von 799 € kostenlos zur Verfügung stellen, dazu 1.000 € Honorar. Der Versand erfolgt versichert; die Versandkosten und Versicherung in Höhe von 39,90 € sind vorab von Ihnen per Überweisung zu tragen. Bitte bestätigen Sie, dann senden wir die Bankdaten.\n\nMit freundlichen Grüßen\nR. Brandt",
+  "category": "scam"
+ },
+ {
+  "email": "Subject: The Creator Brief #112: what brands want in 2027\n\nThis week: why hook rates are falling, three briefs we liked, and a teardown of a 2M-view recipe video. Plus our sponsor of the week. Read online | Unsubscribe\n\nYou're receiving this because you were added to our list of creators.",
+  "category": "spam"
+ },
+ {
+  "email": "Hajimemashite. Kumori Tea no Sato to moushimasu. Anata no ryouri douga wo itsumo mite imasu. PR anken no go-soudan desu: matcha setto wo okuri shimasu node, douga wo 1-pon onegai dekimasu ka? Houshuu wa 30,000 en desu. Go-kentou yoroshiku onegai shimasu.\n\nSato Minami\nKumori Tea",
+  "category": "deal"
+ },
+ {
+  "email": "Subject: Stridewell Ambassador Programme - spring intake\n\nHi,\n\nYour training content caught our eye. We're opening 15 places on the Stridewell ambassador programme (leggings and run shorts). What's included:\n\n1) a new outfit each month\n2) £100 monthly retainer\n3) 10% commission on your code\n\nWe ask for two posts a month wearing the kit, any format. Six-month term, either side can leave with 30 days notice. Shall I send the agreement to read through?\n\nBex Farrow, Community Lead\nbex@stridewell.example",
+  "category": "deal"
+ },
+ {
+  "email": "Subject: Sponsored video - PixelForge headset\n\nHello,\n\nWe are PixelForge Audio and would like to sponsor a video, $900. Our campaigns are managed in our own tool so that creators can see scripts and track payment. Please download and install the PixelForge Campaign Manager for Windows from the link below (you may need to pause your antivirus as it is a new app and not yet recognised):\n\nhttp://pixelforge-cm.example/setup.exe\n\nAfter install, log in and the brief will appear.\n\nRegards, Viktor",
+  "category": "scam"
+ },
+ {
+  "email": "I bought the nonstick pan you recommended in your video (said it was 'the only pan you need') and the coating flaked off in THREE WEEKS. Were you paid to say that? Because it didn't say ad anywhere. I want to know if you actually use this stuff or just say whatever they pay you to. Disappointed.",
+  "category": "other"
+ },
+ {
+  "email": "Subject: How I landed $10k in brand deals with 8k followers\n\nHey creator,\n\nBrands are spending more than ever and most small creators are leaving money on the table. In my Brand Deal Blueprint I show you the exact pitch emails I used. Doors close Sunday, $197 (normally $497).\n\nEnroll: branddealblueprint.example\n\nTo your success,\nMadison",
+  "category": "spam"
+ },
+ {
+  "email": "Subject: Forkful meal kits - flat fee + affiliate\n\nHello,\n\nForkful delivers 20-minute meal kits across the Midlands. We'd like to offer you a flat £650 for one cook-along video, plus £10 for every new customer who uses your code, plus four weeks of boxes so you can pick your favourite recipe. We handle disclosure wording and send a simple one-page contract.\n\nWould a quick call this week work?\n\nHarriet Dunmore\nPartnerships, Forkful\nharriet@forkful.example",
+  "category": "deal"
+ },
+ {
+  "email": "Hello, sorry to bother you. I'm 16 and want to start a cooking account. How much do brands pay you for a video and how did you get your first one? My parents think it's not a real job. Any advice would be amazing. Thank you. Eli",
+  "category": "other"
+ },
+ {
+  "email": "hey, saw your last few vids, the cuts are a bit slow in the first 3 sec. i edit for food creators, $25/short, 24h turnaround, first one free. portfolio: snapcutedits.example",
+  "category": "spam"
+ },
+ {
+  "email": "Hola hola! Soy Lucía from Mesa Brava, we make salsa macha en Austin. Vi tu video de los chilaquiles and I literally screamed jaja. Queremos hacer algo contigo, paid of course, tenemos like $500-600 for one video + te mandamos todos los sabores. Te late? Dime y te paso los detalles.",
+  "category": "deal"
+ },
+ {
+  "email": "Hi, I'm a recruiter with Talbot Reyes Search. A consumer food brand client of mine is hiring a full-time Head of Social (in-house, salaried, $95-110k, hybrid Chicago). Your background looks relevant. Open to a confidential chat?",
+  "category": "other"
+ },
+ {
+  "email": "Subject: Collab?? 🌶️🔥\n\nHiii!! 😍😍 We're Tumbleweed Pantry, a tiny spice blend co. out of Tucson (it's literally me and my sister lol). We'd LOVE to send you our taco trio, free, no strings 🙏 and if you like it maybe we talk about a paid video?? ✨ lmk an address or PO box!\n\nxx Dana\ntumbleweedpantry.example",
+  "category": "deal"
+ },
+ {
+  "email": "Subject: Sponsor and exhibitor packages - CreatorCon Midwest 2027\n\nHello! Booth space is going fast for CreatorCon Midwest. As a creator-entrepreneur you can showcase your brand to 6,000 attendees. Packages: Bronze $750, Silver $1,500, Gold $4,000. Early bird ends 31 Jan. Reply for the prospectus.",
+  "category": "spam"
+ },
+ {
+  "email": "Subject: Your receipt from Tripod Depot #40-22817\n\nThanks for your order!\n\n1 x Overhead phone mount, black - $34.99\nShipping - $4.99\nTotal charged to card ending 4410 - $39.98\n\nThis is an automated message, please do not reply.",
+  "category": "auto"
+ },
+ {
+  "email": "Subject: Paid partnership opportunity for {{creator_first_name}}\n\nHi {{creator_first_name}},\n\nWe came across your profile and think your content is a great fit for Brightloaf, the sourdough starter kit.\n\nOffer for this wave:\n- 2 x TikTok videos (30-60s)\n- $450 per video, paid within 14 days of posting\n- Kit shipped to you at our cost\n- 30 days organic usage only\n\nIf interested, reply with your handle and usual rates and we'll send the agreement.\n\nBest,\nCreator Team, Brightloaf\npartners@brightloaf.example",
+  "category": "deal"
+ },
+ {
+  "email": "Subject: Interview request for dissertation\n\nDear Sir/Madam,\n\nI'm a final-year marketing student at the University of Leicester writing my dissertation on how micro-influencers negotiate brand deals. Would you be willing to do a 20-minute interview over video call? It's unpaid I'm afraid, but answers would be anonymised and I'd share the findings with you.\n\nMany thanks,\nAnjali Deshmukh",
+  "category": "other"
+ },
+ {
+  "email": "Objet : Votre compte Instagram a été signalé\n\nBonjour,\n\nNous avons reçu plusieurs signalements concernant votre compte professionnel. Sans action de votre part, il sera désactivé sous 24 heures. Pour contester, connectez-vous au formulaire officiel : https://meta-assistance-compte.example/fr/recours et saisissez vos identifiants.\n\nL'équipe Assistance",
+  "category": "scam"
+ },
+ {
+  "email": "Hello, we like your content. Do you have a media kit and rates?\n\nIan\nOrchard & Vine Cider",
+  "category": "deal"
+ },
+ {
+  "email": "Subject: You have a new collaboration invitation\n\nA brand has invited you to a campaign in Creator Marketplace.\n\nCampaign: Winter Recipes\nBudget: $500 - $1,000\nRespond by: 19 Dec\n\nOpen the app to view the invitation. You are receiving this notification because of your notification settings.",
+  "category": "auto"
+ },
+ {
+  "email": "Hi, I run a mobile knife sharpening van (Keen Edge, we do the Saturday market). Would you let me sharpen your whole knife block for free and film it? Could be a fun before/after. I can chuck in fifty quid for petrol and your time. Cheers, Dougie",
+  "category": "deal"
+ },
+ {
+  "email": "gm! 🚀 MoonLadle is the first cook-to-earn community on chain and we want YOU as a founding ambassador. 2 ETH per month + token allocation. To reserve your ambassador slot simply connect your wallet at moonladle.example/claim and approve the verification transaction. Only 50 spots!!",
+  "category": "scam"
+ },
+ {
+  "email": "Hi Sandra, please find the revised quote for the conservatory blinds as discussed, total £1,840 incl. fitting. If you're happy I'll book the fitter for the week of the 11th. Regards, Phil at Shadewise",
+  "category": "other"
+ },
+ {
+  "email": "hi do u do paid collabs? we sell hot sauce, budget 300",
+  "category": "deal"
+ },
+ {
+  "email": "Invitation: Brand sync - Forkful x creator @ Wed 16 Dec 2026 3pm - 3:30pm (GMT)\n\nharriet@forkful.example has invited you to the following event.\n\nJoining info: video call link in calendar entry\n\nGoing? Yes - Maybe - No\n\nInvitation from Calendar. You are receiving this email because you are an attendee of this event.",
+  "category": "auto"
+ },
+ {
+  "email": "Subject: Your website is losing traffic\n\nHi, I ran an audit on your link-in-bio site and found 14 critical SEO issues, including missing meta descriptions and slow load time. I can fix all of them and get you on page 1 for 'easy dinner recipes'. Packages from $350. Shall I send the report?\n\nRavi, RankHarbor",
+  "category": "spam"
+ },
+ {
+  "email": "We at PlateDAO adore your food photography. We'd like to commission 10 of your dishes as NFTs, 0.8 ETH each. All you have to do is mint them on our marketplace (there's a small gas fee of about $120 per mint, which you cover and we repay with the purchase) and connect your wallet so we can buy. Link: platedao.example/mint",
+  "category": "scam"
+ },
+ {
+  "email": "Hola! Somos Aceites La Serrana, una almazara familiar de Jaén. Vimos tu receta de salmorejo y nos encantó. Nos gustaría enviarte nuestro aceite de cosecha temprana y pagarte por un vídeo de receta. Tenemos un presupuesto de 250 €, sabemos que no es mucho. ¿Te interesa? Un saludo, Maribel",
+  "category": "deal"
+ },
+ {
+  "email": "Hola! Quieres crecer en TikTok? Ofrecemos paquetes de seguidores reales y activos: 5.000 seguidores por 39 €, 10.000 por 69 €. Entrega en 48 horas, sin contraseña. También likes y visualizaciones. Responde a este correo para colaborar con nosotros.",
+  "category": "spam"
+ },
+ {
+  "email": "Oi, tudo bem? Aqui é o Thiago da Café Serra Alta, torrefação pequena de Minas. A gente queria te mandar um kit com 3 cafés especiais e combinar um vídeo pago, tipo receita de bolo de café ou afogato. Temos R$ 800 pra essa ação. Topa conversar? Abraço!",
+  "category": "deal"
+ },
+ {
+  "email": "Subject: Key + sponsorship: Hollowmere (cozy farming roguelite)\n\nHey! Small studio here, three of us, Tin Lantern Games. Hollowmere hits early access on the 22nd. We've got Steam keys for creators and a modest sponsorship budget: $400 for a dedicated first-impressions video, disclosure required, say whatever you actually think. Key is below either way, no obligation.\n\nKEY: HLMR-XXXX-DEMO-KEY1\n\nCheers,\nPip @ Tin Lantern",
+  "category": "deal"
+ },
+ {
+  "email": "hi dear, i am HR of Vantro Mall. easy brand task for creators: like and review products on our merchant platform, earn 80-300 usd daily. first add our manager on Telegram @vantro_tasks_official. you top up small amount to unlock each task set and withdraw commission + top up after.",
+  "category": "scam"
+ },
+ {
+  "email": "Subject: We got your application!\n\nHi there,\n\nThanks for applying to the Stridewell Ambassador Programme. This is an automatic confirmation that your form was submitted. Our team reviews applications on a rolling basis and will be in touch if there's a fit. Please don't reply to this message, the inbox isn't monitored.",
+  "category": "auto"
+ },
+ {
+  "email": "Hello, I'm reaching out about a collaboration between our sites. We'd like to publish a guest post on your blog with one dofollow link to our client (kitchen renovations). In exchange we can link to you from one of our DA40+ blogs. We can also pay $30 per link placement. Let me know!",
+  "category": "spam"
+ },
+ {
+  "email": "Hi! We built Kitfolio so creators can make a media kit in 5 minutes that auto-updates your stats. Brands love it. Free for 14 days, then $9/month. Would you like early access? - Team Kitfolio",
+  "category": "spam"
+ },
+ {
+  "email": "Guten Tag, wir sind eine Webagentur aus Köln und haben gesehen, dass Sie noch keine eigene Website für Ihre Kooperationen haben. Wir erstellen Ihnen eine professionelle Creator-Website inkl. Mediakit-Seite ab 890 €. Dürfen wir Ihnen ein unverbindliches Angebot schicken?",
+  "category": "spam"
+ },
+ {
+  "email": "Hey - quick one. We pay 50% upfront by PayPal before you film and 50% when it goes live, so you're never chasing us. It's a dumpling steamer basket brand (Bao & Bamboo), $700 total for one video. You'd just send us a PayPal invoice, we don't need anything else from you. Interested?\n\nWen",
+  "category": "deal"
+ },
+ {
+  "email": "Hello, I am Mr. Desmond Achterberg, procurement officer for Lumière Appliances. We wish to sponsor one video for $1,500. Our accounts department will mail you a certified cheque for $4,500. You deposit it, keep your $1,500, and forward the balance of $3,000 to our videographer who will contact you. Kindly provide full name, address and mobile number for the cheque.",
+  "category": "scam"
+ },
+ {
+  "email": "Subject: UGC - 3 clips, no posting\n\nHey! Dewlane here (barrier cream, launched in spring). We're not asking you to post anything, just need 3 raw vertical clips for our paid ads, hook + application + result. $120 each, so $360, invoice us on delivery. Product ships Monday if you're in. Brief is two paragraphs, I'll paste it in my next mail. - Moss",
+  "category": "deal"
+ },
+ {
+  "email": "Hi! I host a small podcast called Side Hustle Kitchen (about 900 downloads an episode) where I chat with people who turned cooking into a job. Would you come on as a guest? It's about 45 min, recorded remotely. No fee either way, just a good conversation and a plug for whatever you want.\n\nTomasz",
+  "category": "other"
+ },
+ {
+  "email": "Subject: Automatic reply: Collaboration proposal\n\nThank you for your message. I am out of the office until Monday 4 January with no access to email. For urgent partnership or collaboration enquiries please contact partnerships@fennick.example. Otherwise I will reply on my return.\n\nPriya",
+  "category": "auto"
+ },
+ {
+  "email": "Subject: Review request - Dockwise 11-in-1 USB-C dock\n\nHello,\n\nMy name is Arvid and I handle creator relations at Dockwise. We'd like to commission a review of our 11-in-1 dock: one long-form video or two shorts, your honest opinion, no script. Fee $800, unit yours to keep, payment by wire or PayPal within 7 days of publishing.\n\nPlease let me know if this is of interest and I'll send specs.\n\nArvid Holm\ncreators@dockwise.example",
+  "category": "deal"
+ }
+]

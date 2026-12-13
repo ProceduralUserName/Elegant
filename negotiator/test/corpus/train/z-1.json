@@ -1,0 +1,362 @@
+[
+ {
+  "email": "Hi Maya,\n\nAmara here, I'm the social media manager at Brasa Roja. Could you send me a quote for 4 videos?\n\nBest,\nAmara\nBrasa Roja",
+  "category": "deal"
+ },
+ {
+  "email": "Hi there, I work at Brewline. We'd like to sponsor 1 video about our a pasta maker. We can offer $300. Let me know if you're interested.\n\nMei",
+  "category": "deal"
+ },
+ {
+  "email": "Guten Tag, wir sind Larkspur Tea und möchten gerne mit Ihnen zusammenarbeiten. Wir hätten gern 2 Videos und unser Budget ist 300 Euro. Vielen Dank und viele Grüße\n\nThanks!\nMarc",
+  "category": "deal"
+ },
+ {
+  "email": "Hi, we would like 3 videos for $1,500 total.\n\nMei, Brewline",
+  "category": "deal"
+ },
+ {
+  "email": "hi do you do paid collabs? we sell spice blends, budget is around 2500\n\nLeo, Pine & Salt",
+  "category": "deal"
+ },
+ {
+  "email": "Hi! Would Maya be open to 3 videos for Larkspur Tea? We'd send honey and pay $800.\n\nThanks!\nPriya",
+  "category": "deal"
+ },
+ {
+  "email": "Hi there, I work at Kettle & Co. We'd like to sponsor 3 videos about our hot sauce. We can offer $800. Let me know if you're interested.\n\nBest,\nRico\nKettle & Co",
+  "category": "deal"
+ },
+ {
+  "email": "Hola, somos Kettle & Co. Nos gustaría colaborar: 2 videos sobre nuestro producto, con un presupuesto de 900 dólares. ¿Cuáles son sus tarifas?\n\nThanks,\nChloé",
+  "category": "deal"
+ },
+ {
+  "email": "hi do you do paid collabs? we sell olive oil, budget is around 1900\n\nRico, Kettle & Co",
+  "category": "deal"
+ },
+ {
+  "email": "Buongiorno, siamo Larkspur Tea. Vorremmo 2 video sul nostro prodotto, con un budget di 600 euro. Quali sono le vostre tariffe?",
+  "category": "deal"
+ },
+ {
+  "email": "Hola, somos Brewline. Nos gustaría colaborar: 1 video sobre nuestro producto, con un presupuesto de 2500 dólares. ¿Cuáles son sus tarifas?\n\nBest,\nIvan\nBrewline",
+  "category": "deal"
+ },
+ {
+  "email": "Good morning, I am writing from Tavola Olive Oil. We are interested in a paid partnership: 2 videos featuring our honey, with a budget of $450. Please send your rates and availability.\n\nThanks!\nZoë",
+  "category": "deal"
+ },
+ {
+  "email": "Hola, somos Brewline. Nos gustaría colaborar: 4 videos sobre nuestro producto, con un presupuesto de 900 dólares. ¿Cuáles son sus tarifas?",
+  "category": "deal"
+ },
+ {
+  "email": "Hi, we would like 2 videos for $600 total.\n\nThanks,\nLuca",
+  "category": "deal"
+ },
+ {
+  "email": "Hi Maya,\n\nKenji here, I'm the brand manager at Brasa Roja. Could you send me a quote for 1 TikTok video?\n\nThanks,\nKenji",
+  "category": "deal"
+ },
+ {
+  "email": "hi do you do paid collabs? we sell a pasta maker, budget is around 600\n\nThanks!\nChloé",
+  "category": "deal"
+ },
+ {
+  "email": "Hello, Nordholm Knives here. We make protein bars and would like to book 2 videos. Our budget is $800. Does that work?\n\nThanks,\nIvan",
+  "category": "deal"
+ },
+ {
+  "email": "hi do you do paid collabs? we sell granola, budget is around 1900\n\nMarc",
+  "category": "deal"
+ },
+ {
+  "email": "Hola, somos Suncrest Oats. Nos gustaría colaborar: 2 videos sobre nuestro producto, con un presupuesto de 3200 dólares. ¿Cuáles son sus tarifas?\n\nLeo, Suncrest Oats",
+  "category": "deal"
+ },
+ {
+  "email": "Hi there, I work at Verde Pantry. We'd like to sponsor 4 videos about our protein bars. We can offer $300. Let me know if you're interested.",
+  "category": "deal"
+ },
+ {
+  "email": "Hi Maya,\n\nNora here, I'm the marketing lead at Suncrest Oats. Could you send me a quote for 2 videos?\n\nThanks,\nNora",
+  "category": "deal"
+ },
+ {
+  "email": "Hi, we would like 2 videos for $3,200 total.\n\nChloé, Brasa Roja",
+  "category": "deal"
+ },
+ {
+  "email": "Olá, somos a Mossy Creek Honey. Gostaríamos de 2 vídeos sobre o nosso produto; o orçamento é de 3200 dólares. Qual é o seu preço?\n\nThanks,\nLeo",
+  "category": "deal"
+ },
+ {
+  "email": "Hey Maya, love your videos. We're Suncrest Oats (a cast-iron pan). What are your rates for 4 videos?",
+  "category": "deal"
+ },
+ {
+  "email": "hi do you do paid collabs? we sell a cutting board, budget is around 1900\n\nDana",
+  "category": "deal"
+ },
+ {
+  "email": "Hi! Would Maya be open to 2 videos for Larkspur Tea? We'd send an air fryer liner and pay $900.\n\nLeo",
+  "category": "deal"
+ },
+ {
+  "email": "hi do you do paid collabs? we sell a chef knife, budget is around 2500\n\nThanks!\nHanna",
+  "category": "deal"
+ },
+ {
+  "email": "Hey Maya, love your videos. We're Hearthside Spice (a cutting board). What are your rates for 2 videos?\n\nThanks,\nRico",
+  "category": "deal"
+ },
+ {
+  "email": "Bonjour, nous sommes Mossy Creek Honey. Nous aimerions collaborer pour 3 vidéos ; notre budget est de 1100 €. Pourriez-vous nous envoyer vos tarifs ?\n\nThanks,\nJonas",
+  "category": "deal"
+ },
+ {
+  "email": "Good morning, I am writing from Oro Pasta. We are interested in a paid partnership: 4 videos featuring our spice blends, with a budget of $800. Please send your rates and availability.\n\nBest,\nMarc\nOro Pasta",
+  "category": "deal"
+ },
+ {
+  "email": "Hola, somos Brewline. Nos gustaría colaborar: 2 videos sobre nuestro producto, con un presupuesto de 1900 dólares. ¿Cuáles son sus tarifas?\n\nJess, Brewline",
+  "category": "deal"
+ },
+ {
+  "email": "Hi, we would like 4 videos and can pay $1,100 total.\n\nLuca",
+  "category": "deal"
+ },
+ {
+  "email": "Buongiorno, siamo Tavola Olive Oil. Vorremmo 2 video sul nostro prodotto, con un budget di 800 euro. Quali sono le vostre tariffe?\n\nMarc, Tavola Olive Oil",
+  "category": "deal"
+ },
+ {
+  "email": "Bonjour, nous sommes Tavola Olive Oil. Nous aimerions collaborer pour 2 vidéos ; notre budget est de 450 €. Pourriez-vous nous envoyer vos tarifs ?\n\nThanks!\nJess",
+  "category": "deal"
+ },
+ {
+  "email": "Good morning, I am writing from Tavola Olive Oil. We are interested in a paid partnership: 2 videos featuring our a cast-iron pan, with a budget of $1,100. Please send your rates and availability.",
+  "category": "deal"
+ },
+ {
+  "email": "Quick one: how much for 1 video featuring a cast-iron pan? We're a small brand (Hearthside Spice).",
+  "category": "deal"
+ },
+ {
+  "email": "Hi! Would Maya be open to 3 videos for Kettle & Co? We'd send a cutting board and pay $1,900.\n\nLeo, Kettle & Co",
+  "category": "deal"
+ },
+ {
+  "email": "Olá, somos a Brewline. Gostaríamos de 4 vídeos sobre o nosso produto; o orçamento é de 450 dólares. Qual é o seu preço?\n\nThanks,\nLeo",
+  "category": "deal"
+ },
+ {
+  "email": "Hey Maya, love your videos. We're Brewline (olive oil). What are your rates for 1 video?\n\nBest,\nHanna\nBrewline",
+  "category": "deal"
+ },
+ {
+  "email": "Guten Tag, wir sind Suncrest Oats und möchten gerne mit Ihnen zusammenarbeiten. Wir hätten gern 1 Video und unser Budget ist 300 Euro. Vielen Dank und viele Grüße\n\nJonas, Suncrest Oats",
+  "category": "deal"
+ },
+ {
+  "email": "Hi! Would Maya be open to 3 videos for Suncrest Oats? We'd send a cutting board and pay $600.\n\nBea",
+  "category": "deal"
+ },
+ {
+  "email": "Hello, Bluefin Snacks here. We make a cast-iron pan and would like to book 3 videos. Our budget is $300. Does that work?",
+  "category": "deal"
+ },
+ {
+  "email": "Hi! Would Maya be open to 3 videos for Hearthside Spice? We'd send loose-leaf tea and pay $300.\n\nZoë, Hearthside Spice",
+  "category": "deal"
+ },
+ {
+  "email": "Hi, we would like 1 video and can pay $2,500 total.\n\nBest,\nOmar\nBluefin Snacks",
+  "category": "deal"
+ },
+ {
+  "email": "Good morning, I am writing from Bluefin Snacks. We are interested in a paid partnership: 3 videos featuring our loose-leaf tea, with a budget of $1,900. Please send your rates and availability.\n\nBest,\nTomás\nBluefin Snacks",
+  "category": "deal"
+ },
+ {
+  "email": "Hi! Would Maya be open to 3 videos for Mossy Creek Honey? We'd send honey and pay $800.\n\nZoë, Mossy Creek Honey",
+  "category": "deal"
+ },
+ {
+  "email": "Buongiorno, siamo Mossy Creek Honey. Vorremmo 4 video sul nostro prodotto, con un budget di 2500 euro. Quali sono le vostre tariffe?\n\nThanks,\nOmar",
+  "category": "deal"
+ },
+ {
+  "email": "Hi Maya,\n\nChloé here, I'm the founder at Brasa Roja. Could you send me a quote for 1 TikTok video?\n\nThanks!\nChloé",
+  "category": "deal"
+ },
+ {
+  "email": "Hola, somos Suncrest Oats. Nos gustaría colaborar: 1 video sobre nuestro producto, con un presupuesto de 900 dólares. ¿Cuáles son sus tarifas?\n\nThanks!\nMarc",
+  "category": "deal"
+ },
+ {
+  "email": "Hi there, I work at Brasa Roja. We'd like to sponsor 1 video about our olive oil. We can offer $1,900. Let me know if you're interested.",
+  "category": "deal"
+ },
+ {
+  "email": "Hi there, I work at Verde Pantry. We'd like to sponsor 1 video about our a cutting board. We can offer $600. Let me know if you're interested.\n\nBest,\nPriya\nVerde Pantry",
+  "category": "deal"
+ },
+ {
+  "email": "Hey Maya, love your videos. We're Copperline Cookware (a chef knife). What are your rates for 2 videos?\n\nIvan, Copperline Cookware",
+  "category": "deal"
+ },
+ {
+  "email": "Quick one: how much for 1 video featuring an air fryer liner? We're a small brand (Tavola Olive Oil).\n\nBest,\nChloé\nTavola Olive Oil",
+  "category": "deal"
+ },
+ {
+  "email": "hi do you do paid collabs? we sell loose-leaf tea, budget is around 450\n\nBea",
+  "category": "deal"
+ },
+ {
+  "email": "Hello, Pine & Salt here. We make cold brew and would like to book 1 video. Our budget is $1,500. Does that work?\n\nPriya, Pine & Salt",
+  "category": "deal"
+ },
+ {
+  "email": "Hi, we would like 4 videos for $1,100 total.\n\nThanks!\nBea",
+  "category": "deal"
+ },
+ {
+  "email": "Hi Maya,\n\nPriya here, I'm the founder at Suncrest Oats. Could you send me a quote for 2 videos?\n\nPriya, Suncrest Oats",
+  "category": "deal"
+ },
+ {
+  "email": "Hi! Would Maya be open to 1 video for Larkspur Tea? We'd send olive oil and pay $1,900.",
+  "category": "deal"
+ },
+ {
+  "email": "Hello, Kettle & Co here. We make a cast-iron pan and would like to book 1 video. Our budget is $2,500. Does that work?\n\nBest,\nSofia\nKettle & Co",
+  "category": "deal"
+ },
+ {
+  "email": "Good morning, I am writing from Brasa Roja. We are interested in a paid partnership: 2 videos featuring our granola, with a budget of $900. Please send your rates and availability.\n\nTomás, Brasa Roja",
+  "category": "deal"
+ },
+ {
+  "email": "Hi, we would like 1 video for $900 total.\n\nThanks!\nPriya",
+  "category": "deal"
+ },
+ {
+  "email": "Hi Maya,\n\nBea here, I'm the brand manager at Mossy Creek Honey. Could you send me a quote for 3 videos?\n\nThanks!\nBea",
+  "category": "deal"
+ },
+ {
+  "email": "Hi, we would like 3 videos and can pay $1,500 total.\n\nBest,\nIvan\nVerde Pantry",
+  "category": "deal"
+ },
+ {
+  "email": "Hi, we would like 4 videos for $600 total.\n\nThanks,\nHanna",
+  "category": "deal"
+ },
+ {
+  "email": "Hi, we would like 4 videos for $900 total.\n\nJess",
+  "category": "deal"
+ },
+ {
+  "email": "Hi, we would like 4 videos for $900 total, with 2 rounds of revisions.",
+  "category": "deal"
+ },
+ {
+  "email": "Hey Maya, love your videos. We're Brasa Roja (olive oil). What are your rates for 2 videos?\n\nPriya, Brasa Roja",
+  "category": "deal"
+ },
+ {
+  "email": "Hi, we would like 2 videos for $800 total, plus 30 days of usage rights.\n\nBest,\nAmara\nCopperline Cookware",
+  "category": "deal"
+ },
+ {
+  "email": "Hi! Would Maya be open to 2 videos for Larkspur Tea? We'd send oat milk and pay $2,500.\n\nNora",
+  "category": "deal"
+ },
+ {
+  "email": "Hi, we would like 1 video for $600 total.",
+  "category": "deal"
+ },
+ {
+  "email": "Hi! Would Maya be open to 4 videos for Pine & Salt? We'd send olive oil and pay $800.\n\nThanks,\nJess",
+  "category": "deal"
+ },
+ {
+  "email": "Hola, somos Suncrest Oats. Nos gustaría colaborar: 2 videos sobre nuestro producto, con un presupuesto de 1900 dólares. ¿Cuáles son sus tarifas?\n\nZoë, Suncrest Oats",
+  "category": "deal"
+ },
+ {
+  "email": "Hello, Brewline here. We make a cutting board and would like to book 4 videos. Our budget is $2,500. Does that work?\n\nLeo, Brewline",
+  "category": "deal"
+ },
+ {
+  "email": "Hi, we would like 1 video for $3,200 total, with 2 rounds of revisions.\n\nBea",
+  "category": "deal"
+ },
+ {
+  "email": "Hi, we would like 1 video for $1,500 total.\n\nThanks!\nLeo",
+  "category": "deal"
+ },
+ {
+  "email": "Hi, we would like 4 videos for $800 total.",
+  "category": "deal"
+ },
+ {
+  "email": "hi do you do paid collabs? we sell a pasta maker, budget is around 450\n\nRico",
+  "category": "deal"
+ },
+ {
+  "email": "Olá, somos a Copperline Cookware. Gostaríamos de 1 vídeo sobre o nosso produto; o orçamento é de 800 dólares. Qual é o seu preço?",
+  "category": "deal"
+ },
+ {
+  "email": "Quick one: how much for 2 videos featuring protein bars? We're a small brand (Tavola Olive Oil).\n\nThanks,\nRico",
+  "category": "deal"
+ },
+ {
+  "email": "Good morning, I am writing from Pine & Salt. We are interested in a paid partnership: 4 videos featuring our protein bars, with a budget of $900. Please send your rates and availability.\n\nAmara",
+  "category": "deal"
+ },
+ {
+  "email": "Hola, somos Pine & Salt. Nos gustaría colaborar: 1 video sobre nuestro producto, con un presupuesto de 800 dólares. ¿Cuáles son sus tarifas?\n\nOmar, Pine & Salt",
+  "category": "deal"
+ },
+ {
+  "email": "Hi Maya,\n\nKenji here, I'm the founder at Tavola Olive Oil. Could you send me a quote for 2 videos?",
+  "category": "deal"
+ },
+ {
+  "email": "Hi there, I work at Pine & Salt. We'd like to sponsor 1 video about our oat milk. We can offer $2,500. Let me know if you're interested.\n\nThanks,\nJess",
+  "category": "deal"
+ },
+ {
+  "email": "Hello, Larkspur Tea here. We make honey and would like to book 1 video. Our budget is $600. Does that work?\n\nHanna, Larkspur Tea",
+  "category": "deal"
+ },
+ {
+  "email": "Buongiorno, siamo Pine & Salt. Vorremmo 4 video sul nostro prodotto, con un budget di 1100 euro. Quali sono le vostre tariffe?",
+  "category": "deal"
+ },
+ {
+  "email": "hi do you do paid collabs? we sell a cast-iron pan, budget is around 1900\n\nThanks!\nNora",
+  "category": "deal"
+ },
+ {
+  "email": "Hi, we would like 2 videos for $1,100 total.\n\nBest,\nLeo\nSuncrest Oats",
+  "category": "deal"
+ },
+ {
+  "email": "hi do you do paid collabs? we sell spice blends, budget is around 800\n\nBest,\nAmara\nOro Pasta",
+  "category": "deal"
+ },
+ {
+  "email": "Bonjour, nous sommes Suncrest Oats. Nous aimerions collaborer pour 3 vidéos ; notre budget est de 450 €. Pourriez-vous nous envoyer vos tarifs ?\n\nBest,\nRico\nSuncrest Oats",
+  "category": "deal"
+ },
+ {
+  "email": "hi do you do paid collabs? we sell loose-leaf tea, budget is around 900",
+  "category": "deal"
+ }
+]

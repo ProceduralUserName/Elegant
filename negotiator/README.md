@@ -108,7 +108,7 @@ Sorting the inbox. Two sets: 250 emails (`test/corpus/classify-test.json`) and a
 | Reader | 250 set: sorted correctly | 250 set: confidently wrong | 500 set: sorted correctly | 500 set: confidently wrong |
 | --- | --- | --- | --- | --- |
 | Hand-written rules only (before the trained classifier) | 67.6% | 26 | not measured | not measured |
-| Rules and trained classifier, no model | 94.0% | 2 | 93.2% | 9 |
+| Rules and trained classifier, no model (4,290 training emails) | 94.0% | 2 | 93.4% | 9 |
 | Model alone | 97.6% | 6 | 99.4% | 3 |
 | Rules, trained classifier and model merged | 97.6% | 3 | 97.2% | 2 |
 
@@ -127,7 +127,7 @@ Signals inside a thread, 150 emails (`test/corpus/thread-test.json`):
 | --- | --- | --- | --- |
 | Hand-written rules only (before the trained signal reader) | 0.82 | 0.47 | 19 / 12 / 1 |
 | Rules and trained signal reader, no model (first version) | 0.87 | 0.68 | 21 / 10 / 1 |
-| Rules and trained signal reader, no model (now, 5,870 training emails) | 0.88 | 0.71 | 24 / 7 / 1 |
+| Rules and trained signal reader, no model (now, 6,170 training emails) | 0.88 | 0.71 | 24 / 7 / 1 |
 | Model alone | 0.95 | 0.95 | 31 / 1 / 0 |
 | Rules, trained reader and model merged | 0.96 | 0.94 | 30 / 2 / 0 |
 
@@ -137,7 +137,7 @@ The blind set was then read by the model reader too, again with subagents standi
 
 | Reader, blind set of 160 | Precision | Recall |
 | --- | --- | --- |
-| Rules and trained signal reader, no model | 0.93 | 0.87 |
+| Rules and trained signal reader, no model | 0.94 | 0.89 |
 | Small model alone | 0.90 | 0.95 |
 | Rules, trained reader and small model merged | 0.93 | 0.94 |
 
@@ -354,7 +354,37 @@ Two agents then played 36- and 37-email threads against that code (`r13-impatien
 
 After that, two of the open items were closed. "What do the usage rights cost on their own, and the exclusivity?" is answered with the share of the quoted price each right accounts for, worked out from the rate card at the level of the offer ("maybe we take only one of them" is no longer read as one video). And the complaint that a passed-on question is never followed up turned out to be the play-test harness, which has no creator in it: in the service an open question is raised with the creator again after the reminder period (`tick`), and the creator's answer is sent to the brand and kept as a standing answer for next time.
 
-Still open from these threads: a list of asks inside a counter-offer (tagging, hashtag, link in bio) is not taken up point by point; a draft-feedback email that also asks to fix a posting time gets only one of the two handled; a first email in Spanish from an unknown sender is held for the creator rather than answered when the model reader is off (deliberately: the trained classifier is unsure of it, and an unsure first email is never answered); openings of consecutive replies can read alike; and a signer's title can end up in the signer's name.
+Still open from these threads (the first two and the last two were closed in round fourteen, below): a list of asks inside a counter-offer (tagging, hashtag, link in bio) is not taken up point by point; a draft-feedback email that also asks to fix a posting time gets only one of the two handled; a first email in Spanish from an unknown sender is held for the creator rather than answered when the model reader is off (deliberately: the trained classifier is unsure of it, and an unsure first email is never answered); openings of consecutive replies can read alike; and a signer's title can end up in the signer's name.
+
+### Round fourteen: requirements in an offer, a two-person brand team, and what was still open
+
+The items left open after round thirteen were closed first, each with a test in `test/play.test.ts`:
+
+- Requirements listed inside an offer ("we would need: 1) our account tagged, 2) the hashtag, 3) the link in your bio for 7 days, 4) 30 days of usage rights") are taken up one by one: each gets the creator's standing answer, or goes to the creator by name. "The link in your bio for 7 days" is no longer read as 7 days of usage rights.
+- A job title in front of a signer's name ("our GC Priya Raman", "Managing Director Anna Keller") is left out of the name.
+- A posting-time question asked beside draft feedback is kept and answered or passed on, instead of being dropped.
+- Good news with nothing asked ("the video is doing great, 40k views already") gets a warm line and no hand-off.
+- Two replies running no longer open with the same sentence: the second is said another way.
+
+Two more agents then played 39- and 38-email threads against that code (`test/corpus/play/r14-lists.json`, an operations lead who writes everything as numbered lists; `r14-messy.json`, two people at one brand writing in the same thread with forwards, quoted text, long signatures and an auto-reply). Both deals closed on the right terms and completed; no auto-reply or pasted newsletter was answered and no figure was taken from quoted text. The faults they found, and which are fixed (each with a test):
+
+- A results email after the deal was finished ("video 1 is at 212k views, video 2 at 96k") was read as an offer of $96,000 and reopened the deal. View counts are no longer money, "the cookie one (video 3)" is no longer one video, and a finished deal is only reopened by an email that proposes or prices something.
+- A request for a receipt and a W-9 on a finished deal was answered with a quote. It is now answered from the creator's standing answers.
+- "Spark Ads again," was taken as a contact called Spark; "Hey Alex - Tobias." and a signature written "Tobias Lund | Brand Manager | Oatbarn Foods Inc." now name the sender, and the reply greets whoever wrote the email.
+- "There's maybe $300 left in the pot" was booked as a balance, and "= $350 more ($2,900 total vs $2,550)" as a payment. Money left in a budget is not money owed, and sums with nothing about money changing hands are not a payment record.
+- The legal name was taken from the signature line ("VP Finance, Oatbarn Foods Inc.") instead of the line that gave it.
+- Approving video 1 of 3 marked the whole deal approved. Videos approved by number are now counted, and the deal is approved when all of them are.
+- "Please remove the 10% commission" kept the commission; a forward with the brand's own note to us above it was treated as sent by mistake.
+- "She found the extra $25. So yes to your $1,925" drew "which is the total fee, $25 or $1,925?"; and "new total $2,850" beside the old totals drew the same question. A difference between two prices is not an offer, and the figure called the new total is the offer.
+- Taking a change back ("ignore the last note, the contract stands as signed") was answered "Great, the change is agreed". It now says the original terms stay in place.
+- "Extend usage on both videos by another 30 days" on a finished campaign was priced as a new campaign. It is now quoted as what the extra days cost on the videos already made ("Extending the usage rights by 30 days would be about $225"), nothing is booked by asking, and a firm request adds the days to what was agreed.
+- A brief pasted under a "BRIEF (short form)" heading was not recognised; "not a revision request" was read as one; "when do videos 2 and 3 go live?" was read as three live streams; a table row ending in "?" was queued as a question; "Spark Ads again" took the length of the usage rights beside it; and a budget written "probably around 3.5k - 4k" was not read.
+
+More training mail went in with this round: 690 first emails for the inbox classifier (borderline pairs that differ in the one thing that decides the label, mail in seven languages, and 90 plain short offers, because the hard cases alone made the classifier unsure of the plainest ones) and 300 mid-thread emails for the signal reader (indirect stalls and chases, understated approvals, questions and denials that report nothing). On the frozen sets, without the model: sorting 94.0% and 93.4% (was 94.0% and 93.2%), with junk answered 4 and 15 (was 6 and 16) and real deals dropped 7 and 4 (was 6 and 6); signal reading unchanged on the first set (0.88 / 0.71) and 0.94 / 0.89 on the second (was 0.93 / 0.87). In the simulator, real deal emails held for the creator on a first message fell from 34 to 19 in 3,000 deals. More training mail is now buying little: the remaining gap on the first signal set is what the model reader is for.
+
+The simulator's count of agreed changes fell from 87 to 56 in 3,000 deals, on purpose: when the brand asks for a lower fee, gets the agreed terms back and says yes to them, that is now answered as "the original terms stay in place" and no longer counted as a change.
+
+Still open from these threads: options the brand labels itself (A, B, C) are answered under our own letters; a direct yes-or-no question about a figure can still get the terms restated instead of a yes or no; a remark that only quotes our words can be queued as a question; a signed agreement is taken at the brand's word even when ours has not gone out; the same clarification can be asked about a term the brand has already stated plainly when two people at the brand say different things; and several asks in one late email (a caption change, a disclosure check, a question about revision rounds) can still get a single line.
 
 These play-tests, like the simulator, run without the model reader. No live model call has been made from this repository yet, because no API key was available where it was built: `npm run live` is the check to run first once there is one.
 

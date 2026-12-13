@@ -396,6 +396,8 @@ function playDeal(seed: number, secondP: number | null, life = false): Outcome {
             if (now < before - 1e-6) problems.push(`POLICY: amendment agreed at ${now.toFixed(3)}, below the original ${before.toFixed(3)}`)
             if (violations(deal.agreed.terms, creator.policy).length) problems.push('POLICY: amended terms break limits')
             expected = structuredClone(deal.agreed)
+          } else if (yes.decision.action === 'FOLLOWUP' && yes.decision.notes.includes('original_stands')) {
+            // our counter was the terms already agreed, and the brand said yes to them: nothing changed, and the reply says so
           } else problems.push(`AMEND yes not closed (${yes.decision.action})`)
         } else {
           const noText = write(r, b.who, { kind: 'reject', terms: {} })

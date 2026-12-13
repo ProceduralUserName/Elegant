@@ -1623,3 +1623,86 @@ describe('round fourteen: requirements in an offer, titles, and saying things tw
     expect(t.email!.split('\n')[2]).not.toBe(a)
   })
 })
+
+describe('round fourteen play-tests: a list-maker and a two-person team with forwards and signatures', () => {
+  const done = (): Turn => {
+    let t = say(newDeal('p'), 'Hi, we would like 3 videos and can pay $2,550 total.\n\nTobias')
+    t = say(t.deal, 'Yes, confirmed. Legal name is Oatbarn Foods Inc., the signer is Priscilla Wong, priscilla@oatbarn.example.')
+    expect(t.deal.status).toBe('agreed')
+    return t
+  }
+  const finished = (): Turn => {
+    let t = say(done().deal, 'Contract signed, product shipped (tracking 1Z999AA10123456784), brief attached, and all three videos are approved. The full $2,550 has been paid.')
+    if (t.deal.status !== 'complete') t = say(t.deal, 'All videos are approved, and the full $2,550 was paid in full today.')
+    expect(t.deal.status).toBe('complete')
+    return t
+  }
+
+  it('a view count is not an offer, and good news does not reopen a finished deal', () => {
+    const t = say(finished().deal, 'Hi Alex & Maya - Tobias here with some happy news!\n\nResults after 2 weeks: video 1 is at 212k views, video 2 at 96k, and the cookie one (video 3) just passed 340k!! Henrik is over the moon.\n\nNo action needed, just wanted to share.\n\nT')
+    expect(t.deal.status).toBe('complete')
+    expect(t.email).toMatch(/great to hear/)
+    expect(t.email).not.toMatch(/\$/)
+  })
+
+  it('a request for a receipt and a W-9 on a finished deal is answered, not priced', () => {
+    const t = say(finished().deal, 'Alex,\n\nFor our year-end file: please send a receipt or paid invoice showing $2,550.00 received from Oatbarn Foods Inc., and a W-9 for the payee.\n\nRegards,\nPriscilla Wong\nVP Finance, Oatbarn Foods Inc.')
+    expect(t.deal.status).toBe('complete')
+    expect(t.email).toMatch(/receipt/)
+    expect(t.email).toMatch(/W-9/)
+  })
+
+  it('"Spark Ads again" names nobody, and a pipe signature names the sender', () => {
+    expect(readWithRules('Hey Alex - Tobias. Rough idea: 4 videos this time, 90 days usage, Spark Ads again, and maybe one TikTok LIVE on launch day.', inThread).contactName).toBe('Tobias')
+    expect(readWithRules('Any news on this?\n\nT\n\nTobias Lund | Brand Manager | Oatbarn Foods Inc.\ntobias@oatbarn.example | +1 (555) 010-2231', inThread).contactName).toBe('Tobias')
+  })
+
+  it('money left in a budget is not a payment, and a price difference is not a ledger', () => {
+    let t = say(done().deal, 'Finance sent the $1,275 deposit by ACH this morning.')
+    const paid = t.deal.closing!.paidSoFar ?? t.deal.closing!.depositAmount
+    t = say(t.deal, "They'd like to extend the Spark Ads from 0 days to 30 days. What would that cost on top of the $2,550? Priscilla says there's maybe $300 left in the pot.")
+    expect(t.deal.closing!.paidSoFar ?? t.deal.closing!.depositAmount).toBe(paid)
+    expect(t.email).not.toMatch(/payment update/)
+    t = say(t.deal, 'So Spark Ads 30 days = $350 more ($2,900 total vs $2,550)? We have three hundred.')
+    expect(t.deal.closing!.paidSoFar ?? t.deal.closing!.depositAmount).toBe(paid)
+  })
+
+  it('takes the legal name from the line that gives it, not from the signature', () => {
+    const t = say(say(newDeal('p'), 'Hi, we would like 3 videos and can pay $2,550 total.\n\nTobias').deal, 'Yes, confirmed.\n\nCorrection to Tobias\'s email. He is not an authorised signatory.\n\nLegal name: Oatbarn Foods Inc.\nSigner: Priscilla Wong, VP Finance\nSigner email: priscilla@oatbarn.example\n\nRegards,\nPriscilla Wong\nVP Finance, Oatbarn Foods Inc.')
+    expect(t.deal.details.legalName).toBe('Oatbarn Foods Inc.')
+  })
+
+  it('approving one video of three does not approve the deal', () => {
+    let t = say(done().deal, 'Legal has now cleared video 1. Video 1 is approved, no changes. You may post it.\n\nVideo 2 is still awaiting the revised cut. Video 3 not yet received.')
+    expect(t.deal.closing!.contentApproved).toBe(false)
+    t = say(t.deal, 'Video 2 is approved and video 3 is approved as well.')
+    expect(t.deal.closing!.contentApproved).toBe(true)
+  })
+
+  it('"please remove the 10% commission" asks for none, and a forward with a note to us is ours', () => {
+    expect(readWithRules('1. We do not run affiliate programmes. Please remove the 10% commission from the proposal. Flat fee only.\n2. Three videos, 60 days usage. We can do 2k.', inThread).terms.commissionPct?.value ?? 0).toBe(0)
+    const r = readWithRules('FW: see below from our CEO\n\nAlex,\n\nForwarding for transparency. Our counter is 2.1k for three videos and 60 days usage.\n\nPriscilla\n\n---------- Forwarded message ----------\nFrom: Henrik Aas <henrik@oatbarn.example>\nTo: Priscilla Wong; Tobias Lund\nSubject: RE: creator spend\n\nTeam - cap it around 2,100 if you can.', { ...inThread, ourNames: ['Maya', 'Alex'] })
+    expect(r.misaddressed).toBe(false)
+    expect(r.terms.totalFee?.value).toBe(2100)
+  })
+
+  it('"found the extra $25, so yes to your $1,925" offers $1,925', () => {
+    const r = readWithRules('Hold on - I spoke to my director and she found the extra $25. So yes to your $1,925:\n\n- 2 videos\n- usage rights 30 days\n- $1,925 total, 50% up front, balance net 30', { ...inThread, phase: 'agreed', agreedFee: 1575 })
+    expect(r.terms.totalFee?.value).toBe(1925)
+    expect(r.unresolved.filter(u => u.key === 'totalFee')).toEqual([])
+  })
+
+  it('prices an extension of rights on a finished campaign without reopening it', () => {
+    const t = say(finished().deal, 'Our rights on the videos run out soon. What would it cost to extend usage on the videos by another 30 days?')
+    expect(t.deal.status).toBe('complete')
+    expect(t.email).toMatch(/Extending the usage rights by 30 days would be about \$[\d,]+/)
+  })
+
+  it('taking a change back leaves the agreement as it was, without calling it a change', () => {
+    let t = say(done().deal, 'We would like to add 30 days of Spark Ads. What would the new total be?')
+    t = say(t.deal, "Ignore the last note about adding Spark Ads. Budget is closed. The contract stands exactly as agreed: 3 videos, $2,550.")
+    expect(t.email).not.toMatch(/the change is agreed/)
+    expect(t.deal.agreed!.terms.totalFee).toBe(2550)
+    expect(t.deal.agreed!.terms.sparkAdsDays).toBe(0)
+  })
+})

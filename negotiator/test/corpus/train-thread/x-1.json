@@ -1,0 +1,673 @@
+[
+ {
+  "email": "Hi Marisol,\n\nLong one, sorry. Regional sales conference ate the whole of last week and I'm only now digging out. On the Reel count: three still works. On whitelisting, I'd floated thirty days and you came back with fourteen, which I can live with. On the number itself, I'm afraid that's the bit I can't close today. It sits above my delegated limit, so it has to go up to Ifeoma, and she's in Lagos until the 19th with a diary that looks like a barcode. I'll get it in front of her the day she lands.\n\nSpeak soon,\nTunde\nBrightwell Oral Care",
+  "phase": "negotiating",
+  "signals": [
+   "stall"
+  ]
+ },
+ {
+  "email": "any joy?",
+  "phase": "negotiating",
+  "signals": [
+   "chase"
+  ]
+ },
+ {
+  "email": "?",
+  "phase": "negotiating",
+  "signals": [
+   "chase"
+  ]
+ },
+ {
+  "email": "Watched it twice on the train. No notes. Tell Kezia she nailed the bit with the kettle.",
+  "phase": "agreed",
+  "signals": [
+   "content_approved"
+  ]
+ },
+ {
+  "email": "could be a touch snappier up top imo - first 4 secs is just her picking at the tape. rest is lovely",
+  "phase": "agreed",
+  "signals": [
+   "revision_request"
+  ]
+ },
+ {
+  "email": "Quick q for my own notes, do you know if our warehouse has sent Devi's kit yet? I've been off since the 2nd and nobody here seems to know.",
+  "phase": "agreed",
+  "signals": []
+ },
+ {
+  "email": "Budget's frozen till Q3 kicks in, hang tight. Not a no.",
+  "phase": "negotiating",
+  "signals": [
+   "stall"
+  ]
+ },
+ {
+  "email": "Parking this until after the offsite (back the 23rd). Nothing sinister, just bandwidth.",
+  "phase": "negotiating",
+  "signals": [
+   "stall"
+  ]
+ },
+ {
+  "email": "Dear Sir/Madam,\n\nWe refer to your invoice INV-2207 dated 21.02. Please be informed that the said invoice has been processed and funds remitted vide NEFT on 04.03, UTR no. HDFCN52025030481177. Kindly acknowledge receipt.\n\nRegards,\nAccounts Dept.\nSaffron Trail Foods Pvt Ltd",
+  "phase": "agreed",
+  "signals": [
+   "payment_sent"
+  ]
+ },
+ {
+  "email": "To be straight with you, I haven't signed it. I've read it, I agree with it, but page 4 still has last year's company address on it and I'd rather not put my name to something we'll have to redo. Can you correct that and send it over again?",
+  "phase": "agreed",
+  "signals": []
+ },
+ {
+  "email": "Hola Lucía,\n\nYa está hecho el pago del 50% restante, salió esta mañana por transferencia. Te adjunto el justificante para que lo tengas.\n\nUn saludo,\nÍñigo",
+  "phase": "agreed",
+  "signals": [
+   "payment_sent",
+   "attachment",
+   "non_english"
+  ]
+ },
+ {
+  "email": "Hi Reuben,\n\nI've been putting off writing this. The short version is that we're not going to be able to take this forward. New CMO, new priorities, and creator spend is the first casualty. I'd love to say 'later in the year' but I don't want to string you along.\n\nAll the best,\nPhilippa",
+  "phase": "negotiating",
+  "signals": [
+   "cancel"
+  ]
+ },
+ {
+  "email": "Ignore my note from last night please. I was told at 6pm the campaign was dead and at 9am that it's alive again. So: we're on, nothing's changed, same dates, same fee. Apologies for the whiplash.",
+  "phase": "agreed",
+  "signals": []
+ },
+ {
+  "email": "Looping in Bao Tran, who's taking over the creator desk while I'm on mat leave from Friday. Bao has the thread and the contract. Be nice to him.",
+  "phase": "agreed",
+  "signals": [
+   "handoff"
+  ]
+ },
+ {
+  "email": "Honestly I think we're talking past each other on exclusivity. Got 15 mins Thursday to jump on a Meet and thrash it out?",
+  "phase": "negotiating",
+  "signals": [
+   "call_request"
+  ]
+ },
+ {
+  "email": "Good to speak earlier. Just to put in writing what we said on the call: two TikToks, one Story set, 1,750 all in, 30 days organic only. If I've got any of that wrong, shout now.",
+  "phase": "negotiating",
+  "signals": []
+ },
+ {
+  "email": "Dear Ms Abara,\n\nI act as in-house counsel for Hollin & Pike Ltd. Further to the commercial terms settled between you and Mr Draycott, I enclose our standard Influencer Services Agreement for execution by your client. Please note that clause 11 (conduct) is not open to negotiation.\n\nKind regards,\nOluwaseun Bright",
+  "phase": "agreed",
+  "signals": [
+   "contract_sent",
+   "attachment"
+  ]
+ },
+ {
+  "email": "Countersigned copy's in the DocuSign envelope now, you should get the 'completed' email any sec",
+  "phase": "agreed",
+  "signals": [
+   "contract_signed"
+  ]
+ },
+ {
+  "email": "SHIPMENT NOTICE\nOrder: SO-88213\nConsignee: J. Marchetti\nItem: 1 x Arvo 2 espresso grinder (matte sage)\nCarrier: StarTrack\nCon note: 7XK40019283\nDespatched ex Dandenong DC 11/02\n\nDo not reply to this address. Queries to your brand contact.",
+  "phase": "agreed",
+  "signals": [
+   "product_shipped"
+  ]
+ },
+ {
+  "email": "We'll get the grinder out Monday, the sage colourway only lands at the DC on Friday. Will that still leave Jo enough time before the 20th?",
+  "phase": "agreed",
+  "signals": []
+ },
+ {
+  "email": "Right, brief. Keeping it loose on purpose.\n\nMust-haves: say the name out loud (it's 'Tidewrack', not 'Tide Rack'), show the refill pouch going into the bottle, mention it's made in Falmouth.\nDon'ts: no 'chemical-free', no comparing us to named brands.\nVibe: Sunday reset, not advert.\n\nAnything else is Amara's call.",
+  "phase": "agreed",
+  "signals": [
+   "brief_sent"
+  ]
+ },
+ {
+  "email": "I'm out till the 9th, will pick it up then. If it's properly on fire Leanne can find me.",
+  "phase": "agreed",
+  "signals": [
+   "stall"
+  ]
+ },
+ {
+  "email": "Cheers, got it.",
+  "phase": "negotiating",
+  "signals": [
+   "thanks"
+  ]
+ },
+ {
+  "email": "Thanks for the W-9. Is the address on it where the 1099 should go too, or does Dani have a separate mailing one?",
+  "phase": "agreed",
+  "signals": []
+ },
+ {
+  "email": "Bit cheeky, I know, given the ink's dry. Any chance we could bolt on 60 days of paid usage for the second video? Happy to pay for it, just tell me what that costs.",
+  "phase": "agreed",
+  "signals": [
+   "change_terms"
+  ]
+ },
+ {
+  "email": "Three weeks of 'she's working on it' and what turns up is forty seconds of your girl mumbling at a wall. Absolute amateurs, the pair of you. If I see that posted with our name on it I'll have our solicitors on you so fast your head will spin.",
+  "phase": "agreed",
+  "signals": [
+   "hostile"
+  ]
+ },
+ {
+  "email": "Please take this address off your list. I left the partnerships team in January and these keep coming.",
+  "phase": "negotiating",
+  "signals": [
+   "unsubscribe"
+  ]
+ },
+ {
+  "email": "Bonjour Camille,\n\nMerci pour la proposition révisée. Je dois la présenter au comité jeudi prochain, je ne peux donc rien vous confirmer avant. Je reviens vers vous dès que j'ai leur retour.\n\nBien à vous,\nThibault",
+  "phase": "negotiating",
+  "signals": [
+   "stall",
+   "non_english"
+  ]
+ },
+ {
+  "email": "1,200 is a stretch for a single Short. I can do 950 plus the product, or 1,200 if it comes with a pinned comment and a link in bio for a fortnight. Which is easier for Tariq?",
+  "phase": "negotiating",
+  "signals": []
+ },
+ {
+  "email": "Did this get lost? Sent the usage question last Tues and it's gone very quiet.",
+  "phase": "negotiating",
+  "signals": [
+   "chase"
+  ]
+ },
+ {
+  "email": "Good to go from my side. Legal had a look too and they're happy. Post whenever suits.",
+  "phase": "agreed",
+  "signals": [
+   "content_approved"
+  ]
+ },
+ {
+  "email": "Dear Sophie,\n\nwe watch the video with the team. Is very nice, but the logo on the bottle is turn to the back in almost all the scenes, we cannot see. Is it possible to make again the part in the bathroom with the label in front?\n\nThank you and sorry for disturb.\nGiulia",
+  "phase": "agreed",
+  "signals": [
+   "revision_request"
+  ]
+ },
+ {
+  "email": "If the draft's in by Wednesday and nothing's wildly off we'll approve same day, we're not a brand that does six rounds. Does Wednesday still hold?",
+  "phase": "agreed",
+  "signals": []
+ },
+ {
+  "email": "sent the 50% just now via wise, shd land tmrw. lmk if it doesnt",
+  "phase": "agreed",
+  "signals": [
+   "payment_sent"
+  ]
+ },
+ {
+  "email": "Finance tell me the deposit has NOT gone yet, despite what I told you on Friday. The vendor setup wasn't finished. Sorry for the false alarm. Can you resend the bank letter so they can complete it?",
+  "phase": "agreed",
+  "signals": []
+ },
+ {
+  "email": "The timing is not ideal on our end. There are some moving parts internally that I can't go into, and until they settle I'm not in a position to commit either way. I'd ask for your patience for a couple of weeks.",
+  "phase": "negotiating",
+  "signals": [
+   "stall"
+  ]
+ },
+ {
+  "email": "Tried your mobile twice. Can you ring me back when you see this? Need an answer on the dates before our 3pm.",
+  "phase": "negotiating",
+  "signals": [
+   "chase",
+   "call_request"
+  ]
+ },
+ {
+  "email": "Mood board + last season's top performers are in here: https://drive.kindlingco.example/f/aw-creators\nHave a look before you price it, it'll make more sense.",
+  "phase": "negotiating",
+  "signals": [
+   "attachment"
+  ]
+ },
+ {
+  "email": "Guten Tag Herr Novak,\n\nder Vertrag ist von unserer Seite unterschrieben, das gegengezeichnete Exemplar finden Sie im Anhang.\n\nViele Grüße\nKatrin Böhm",
+  "phase": "agreed",
+  "signals": [
+   "contract_signed",
+   "attachment",
+   "non_english"
+  ]
+ },
+ {
+  "email": "On your line 'the product shipped on the 3rd and the contract was countersigned' - I think you've got us mixed up with another client? We're nowhere near that. You were going to tell me Halima's rate for a 60-second piece.",
+  "phase": "negotiating",
+  "signals": []
+ },
+ {
+  "email": "Hi Wei Ling, noted on the revised quote. Need to check with my boss first, she is on leave until next Wed. Will revert once I get her go-ahead. Thanks ah for waiting.",
+  "phase": "negotiating",
+  "signals": [
+   "stall"
+  ]
+ },
+ {
+  "email": "Dear Rohan,\n\nGreetings! PFA the MoU duly drafted by our legal team for your kind perusal and signature. Kindly do the needful and revert with the signed copy at the earliest.\n\nRegards,\nSneha Kulkarni\nBrand Partnerships, Mitti Skincare",
+  "phase": "agreed",
+  "signals": [
+   "contract_sent",
+   "attachment"
+  ]
+ },
+ {
+  "email": "Small spanner. Launch has slipped a fortnight because the app store rejected the build, so the 12th is now pointless for us. Could Oksana hold her post until the 26th instead? Fee and everything else as signed.",
+  "phase": "agreed",
+  "signals": [
+   "change_terms"
+  ]
+ },
+ {
+  "email": "We're pulling the plug on the autumn push, effective today. I know Hamza's already filmed; send the invoice for the kill fee per clause 9 and we'll honour it.",
+  "phase": "agreed",
+  "signals": [
+   "cancel"
+  ]
+ },
+ {
+  "email": "Legal name is Pemberton Hythe Trading Ltd, company no. 09913842, VAT GB 284 1193 07. Address for the contract is the Leeds one in my signature, not the warehouse.",
+  "phase": "negotiating",
+  "signals": []
+ },
+ {
+  "email": "Perfect, that's everything I needed. Thanks both.",
+  "phase": "negotiating",
+  "signals": [
+   "thanks"
+  ]
+ },
+ {
+  "email": "Brief attached (2 pages, I promise it's short). The only hard rule is the disclaimer in the first frame.",
+  "phase": "agreed",
+  "signals": [
+   "brief_sent",
+   "attachment"
+  ]
+ },
+ {
+  "email": "Chucked it in an express satchel this arvo, should be with her Thursday. Tracking's 33K9 0041 7782.",
+  "phase": "agreed",
+  "signals": [
+   "product_shipped"
+  ]
+ },
+ {
+  "email": "do u guys need a brief from us or does she just wing it? never done one of these",
+  "phase": "agreed",
+  "signals": []
+ },
+ {
+  "email": "Dear Partner,\n\nOur records show the signed vendor onboarding form remains outstanding since 14 Feb. This is our second reminder. Kindly submit to avoid delay in payment release.\n\nRegards,\nVendor Master Team",
+  "phase": "agreed",
+  "signals": [
+   "chase"
+  ]
+ },
+ {
+  "email": "I'm going to step out of this one - pricing isn't my area. Dimitra Sallis runs our paid partnerships budget and she'll take it from here. Dimitra, thread below.",
+  "phase": "negotiating",
+  "signals": [
+   "handoff"
+  ]
+ },
+ {
+  "email": "Oi Bruna, tudo bem?\n\nVimos o vídeo e gostamos muito, mas será que dá para tirar a música de fundo no trecho em que ela fala do preço? Fica difícil de ouvir. O resto está ótimo.\n\nAbraço,\nThiago",
+  "phase": "agreed",
+  "signals": [
+   "revision_request",
+   "non_english"
+  ]
+ },
+ {
+  "email": "Bear with us on the countersignature. Our signatory's had a family thing come up and nobody else has the authority.",
+  "phase": "agreed",
+  "signals": [
+   "stall"
+  ]
+ },
+ {
+  "email": "Ha, yes that was me at the Glasgow panel, well spotted. Small world. Anyway, to your actual question: the hero product is the 500ml, not the travel size, and yes Ines can keep it.",
+  "phase": "agreed",
+  "signals": []
+ },
+ {
+  "email": "ship it 🚢",
+  "phase": "agreed",
+  "signals": [
+   "content_approved"
+  ]
+ },
+ {
+  "email": "I've got thoughts on the cut but they're in my head and I'm boarding. Give me till tomorrow lunchtime before anyone does anything with it.",
+  "phase": "agreed",
+  "signals": [
+   "stall"
+  ]
+ },
+ {
+  "email": "Would Mireille be open to a carousel instead of a Reel? Not asking for anything on top, just exploring which format suits the recipe better before we fix the scope.",
+  "phase": "negotiating",
+  "signals": []
+ },
+ {
+  "email": "Balance paid this morning, remittance attached. Been a pleasure, truly.",
+  "phase": "agreed",
+  "signals": [
+   "payment_sent",
+   "attachment"
+  ]
+ },
+ {
+  "email": "I think we'll sit this one out. Lovely as Teodor's stuff is, the numbers don't stack up for a brand our size. No hard feelings I hope.",
+  "phase": "negotiating",
+  "signals": [
+   "cancel"
+  ]
+ },
+ {
+  "email": "Once procurement approve the vendor record, legal will issue the agreement, usually two or three working days after. Nothing for you to do meanwhile except tell me whose name goes in the signature block.",
+  "phase": "agreed",
+  "signals": []
+ },
+ {
+  "email": "Bumping this to the top of your inbox 🙂",
+  "phase": "negotiating",
+  "signals": [
+   "chase"
+  ]
+ },
+ {
+  "email": "Before I take this upstairs I'd rather hear it from you directly. Can we do a quick Zoom Mon or Tues? I won't have an answer on budget until after that anyway, sign-off sits with the founders.",
+  "phase": "negotiating",
+  "signals": [
+   "call_request",
+   "stall"
+  ]
+ },
+ {
+  "email": "Perfetto, grazie mille. Ricevuto tutto.",
+  "phase": "negotiating",
+  "signals": [
+   "thanks",
+   "non_english"
+  ]
+ },
+ {
+  "email": "Tiny thing, and feel free to push back: she calls it a 'serum' at 0:41 and it's technically an essence. Our formulator will have kittens. Could that word be swapped?",
+  "phase": "agreed",
+  "signals": [
+   "revision_request"
+  ]
+ },
+ {
+  "email": "When will you send the contract across, roughly? I need to warn our signatory because she's only in on Tuesdays.",
+  "phase": "agreed",
+  "signals": []
+ },
+ {
+  "email": "Two things off my list. The duvet set left the warehouse on Friday with Evri (H01QTA0048213771), and I've pasted the talking points under my signature so they're all in one place.\n\nOrla\n\n--\nTalking points\n- 100% French flax linen\n- gets softer with every wash\n- code NADIA15, valid to end of month",
+  "phase": "agreed",
+  "signals": [
+   "product_shipped",
+   "brief_sent"
+  ]
+ },
+ {
+  "email": "You people are unbelievable. Change the price twice, then go silent for a week. Consider the offer withdrawn. Pair of chancers.",
+  "phase": "negotiating",
+  "signals": [
+   "hostile",
+   "cancel"
+  ]
+ },
+ {
+  "email": "Appreciate the quick turnaround. One question back: does the 2,000 include the raw footage or is that separate?",
+  "phase": "negotiating",
+  "signals": []
+ },
+ {
+  "email": "boss still hasnt looked at it sry. chasing him mon",
+  "phase": "negotiating",
+  "signals": [
+   "stall"
+  ]
+ },
+ {
+  "email": "Hi Petra,\n\nApologies for the radio silence, I've been at the factory in Porto all week with no signal to speak of. I did finally get to watch Linus's cut in the hotel last night. I'd braced myself to write a list, as you know I usually have one, but there's genuinely nothing I'd change, so please take this as the green light. For what it's worth the factory team crowded round my phone and want to know where the jacket in the second shot is from.\n\nBest,\nAnneke",
+  "phase": "agreed",
+  "signals": [
+   "content_approved"
+  ]
+ },
+ {
+  "email": "Updated rate comparison in the attached xlsx, tab 2 is the one that matters.",
+  "phase": "negotiating",
+  "signals": [
+   "attachment"
+  ]
+ },
+ {
+  "email": "Need to revisit the scope we signed. Head office has cut us to one video, not three. I'll obviously pay for one at the single rate rather than the bundle rate. Can you live with that?",
+  "phase": "agreed",
+  "signals": [
+   "change_terms"
+  ]
+ },
+ {
+  "email": "The call with your colleague on Tuesday was useful, thanks for setting it up. Having slept on it, we'd go to 3,200 for the pair, provided the second one lands before Diwali.",
+  "phase": "negotiating",
+  "signals": []
+ },
+ {
+  "email": "Hola Andrés,\n\n¿Has podido ver mi correo del lunes? Sigo esperando la confirmación de las fechas.\n\nGracias,\nMarta",
+  "phase": "agreed",
+  "signals": [
+   "chase",
+   "non_english"
+  ]
+ },
+ {
+  "email": "All done at our end: agreement signed by our MD this morning and the 30% deposit released straight after. Over to Yusuf.",
+  "phase": "agreed",
+  "signals": [
+   "contract_signed",
+   "payment_sent"
+  ]
+ },
+ {
+  "email": "Sorry, what's a 'usage licence' in plain English? Is that just us being allowed to repost it?",
+  "phase": "negotiating",
+  "signals": []
+ },
+ {
+  "email": "Let me sleep on the 1,500. Will come back to you.",
+  "phase": "negotiating",
+  "signals": [
+   "stall"
+  ]
+ },
+ {
+  "email": "I don't think there's a version of this that works any more after the recall. We need to stand down, with real regret. Send me whatever Aiko is owed for the work so far.",
+  "phase": "agreed",
+  "signals": [
+   "cancel"
+  ]
+ },
+ {
+  "email": "Not to be that person, but the draft was pencilled for the 4th and it's now the 8th. Is it close?",
+  "phase": "agreed",
+  "signals": [
+   "chase"
+  ]
+ },
+ {
+  "email": "Correction to my earlier note: the kit has not gone yet, I was looking at the wrong order. Can you confirm the flat number so I get it right when it does?",
+  "phase": "agreed",
+  "signals": []
+ },
+ {
+  "email": "From here Leilani in accounts will sort the invoice side (cc'd). Thanks for making this painless.",
+  "phase": "agreed",
+  "signals": [
+   "handoff"
+  ]
+ },
+ {
+  "email": "Courier collected at 2. It's a big box, she'll want to be in.",
+  "phase": "agreed",
+  "signals": [
+   "product_shipped"
+  ]
+ },
+ {
+  "email": "We'd pay on 30 days from invoice, that's standard for us and I can't move it. Is that a dealbreaker?",
+  "phase": "negotiating",
+  "signals": []
+ },
+ {
+  "email": "Love it. Only thing - the code on screen says SOL20 and it should be SOL15. Needs fixing before it goes anywhere.",
+  "phase": "agreed",
+  "signals": [
+   "revision_request"
+  ]
+ },
+ {
+  "email": "Hallo Frau Okonkwo,\n\nwir könnten 1.400 Euro für zwei Videos anbieten, inklusive 30 Tage Nutzungsrechte. Wäre das für Frau Adeyemi in Ordnung?\n\nBeste Grüße\nLars Petersen",
+  "phase": "negotiating",
+  "signals": [
+   "non_english"
+  ]
+ },
+ {
+  "email": "I'm off on leave from tomorrow for three weeks. Gareth Pugh will cover (gareth.pugh@moorlandpantry.example), though realistically nothing gets agreed until the new FY budget drops on the 1st.",
+  "phase": "negotiating",
+  "signals": [
+   "handoff",
+   "stall"
+  ]
+ },
+ {
+  "email": "Noted, ta.",
+  "phase": "negotiating",
+  "signals": [
+   "thanks"
+  ]
+ },
+ {
+  "email": "Fwd from our MD, for transparency:\n\n> Tell them I'll look at the creator contract when I'm back from Dubai, not before.\n\nSo that's where we are. He's back on the 16th.",
+  "phase": "agreed",
+  "signals": [
+   "stall"
+  ]
+ },
+ {
+  "email": "No rush on my side at all. Whenever Farah has the draft ready is fine, the campaign doesn't start till May.",
+  "phase": "agreed",
+  "signals": []
+ },
+ {
+  "email": "You should see something from us in Carys's account by Thursday, I pushed the button on the final instalment this afternoon.",
+  "phase": "agreed",
+  "signals": [
+   "payment_sent"
+  ]
+ },
+ {
+  "email": "Approved, it's great. Separate thing: it's so good that we'd like to run it as an ad for a month, which I know wasn't in the deal. What would that add?",
+  "phase": "agreed",
+  "signals": [
+   "content_approved",
+   "change_terms"
+  ]
+ },
+ {
+  "email": "Who signs first on these normally, you or us? Our counsel is asking.",
+  "phase": "agreed",
+  "signals": []
+ },
+ {
+  "email": "Still waiting on the invoice.",
+  "phase": "agreed",
+  "signals": [
+   "chase"
+  ]
+ },
+ {
+  "email": "sent u the agreement thru pandadoc just now, sign whenevr",
+  "phase": "agreed",
+  "signals": [
+   "contract_sent"
+  ]
+ },
+ {
+  "email": "I hear you on the rate. Let me put it differently: what would 900 buy us?",
+  "phase": "negotiating",
+  "signals": []
+ },
+ {
+  "email": "We've gone with another creator. Please remove me from any further follow-ups on this.",
+  "phase": "negotiating",
+  "signals": [
+   "cancel",
+   "unsubscribe"
+  ]
+ },
+ {
+  "email": "Ball's in legal's court I'm afraid, and they move at the speed of continental drift. I'll nudge them but don't hold your breath this week.",
+  "phase": "agreed",
+  "signals": [
+   "stall"
+  ]
+ },
+ {
+  "email": "Would it help to get Nomvula and our creative lead in a room (well, a Teams room) for half an hour before she shoots? I can do Wed after 2.",
+  "phase": "agreed",
+  "signals": [
+   "call_request"
+  ]
+ },
+ {
+  "email": "Bonjour,\n\nLa vidéo est validée de notre côté, vous pouvez la publier vendredi comme prévu. Merci à Inès.\n\nCordialement,\nMathilde Roux",
+  "phase": "agreed",
+  "signals": [
+   "content_approved",
+   "non_english"
+  ]
+ },
+ {
+  "email": "Shipping address check: is it still the Bristol flat or has Tamsin moved? Don't want it going to the old place.",
+  "phase": "agreed",
+  "signals": []
+ }
+]

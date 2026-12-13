@@ -33,7 +33,7 @@ export type Note =
   | 'date_check' | 'checking' | 'original_stands' | 'contract_received' | 'contract_signed' | 'shipped' | 'paid'
   | 'brief' | 'revision' | 'revision_extra' | 'approved' | 'status' | 'details_thanks' | 'reminder'
   | 'agreed_ack' | 'deposit' | 'final_stands' | 'not_agreed' | 'parked' | 'passed_on' | 'signed' | 'refinal' | 'contract_differs' | 'misaddressed' | 'product_problem'
-  | 'not_approved' | 'paused' | 'limit_stands' | 'yes_check' | 'next_enquiry' | 'nothing_booked' | 'cancel_check' | 'reinstated' | 'frustrated' | 'no_worries' | 'pending' | 'delivered' | 'payment_check' | 'what_if' | 'no_change' | 'farewell' | 'misquote' | 'our_price' | 'next_campaign' | 'terms_stand' | 'payment_terms' | 'part_paid' | 'not_shipped' | 'deposit_due' | 'good_news'
+  | 'not_approved' | 'paused' | 'limit_stands' | 'yes_check' | 'next_enquiry' | 'nothing_booked' | 'cancel_check' | 'reinstated' | 'frustrated' | 'no_worries' | 'pending' | 'delivered' | 'payment_check' | 'what_if' | 'no_change' | 'farewell' | 'misquote' | 'our_price' | 'next_campaign' | 'terms_stand' | 'payment_terms' | 'part_paid' | 'not_shipped' | 'deposit_due' | 'good_news' | 'approved_part'
 
 /** What we need from the brand to write the agreement. */
 export const REQUIRED_DETAILS: (keyof Details)[] = ['legalName', 'signerName', 'signerEmail']
@@ -107,7 +107,15 @@ export function decide(dealIn: Deal, reading: Reading, policy: Policy): { decisi
       const amended = deal.amendFloor !== null
       deal.amendFloor = null
       deal.closing ??= newClosing()
-      if (amended) {
+      // the "change" lands exactly on what was already agreed: nothing changed, and we say so
+      const same = amended && !!dealIn.agreed && !!decision.options[0] && JSON.stringify(dealIn.agreed.terms) === JSON.stringify(decision.options[0].terms) && JSON.stringify(dealIn.agreed.terms) === JSON.stringify(deal.agreed.terms)
+      if (same) {
+        deal.status = settled()
+        deal.lastProposal = [deal.agreed]
+        decision.action = 'FOLLOWUP'
+        decision.notes = ['original_stands']
+        decision.options = [deal.agreed]
+      } else if (amended) {
         deal.status = settled()
         decision.events.push('amendment_agreed')
         if (deal.closing.contractSigned || deal.closing.contractSent) decision.escalate.push('Agreed terms were changed after the contract went out: the contract needs an addendum.')
@@ -644,6 +652,14 @@ function after(
     extraRoundAt = reading.terms.totalFee.value
   }
   // only what the message states outright; "the video" read as a count of one is not a new term
+  // "extend usage by another 30 days" adds to what was agreed; it does not ask for 30 days in all
+  if (reading.extendsBy) for (const k of ['usageRightsDays', 'sparkAdsDays'] as const) {
+    const add = reading.extendsBy[k]
+    if (!add) continue
+    // asked as a price question, it is quoted in the reply and nothing is put on the table
+    if (reading.extendsAsks) delete reading.terms[k]
+    else reading.terms[k] = { value: agreed.terms[k] + add, evidence: reading.terms[k]?.evidence ?? `extend by ${add} days`, basis: 'explicit' }
+  }
   const differing = TERM_KEYS.filter(k => reading.terms[k] !== undefined && (reading.terms[k]!.basis === 'explicit' || sig.has('change_terms')) && reading.terms[k]!.value !== agreed.terms[k])
   if (reading.feePerVideo && !differing.includes('totalFee')
     && reading.feePerVideo.value * (reading.terms.videos?.value ?? agreed.terms.videos) !== agreed.terms.totalFee) differing.push('totalFee')
@@ -672,14 +688,14 @@ function after(
 
   // a finished deal and a fresh request for content: a repeat booking, negotiated from scratch
   const lifecycle = (['content_approved', 'payment_sent', 'revision_request', 'product_shipped', 'brief_sent', 'contract_sent', 'contract_signed', 'chase'] as Signal[]).some(x => sig.has(x))
-  const freshOffer = reading.terms.videos?.basis === 'explicit' && (reading.terms.totalFee !== undefined || reading.feePerVideo !== null || reading.budgetMax !== null) && !lifecycle
+  const freshOffer = reading.terms.videos?.basis === 'explicit' && (reading.terms.totalFee !== undefined || reading.feePerVideo !== null || reading.budgetMax !== null) && !lifecycle && reading.proposes !== false
   const more = reading.unresolved.find(u => u.key === 'videos' && u.candidates.length === 1)
   if (deal.status === 'complete' && reading.newWork && !reading.terms.videos && more && !lifecycle) {
     // "2 more videos next month" after everything is delivered and paid is a count, not an addition
     reading.terms.videos = { value: more.candidates[0]!, evidence: more.evidence, basis: 'explicit' }
     reading.unresolved = reading.unresolved.filter(u => u !== more)
   }
-  if (deal.status === 'complete' && (reading.terms.videos || (reading.newWork && reading.unresolved.some(u => u.key === 'videos'))) && (reading.newWork || freshOffer) && (!sig.has('change_terms') || reading.newWork) && reading.intent !== 'accept') {
+  if (deal.status === 'complete' && (reading.terms.videos || (reading.newWork && reading.unresolved.some(u => u.key === 'videos'))) && (reading.newWork || freshOffer) && (!sig.has('change_terms') || reading.newWork) && reading.intent !== 'accept' && !reading.extendsBy) {
     deal.history.push(agreed)
     deal.past = { agreed, closing: deal.closing! }
     Object.assign(deal, { status: 'open', agreed: null, closing: null, round: 0, lastAsk: null, lastBrandRatio: null, lastProposal: null, finalSent: false, clarifyCount: 0, confirmCount: 0, budgetMax: null, amendments: 0, spreadDays: null, postDates: null, quoted: { [packageKey(agreed.terms)]: agreed.terms.totalFee } })
@@ -847,7 +863,14 @@ function after(
       escalate.push('The brand asks for a revision beyond the agreed rounds.')
     } else notes.push('revision')
   }
-  if (sig.has('content_approved')) { c.contentApproved = true; notes.push('approved'); events.push('content_approved') }
+  if (sig.has('content_approved')) {
+    const only = (reading.approvedOnly ?? []).filter(n => n >= 1 && n <= agreed.terms.videos)
+    if (only.length && agreed.terms.videos > 1 && !c.contentApproved) {
+      c.approvedVideos = [...new Set([...(c.approvedVideos ?? []), ...only])]
+      if (c.approvedVideos.length >= agreed.terms.videos) { c.contentApproved = true; notes.push('approved'); events.push('content_approved') }
+      else notes.push('approved_part')
+    } else { c.contentApproved = true; notes.push('approved'); events.push('content_approved') }
+  }
   if (sig.has('call_request')) notes.push('call')
   if (sig.has('handoff')) { notes.push('handoff'); deal.contactName = null; events.push('contact_changed') }
   else if (reading.contactName && reading.contactName !== deal.contactName) deal.contactName = reading.contactName

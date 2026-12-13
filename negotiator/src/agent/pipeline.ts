@@ -209,6 +209,27 @@ export function handleInbound(deal: Deal, emailText: string, creator: Creator, s
       if (parts.length) a.text = `Of the ${usd(top.terms.totalFee)}, ${parts.join(' and ')}. Taking one of them out lowers the price by about that much.`
     }
   }
+  // "what would it cost to extend usage on both videos by another 30 days?" once the campaign is done: the price of
+  // the extra days on the videos already made, at the level the deal was agreed at. Nothing is booked by asking.
+  if (reading.extendsBy && next.agreed && decision.options.length === 0 && !['IGNORE', 'WAIT', 'CLOSE', 'DECLINE', 'HOLD'].includes(decision.action)) {
+    const a0 = next.agreed
+    const usd = (n: number) => '$' + n.toLocaleString('en-US')
+    const base = priceOption(a0.kind, a0.terms, a0.ratio, creator.policy, next.category).terms.totalFee
+    const parts: string[] = []
+    for (const [key, label] of [['usageRightsDays', 'the usage rights'], ['sparkAdsDays', 'Spark Ads access']] as const) {
+      const add = reading.extendsBy[key]
+      if (!add) continue
+      const cost = priceOption(a0.kind, { ...a0.terms, [key]: a0.terms[key] + add }, a0.ratio, creator.policy, next.category).terms.totalFee - base
+      if (cost > 0) parts.push(`${label} by ${add} days would be about ${usd(cost)}`)
+    }
+    if (parts.length) {
+      const text = `Extending ${parts.join(', and ')}, for the ${a0.terms.videos === 1 ? 'video' : `${a0.terms.videos} videos`} already made. Nothing changes unless you ask me to go ahead; if you do, I will confirm it and send a short addendum.`
+      const mine = answers.filter(a => /\bextend/i.test(a.question.text))
+      if (mine.length) { mine[0]!.text = text; for (const m of mine.slice(1)) answers.splice(answers.indexOf(m), 1) }
+      else answers.push({ question: { text: 'what would the extension cost?', category: 'usage_rights' }, text })
+      decision = { ...decision, notes: decision.notes.filter(n => n !== 'no_change' && n !== 'what_if'), escalate: [...decision.escalate, 'The brand asked what it would cost to extend the rights on a finished campaign; I gave the price and booked nothing.'] }
+    }
+  }
   // the status answers the message: there is nothing left to pass on
   if (decision.notes.length === 1 && decision.notes[0] === 'passed_on' && answers.some(a => !!a.text && (a.text.startsWith('Here is where things stand') || a.text.startsWith('Everything on this deal is done'))) && answers.every(a => !!a.text)) {
     decision = { ...decision, notes: [], escalate: decision.escalate.filter(e => e !== 'message on an agreed deal that needs a person') }
@@ -222,6 +243,8 @@ export function handleInbound(deal: Deal, emailText: string, creator: Creator, s
   escalations.push(...decision.escalate)
   next.openQuestions.push(...escalations)
 
+  // whoever wrote this email is the one the reply greets, whatever path the decision took
+  if (reading.contactName && reading.category === 'deal' && !reading.signals.includes('handoff') && !reading.misaddressed && next.contactName && next.contactName !== reading.contactName) next.contactName = reading.contactName
   let email = render(decision, next, creator, answers)
   if (email) {
     const problems = validateOutbound(email, decision, creator, answers)

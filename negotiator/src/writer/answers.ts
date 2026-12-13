@@ -198,12 +198,12 @@ export function answerQuestions(questions: Question[], creator: Creator, ratesCo
     // whose paperwork is used, and what happens on cancellation, are the creator's to decide
     if (/\b(?:our|my|the brand'?s?) (?:own |standard |usual )?(?:contract|agreement|template|paper(?:work)?|terms|msa)\b|\bsign ours\b|\brefund|\bcancel|kill fee|pull out|terminat|\bunderperform|guarantee/.test(q)) return { question, text: null }
     if (/\b(?:deposit|upfront|up front)\b[^?]*\b(?:negotiable|flexible|fixed|firm|required|mandatory|set in stone)\b/.test(q)) return { question, text: null }
-    // invoices, tax and how the money travels are the creator's to answer
-    if (/\binvoices?\b|\bvat\b|\btax\b|\bw-?9\b|\bnip\b|netto|swift|iban|bank (?:details|transfer)/.test(q) && !/still owe|how much|when (?:is|does|will|must|do|should)|due\b|deadline|days\b/.test(q)) return { question, text: null }
     if (terms && agreed && /\b(?:deposit|upfront|up front)\b/.test(q) && /how much|what(?:'s| is| was)|amount|in dollars|confirm (?:the|that)/.test(q) && !/when|due|negotiable|flexible/.test(q)) {
       const up = Math.round(terms.totalFee * terms.upfrontPct) / 100
       return { question, text: `The upfront payment is ${usd(up)}, which is ${terms.upfrontPct}% of the ${usd(terms.totalFee)} fee, and the balance is ${usd(terms.totalFee - up)}.` }
     }
+    // invoices, tax and how the money travels are the creator's to answer
+    if (/\binvoices?\b|\bvat\b|\btax\b|\bw-?9\b|\bnip\b|netto|swift|iban|bank (?:details|transfer)/.test(q) && !/still owe|how much|when (?:is|does|will|must|do|should)|due\b|deadline|days\b/.test(q)) return { question, text: null }
     if (terms && agreed && /(?:till|until|by) when|when (?:must|do|should) we pay|payment deadline|days (?:from|after) (?:the )?invoice|balance (?:is |was )?due|when(?:'?s| is| will) the (?:balance|rest|final payment|second half|payment) (?:be )?due/.test(q)) return { question, text: `The balance is due net ${terms.netDays} from invoice: ${terms.netDays} days from the date on the invoice for the balance, which goes out once the last video is live.` }
     if (agreed && progress.detailsComplete && ((/\b(?:contract|agreement)\b/.test(q) && /when|receive|get|send|sent|did you (?:get|receive)|have (?:you|them)|on file|missing/.test(q)) || /what (?:exactly |else )?is (?:still )?missing|(?:signing )?details already|what (?:else )?do you (?:still )?need/.test(q))) {
       return { question, text: progress.status ?? (progress.contractSigned ? 'The agreement is signed, and nothing more is needed on the paperwork.' : `I have the signing details, thank you, and nothing is missing. ${creator.handle} is reviewing the agreement and it will go to the signer by email.`) }

@@ -32,6 +32,8 @@ export interface Closing {
   productShipped: boolean
   briefReceived: boolean
   contentApproved: boolean
+  /** Numbered videos approved so far, when the brand approves them one at a time. */
+  approvedVideos?: number[]
   /** The upfront share has been reported paid; the balance is still to come. */
   depositPaid?: boolean
   /** what the brand says it paid upfront, when it gave a figure */

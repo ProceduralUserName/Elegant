@@ -110,6 +110,14 @@ export interface Reading {
   gratitude: boolean
   /** Good news about results (views, sales, a happy team) with nothing asked. */
   goodNews?: boolean
+  /** On a finished deal: days to add to the rights on the videos already made. */
+  extendsBy?: { usageRightsDays?: number, sparkAdsDays?: number }
+  /** The extension is asked about as a price, not requested. */
+  extendsAsks?: boolean
+  /** The numbered videos this email approves, when it approves some and not all. */
+  approvedOnly?: number[]
+  /** False when nothing in the email proposes, asks for or prices new work. */
+  proposes?: boolean
   /** Quotes back a price of ours that is not in our last offer. */
   misquote: boolean
   /** they drop a requested change and keep what was agreed */
