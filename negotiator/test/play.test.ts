@@ -1584,3 +1584,42 @@ describe('round thirteen play-tests: an impatient brand and a French team writin
     expect(n.email).not.toMatch(/January 12/)
   })
 })
+
+describe('round fourteen: requirements in an offer, titles, and saying things twice', () => {
+  it('takes up each requirement listed in an offer, and a link in the bio for 7 days is not usage rights', () => {
+    const t = say(newDeal('p'), 'Hi, we can do $600 for 2 videos, but we would need: 1) our account tagged in the caption, 2) the hashtag #LarkspurPartner, 3) the link in your bio for 7 days, 4) 30 days of usage rights. Does that work?\n\nDana')
+    expect(t.decision.action).not.toBe('CLARIFY')
+    expect(t.deal.position.usageRightsDays).toBe(30)
+    expect(t.email).toMatch(/tagged in the caption of every sponsored video/)
+    expect(t.email).toMatch(/hashtags can be added/)
+    expect(t.email).toMatch(/link in the bio is not included by default/)
+  })
+
+  it('leaves a job title out of the signer name', () => {
+    for (const [text, name] of [
+      ['Legal name is Larkspur Tea Company Ltd. Our GC Priya Raman will sign, priya@larkspur.example.', 'Priya Raman'],
+      ['Legal name is Larkspur Tea Company Ltd. The contract will be signed by Managing Director Anna Keller, anna@larkspur.example.', 'Anna Keller'],
+      ['Legal name is Larkspur Tea Company Ltd. Head of Marketing Sofia Reyes will be signing, sofia@larkspur.example.', 'Sofia Reyes']
+    ] as const) expect(say(confirming().deal, 'Yes, confirmed. ' + text).deal.details.signerName).toBe(name)
+    expect(say(confirming().deal, 'Yes, confirmed. Legal name is Founder Foods LLC, the signer is Dana Hill, dana@founder.example.').deal.details.legalName).toBe('Founder Foods LLC')
+  })
+
+  it('answers a posting-time question asked beside draft feedback', () => {
+    const t = say(agreed().deal, 'Draft looks good overall, but please cut the intro to 3 seconds and remove the background music. Also, can you post it at 6pm EST on Friday rather than in the morning?')
+    expect(t.email).toMatch(/passed the changes on/)
+    expect(t.escalations.join(' ')).toMatch(/6pm EST on Friday/)
+  })
+
+  it('good news about results gets a warm line, not a hand-off', () => {
+    const t = say(agreed().deal, 'The video is doing great, 40k views already!')
+    expect(t.email).toMatch(/great to hear/)
+    expect(t.escalations).toEqual([])
+  })
+
+  it('does not open two replies running with the same sentence', () => {
+    let t = say(agreed().deal, 'Just checking in, any news on the video?')
+    const a = t.email!.split('\n')[2]
+    t = say(t.deal, 'Hello again, any update on timing?')
+    expect(t.email!.split('\n')[2]).not.toBe(a)
+  })
+})

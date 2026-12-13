@@ -33,7 +33,7 @@ export type Note =
   | 'date_check' | 'checking' | 'original_stands' | 'contract_received' | 'contract_signed' | 'shipped' | 'paid'
   | 'brief' | 'revision' | 'revision_extra' | 'approved' | 'status' | 'details_thanks' | 'reminder'
   | 'agreed_ack' | 'deposit' | 'final_stands' | 'not_agreed' | 'parked' | 'passed_on' | 'signed' | 'refinal' | 'contract_differs' | 'misaddressed' | 'product_problem'
-  | 'not_approved' | 'paused' | 'limit_stands' | 'yes_check' | 'next_enquiry' | 'nothing_booked' | 'cancel_check' | 'reinstated' | 'frustrated' | 'no_worries' | 'pending' | 'delivered' | 'payment_check' | 'what_if' | 'no_change' | 'farewell' | 'misquote' | 'our_price' | 'next_campaign' | 'terms_stand' | 'payment_terms' | 'part_paid' | 'not_shipped' | 'deposit_due'
+  | 'not_approved' | 'paused' | 'limit_stands' | 'yes_check' | 'next_enquiry' | 'nothing_booked' | 'cancel_check' | 'reinstated' | 'frustrated' | 'no_worries' | 'pending' | 'delivered' | 'payment_check' | 'what_if' | 'no_change' | 'farewell' | 'misquote' | 'our_price' | 'next_campaign' | 'terms_stand' | 'payment_terms' | 'part_paid' | 'not_shipped' | 'deposit_due' | 'good_news'
 
 /** What we need from the brand to write the agreement. */
 export const REQUIRED_DETAILS: (keyof Details)[] = ['legalName', 'signerName', 'signerEmail']
@@ -884,6 +884,7 @@ function after(
     if (reading.gratitude || sig.has('stall') || sig.has('thanks') || reading.intent === 'accept' || reading.acceptedOption || deal.amendFloor !== null) return out('WAIT', { reasons: ['nothing to answer'] })
     // We cannot tell what this is. The creator gets it; the brand gets a line saying so, never silence, and
     // nothing in that line commits to anything. A third such message in a row is held without a reply.
+    if (reading.goodNews) return out('FOLLOWUP', { notes: ['good_news'] })
     if (deal.unknownCount >= MAX_UNKNOWN) return hold('message on an agreed deal that needs a person')
     deal.unknownCount++
     const why = 'message on an agreed deal that needs a person'

@@ -117,8 +117,12 @@ const LEGAL_CUE = /(?:(?:^|\n)[ \t]*(?:company|empresa|firma|entity)(?=[ \t]*:)|
 const SIGNER_CUE = /(?:route (?:it|the (?:contract|agreement)) to|signed on our (?:side|end|behalf) by|signing (?:on our (?:side|end|behalf)|for us) will be|the person signing(?: (?:on our (?:end|side)|for us))?(?: is| will be)?(?: me,| myself,)?|(?:the |our )?(?:authori[sz]ed )?(?:signer|signatory|signing party)(?:'s)?(?: full)?(?: name)?(?: (?:on our (?:end|side)))?(?: therefore)?(?: changes(?: too)?)?(?: is| will be)?(?: me,| myself,)?|signed by|will be signed by|send (?:it|the (?:contract|agreement)) to|(?:contract|agreement) (?:goes|should go|can go) to|address (?:it|the (?:contract|agreement)) to)/
 const NAME_VALUE = new RegExp(`(?:(?:our|the|my|their|his|her) (?:[\\w-]+,? ){1,5}?(?=[${UP}][${LET}'-]+ [${UP}][${LET}'-]+(?![${LET}])(?! of\\b))|me,? |it is |(?:Ms|Mr|Mrs|Dr|Mx|Mme|M)\\.? )*${NAME}`)
 
+const TITLE = /\b(?:(?:[Oo]ur|[Tt]he|[Mm]y)[ \t]+)?(?:GC|CEO|CFO|COO|CMO|CTO|MD|VP|SVP|EVP|General Counsel|Legal Counsel|Managing Director|Managing Partner|Finance Director|Marketing Director|Creative Director|Brand Director|Commercial Director|Sales Director|Director|President|Founder|Co-?[Ff]ounder|Owner|Head of [A-Z][\w&-]*(?: [A-Z][\w&-]*)?|VP of [A-Z][\w&-]*)[ \t]+(?=[A-Z][a-zÀ-ÿ'-]+[ \t]+[A-Z][a-zÀ-ÿ'-]+)/g
+
 function readDetails(text: string): Details {
   const d: Details = {}
+  // "our GC Priya Raman will sign", "signed by Managing Director Anna Keller": the title is not part of the name
+  text = text.replace(TITLE, (m, at: number) => new RegExp(`^(?:[A-Z][\\w&'-]*,?[ \\t]+){1,4}${LEGAL_SUFFIX}(?![\\w])`).test(text.slice(at + m.length)) ? m : '')
   const legal = afterCue(text, LEGAL_CUE, LEGAL_VALUE)
   // "Kuchnia Nova LLC in translation, but on the agreement must stand the Polish one: Kuchnia Nova sp. z o.o."
   // a name set aside ("not by Maison Relais SAS", "instead of X Ltd") is not the one to use

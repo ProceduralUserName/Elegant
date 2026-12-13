@@ -92,6 +92,8 @@ export interface Deal {
   amendFloor: number | null
   /** Messages in a row we could not act on. */
   unknownCount: number
+  /** First sentence of our last reply, so the next one does not open with the same words. */
+  lastOpening?: string | null
   /** Times we have held to our final offer against a lower counter. */
   finalHolds?: number
   /** Reminders we have sent since the brand last wrote. */

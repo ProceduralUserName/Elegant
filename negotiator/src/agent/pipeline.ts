@@ -8,7 +8,7 @@ import { reconcile, type SecondReading } from '../reader/reconcile.ts'
 import { readWithRules } from '../reader/rules.ts'
 import type { ReadContext, Reading, Signal } from '../reader/types.ts'
 import { answerQuestions, postingDates, statusText, STATUS_Q, topicLabel } from '../writer/answers.ts'
-import { render } from '../writer/render.ts'
+import { render, varyOpening } from '../writer/render.ts'
 import { validateOutbound } from '../writer/validate.ts'
 
 export interface Turn {
@@ -177,7 +177,7 @@ export function handleInbound(deal: Deal, emailText: string, creator: Creator, s
   const ratesCovered = decision.options.length > 0 || decision.rateQuote !== null || decision.action === 'CLARIFY'
   const onTable = next.agreed?.terms ?? decision.options[0]?.terms ?? next.lastProposal?.[0]?.terms ?? null
   // "can the code be shown on screen at the end?" inside a revision request is the request, not a question
-  let asked = reading.signals.includes('revision_request') ? reading.questions.filter(q => (q.category !== 'other' && q.category !== 'content_process') || /\b(?:left|remaining)\b/i.test(q.text)) : reading.questions
+  let asked = reading.signals.includes('revision_request') ? reading.questions.filter(q => (q.category !== 'other' && q.category !== 'content_process') || /\b(?:left|remaining)\b/i.test(q.text) || /\b(?:post(?:ed|ing)?|go(?:es|ing)? live|publish\w*|upload\w*)\b[^?]{0,60}\b(?:\d{1,2}(?::\d\d)?\s?(?:am|pm)\b|mondays?|tuesdays?|wednesdays?|thursdays?|fridays?|saturdays?|sundays?|morning|evening|afternoon|weekend|what time|which day|time of day)/i.test(q.text)) : reading.questions
   // "are we all square?", "what do you still need from us": asked in passing, and always worth a straight answer
   if (next.agreed && STATUS_Q.test(emailText.toLowerCase()) && !asked.some(q => STATUS_Q.test(q.text.toLowerCase()))) asked = [...asked, { text: 'what is the status?', category: 'other' }]
   // a new contact on an agreed deal is told where things stand
@@ -234,6 +234,7 @@ export function handleInbound(deal: Deal, emailText: string, creator: Creator, s
       email = render(decision, next, creator, [])
     }
   }
+  if (email) { const v = varyOpening(email, next.lastOpening ?? null); email = v.email; next.lastOpening = v.opening }
   return { deal: next, reading, decision, email, escalations, events: decision.events }
 }
 

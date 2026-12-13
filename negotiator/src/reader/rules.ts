@@ -407,7 +407,7 @@ const DUR_KEYWORDS: [DurField, RegExp][] = [
   ['usageRightsDays', /usage|licens\w+|repurpos\w+|repost\w*|content rights|rights? to (?:use|the content|post|share|repost)|rights|use (?:the|your|this|these|it) (?:content|video|footage|clip|asset)?s?|organic (?:use|rights)|paid media|ours to use|to use (?:it|them|the content|in perpetuity)|across (?:our|all) (?:site|channels|platforms|socials)|on our (?:own )?(?:site|website|socials?|social media|channels|pdp|page|emails?|ads|listing)|ownership|own the (?:content|video)s?/],
   ['netDays', /\bbalance\b|\bthe rest\b|\bremainder\b|\bpay(?:ment|out)?s?\b|\bpaid\b(?! (?:and|or|media|ads?|usage|social|amplification|partnership))|invoice\w*|remit\w*|\bnet\b|processed/],
   ['turnaroundDays', /turn ?around|post(?:ed|ing)? (?:it |them |the \w+ )?(?:within|in)|go(?:es)? live (?:within|in)|live within|deliver\w* (?:within|in)|(?:of|after|from) (?:receiv\w+|getting|sign\w+|product (?:arrival|delivery)|arrival|kick-?off|the brief|delivery)|drafts? (?:within|in|due)|deadline|have \w+ days|content (?:within|in|due)|due (?:within|in)|submit\w* (?:within|in)/],
-  ['ignore', /\b(?:posted|spread|spaced|staggered|rolled out|released|delivered) (?:out )?(?:over|across)\b|\bvideos? (?:over|across)\b|\bone (?:roughly |about )?every\b|\bship\w*|arriv\w+|delivery takes|in business|founded|years? old|sale (?:ends|lasts|runs)|campaign (?:runs|is|lasts|period|window|will run|duration|length)|launch\w*|for the next|over (?:the )?(?:next|a)|per month|a month for|trial|warranty|returns?|guarantee|supply|flight|runs? for|\bago\b|last \d|past \d|within the first|cookie|attribution|response|respond|reply|get back|hear back|expires?|post(?:ing)? schedule|spread (?:over|across)|across|cadence/]
+  ['ignore', /\blink in (?:your |her |his |the |maya'?s )?(?:bio|profile)\b|\bbio link\b|\bin (?:your|her|the) bio\b|\bpin(?:ned)?\b|\bstor(?:y|ies) highlights?\b|\b(?:posted|spread|spaced|staggered|rolled out|released|delivered) (?:out )?(?:over|across)\b|\bvideos? (?:over|across)\b|\bone (?:roughly |about )?every\b|\bship\w*|arriv\w+|delivery takes|in business|founded|years? old|sale (?:ends|lasts|runs)|campaign (?:runs|is|lasts|period|window|will run|duration|length)|launch\w*|for the next|over (?:the )?(?:next|a)|per month|a month for|trial|warranty|returns?|guarantee|supply|flight|runs? for|\bago\b|last \d|past \d|within the first|cookie|attribution|response|respond|reply|get back|hear back|expires?|post(?:ing)? schedule|spread (?:over|across)|across|cadence/]
 ]
 const PERPETUAL_RE = /perpetual(?:ly)?|perpetuity|forever|indefinite(?:ly)?|unlimited (?:time|duration|term|usage)|lifetime|no (?:expir\w+|time limit|end date)|evergreen|without (?:a )?time limit|in full and forever/
 const MISSING_KEYWORDS: [TermKey, RegExp][] = [
@@ -626,6 +626,22 @@ export function readWithRules(raw: string, ctx: ReadContext): Reading {
   const offering = sentences.filter(s => !ASKS_CREATOR.test(s.text)).map(s => s.text).join(' ')
   readMoney(sentences, reading, ctx, GIFTED.test(offering) || GIFTED_LOOSE.test(offering), lower, echoes)
   readQuestions(sentences, reading)
+  // "we would need: 1) our account tagged in the caption, 2) the hashtag #X, 3) the link in your bio": each
+  // requirement is taken up like a question, so it gets its own answer (or goes to the creator by name)
+  if (ctx.agreedFee === undefined && !ctx.complete) {
+    const EXTRAS: RegExp[] = [/\btag(?:ged|ging|s)?\b|\bour handle\b/, /\bhashtags?\b|#[a-z]\w+/, /\blink in (?:your |her |the |maya'?s )?(?:bio|profile)\b|\bbio link\b/, /\braw (?:footage|files|clips)\b|\bunedited footage\b/, /#ad\b|\bdisclos\w+|\bftc\b/]
+    const NEED = /\bwe(?:'d| would| will|'ll)? (?:also |still )?(?:need|require|want|like|expect|ask)\b|\bmust\b|\bshould\b|\b(?:has|have|needs?) to\b|\brequire[ds]?\b|\brequirements?\b|\bplease (?:also )?(?:include|add|make sure|tag|use|put)\b|\bmake sure\b|\bas long as\b|\bprovided (?:that )?(?:you|she|maya|the)\b|\bconditions?\b|\bincluding\b|\bwith (?:our|the|a)\b|\bneeds?:/
+    for (const s of sentences) {
+      if (reading.questions.length >= 8) break
+      if (/\?\s*$/.test(s.text) || !NEED.test(s.text) || !EXTRAS.some(re => re.test(s.text))) continue
+      for (const seg of s.orig.split(/\s*(?:\(?\b\d{1,2}[.)](?=\s)|[;,\n•]|\s-\s|\band\b|\bplus\b)\s*/)) {
+        const low = seg.toLowerCase()
+        const re = EXTRAS.find(x => x.test(low))
+        if (!re || seg.trim().length < 6 || reading.questions.some(q => re.test(q.text.toLowerCase()))) continue
+        reading.questions.push({ text: seg.replace(/^[\s:(]+|[\s.:)]+$/g, '').slice(0, 160), category: 'other' })
+      }
+    }
+  }
   // "I STILL don't have a shipping address", "for the fourth time: shipping address": asked without a question mark
   if (!reading.questions.some(q => q.category === 'shipping') && /\b(?:don'?t|do not|still no|haven'?t got|have not got|never got) (?:have )?(?:a|an|the|any|her|your)? ?(?:shipping|delivery|mailing|postal) address\b|\b(?:need|waiting (?:for|on)|asked for|send (?:me|us)|give (?:me|us)|what(?:'s| is)) (?:a|an|the|your|her|maya'?s) (?:shipping|delivery|mailing|postal) address\b|\bfor the \w+ time:? (?:the |a )?shipping address\b|\bwhere (?:do|should|can|shall) (?:we|i) (?:ship|send|mail|post) (?:it|the|this)\b/i.test(body)) reading.questions.push({ text: 'Where should we ship the product?', category: 'shipping' })
   readIntent(body, reading, ctx, echoes)
@@ -862,6 +878,9 @@ export function readWithRules(raw: string, ctx: ReadContext): Reading {
   reading.keepOriginal = /\b(?:leave|keep)\b[^.!?\n]{0,30}\bas[- ]is\b|\b(?:leave|keep|stick|stay|proceed|go ahead|continue|back to)\b[^.!?\n]{0,60}\b(?:as (?:we )?(?:originally )?agreed|as (?:it )?was|the original|originally agreed|what we (?:had|agreed)|agreed terms)\b|\b(?:forget|drop|scrap|withdraw|never ?mind)\b[^.!?\n]{0,30}\b(?:change|extension|request|amendment|that|off|discount|reduction)\b|\bnot asking for\b[^.!?\n]{0,40}\bany ?more\b|\bno changes?\b(?! (?:to|in) (?:the |our )?(?:brief|script|video|draft)| (?:needed|required|from))|\bno extension\b|\b(?:stays?|remains?|leave it|keep it) (?:exactly )?as (?:originally |it was )?(?:agreed|signed)\b|\bnothing changes\b|\b(?:we are|we're|i am|i'm) declining\b|\bdeclin\w+ (?:the|that|your) (?:extension|add-?on|uplift|quote)\b|\b(?:keep|leave) it (?:at|as is|as it is|how it is)\b/i.test(body.replace(/[^.!?\n]*\b(?:everything|all|anything) else\b[^.!?\n]*|[^.!?\n]*\bthe rest (?:stays|remains|as)\b[^.!?\n]*|[^.!?\n]*\botherwise (?:as|unchanged|the same)\b[^.!?\n]*/gi, ' '))
   // "ok good to know, no change for now": on an agreed deal that turns an add-on down, however friendly the opening
   if (reading.keepOriginal && ctx.phase === 'agreed') { reading.acceptedOption = null; reading.affirms = false; if (reading.intent === 'accept') reading.intent = 'other' }
+  reading.goodNews = body.length < 600 && !/[?]/.test(body) && !reading.questions.length
+    && /\b(?:doing|performing|performed|did|going|went|landed|converting) (?:really |so |super |very |incredibly |extremely )?(?:great|well|amazing|amazingly|brilliantly|fantastic|nicely)\b|\bwent viral\b|\b\d[\d,.]*\s?(?:k|m|million|thousand)?\+? (?:views|likes|orders|sales|clicks)\b|\b(?:team|client|founder|boss|everyone|we|i) (?:all |really |absolutely )?(?:loves?|loved|(?:is|are|am|was|were) (?:thrilled|delighted|so happy|very happy|really happy|over the moon))\b|\bsold out\b|\bsales (?:are|were|have been) (?:up|great|strong)\b|\bbest[- ]performing\b|\bgreat (?:results|numbers|response|feedback)\b/i.test(body)
+    && !/\b(?:but|however|unfortunately|although|problem|issue|refund|disappoint\w*|not (?:great|well|good)|under-?perform\w*|concern\w*|please|can you|could you|need)\b/i.test(body)
   reading.gratitude = body.length < 500 && /\b(?:thank you|thanks|pleasure|appreciate|grateful)\b/i.test(body) && !/[?]/.test(body) && !/\d/.test(body) && !reading.questions.length && Object.keys(reading.terms).length === 0
   // a payment reported on an agreed deal is money sent, not a new price
   if (ctx.phase === 'agreed' && reading.signals.includes('payment_sent') && !reading.signals.includes('change_terms') && (reading.paidAmount !== null || reading.ledger.total !== null || reading.paidInFull)) {

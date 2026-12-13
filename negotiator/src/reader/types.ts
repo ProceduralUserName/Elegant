@@ -108,6 +108,8 @@ export interface Reading {
   delivered: boolean
   /** Nothing but thanks or a goodbye. */
   gratitude: boolean
+  /** Good news about results (views, sales, a happy team) with nothing asked. */
+  goodNews?: boolean
   /** Quotes back a price of ours that is not in our last offer. */
   misquote: boolean
   /** they drop a requested change and keep what was agreed */

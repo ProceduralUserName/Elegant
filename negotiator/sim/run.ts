@@ -63,7 +63,7 @@ export const creator: Creator = {
     { about: ['keep the product', 'keeps the product', 'keep the sample', 'keep the samples', 'keep the unit', 'keep the units', 'product back', 'samples back', 'sample back', 'send it back', 'return the product', 'return the sample', 'return the samples', 'returned to us', 'need it back', 'need them back'], text: 'Products sent for filming are kept and not returned. If you need a unit back, say so before it ships and include a prepaid return label.' },
     { about: ['tag our', 'tag us', 'tag the brand', 'tagged in', 'mention our account', 'mention us in the caption', 'our handle in the caption'], text: 'Yes: the brand account is tagged in the caption of every sponsored video.' },
     { about: ['tracking number', 'tracking info', 'tracking information', 'tracking link'], text: 'Yes, please send the tracking number once the parcel is on its way.' },
-    { about: ['link in bio', 'link in her bio', 'link in the bio', 'bio link'], text: 'A link in the bio is not included by default; it can be added to the terms if you would like it.' },
+    { about: ['link in bio', 'link in her bio', 'link in the bio', 'link in your bio', 'bio link'], text: 'A link in the bio is not included by default; it can be added to the terms if you would like it.' },
     { about: ['raw footage', 'raw files', 'raw clips', 'unedited footage', 'project files'], text: 'Raw footage is not included: the deliverable is the finished video.' },
     { about: ['music', 'audio', 'which song', 'what song'], text: 'Sponsored videos use original audio or music cleared for commercial use.' },
     { about: ['hashtag', 'hashtags'], text: 'Your campaign hashtags can be added to the caption: send them over with the brief.' },

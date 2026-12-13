@@ -110,6 +110,7 @@ function noteLine(note: Note, who: string, pay?: Decision['money'], live = false
     case 'approved': return live ? 'Great, glad you are happy with it, and thanks for confirming it is live.' : 'Great, glad you are happy with it. It will go live as agreed.'
     case 'status': return `Thanks for checking in. I am getting an exact update from ${who} and will come back to you with timing.`
     case 'details_thanks': return 'Thanks for the details, noted.'
+    case 'good_news': return `That is great to hear, thank you for sharing it. I will make sure ${who} sees it.`
     case 'reminder': return 'Just checking in on this, in case my last note got buried.'
     case 'deposit': return 'Thanks for sending the upfront payment. I will confirm once it has landed; the balance follows on the agreed terms.'
     case 'final_stands': return 'Thank you for coming back to me. I have gone as far as I can on this one, so the terms below are where I have to stay. They remain open if you would like to go ahead.'
@@ -145,6 +146,33 @@ const DETAIL_LABEL: Record<keyof Details, string> = {
 
 function askLine(asks: (keyof Details)[]): string {
   return `To prepare the agreement, could you send me ${asks.map(k => DETAIL_LABEL[k]).join('; ')}?`
+}
+
+/** The same first sentence two replies running reads like a machine: the second time it is said another way. */
+const OTHER_WAY: Record<string, string> = {
+  'Thanks for the feedback.': 'Understood on the feedback.',
+  'Thanks for the payment update.': 'Thank you for letting me know about the payment.',
+  'Thanks for checking in.': 'Good to hear from you.',
+  'Thanks for following up.': 'I appreciate the follow-up.',
+  'Thanks for this.': 'Thank you for the note.',
+  'Thanks for the details, noted.': 'Got the details, thank you.',
+  'Thanks for the note.': 'Good to hear from you.',
+  'Thanks for sending the agreement.': 'The agreement has arrived, thank you.',
+  'Thanks for the details.': 'Thank you for laying that out.',
+  'Thanks for coming back to me.': 'Thank you for the reply.',
+  'Thanks for your message.': 'Thank you for writing.',
+  'Here is where things stand.': 'This is where we are at the moment.',
+  'That is great to hear, thank you for sharing it.': 'Wonderful news, thank you for telling me.'
+}
+
+export function varyOpening(email: string, last: string | null): { email: string, opening: string | null } {
+  const lines = email.split('\n')
+  const at = lines.findIndex((l, i) => i > 0 && l.trim() !== '')
+  if (at < 0) return { email, opening: null }
+  const first = /^.*?[.!?:](?=\s|$)/.exec(lines[at]!)?.[0] ?? lines[at]!
+  if (first !== last || !OTHER_WAY[first]) return { email, opening: first }
+  lines[at] = OTHER_WAY[first] + lines[at]!.slice(first.length)
+  return { email: lines.join('\n'), opening: OTHER_WAY[first]! }
 }
 
 function pick<T>(xs: T[], seed: string): T {
