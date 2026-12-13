@@ -2941,3 +2941,116 @@ describe('round twenty-four: fees said plainly, pay per view, and asks with no f
     expect(say(open().deal, 'We would like to proceed. Could you do $1,500?').decision.action).not.toBe('ACCEPT')
   })
 })
+
+describe('round twenty-five: whole threads with small brands', () => {
+  it('greets the person, not "Hi", and answers the closing questions itself', () => {
+    let t = say(newDeal('r25a'), "Hey Maya! Priya here from Glow Theory skincare. We'd love 3 videos. What are your rates?")
+    t = say(t.deal, 'Hi again, boss says we can do $2,400 for the three videos with 30 days of spark ads. Does that work?')
+    expect(t.email).toMatch(/^Hi Priya,/)
+    t = say(t.deal, "Ok fine, let's go with that. Do you need anything from us?")
+    expect(t.decision.action).toBe('ACCEPT')
+    expect(t.email).toMatch(/could you send me the company's legal name/)
+    expect(t.email).not.toMatch(/I need to check on your question/)
+    expect(t.escalations).toEqual([])
+    t = say(t.deal, "Glow Theory Inc. I'll be signing, priya@glowtheory.example")
+    expect(t.email).toMatch(/could you send me your full name, as it should appear on the agreement\?/)
+  })
+
+  it('reads contract details given as person, company, address', () => {
+    const open = () => say(newDeal('r25b'), 'We want 1 video. Pricing?')
+    for (const m of ["Deal. I'm the owner, Marcus Hale, TrailForge Outdoors LLC, marcus@trailforge.example.", "Deal. I'm Marcus Hale, owner of TrailForge Outdoors LLC. marcus@trailforge.example"]) {
+      const t = say(open().deal, m)
+      expect(t.decision.action).toBe('ACCEPT')
+      expect(t.deal.details).toMatchObject({ legalName: 'TrailForge Outdoors LLC', signerName: 'Marcus Hale', signerEmail: 'marcus@trailforge.example' })
+    }
+  })
+
+  it('answers what it can after agreement and hands the creator what only they know', () => {
+    const live = () => say(say(newDeal('r25c'), 'We want 1 video. Pricing?').deal, 'Confirmed. Glow Inc, Priya Shah, p@glow.example')
+    let t = say(live().deal, "Quick question before I sign - what happens if the video doesn't get many views? Do we get a refund?")
+    expect(t.email).toMatch(/there is no refund or guarantee on views or sales/)
+    expect(t.email).not.toMatch(/I need to check on your question/)
+    t = say(live().deal, 'Signed and sent back. Boots ship Monday, size 9 right?')
+    expect(t.escalations.join(' ')).toMatch(/size 9 right\?/)
+    t = say(live().deal, 'How long would we be able to use the video?')
+    expect(t.email).toMatch(/needs usage rights, which are not part of what we agreed/)
+    t = say(live().deal, 'Perfect, approved. When do we pay the second half?')
+    expect(t.email).toMatch(/glad you are happy with it/)
+    t = say(live().deal, 'Paid the balance just now. Would you be up for doing this again in the spring with our SPF?')
+    expect(t.email).toMatch(/Thanks for the payment update/)
+    expect(t.email).toMatch(/On working together again: yes, I would be glad to/)
+    expect(t.escalations.join(' ')).toMatch(/work together again/)
+    expect(t.deal.agreed?.terms.videos).toBe(1)
+    t = say(live().deal, 'Can you do the intro again but shorter?')
+    expect(t.email).not.toMatch(/On working together again/)
+  })
+})
+
+describe('round twenty-five: an agency thread', () => {
+  const thread = () => {
+    let t = say(newDeal('r25ag'), "Hi Maya, I'm Dana at BrightSide Media, we rep Lumo (smart desk lamps). Client wants 2 TikToks + 60 days whitelisting + 6 month exclusivity in home office lighting. Budget is 3k all in.")
+    t = say(t.deal, "Ok so if we drop exclusivity to 90 days what are we at?")
+    t = say(t.deal, 'Client approved $3,400 for 2 videos, 60 days whitelisting, 90 days exclusivity. But they need net 60 payment terms and want to pay 100% after posting. Standard for them.')
+    return t
+  }
+
+  it('offers no cheaper alternatives to a brand already above the quote that only asks for longer payment terms', () => {
+    let t = thread()
+    const fee = t.decision.options[0]!.terms.totalFee
+    t = say(t.deal, 'Fine, 50% upfront. Net 45?')
+    expect(t.decision.options.map(o => o.terms.totalFee)).toEqual([fee])
+    expect(t.email).toMatch(/the most I can offer on payment terms is 30 days/)
+    t = say(t.deal, 'ok net 30 then. confirmed. contracting entity is Lumo Lighting Inc, signer is Raj Mehta, raj.mehta@lumo.example, invoices go to ap@lumo.example')
+    expect(t.decision.action).toBe('ACCEPT')
+    expect(t.deal.agreed?.terms).toMatchObject({ totalFee: fee, netDays: 30, upfrontPct: 50 })
+  })
+
+  it('does not read the audience discount code in a brief as a discount on the fee', () => {
+    let t = thread()
+    const fee = t.decision.options[0]!.terms.totalFee
+    t = say(t.deal, 'Brief attached. Key messages: 1) flicker free 2) app control 3) 20% off with code MAYA20. Please no mention of competitor brands. Draft due by March 10.')
+    expect(t.decision.options.every(o => o.terms.totalFee === fee)).toBe(true)
+    expect(t.deal.position.totalFee === null || t.deal.position.totalFee >= fee).toBe(true)
+    const one = say(say(newDeal('r25dc'), 'We want 1 video. Pricing?').deal, 'Sounds good. The CTA should be 15% off for your followers with code MAYA15.')
+    expect(one.decision.options.every(o => o.terms.totalFee === 650) && one.deal.position.totalFee !== 553).toBe(true)
+    const ask = say(say(newDeal('r25dd'), 'We want 1 video. Pricing?').deal, 'Can you do 10% off?')
+    expect(ask.reading.terms.totalFee?.value).toBe(585)
+  })
+
+  it('prices more boosting after agreement, and books it only on a go-ahead', () => {
+    let t = thread()
+    t = say(t.deal, 'ok net 30 then. confirmed. contracting entity is Lumo Lighting Inc, signer is Raj Mehta, raj.mehta@lumo.example')
+    const fee = t.deal.agreed!.terms.totalFee
+    t = say(t.deal, 'Understood on the extra revision. Go ahead with one round.')
+    expect(t.decision.options.length).toBe(0)
+    expect(t.deal.agreed?.terms.revisions).toBe(1)
+    t = say(t.deal, 'Video 1 is live and doing great! Client wants to boost it for an extra 30 days beyond the 60. Cost?')
+    expect(t.email).toMatch(/Extending Spark Ads access by 30 days would be about \$/)
+    expect(t.email).not.toMatch(/It will go live as agreed/)
+    t = say(t.deal, 'Approved, add the 30 days. Send updated paperwork to Raj.')
+    expect(t.decision.action).toBe('COUNTER')
+    expect(t.decision.options[0]?.terms.sparkAdsDays).toBe(90)
+    expect(t.decision.options[0]!.terms.totalFee).toBeGreaterThan(fee)
+    expect(t.deal.agreed?.terms.sparkAdsDays).toBe(60)
+  })
+})
+
+describe('round twenty-five: prices meant for the audience', () => {
+  it('does not take a product price, a shipping threshold or a bundle price as the fee offered', () => {
+    const open = () => say(newDeal('r25pp'), 'We want 2 videos. Pricing?')
+    for (const m of [
+      'Talking points: 30% off sitewide, free shipping over $50.',
+      'The lamp is $129 and your code takes 15% off.',
+      'The product retails at $249 but followers get it for $199 with your link.',
+      'Fine with us. Mention the 2 for $30 bundle deal in the video.',
+      'Yes. Also our Black Friday sale is 40% off everything.'
+    ]) {
+      const t = say(open().deal, m)
+      expect(t.reading.terms.totalFee, m).toBeUndefined()
+      expect(t.reading.terms.videos, m).toBeUndefined()
+      expect(t.decision.options.every(o => o.terms.totalFee === 1300), m).toBe(true)
+    }
+    expect(say(open().deal, 'Could you do 3 for $1,500?').reading.terms).toMatchObject({ videos: { value: 3 }, totalFee: { value: 1500 } })
+    expect(say(open().deal, 'We can pay $900 for the two.').reading.terms.totalFee?.value).toBe(900)
+  })
+})

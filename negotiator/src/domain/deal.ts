@@ -84,6 +84,8 @@ export interface Deal {
   pendingClarify?: { key: string, candidates: number[], stray?: boolean }[] | null
   /** The terms of a change we priced "for reference only" in our last reply; a yes to it starts that change. */
   whatIf?: Terms | null
+  /** The person writing said they will sign themselves; we ask for their own name, not for "the person signing". */
+  signerSelf?: boolean
   /** The first email of this thread was held for the creator and has not been released: nothing is answered until it is. */
   heldFirst?: boolean
   /** The per-video-or-total question has been put a second time. */

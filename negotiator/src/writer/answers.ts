@@ -49,7 +49,7 @@ export function statusText(deal: Deal, creator: Creator): string | null {
   if (c.productShipped) done.push('the product has been sent')
   else need.push('the product, with tracking details once it ships')
   if (c.briefReceived) done.push(me ? 'I have the brief' : 'we have the brief')
-  else need.push('the brief')
+  else if (!c.contentApproved) need.push('the brief')
   if (c.contentApproved) done.push('the content is approved')
   else if (c.briefReceived && c.productShipped) ours.push(`${me ? 'I am' : creator.handle + ' is'} working on the content, and drafts come to you for approval`)
   if (c.paid) done.push(`the fee of ${usd(fee)} has been reported paid in full`)
@@ -135,6 +135,14 @@ export function answerQuestions(questions: Question[], creator: Creator, ratesCo
         return { question, text: `The agreement and the invoices are made out to ${progress.legalName}, the legal name I have on file. If that should be different, send me the name to use.` }
     }
     const q = question.text.toLowerCase()
+    if (/\b(?:do|will|would) (?:you|u) need (?:anything|something|any(?: more)? (?:info|information|details?))\b[^?]{0,30}\b(?:from (?:us|me|our (?:side|end))|on our (?:side|end))|\bwhat do (?:you|u) need from (?:us|me)\b|\banything (?:else )?(?:you|u) need from (?:us|me)\b|\bwhat(?:'s| is) (?:the )?next(?: step)?s?\b/.test(q) && agreed && progress.detailsComplete === false) return { question, text: '' }
+    if (/\bhow long\b[^?]{0,30}\b(?:can|could|would|will|may|do) we\b[^?]{0,20}\b(?:use|keep using|run|repost|re-?use)\b/.test(q) && !/\b(?:code|link|discount)\b/.test(q)) {
+      return { question, text: terms && terms.usageRightsDays > 0
+        ? `On how long you can use it: the ${agreed ? 'agreement' : 'offer'} includes usage rights for ${terms.usageRightsDays} days from the first post. Longer periods are available and priced by duration.`
+        : `On how long you can use it: using the video on your own channels or site needs usage rights, which are not part of ${agreed ? 'what we agreed' : 'the current offer'}. They are priced by duration, up to ${creator.policy.limits.maxUsageDays} days, so tell me how long you need and I will quote it.` }
+    }
+    // "if we drop exclusivity to 90 days what are we at?": the price in the reply is the answer
+    if (!agreed && terms && /\bwhat (?:are we|would we be|does that (?:come|bring us)) (?:at|to)\b|\bwhere does that (?:leave|put) us\b/.test(q)) return { question, text: '' }
     // "does the usage licence cover Meta and YouTube, or TikTok only?": about where the brand may use the videos,
     // not about where they are posted
     if (/\b(?:usage|licen[cs]e|rights)\b/.test(q) && /\b(?:meta|facebook|instagram|ig|youtube|shorts|reels|other (?:platforms?|channels?)|all (?:platforms?|channels?)|tiktok only|only tiktok|just tiktok|cross[- ]platform|which (?:platforms?|channels?))\b/.test(q) && /\b(?:cover|include|extend|appl(?:y|ies)|valid|limited|only|just|which|allow)\b/.test(q)) {
@@ -210,8 +218,8 @@ export function answerQuestions(questions: Question[], creator: Creator, ratesCo
           : `On paying in instalments: payment is in two parts, ${up}% upfront and the balance net ${net}, and I keep to that rather than splitting it further.`, ...(agreed ? { tell: true } : {}) }
       }
       // "what if the video underperforms, do we get a refund?"
-      if ((/\bunderperform\w*|\b(?:doesn'?t|does not|didn'?t|fails? to|won'?t) (?:perform|convert|do well|hit|get (?:views|traction|sales))\b|\bflops?\b|\bmoney[- ]back\b|\b(?:performance|results?|roi|sales|views?) guarantee\b|\bguarantee\w*\b[^?]{0,30}\b(?:results?|performance|roi|sales|conversions?|views|impressions|reach|clicks|\d+ ?k\b|\d{4,})\b|\b(?:minimum|min) (?:views|impressions|reach)\b/.test(q)
-        || (/\brefund\w*\b/.test(q) && /\b(?:views|perform\w*|results?|sales|convert\w*|well|traction|flop\w*)\b/.test(q)))
+      if ((/\bunderperform\w*|\b(?:doesn'?t|does not|didn'?t|fails? to|won'?t) (?:perform|convert|do well|hit|get (?:\w+ ){0,2}(?:views|traction|sales))\b|\bflops?\b|\bmoney[- ]back\b|\b(?:performance|results?|roi|sales|views?) guarantee\b|\bguarantee\w*\b[^?]{0,30}\b(?:results?|performance|roi|sales|conversions?|views|impressions|reach|clicks|\d+ ?k\b|\d{4,})\b|\b(?:minimum|min) (?:views|impressions|reach)\b/.test(q)
+        || (/\brefund\w*\b/.test(q) && /\b(?:views|perform\w*|results?|sales|convert\w*|well|traction|flop\w*)\b/.test(q + ' ' + questions.filter(x => x !== question).map(x => x.text.toLowerCase()).join(' '))))
         && !/\b(?:deposit|upfront|cancel\w*|product|return\w*|shipping)\b/.test(q)) {
         return { question, text: 'On results: the fee covers making and posting the content and is not tied to how a video performs, so there is no refund or guarantee on views or sales. What I can commit to is the content itself, delivered as agreed and on time.' }
       }

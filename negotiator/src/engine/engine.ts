@@ -33,7 +33,7 @@ export type Note =
   | 'date_check' | 'checking' | 'original_stands' | 'contract_received' | 'contract_signed' | 'shipped' | 'paid'
   | 'brief' | 'revision' | 'revision_extra' | 'approved' | 'status' | 'details_thanks' | 'details_done' | 'reminder'
   | 'agreed_ack' | 'deposit' | 'final_stands' | 'not_agreed' | 'parked' | 'passed_on' | 'signed' | 'refinal' | 'contract_differs' | 'misaddressed' | 'product_problem'
-  | 'not_approved' | 'paused' | 'limit_stands' | 'yes_check' | 'next_enquiry' | 'nothing_booked' | 'cancel_check' | 'reinstated' | 'frustrated' | 'no_worries' | 'pending' | 'delivered' | 'payment_check' | 'what_if' | 'no_change' | 'part_product' | 'flat_fee' | 'price_ask' | 'usd_only' | 'farewell' | 'misquote' | 'our_price' | 'next_campaign' | 'terms_stand' | 'payment_terms' | 'part_paid' | 'not_shipped' | 'deposit_due' | 'good_news' | 'approved_part' | 'signed_unseen' | 'net_stands' | 'product_only' | 'condition'
+  | 'not_approved' | 'paused' | 'limit_stands' | 'yes_check' | 'next_enquiry' | 'nothing_booked' | 'cancel_check' | 'reinstated' | 'frustrated' | 'no_worries' | 'pending' | 'delivered' | 'payment_check' | 'what_if' | 'no_change' | 'part_product' | 'flat_fee' | 'again_later' | 'price_ask' | 'usd_only' | 'farewell' | 'misquote' | 'our_price' | 'next_campaign' | 'terms_stand' | 'payment_terms' | 'part_paid' | 'not_shipped' | 'deposit_due' | 'good_news' | 'approved_part' | 'signed_unseen' | 'net_stands' | 'product_only' | 'condition'
 
 /** What we need from the brand to write the agreement. */
 export const REQUIRED_DETAILS: (keyof Details)[] = ['legalName', 'signerName', 'signerEmail']
@@ -663,7 +663,7 @@ export function decide(dealIn: Deal, reading: Reading, policy: Policy): { decisi
     budget: deal.budgetMax ?? (cashOffered ? full.totalFee : null),
     feeFloor: cashOffered && changes.length > 0 ? full.totalFee : 0,
     // a brand already offering our price or more needs no cheaper alternative, only the term we cannot move on
-    alternatives: !final && !deal.log.includes('single option only') && !(reading.terms.totalFee !== undefined && !!proposal?.length && reading.terms.totalFee.value >= Math.max(...proposal.map(o => o.terms.totalFee))),
+    alternatives: !final && !deal.log.includes('single option only') && !(!!proposal?.length && ((reading.terms.totalFee !== undefined && reading.terms.totalFee.value >= Math.max(...proposal.map(o => o.terms.totalFee))) || (cashOffered && full.totalFee !== null && full.totalFee >= Math.max(...proposal.map(o => o.terms.totalFee))))),
     noCommission: deal.noCommission === true
   }, policy)
   let options = build(ask)
@@ -1032,6 +1032,11 @@ function after(
   // not on a payment, parcel, contract or content update, and not when they are only asking something
   const later = deal.status === 'agreed' && reading.newWork && (reading.terms.videos !== undefined || !!more) && !sig.has('change_terms') && !lifecycle && !notes.length
   if (later) { notes.push('next_campaign'); escalate.push('The brand asks about further work once this deal is done. Decide whether to plan it.') }
+  // "would you be up for doing this again in the spring?": a warm yes that books nothing, and the creator hears of it
+  if (reading.againAsk && !later && !sig.has('change_terms') && !notes.includes('next_campaign') && !notes.includes('next_enquiry') && !reading.enquiry) {
+    notes.push(deal.status === 'complete' ? 'next_enquiry' : 'again_later')
+    escalate.push('The brand asks whether you would work together again. Nothing is booked.')
+  }
   const figureAsked = reading.questions.length > 0 && !!reading.terms.totalFee && /\?\s*$/.test(reading.terms.totalFee.evidence.trim()) && differing.every(k => k === 'totalFee')
   const restate = (differing.length > 0 || unclear) && !lifecycle && !notes.length && reading.intent !== 'question' && !figureAsked && !(reading.questions.length > 0 && reading.terms.totalFee === undefined && !reading.feePerVideo)
   if (restate) notes.push('restate')

@@ -561,6 +561,31 @@ Found by sweeping first emails, replies to a standing quote, and replies to the 
 - **Extensions in weeks and months.** "Extend usage rights by three months", "for another month", "keep using the videos for a further 6 weeks" are read as days added to what was agreed. Asked as a price question it is quoted and booked only when the brand says go ahead; "Yes please, go ahead" after that quote is a yes to the extension (it was taken as approval of a draft), and "too much, leave it" drops it with nothing changed.
 - **Signers with a title.** "Dr. Ingrid Solberg" is read as the signer's name.
 
+### Round twenty-five: whole threads with small brands
+
+Found by playing two more complete threads (a skincare brand and a boot maker) from first email to final payment.
+
+- **"Hi again," is not a name.** The greeting came back as "Hi Hi,". Openers such as "Hi again", "Back again", "Me again" no longer name the contact.
+- **"Do you need anything from us?"** at the close is answered by the request for contract details that follows, not sent to the creator.
+- **"I'll be signing."** The reply now asks for "your full name, as it should appear on the agreement" rather than for "the person signing".
+- **Details in any order.** "I'm the owner, Marcus Hale, TrailForge Outdoors LLC, marcus@…" and "I'm Marcus Hale, owner of TrailForge Outdoors LLC" give the signer, the company and the address.
+- **Refund asked in two sentences.** "What happens if the video doesn't get many views? Do we get a refund?" gets the standing answer on results instead of going to the creator.
+- **"How long would we be able to use it?"** is answered for usage rights, not with the posting window.
+- **Details only the creator knows.** "Boots ship Monday, size 9 right?" was dropped as a pleasantry; it now goes to the creator, and the brand is told so.
+- **Paperwork asked for in a plain sentence.** "Our accountant needs a W-9 from you" is treated as a request.
+- **"Perfect, approved."** is read as approval of the draft.
+- **"Would you be up for doing this again in the spring?"** gets a yes that books nothing, and the creator is told. It was ignored when it came with a payment update.
+- **Status no longer asks for the brief** once the content is approved.
+
+A third thread, an agency buying for a client, found the most serious fault of the round:
+
+- **An audience discount code is not a discount on the fee.** A brief that listed "20% off with code MAYA20" among its key messages was read as a request for 20% off, and the deal closed $600 low. A percentage off is now only read as a price ask when the sentence is not about a code, coupon, followers, customers, a sale or the brief's messaging.
+- **Prices meant for the audience.** "The lamp is $129", "free shipping over $50", "followers get it for $199" and "mention the 2 for $30 bundle" were each read as the brand's offer for the fee, and "in the video" as a count of one video. None of them is a term now.
+- **No cheaper alternatives for a brand already above the quote.** A brand that had approved more than the quote and only asked "Net 45?" was shown the same package at a lower price beside a commission option. It now gets the one quote and the payment-terms limit, and its "ok net 30 then, confirmed" closes the deal.
+- **"Go ahead with one round"** is not a paid extra revision round.
+- **"Video 1 is live and doing great!"** reports a post; it was taken as approval of a draft.
+- **"Boost it for an extra 30 days. Cost?"** is priced as more Spark Ads days on the videos already made, and "Approved, add the 30 days" starts that change.
+
 ## Not built yet
 
 - Electronic signature. The agreement is a text draft for the creator to review and send.

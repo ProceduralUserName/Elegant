@@ -150,6 +150,8 @@ export interface Reading {
   bareSent?: boolean
   /** After a finished deal: asks whether more work would be possible, without booking it. */
   enquiry?: boolean
+  /** asks whether we would work together again, with no scope or figure */
+  againAsk?: boolean
   /** "might have to cancel": a worry, not a cancellation. */
   mayCancel?: boolean
   /** The brand takes back a cancellation: "we are NOT cancelling, the deal is on". */

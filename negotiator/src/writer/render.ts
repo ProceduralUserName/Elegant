@@ -141,6 +141,7 @@ function noteLine(note: Note, who: string, pay?: Decision['money'], live = false
     case 'pending': return ''
     case 'delivered': return 'Thanks, noted that the parcel has been delivered.'
     case 'payment_check': return `Thanks for the payment update. The amount does not match what I have for this stage of the agreement, so I am ${v(`checking it with ${who}`, 'checking it on my side')} and will come back to you.`
+    case 'again_later': return 'On working together again: yes, I would be glad to. When you know what you have in mind, send me the deliverables and timing and I will put a quote together. Nothing is booked until we have both confirmed terms.'
     case 'next_campaign': return `Thank you, I would be glad to look at more work together. Let us get this campaign finished first, and ${v(`I am raising the next one with ${who} so that it`, 'then the next one')} can be planned properly.`
     case 'farewell': return 'Thank you, it has been a pleasure working together. Whenever you would like to plan the next one, just reply here.'
     case 'misquote': return 'One correction first: the figure you quote back is not the one in my last offer. The numbers below are the current ones.'
@@ -159,8 +160,8 @@ const DETAIL_LABEL: Record<keyof Details, string> = {
   postDate: 'the date you would like the content live'
 }
 
-function askLine(asks: (keyof Details)[]): string {
-  return `To prepare the agreement, could you send me ${asks.map(k => DETAIL_LABEL[k]).join('; ')}?`
+function askLine(asks: (keyof Details)[], self = false): string {
+  return `To prepare the agreement, could you send me ${asks.map(k => self && k === 'signerName' ? 'your full name, as it should appear on the agreement' : self && k === 'signerEmail' ? 'the email address the agreement should go to' : DETAIL_LABEL[k]).join('; ')}?`
 }
 
 /** The same first sentence two replies running reads like a machine: the second time it is said another way. */
@@ -320,7 +321,7 @@ export function render(decision: Decision, deal: Deal, creator: Creator, answers
       currencyLine()
       if (decision.notes.includes('date_check')) lines.push(noteLine('date_check', who), '')
       answerBlock()
-      if (decision.asks.length) lines.push(askLine(decision.asks), '')
+      if (decision.asks.length) lines.push(askLine(decision.asks, !!deal.signerSelf), '')
       lines.push('I will send the agreement for signature next. The deal is final once both sides have signed.')
       break
     }
@@ -360,7 +361,7 @@ export function render(decision: Decision, deal: Deal, creator: Creator, answers
         lines.push(noteLine(n, who), optionLine(o, creator, false), paymentLine(o.terms, creator), '')
         if (n === 'restate' || n === 'terms_stand') lines.push('If you would like to change any of them, tell me exactly what and I will look at it.', '')
       }
-      if (decision.asks.length) lines.push(askLine(decision.asks))
+      if (decision.asks.length) lines.push(askLine(decision.asks, !!deal.signerSelf))
       break
     }
     case 'DECLINE':

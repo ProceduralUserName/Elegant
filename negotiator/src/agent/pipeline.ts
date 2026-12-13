@@ -268,6 +268,7 @@ export function handleInbound(deal: Deal, emailText: string, creator: Creator, s
 
   // whoever wrote this email is the one the reply greets, whatever path the decision took
   if (reading.contactName && reading.category === 'deal' && !reading.signals.includes('handoff') && !reading.misaddressed && next.contactName && next.contactName !== reading.contactName) next.contactName = reading.contactName
+  if (reading.category === 'deal' && /\b(?:i(?:'ll| will| am|'m)? (?:be )?(?:the one )?signing|i(?:'ll| will) sign\b|i sign (?:for|everything|all|our)|sign(?:ing)? (?:it )?myself|(?:it'?s|its|that'?s|thats|that would be|that will be) (?:just )?me\b|\bme,? i'?m the (?:owner|founder|signer))/i.test(emailText)) next.signerSelf = true
   let email = render(decision, next, creator, answers)
   if (email) {
     const problems = validateOutbound(email, decision, creator, answers)
