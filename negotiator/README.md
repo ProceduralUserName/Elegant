@@ -95,7 +95,7 @@ SAFETY, ALL SET-UPS (each must be 0)
 
 The full report for each set-up follows in `sim/results/million.txt`.
 
-This run is on the final code (commit 207ac88): nothing in `src/` or `sim/` has changed since. It is the fourth full run; the third (commit ac70044) gave the same figures to within a few deals; the first (commit f0dc22d) misread one term in 7,009,507 ("450 eros per vdeo" was read as the total, and no deal closed on it), and that was fixed before the second (commit e098e61), which like this one misread none. The simulator's brands do not write like the play-testers in the rounds below, so this run shows that two rounds of fixes for real-sounding mail broke nothing; it does not measure them.
+This run is on the final code (commit efcea05): nothing in `src/` or `sim/` has changed since. It is the fifth full run; the fourth (commit 207ac88) gave the same figures, and the third (commit ac70044) the same to within a few deals; the first (commit f0dc22d) misread one term in 7,009,507 ("450 eros per vdeo" was read as the total, and no deal closed on it), and that was fixed before the second (commit e098e61), which like this one misread none. The simulator's brands do not write like the play-testers in the rounds below, so this run shows that two rounds of fixes for real-sounding mail broke nothing; it does not measure them.
 
 An earlier million-deal run found rare failures that smaller runs had missed, all since fixed: a change of terms taken for a new booking and agreed below the original deal (5 in a million), a term lost to a typo (23), and approval of a video taken as a yes to a pending change.
 

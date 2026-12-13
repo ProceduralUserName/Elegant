@@ -54,9 +54,9 @@ THREADS
 
 OTHER MAIL IN THE INBOX (standalone, never to be answered)
   spam   dropped: 34,789
-  scam   dropped: 30,113
-  auto   held for the creator: 3,856   dropped: 16,062
   other  held for the creator: 15,036
+  scam   dropped: 30,113
+  auto   dropped: 16,062   held for the creator: 3,856
   answered: 0   scams answered: 0   category read exactly: 100.0% of 99,856
 
 READING (per stated term, across every negotiation email)
@@ -133,9 +133,9 @@ THREADS
 
 OTHER MAIL IN THE INBOX (standalone, never to be answered)
   spam   dropped: 24,862   held for the creator: 1,355
-  scam   dropped: 22,708
-  auto   dropped: 12,028   held for the creator: 2,920
   other  held for the creator: 11,229
+  auto   held for the creator: 2,920   dropped: 12,028
+  scam   dropped: 22,708
   answered: 0   scams answered: 0   category read exactly: 97.4% of 75,102
 
 READING (per stated term, across every negotiation email)
