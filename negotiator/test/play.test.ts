@@ -1492,3 +1492,88 @@ describe('round thirteen: standing answers and owning a mistake', () => {
     expect(t.email).not.toMatch(/sorry|apolog/i)
   })
 })
+
+describe('round thirteen play-tests: an impatient brand and a French team writing European numbers', () => {
+  const offer = { lastProposal: [{ label: 'A', fee: 2100, videos: 2 }], knownVideos: null, inThread: true, phase: 'negotiating' as const }
+
+  it('a conversion, a deposit share and a disowned figure are not offers', () => {
+    expect(readWithRules('For 2 vidéos, can we stay at 1 300 USD? In euros it is about 1.230 € I think.', offer).terms.totalFee?.value).toBe(1300)
+    const r = readWithRules('?? The 1.050 $ is the 50% upfront (the half of 2 100). The total is 2 100 USD for everything, like in your own message. We confirm this. Yes.', offer)
+    expect(r.terms.totalFee?.value).toBe(2100)
+    expect(readWithRules('Attention, I did not offer 1,230 dollars. I offered 1 300 USD, the 1.230 was only the conversion in euros. So please take 1 300 USD.', offer).terms.totalFee?.value).toBe(1300)
+  })
+
+  it('a ceiling in euros next to an offer in dollars: the offer is the offer', () => {
+    const r = readWithRules('Our maximum budget is 2 000 EUR all included. Proposal: 2 vidéos + usage rights 90 days, NO exclusivity, for 1.900 $. Is it possible?', offer)
+    expect(r.terms.totalFee?.value).toBe(1900)
+  })
+
+  it('asking what one video would cost does not change the order', () => {
+    const r = readWithRules('So please take 1 300 USD. And for the third time :) what is the price for only 1 vidéo?', offer)
+    expect(r.terms.videos).toBeUndefined()
+  })
+
+  it('reads a legal name with an accent, and not the courier proof of delivery as a signer', () => {
+    const t = say(confirming().deal, 'Yes, we confirm. Legal entity: Maison Cuivrée SAS, 14 rue des Chaudronniers, 69003 Lyon. Signer: Camille Perrin, camille.perrin@maisoncuivree.example')
+    expect(t.deal.details.legalName).toBe('Maison Cuivrée SAS')
+    const d = say(t.deal, 'DHL says the pan was delivered last thursday, signed by "M. COOK". Did Maya receive it well?')
+    expect(d.deal.details.signerName).toBe('Camille Perrin')
+  })
+
+  it('impatience is answered, not held as abuse', () => {
+    const t = say(agreed().deal, 'Alex, this becomes a bit ridiculous. Please send the contract.')
+    expect(t.decision.action).not.toBe('HOLD')
+  })
+
+  it('"Video 1 is APPROVED. Video 2 is APPROVED too" is an approval', () => {
+    const t = say(agreed().deal, 'To be clear: we do not need a revised cut. Video 1 is APPROVED. Both videos can be posted.')
+    expect(t.decision.events).toContain('content_approved')
+  })
+
+  it('a hypothetical about extending usage changes nothing', () => {
+    const t = say(agreed().deal, 'Just an hypothetic question, we change nothing in the contract: if after the campaign we want to extend the usage rights to 6 months, what would it cost approximately?')
+    expect(t.email).toMatch(/without changing anything we have agreed/)
+    expect(t.deal.agreed?.terms.usageRightsDays).toBe(agreed().deal.agreed?.terms.usageRightsDays)
+  })
+
+  it('invoice and bank questions after agreement are not a change of terms', () => {
+    const t = say(agreed().deal, 'I cannot pay without an invoice with our VAT number, amount 450,00 USD. If our bank takes 25 € of fees and you receive 425 $ instead of 450 $, is it a problem?')
+    expect(t.decision.action).toBe('FOLLOWUP')
+    expect(t.deal.agreed?.terms.totalFee).toBe(900)
+  })
+
+  it('a paid extra revision round becomes a priced change, and the recap of payments books nothing new', () => {
+    let t = say(agreed().deal, 'Finance sent the $450 deposit by ACH this morning.')
+    t = say(t.deal, '$50 is fine, Greg approved it, go ahead with the extra round. So the total is now $950, correct?')
+    expect(t.decision.options[0]?.terms.totalFee).toBe(950)
+    expect(t.decision.options[0]?.terms.revisions).toBe(2)
+    t = say(t.deal, 'Yes, confirmed: $950 total. And the balance is $500 then, right?')
+    expect(t.deal.agreed?.terms.totalFee).toBe(950)
+    t = say(t.deal, 'Original fee $900 plus $50 for the extra revision = $950 total. We paid $450. Remaining = $500. Is that right, yes or no?')
+    expect(t.deal.closing?.paidSoFar).toBe(450)
+    expect(t.deal.closing?.paid).toBe(false)
+    t = say(t.deal, 'I have NOT sent a payment. There is no payment update. Total paid to date is $450.')
+    expect(t.deal.closing?.paidSoFar).toBe(450)
+  })
+
+  it('a question about the balance is answered and takes nothing off the books', () => {
+    let t = say(agreed().deal, 'Finance sent the $450 deposit by ACH this morning.')
+    t = say(t.deal, 'So the balance is $450, right?')
+    expect(t.deal.closing?.paidSoFar ?? t.deal.closing?.depositAmount).toBe(450)
+  })
+
+  it('the shipping address is given when asked without a question mark', () => {
+    const t = say(agreed().deal, 'WHERE DO WE SHIP THE PRODUCT. I asked this last email.')
+    expect(t.email).toMatch(/shipping address/)
+    const u = say(agreed().deal, 'Please confirm you got it and send the receipt to ap@crunchfield.example.')
+    expect(u.email ?? '').not.toMatch(/Recent partners/)
+  })
+
+  it('a new campaign does not inherit the old posting dates', () => {
+    let t = say(agreed().deal, 'Please post on January 12.')
+    t = say(t.deal, 'Contract signed, product shipped (tracking 1Z999AA10123456784), brief attached, and the video is approved. The full $900 has been paid.')
+    if (t.deal.status !== 'complete') t = say(t.deal, 'The video is approved, and the full $900 was paid in full today.')
+    const n = say(t.deal, "We're planning a second campaign for the spring: this time 2 videos with 90 days of usage. What would it cost?")
+    expect(n.email).not.toMatch(/January 12/)
+  })
+})

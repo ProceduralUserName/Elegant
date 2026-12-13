@@ -151,6 +151,8 @@ export interface Reading {
   dispute?: boolean
   /** a price asked out of curiosity, with no request to change anything */
   hypothetical?: boolean
+  /** after agreement the brand takes up one more revision round at the listed price */
+  extraRound?: boolean
   /** the brand says it has not approved any content, correcting the record */
   approvalRetracted?: boolean
   wantsOptions: boolean

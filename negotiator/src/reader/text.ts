@@ -17,6 +17,8 @@ export function cleanBody(raw: string): Cleaned {
     .replace(/[–—−]/g, '-')
     .replace(/[   ]/g, ' ')
     .replace(/[​-‍﻿]/g, '')
+    .replace(/\bvid[éè]o(s?)\b/gi, 'video$1')
+    .replace(/\b(\d{1,3})[ .](\d{3}),(\d{2})(?!\d)/g, '$1$2.$3')
   let lines = text.split('\n')
 
   const cut = lines.findIndex((l, i) => {

@@ -29,7 +29,7 @@ export type Action =
 
 /** A sentence the reply should contain. The words live in the renderer; none of them carries a number. */
 export type Note =
-  | 'call' | 'attachment' | 'chase' | 'nudge' | 'handoff' | 'english' | 'cancelled' | 'restate' | 'change_unclear'
+  | 'balance' | 'call' | 'attachment' | 'chase' | 'nudge' | 'handoff' | 'english' | 'cancelled' | 'restate' | 'change_unclear'
   | 'date_check' | 'checking' | 'original_stands' | 'contract_received' | 'contract_signed' | 'shipped' | 'paid'
   | 'brief' | 'revision' | 'revision_extra' | 'approved' | 'status' | 'details_thanks' | 'reminder'
   | 'agreed_ack' | 'deposit' | 'final_stands' | 'not_agreed' | 'parked' | 'passed_on' | 'signed' | 'refinal' | 'contract_differs' | 'misaddressed' | 'product_problem'
@@ -599,6 +599,7 @@ function after(
   out: (action: Action, extra?: Partial<Decision>) => Result, hold: (why: string) => Result
 ): Result | null {
   let extraWhatIf: Option | undefined
+  let extraRoundAt: number | null = null
   const plainOut = out
   out = (action, extra = {}) => plainOut(action, { ...(extraWhatIf ? { whatIf: extraWhatIf } : {}), ...extra })
   const agreed = deal.agreed!
@@ -633,6 +634,15 @@ function after(
     return out('FOLLOWUP', { notes: ['cancelled'], events: ['deal_cancelled'], escalate: ['The brand cancelled after terms were agreed. Decide whether a kill fee applies.'] })
   }
 
+  // "$50 is fine, go ahead with the extra round": one more revision round at the listed price is a change of
+  // terms like any other, priced by the rate card and confirmed before it counts
+  if (reading.extraRound && deal.status === 'agreed' && !reading.hypothetical && reading.terms.revisions === undefined && deal.amendFloor === null) {
+    reading.terms.revisions = { value: agreed.terms.revisions + 1, evidence: 'one more revision round', basis: 'explicit' }
+    reading.terms.totalFee = { value: agreed.terms.totalFee + policy.rateCard.extraRevisionFee, evidence: 'one more revision round at the listed price', basis: 'explicit' }
+    reading.unresolved = reading.unresolved.filter(u => u.key !== 'totalFee' && u.key !== 'feeBasis')
+    sig.add('change_terms')
+    extraRoundAt = reading.terms.totalFee.value
+  }
   // only what the message states outright; "the video" read as a count of one is not a new term
   const differing = TERM_KEYS.filter(k => reading.terms[k] !== undefined && (reading.terms[k]!.basis === 'explicit' || sig.has('change_terms')) && reading.terms[k]!.value !== agreed.terms[k])
   if (reading.feePerVideo && !differing.includes('totalFee')
@@ -672,7 +682,7 @@ function after(
   if (deal.status === 'complete' && (reading.terms.videos || (reading.newWork && reading.unresolved.some(u => u.key === 'videos'))) && (reading.newWork || freshOffer) && (!sig.has('change_terms') || reading.newWork) && reading.intent !== 'accept') {
     deal.history.push(agreed)
     deal.past = { agreed, closing: deal.closing! }
-    Object.assign(deal, { status: 'open', agreed: null, closing: null, round: 0, lastAsk: null, lastBrandRatio: null, lastProposal: null, finalSent: false, clarifyCount: 0, confirmCount: 0, budgetMax: null, amendments: 0, spreadDays: null, quoted: { [packageKey(agreed.terms)]: agreed.terms.totalFee } })
+    Object.assign(deal, { status: 'open', agreed: null, closing: null, round: 0, lastAsk: null, lastBrandRatio: null, lastProposal: null, finalSent: false, clarifyCount: 0, confirmCount: 0, budgetMax: null, amendments: 0, spreadDays: null, postDates: null, quoted: { [packageKey(agreed.terms)]: agreed.terms.totalFee } })
     deal.position = Object.fromEntries(TERM_KEYS.map(k => [k, null])) as Terms
     deal.log.push('repeat booking: new negotiation')
     return null
@@ -693,7 +703,8 @@ function after(
     }
     if (deal.amendFloor === null) deal.amendments++
     deal.unknownCount = 0
-    deal.amendFloor = agreed.ratio
+    // an extra revision round is sold at the listed price, whatever ratio the rest of the deal closed at
+    deal.amendFloor = extraRoundAt !== null ? Math.min(agreed.ratio, ratio({ ...agreed.terms, revisions: agreed.terms.revisions + 1, totalFee: extraRoundAt }, policy, deal.category)) : agreed.ratio
     deal.position = { ...agreed.terms }
     deal.lastProposal = [agreed]
     deal.finalSent = false
@@ -755,7 +766,16 @@ function after(
     const again = had > 0 && !reading.paidInFull && ((amount !== null && amount === c.lastPayment && (reading.repeatsPayment || sig.has('chase') || !reading.freshPayment)) || (amount === null && reading.partialPayment && !!c.depositPaid))
     let total = had
     // the brand's own running figures settle it: "that is $650 paid", "$850 remains"
-    if (led.total !== null && led.total <= fee + 1) total = led.total
+    // a recap that adds up ("we paid $300, remaining $350" on a $650 fee) restates the position; it is not a new payment
+    const sameFigure = amount !== null && amount === led.outstanding && had > 0
+    if (amount !== null && led.outstanding !== null && !sameFigure && near(amount + led.outstanding, fee)) total = amount
+    // an instalment with the new balance: "sent $200 today, $150 is left"
+    else if (amount !== null && led.outstanding !== null && near(had + amount + led.outstanding, fee) && sig.has('payment_sent')) total = had + amount
+    // "paid $300, outstanding $300 plus the $50": the brand states its position; what it says it paid is what is booked
+    else if (amount !== null && led.outstanding !== null && !sameFigure && led.outstanding > 0 && amount < fee - 1 && (led.deniesFull || !reading.freshPayment)) total = amount
+    // "$650 total. We paid $300": the first figure is the fee, the second is what has been paid
+    else if (led.total !== null && near(led.total, fee) && amount !== null && amount < fee - 1 && !reading.paidInFull && !reading.freshPayment) total = Math.max(had, Math.min(amount, fee))
+    else if (led.total !== null && led.total <= fee + 1) total = led.total
     else if (led.outstanding !== null && led.outstanding <= fee && led.total === null && (amount === null || amount === led.outstanding || !sig.has('payment_sent'))) total = amount !== null && amount === led.outstanding && sig.has('payment_sent') && !led.deniesFull && !led.stillOwed && reading.freshPayment ? Math.min(fee, had + amount) : fee - led.outstanding
     else if (led.deniesFull && !!c.paid) total = had >= fee ? (c.lastTotal ?? had) : had
     else if (!sig.has('payment_sent')) total = had
@@ -768,6 +788,13 @@ function after(
     // "sent" with nothing paid so far and a deposit due first is the deposit
     else if (agreed.terms.upfrontPct > 0 && agreed.terms.upfrontPct < 100 && had < dep - 1 && !reading.paidInFull && !c.contentApproved && reading.bareSent) total = dep
     else total = fee
+    // a question about the balance, with no payment reported and none denied, never takes money back off the books
+    if (total < had && !sig.has('payment_sent') && !led.deniesFull && !c.paid && led.total === null) total = had
+    // nothing was reported paid and nothing changed: it was a question about the balance, answered as one
+    if (total === had && !sig.has('payment_sent') && !led.deniesFull && led.total === null && amount === null) {
+      money = { paid: had, fee, due: Math.max(0, fee - had), dep, netDays: agreed.terms.netDays }
+      notes.push('balance')
+    } else {
     if (amount !== null && !again) c.lastPayment = amount
     if (total !== had) c.lastTotal = had
     c.paidSoFar = total
@@ -800,6 +827,7 @@ function after(
         notes.push('part_paid')
         if (!again) escalate.push(`The brand reports $${total} paid so far of the $${fee} fee (upfront share $${dep}). $${fee - total} is outstanding. Check what arrived.`)
       }
+    }
     }
   }
   if (sig.has('brief_sent') || (sig.has('attachment') && !sig.has('contract_sent') && !sig.has('contract_signed') && !sig.has('payment_sent'))) {

@@ -73,6 +73,7 @@ function noteLine(note: Note, who: string, pay?: Decision['money'], live = false
     case 'chase': return 'Thanks for following up.'
     case 'nudge': return 'Thanks for the note.'
     case 'handoff': return 'Thanks for the introduction, and good to meet the new point of contact.'
+    case 'balance': return pay ? `On the money: the fee is ${money(pay.fee)}; ${pay.paid > 0 ? `${money(pay.paid)} has been reported paid, which leaves ${money(pay.due)}` : `nothing has been reported paid yet, so ${money(pay.due)} is still to come`}.` : 'Nothing has changed on the payments since my last note.'
     case 'english': return 'Thanks for your message. I work in English, so could you send the key points in English? I do not want to misread anything.'
     case 'cancelled': return `Understood, and thank you for letting me know. I have passed this on to ${who}. If any work has already been delivered I will follow up on that separately.`
     case 'restate': return 'So that we stay on the same page, these are the terms we agreed:'

@@ -44,7 +44,7 @@ const COUNT = '(?:\\d+|an?|one|two|three|four|five|six|seven|eight|nine|ten|twel
 
 /** Chat shorthand, written out, so that one set of rules reads "could u do 450" and "could you do 450". */
 const SHORTHAND: [RegExp, string][] = [
-  [/(?<![\w@.'/-])u(?![\w@.'/-])/g, 'you'], [/(?<![\w@.'/-])ur(?![\w@.'/-])/g, 'your'], [/\b(?:pls|plz)\b/gi, 'please'],
+  [/(?<![\w@.'/À-ÿ-])u(?![\w@.'/À-ÿ-])/g, 'you'], [/(?<![\w@.'/À-ÿ-])ur(?![\w@.'/À-ÿ-])/g, 'your'], [/\b(?:pls|plz)\b/gi, 'please'],
   [/\bthats\b/gi, "that's"], [/\bcant\b/gi, "can't"], [/\bdont\b/gi, "don't"], [/\bwasnt\b/gi, "wasn't"], [/\bdidnt\b/gi, "didn't"],
   [/\bwont\b/gi, "won't"], [/\bisnt\b/gi, "isn't"], [/\bim\b/g, "i'm"], [/\bive\b/g, "i've"], [/\bwe ?re\b(?= (?:happy|good|in|fine|ok|ready))/g, "we're"],
   [/\babt\b/gi, 'about'], [/\bwld\b/gi, 'would'], [/\bcld\b/gi, 'could'], [/\bshld\b/gi, 'should'], [/\bb4\b/gi, 'before'], [/\btho\b/gi, 'though'],

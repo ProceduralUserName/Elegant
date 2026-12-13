@@ -41,6 +41,7 @@ const MORE: Rule[] = [
   ['revision_request', /\b(?:hook|intro|opening|ending|outro|caption|audio|voice ?over|music|pacing|lighting|thumbnail|first (?:few )?seconds?|cta) (?:is|was|feels|seems|looks|sounds|needs|falls) (?:\w+ ){0,2}?(?:weak|off|flat|slow|too (?:long|short|quiet|loud|dark|fast|slow|busy)|wrong|missing|boring|not (?:working|right|great|there|strong)|work|a (?:change|fix|tweak))|\b(?:video|clip|draft|cut) ?\d?:? needs? (?:a |one |another |some )?(?:change|fix|edit|tweak|correction)|\bopen (?:on|with) the \w+,? (?:not|instead)/i],
   ['content_approved', /\b(?:both|all|the) (?:\w+ )?(?:reels?|videos?|clips?|posts?|tiktoks?) (?:are|is|were|have been|has been) (?:now |all |both |already )?(?:fully |formally )?approved\b|\b(?:reels?|videos?|clips?|posts?|tiktoks?) (?:\d )?(?:went |have gone |has gone |are (?:now |already |both |all )?|is (?:now |already )?)live\b(?! (?:by|before|on or before))|\b(?:maya|she) may post\b|\bapproved,? (?:both|all) (?:\w+ )?(?:videos?|vids?|reels?|clips?) (?:are |r )?(?:now )?good to go\b|\b(?:both|all) (?:\w+ )?(?:videos?|vids?|reels?|clips?) (?:are |r )?(?:now )?(?:good to go|up)\b(?! (?:by|before|for))/i, NOT_YET],
   ['content_approved', /\b(?:videos?|clips?|drafts?|cuts?) ?\d?(?: (?:and|&) \d)?(?: \([^)\n]{0,40}\))?\s*[:\u2013-]\s*approved\b/i],
+  ['content_approved', /\b(?:videos?|vids?|clips?|drafts?|cuts?|reels?) ?(?:#|no\.? ?|number )?\d(?: (?:and|&) \d)? (?:is|are|was|were) (?:\w+ ){0,2}?approved\b(?! (?:once|after|when|if|provided|as long))|\b(?:both|all) (?:the |of the )?(?:\w+ )?(?:videos?|vids?|clips?|reels?) can (?:be posted|go live|go up|be published)\b/i, NOT_YET],
   ['payment_sent', /\b(?:released|made|sent|issued|processed|remitted|initiated|paid|wired|transferred) (?:you )?(?:a |an |the |another |our )?(?:first |second |third |fourth |further |final |last |partial |additional )?(?:payment|instal+ment|transfer|wire) of \$\s?\d|\b(?:wired|paid|sent|transferred) (?:you )?(?:the |a |our )?\$?\d{2,6}(?:[.,]\d+)? (?:deposit|balance|upfront|advance)\b|\b(?:paid|wired|transferred) (?:the |a |another |an additional )?(?:last |final |remaining |further )?\$\s?\d/i, NOT_YET],
   ['payment_sent', /\b(?:deposit|payment|balance|remainder|rest|second half|first half|instal+ment) of \$\s?[\d,.]+ (?:was|has been|is now|got) (?:\w+ )?(?:paid|sent|wired|settled|transferred|released|processed)\b/i, NOT_YET],
   ['payment_sent', /\b(?:deposit|payment|balance|transfer|funds|remaining|rest|final|last)\b(?: of \$?\s?[\d,.]+| (?:usd |eur )?\$?\s?[\d,.]+)?\s(?:\w+\s){0,2}?(?:went out|has gone out|have gone out|has been released|was released|has cleared|has left)\b/i, NOT_YET],
@@ -94,7 +95,7 @@ const THANKS_ONLY = /^(?:\W|\b(?:hi|hey|hello|dear|there|team|good (?:morning|af
 
 const EMAIL = /\b[\w.+-]+@[\w-]+(?:\.[\w-]+)+\b/g
 const LEGAL_SUFFIX = '(?:[Ss]p\\. z o\\.o\\.|Unipessoal,? Lda\\.?|Lda\\.?|Ltda\\.?|S\\.p\\.A\\.|SpA|S\\.?R\\.?L\\.?|Pte\\.? Ltd\\.?|Sdn\\.? Bhd\\.?|K\\.K\\.|OÜ|S\\.r\\.l\\.|s\\.r\\.o\\.|d\\.o\\.o\\.|SARL|S\\.A\\.S\\.|ApS|A\\/S|ASA|AS|AB|Oyj|Oy|N\\.V\\.|Kft\\.|LLC|L\\.L\\.C\\.|Inc\\.?|Incorporated|Corp\\.?|Corporation|Ltd\\.?|Limited|GmbH|LLP|L\\.P\\.|PLC|Pty\\.? Ltd\\.?|Co\\.|Company|S\\.A\\.|S\\.L\\.|SAS|B\\.V\\.|AG|PBC)'
-const LEGAL_NAME = new RegExp(`((?:[A-Z0-9][\\w&'.-]*,?\\s){1,6}${LEGAL_SUFFIX})(?![\\w])`)
+const LEGAL_NAME = new RegExp(`((?:[A-Z0-9À-Ý][\\wÀ-ÿ&'.-]*,?\\s){1,6}${LEGAL_SUFFIX})(?![\\w])`)
 const UP = 'A-ZÀ-ÝŁŚŻŹĆŃŠŽČŘĐŐŰĞİŞ'
 const LET = 'a-zA-ZÀ-ÿĀ-ſ'
 const NAME = `([${UP}][${LET}'-]+(?:[ \\t][${UP}][${LET}'.-]+){0,2})`
@@ -111,7 +112,7 @@ function afterCue(text: string, cue: RegExp, value: RegExp): string | null {
   return null
 }
 
-const LEGAL_VALUE = new RegExp(`((?:[A-Z0-9][\\w&'.-]*,?[ \\t]|(?:\\b(?:and|of|the|y|et|und|de)|&)[ \\t]){1,7}?${LEGAL_SUFFIX}(?:,?[ \\t]${LEGAL_SUFFIX})*)(?![\\w])`)
+const LEGAL_VALUE = new RegExp(`((?:[A-Z0-9À-Ý][\\wÀ-ÿ&'.-]*,?[ \\t]|(?:\\b(?:and|of|the|y|et|und|de)|&)[ \\t]){1,7}?${LEGAL_SUFFIX}(?:,?[ \\t]${LEGAL_SUFFIX})*)(?![\\w])`)
 const LEGAL_CUE = /(?:(?:^|\n)[ \t]*(?:company|empresa|firma|entity)(?=[ \t]*:)|\bentity(?=:| is )|company on the (?:paperwork|contract|agreement)|contracting as|(?:contract|agreement) for(?= (?:The )?[A-Z])|company name for the (?:contract|agreement|paperwork|invoice)|for the invoice(?=:)|legal (?:entity name|entity|name|company name|business name)(?: for the (?:contract|agreement))?|entity name|registered (?:name|as)|company name|contracting (?:entity|party)|contract party|raz[oó]n social|(?:contract|agreement) (?:should be|is|will be) (?:with|under|made out to)|make (?:the|it) (?:contract|agreement)? ?out to|made out to|d\/b\/a|doing business as|our entity|must be signed by|(?:contract|agreement) (?:must|should|will|has to) be (?:signed|entered into) by|it'?s actually|(?:full|proper|correct|official) (?:company |legal )?name is)/
 const SIGNER_CUE = /(?:route (?:it|the (?:contract|agreement)) to|signed on our (?:side|end|behalf) by|signing (?:on our (?:side|end|behalf)|for us) will be|the person signing(?: (?:on our (?:end|side)|for us))?(?: is| will be)?(?: me,| myself,)?|(?:the |our )?(?:authori[sz]ed )?(?:signer|signatory|signing party)(?:'s)?(?: full)?(?: name)?(?: (?:on our (?:end|side)))?(?: therefore)?(?: changes(?: too)?)?(?: is| will be)?(?: me,| myself,)?|signed by|will be signed by|send (?:it|the (?:contract|agreement)) to|(?:contract|agreement) (?:goes|should go|can go) to|address (?:it|the (?:contract|agreement)) to)/
 const NAME_VALUE = new RegExp(`(?:(?:our|the|my|their|his|her) (?:[\\w-]+,? ){1,5}?(?=[${UP}][${LET}'-]+ [${UP}][${LET}'-]+(?![${LET}])(?! of\\b))|me,? |it is |(?:Ms|Mr|Mrs|Dr|Mx|Mme|M)\\.? )*${NAME}`)
@@ -190,6 +191,7 @@ function readDetails(text: string): Details {
   if ((d.legalName || signerName) && !d.signerEmail && emails.length === 1 && emails[0]![0] !== d.billingEmail) d.signerEmail = emails[0]![0]
   // "must be signed by Ferrand Cookware France SARL": the company signs there, not a person of that name
   if (signerName && d.legalName && d.legalName.startsWith(signerName.split(' ')[0]!)) signerName = undefined
+  if (signerName && /\b(?:deliver\w+|dhl|ups|fedex|courier|parcel|package|tracking)\b[^.?!\n]{0,80}\bsigned (?:for )?by\b/i.test(text) && !/\b(?:agreement|contract|signer|signatory)\b[^.?!\n]{0,60}\bsigned by\b/i.test(text)) signerName = undefined
   if (signerName && new RegExp(`${signerName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}[ \\t]+(?:[A-Z][\\w&'-]*[ \\t]+){0,3}(?:${LEGAL_SUFFIX})\\b`).test(text)) signerName = undefined
   if (signerName && !/^(?:The|Our|My|We|I|It|Please|You|Your|This|That|Legal|Finance|Contract|Agreement|Docusign|DocuSign|I'll|I'm|I've|I'd|We'll|We're|We've|Not|No|Still|TBC|TBD|Unknown|Whoever|Someone|Details)$/.test(signerName.split(' ')[0]!)) d.signerName = signerName
 
@@ -316,6 +318,12 @@ const ONE_MORE_CHANGE = /\b(?:oh wait|wait,? (?:one|actually)|one (?:more|last|f
 export const SHIP_RETRACTED = /\b(?:(?:did not|didn'?t|have not|haven'?t|never) sen[dt] (?:the |any |a |you (?:the |a |any )?)?(?:product|parcel|package|box|samples?|anything)|not even (?:a |the )?(?:product|parcel|package) (?:was |has been )?(?:shipped|sent)|no (?:product|parcel|package) (?:was |has been |is )?(?:shipped|sent)|not shipped yet|not yet shipped|(?:hasn'?t|has not|haven'?t|didn'?t|did not|never) (?:actually )?(?:shipped|ship|gone? out|been (?:shipped|sent|dispatched)|left)|(?:it|they|that|the (?:parcel|package|box|order|product)) didn'?t go out|not (?:actually )?(?:shipped|dispatched|gone out|been sent)\b[^.!?\n]{0,20}\byet)\b/i
 function applyQualifiers(signals: Set<Signal>, body: string): void {
   // "sorry, ignore that last one, it's some scam thing I meant to forward": the word is about someone else's email
+  // impatience with the process ("this is getting a bit ridiculous, please send the contract") is not abuse
+  if (signals.has('hostile') && /\b(?:this|it|that|the (?:process|situation|delay|wait|back and forth))\b (?:\w+ ){0,3}?(?:a bit |a little |getting |quite |really |becoming |slightly |kind of )*ridiculous\b/i.test(body)) {
+    const rest = body.replace(/\bridiculous\b/gi, ' ')
+    if (!RULES.some(([name, re]) => name === 'hostile' && re.test(rest))) signals.delete('hostile')
+  }
+  // a courier's proof of delivery ("signed by M. COOK") names no signer for the agreement
   if (signals.has('hostile') && /\b(?:sorry|apologies|ignore (?:that|the) last|meant to (?:fwd|forward|send))\b/i.test(body) && /\b(?:some|a|that was a|it'?s a|its a|looks like a|phishing) scam\b|\bscam (?:thing|email|message|text)\b|\bphishing\b/i.test(body) && !/\byou(?:'re| are| guys| people)?\b[^.?!\n]{0,20}\b(?:scam|fraud)/i.test(body)) signals.delete('hostile')
   // a phone number for the courier is a shipping detail, not a wish to talk
   if (signals.has('call_request') && /\b(?:phone|contact|mobile|telephone|tel\.?) (?:number|no\.?)\b[^.?!\n]{0,30}\b(?:courier|driver|delivery|carrier|dhl|ups|fedex|shipment|shipping|customs|parcel)\b|\b(?:courier|carrier|dhl|ups|fedex)\b[^.?!\n]{0,30}\b(?:phone|contact) (?:number|no\.?)\b/i.test(body) && !/\b(?:call|zoom|teams|meet(?:ing)?|video chat|hop on)\b/i.test(body)) signals.delete('call_request')
