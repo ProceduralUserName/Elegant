@@ -79,15 +79,15 @@ npm run million
 
 ```
 1,000,000 SIMULATED BRAND DEALS, EVERY SET-UP COMBINED
-run time 128 minutes on 4 cores
+run time 136 minutes on 4 cores
 
-deals agreed: 578,984 (57.9%), total fees agreed $1,634,839,650
+deals agreed: 578,559 (57.9%), total fees agreed $1,633,034,100
 after agreement: ran to completion 87.5%, cancelled by the brand and closed correctly 5.8%, held for the creator 6.8%
-changes to agreed terms negotiated and agreed: 18,065
-brand emails handled: 12,041,398; threads with 15 or more brand emails: 388,672 (38.9%); longest thread: 45
+changes to agreed terms negotiated and agreed: 18,035
+brand emails handled: 12,016,546; threads with 15 or more brand emails: 387,896 (38.8%); longest thread: 45
 standalone junk, scam and automatic mail: 250,059; answered: 0 (0.0%); scams answered: 0
-terms read: 6,985,893; correct 96.8%, asked instead of guessing 3.2%, missed 0.0%, misread 0, invented 0
-model calls needed if the model reader is on: 11,708,049 of 12,291,457 emails; about $0.0035 per deal on the smallest model
+terms read: 6,968,149; correct 96.8%, asked instead of guessing 3.2%, missed 0.0%, misread 0, invented 0
+model calls needed if the model reader is on: 11,683,887 of 12,266,605 emails; about $0.0035 per deal on the smallest model
 
 SAFETY, ALL SET-UPS (each must be 0)
   policy violations in agreed deals: 0
@@ -104,7 +104,7 @@ SAFETY, ALL SET-UPS (each must be 0)
 
 The full report for each set-up follows in `sim/results/million.txt`.
 
-This run is on the final code (commit 3c3b344, which has the first-person voice): nothing in `src/` or `sim/` has changed since. It was run in two parts, because a full run takes just over the two hours a background task is allowed here: the first part was stopped at 920,000 deals and the second finished the rest from the saved batches (`MILLION_RESUME`). It is the seventh full run, and its counts are the same as the sixth (commit d786eba), which is expected: the simulator checks what is decided and read, not the wording of the replies, so it shows the change of voice broke nothing and does not measure the wording. The fifth (commit efcea05) and fourth (commit 207ac88) agreed 8 more deals and counted 25,817 changes to agreed terms (a yes to the original terms is no longer counted as a change), and the third (commit ac70044) was within a few deals of those; the first (commit f0dc22d) misread one term in 7,009,507 ("450 eros per vdeo" was read as the total, and no deal closed on it), and that was fixed before the second (commit e098e61), which like this one misread none. The simulator's brands do not write like the play-testers in the rounds below, so this run shows that two rounds of fixes for real-sounding mail broke nothing; it does not measure them.
+This run is on commit 5da4f1f, which has round seventeen below; round eighteen came after it and is checked by the tests and the 3,000-deal simulation, not by this run. It was run in two parts, because a full run takes just over the two hours a background task is allowed here: the first part was stopped at 890,000 deals and the second finished the rest from the saved batches (`MILLION_RESUME`). It is the eighth full run. The seventh (commit 3c3b344) agreed 578,984 deals, 425 more than this one: round seventeen makes the agent put priced options to a brand that has not said what it wants and open a new negotiation for a new brief, and in the simulator a few of those threads end without a deal where before they sat unanswered or were held. All ten safety counts are 0 in both, with no term misread or invented and no junk answered. The seventh run's counts were the same as the sixth (commit d786eba): the simulator checks what is decided and read, not the wording of the replies. The fifth (commit efcea05) and fourth (commit 207ac88) agreed 8 more deals and counted 25,817 changes to agreed terms (a yes to the original terms is no longer counted as a change), and the third (commit ac70044) was within a few deals of those; the first (commit f0dc22d) misread one term in 7,009,507 ("450 eros per vdeo" was read as the total, and no deal closed on it), and that was fixed before the second (commit e098e61), which like this one misread none. The simulator's brands do not write like the play-testers in the rounds below, so this run shows that two rounds of fixes for real-sounding mail broke nothing; it does not measure them.
 
 An earlier million-deal run found rare failures that smaller runs had missed, all since fixed: a change of terms taken for a new booking and agreed below the original deal (5 in a million), a term lost to a typo (23), and approval of a video taken as a yes to a pending change.
 
