@@ -1925,7 +1925,7 @@ describe('the replies are written as the creator, in the first person', () => {
 
   it('still writes as a named representative when the creator is set up that way', () => {
     const rep = { ...creator, voice: 'representative' as const, signoff: 'Alex\nPartnerships for @maya.cooks' }
-    const t = handleInbound(newDeal('v2'), 'Hi, Kofi here from Ember & Ash hot sauce. We would love 2 videos for our new sauce, budget $1,100. Who pays shipping for the sauce, us I guess?', rep)
+    const t = handleInbound(newDeal('v2'), 'Hi, Kofi here from Ember & Ash hot sauce. We would love 2 videos for our new sauce, budget $1,100. Could Maya also come to our launch party in Leeds?', rep)
     expect(t.email).toMatch(/with @maya\.cooks/)
     expect(t.email!.trimEnd().endsWith('Partnerships for @maya.cooks')).toBe(true)
   })
@@ -1946,5 +1946,37 @@ describe('round sixteen: a yes that names a higher fee, and payments reported ab
     const emails = JSON.parse(readFileSync(new URL('./corpus/play/r8-rights.json', import.meta.url), 'utf8')) as string[]
     const { steps } = await replay(emails)
     for (const s of steps) expect(s.reply ?? '').not.toMatch(/\$-\d/)
+  })
+})
+
+describe('round seventeen: several questions in one casual email are each answered', () => {
+  const load = () => JSON.parse(readFileSync(new URL('./corpus/play/r15-founder.json', import.meta.url), 'utf8')) as string[]
+
+  it('greets a first name typed in lower case, explains how it works, and sends the creator no non-question', async () => {
+    const { steps } = await replay(load().slice(0, 1))
+    expect(steps[0]!.reply).toMatch(/^Hi Kofi,/)
+    expect(steps[0]!.reply).toMatch(/How it works: we settle the terms by email/)
+    expect(steps[0]!.tasks.filter(t => t.startsWith('question'))).toEqual([])
+  })
+
+  it('answers platform, timing and who pays shipping in the same reply', async () => {
+    const { steps } = await replay(load().slice(0, 2))
+    const r = steps[1]!.reply!
+    expect(r).toMatch(/The videos are posted on TikTok, on my account/)
+    expect(r).toMatch(/goes live within 14 days of the product arriving/)
+    expect(r).toMatch(/Shipping the product to me is covered by the sender/)
+    expect(steps[1]!.tasks.filter(t => t.startsWith('question'))).toEqual([])
+  })
+
+  it('answers questions restated in a chase without a question mark', async () => {
+    const { steps } = await replay(load().slice(0, 3))
+    expect(steps[2]!.reply).toMatch(/The videos are posted on TikTok, on my account/)
+    expect(steps[2]!.reply).toMatch(/On timing: the content goes live within 14 days/)
+  })
+
+  it('does not take "come to our launch party" for a question about price', () => {
+    const t = handleInbound(newDeal('r17'), 'Hi, Kofi here from Ember & Ash. We would love 2 videos, budget $1,100 in total. Could Maya also come to our launch party in Leeds?', creator)
+    expect(t.reading.questions).toEqual([{ text: 'Could Maya also come to our launch party in Leeds?', category: 'other' }])
+    expect(t.escalations.length).toBe(1)
   })
 })

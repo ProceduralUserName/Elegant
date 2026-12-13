@@ -503,13 +503,20 @@ const Q_CATEGORIES: [QuestionCategory, RegExp][] = [
   ['payment', /balance (?:is |was )?due|when(?:'?s| is| will) the (?:balance|rest|final payment|second half|payment) (?:be )?due|still owe|left to pay|owe you|outstanding balance|remaining (?:balance|amount)|paypal|venmo|zelle|invoice|w-?9|how (?:do|would|should) (?:you|we) (?:like to be |prefer to (?:be |get )?|want to (?:be |get )?)?(?:paid|pay you)|payment (?:method|details|info|terms)|bank|\bach\b|wire transfer/],
   ['contract', /contract|agreement|\bsign\b|\bnda\b|terms and conditions|legal|paperwork/],
   ['usage_rights', /usage|whitelist|spark|licens|exclusiv|rights|repurpos|repost|\bowns\b|\bown (?:the|this|that|it)\b|ownership/],
-  ['rates', /all-in|\b(?:single|one|final|total) figure|(?<!\b(?:engagement|conversion|click-?through|view|completion|retention|open|response|growth|return)\s)\brates?\b|charge|pricing|price|\bcost|how much|\bfee\b|fees\b|quote|rate ?card|what would (?:it|you|that)|(?:new|updated|revised) total|come to\b/],
+  ['rates', /all-in|\b(?:single|one|final|total) figure|(?<!\b(?:engagement|conversion|click-?through|view|completion|retention|open|response|growth|return)\s)\brates?\b|charge|pricing|price|\bcost|how much|\bfee\b|fees\b|quote|rate ?card|what would (?:it|you|that)|(?:new|updated|revised) total|(?:it|that|this|total|price|all|everything|they|both) (?:\w+ ){0,2}come to\b|comes to\b/],
   ['stats', /\bviews?\b|engagement|followers?|gmv|conversion|analytics|insights|metrics|stats|statistics|performance|\bctr\b|average|numbers|screenshots?|reach\b(?! (?:us|you|me|them|out|her|him))/],
   ['audience', /audience|demograph|\bage\b|gender|located|where are your (?:followers|viewers)|\bgeo|countr|\bus[- ]based|based in/],
   ['past_work', /worked with|past (?:work|collab|brand|campaign)|previous (?:work|collab|brand|campaign)|(?<![.@\w-])examples?\b(?!\.\w)|portfolio|media kit|samples? of|case stud|similar (?:brands?|products?)|references|done (?:any|a) (?:\w+ )?(?:collab|campaign|video)s? (?:for|with)|experience (?:with|in)/],
   ['availability', /when (?:will|do|does|is|'s)\b[^?]{0,40}(?:video|draft|content|post|go (?:up|live)|\bsee\b)|availab|when (?:can|could|would|are)|how soon|how quickly|how fast|how long|timeline|turn ?around|schedule|capacity|by (?:the )?(?:end|next)|deadline|start (?:date|on|by|film|work)|(?:can|could) (?:you|she|maya) start|bandwidth|lead time|\d+ days (?:count|start|run)|count(?:ed|s)? from|from when (?:she|you|maya|we)/],
   ['content_process', /script|brief|concept|approv|draft|review|revision|creative|hook|talking points|film|shoot|edit|style|format|voice ?over|raw footage|process/]
 ]
+
+/** "hey!! kofi here from ember & ash": a first name typed in lower case at the very start. */
+function lowerOpener(body: string): string | null {
+  const m = /(?:^|\n)[ \t]*(?:(?:hey|hi|hello|hiya|yo)\b[!,. \t]*)?([a-z]{3,14}) here (?:from|at|with)\b/.exec(body.slice(0, 300))
+  if (!m || /^(?:back|again|still|right|just|team|everyone|all|its|hey|hello|over|out|down|writing|reaching)$/.test(m[1]!)) return null
+  return m[1]![0]!.toUpperCase() + m[1]!.slice(1)
+}
 
 export interface Prepared { body: string, signer: string | null, scam: string[], injection: boolean }
 
@@ -592,7 +599,7 @@ export function readWithRules(raw: string, ctx: ReadContext): Reading {
     // "3 videos / 60 days usage / 30 days Spark Ads / 90 days exclusivity": a list, each item on its own
     .split('\n').map(l => (l.match(/ \/ /g) ?? []).length >= 2 ? l.replace(/ \/ /g, ', ') : l).join('\n')
     .replace(/\b(\d{1,3}) ?d\b(?= (?:of )?(?:spark|ads|usage|exclusiv|net\b))/gi, '$1 days').replace(new RegExp(`\\b(\\d{1,3})\\s*\\((?:${W})\\)`, 'gi'), '$1').replace(new RegExp(`\\b(?:${W})\\s*\\((\\d{1,3})\\)`, 'gi'), '$1')
-  reading.contactName = prepared.signer ?? /^\s*(?:(?:Hey|Hi|Hello|Dear)\s+)?\p{Lu}\p{Ll}+(?:\s*(?:&|and)\s*\p{Lu}\p{Ll}+)?\s*[-–—]\s*(\p{Lu}\p{Ll}{1,14})(?=\.|,|:| here| again| with)/u.exec(prepared.body)?.[1] ?? /(?:^|[\s,.!])(?!(?:Spark|Usage|Video|Videos|Ads|Rights|Exclusivity|Payment|Invoice|Contract|Product|Draft|Brief|Thanks|Budget|Legal|Finance)\b)(\p{Lu}\p{Ll}{1,14})(?: (?!Ads\b)\p{Lu}[\p{L}'-]{1,24})? (?:here|again)(?:,|;| from| at| with)/u.exec(prepared.body)?.[1] ?? /\b(?:I'm|I am|This is|My name is|It's)\s+(\p{Lu}\p{Ll}{1,14})(?=(?:\s+\p{Lu}[\p{L}'-]{1,20})?(?:\s+(?:from|at|with|here|and|,)|[,.]))/u.exec(prepared.body)?.[1] ?? null
+  reading.contactName = prepared.signer ?? /^\s*(?:(?:Hey|Hi|Hello|Dear)\s+)?\p{Lu}\p{Ll}+(?:\s*(?:&|and)\s*\p{Lu}\p{Ll}+)?\s*[-–—]\s*(\p{Lu}\p{Ll}{1,14})(?=\.|,|:| here| again| with)/u.exec(prepared.body)?.[1] ?? /(?:^|[\s,.!])(?!(?:Spark|Usage|Video|Videos|Ads|Rights|Exclusivity|Payment|Invoice|Contract|Product|Draft|Brief|Thanks|Budget|Legal|Finance)\b)(\p{Lu}\p{Ll}{1,14})(?: (?!Ads\b)\p{Lu}[\p{L}'-]{1,24})? (?:here|again)(?:,|;| from| at| with)/u.exec(prepared.body)?.[1] ?? /\b(?:I'm|I am|This is|My name is|It's)\s+(\p{Lu}\p{Ll}{1,14})(?=(?:\s+\p{Lu}[\p{L}'-]{1,20})?(?:\s+(?:from|at|with|here|and|,)|[,.]))/u.exec(prepared.body)?.[1] ?? lowerOpener(prepared.body)
   reading.scam = prepared.scam
   reading.injection = prepared.injection
 
@@ -1495,9 +1502,10 @@ function readQuestions(sentences: Sentence[], reading: Reading): void {
     const plainQuestion = /^(?:and |also |so |but )?(?:does|do|can|could|would|will|is|are) (?:she|maya|you|u)\b.*\b(?:or no|or not|yes or no)\W*$/.test(t.trim())
       || /^(?:and |also |so |but )?(?:does|do|can|could|would|will|is|are) (?:she|maya|you|u|we|it|that|there)\b.*\b(?:or is (?:that|it) (?:extra|(?:a |an )?(?:diff\w*|separate|another|extra|new) \w+)|or what)\W*$/.test(t.trim())
       || /^(?:and |also |so |but )?is (?:that|this) (?:our|the|my|a|one of)\b.*\brevision/.test(t.trim())
-      || (/^(?:and |also |so |but |ok |okay )*(?:whats|what's|what is|where should|where do|where can|how much|how many|how long|when will|when do|when does|when can|whens|when's|when is|when are|wheres|where's|where is|where do|where to|who do|who should|which platform|what would|what wld|what will)\b/.test(t.trim()) && t.trim().length <= 110)
+      || (/^(?:and |also |so |but |ok |okay )*(?:whats|what's|what is|where should|where do|where can|how much|how many|how long|when will|when do|when does|when can|whens|when's|when is|when are|wheres|where's|where is|where do|where to|who do|who should|which platform|what would|what wld|what will|what does|what do|how does|how do|when would|when wld|when could|when should)\b/.test(t.trim()) && t.trim().length <= 110)
       || /(?:^|, )(?:and |also |so |but |no,? |nah,? )?(?:i was |i am |i'm |im |was |we were |we are )?(?:just |only )?(?:asking|wondering) (?:if|whether)\b/.test(t.trim())
       || /\bi (?:also )?asked (?:if|whether|when|about|how|what)\b/.test(t)
+      || /\b(?:i|we) (?:also )?asked\b[^.?!]{0,40}\b(?:is (?:it|that|this)|are (?:they|these|those)|if|whether|when|what|how|who|which)\b/.test(t)
       || /\bis (?:that|this|it) per (?:video|vid)\b/.test(t)
       || (/^(?:and |also |so |but |ok |okay |k |oh |btw )*(?:can|could|does|do|will|would|is|are|did|has|have) (?:maya|she|we|you|i|it|there)\b/.test(t.trim()) && t.trim().length <= 140 && !/\$|\b\d{3,}\b/.test(t))
       || /\b(?:when do|when will|when are) (?:the )?drafts?\b|\baddress (?:pls|please|plz)\b|\b(?:still )?(?:need|dunno|don'?t know|no idea) (?:the |when |where )[^.?!]{0,30}\b(?:address|drafts?)\b/.test(t)
@@ -1543,6 +1551,8 @@ function readQuestions(sentences: Sentence[], reading: Reading): void {
     const charge = /\b(?:portion|split|breakdown)\b[^?]{0,60}\$|\byes or no\b|\b(?:being|be|get|getting|been) charged\b|\bcharging (?:me|us)\b|\bis there (?:a|an|any) (?:\w+ )?discount\b/.test(t)
     if (hasMoney && !charge && category !== 'shipping' && category !== 'payment' && !aboutRevisions && !/\b(?:tax(?:es)?|vat|gst)\b[^?]{0,30}\b(?:on top|extra|added|included|includ\w+)\b|\b(?:includ\w+|plus|excl\w*|on top)\b[^?]{0,20}\b(?:tax(?:es)?|vat|gst)\b/.test(t)) continue
     if (category === 'other' && CHASE_Q.test(t)) continue
+    // "not totally sure what yet, maybe a couple of videos??" floats an idea; it asks nothing
+    if (category === 'other' && /\b(?:maybe|perhaps|possibly)\b[^?]{0,40}\?+\s*$/.test(t) && !/^(?:and |so |but |also )*(?:(?:what|when|how|who|which|where)\b|(?:can|could|do|does|is|are|will|would|should) (?:you|u|she|maya|we|it|that|this|there)\b)/.test(t.trim())) continue
     // a row of a table with a blank to fill ("Now: 2 videos | 30 days usage | ?") is part of the offer, not a question
     if ((s.orig.match(/\|/g) ?? []).length >= 2) continue
     // exasperation, not a question: "do you people actually want the deal or not?"

@@ -109,6 +109,20 @@ export function answerQuestions(questions: Question[], creator: Creator, ratesCo
         return { question, text: `The agreement and the invoices are made out to ${progress.legalName}, the legal name I have on file. If that should be different, send me the name to use.` }
     }
     const q = question.text.toLowerCase()
+    {
+      // which platform, when it posts, how the whole thing works: answered from what the agreement itself says
+      const bits: string[] = []
+      const own = faq(q)
+      if ((own === null || /tiktok|instagram|youtube/i.test(own)) && !/\bfollowers?\b|\bviews\b|\bstats\b|\bnumbers\b|\baudience\b|\bcount\b/.test(q)) {
+        if (/\b(?:tiktok|tik tok)\b[^?]{0,30}\bor\b[^?]{0,30}\b(?:reels?|instagram|ig|insta|youtube|shorts|both)\b|\b(?:reels?|instagram|ig|insta|youtube|shorts)\b[^?]{0,30}\bor\b[^?]{0,30}\b(?:tiktok|tik tok)\b|\b(?:which|what) (?:platform|channel|app)s?\b/.test(q) && !/\bour (?:own )?(?:tiktok|instagram|ig|channel|page|account)\b/.test(q))
+          bits.push(own ?? `On the platform: these are TikTok videos, posted on ${me ? 'my' : creator.handle + "'s"} TikTok account. Posting anywhere else is not part of this offer; if you want that as well, tell me where and I will check.`)
+        if (!agreed && /\bwhen\b[^?]{0,25}\b(?:would|will|wld|could|can|does|do|might)\b[^?]{0,25}\b(?:post|go (?:up|live|out)|be (?:posted|live|up|out))\b|\bwhen (?:it|they|the (?:video|vid|content|post)s?) (?:would|will|could|can) (?:actually )?(?:post|go (?:up|live|out)|be (?:posted|live|up|out))\b/.test(q) && !progress.postDates?.length)
+          bits.push(`On timing: the content goes live within ${terms?.turnaroundDays ?? 14} days of the product arriving, and a draft comes to you for review before anything is posted.`)
+        if (!agreed && /\bhow (?:does|do|would|will) (?:this|it|that|these|things|the (?:whole )?(?:process|thing)|a (?:collab|partnership|deal))\b[^?]{0,20}\bwork\b|\bwhat(?:'?s| is) the process\b|\bhow do(?:es)? (?:we|i) (?:get )?(?:start|started|go about)\b/.test(q))
+          bits.push(`How it works: we settle the terms by email, I send a short agreement for both sides to sign, you ship the product, I send a draft for your review, and the content goes live within ${terms?.turnaroundDays ?? 14} days of the product arriving. Payment is ${terms?.upfrontPct ?? d.upfrontPct}% upfront with the balance due net ${terms?.netDays ?? d.netDays} from invoice.`)
+      }
+      if (bits.length) return { question, text: bits.join(' ') }
+    }
     if (question.category === 'shipping') { const known = faq(q); if (known) return { question, text: known, tell: true } }
     if (agreed && progress.status && STATUS_Q.test(q)) return { question, text: progress.status }
     if (terms && agreed && /(?:revision|rounds?|edits)[^?]{0,40}\b(?:left|remaining|still (?:have|open))\b|(?:left|remaining)[^?]{0,20}(?:revision|rounds?)/.test(q)) {

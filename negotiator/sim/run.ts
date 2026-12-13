@@ -45,6 +45,7 @@ export const creator: Creator = {
     { about: ['bank fee', 'bank fees', 'wire fee', 'transfer fee', 'receiving fee', 'bank charges'], text: 'Bank and transfer fees are covered by the sender, so the amount that arrives should match the invoice.' },
     { about: ['invoice be in', 'invoice in yen', 'invoice in euros', 'which currency', 'what currency'], text: 'Invoices are issued in US dollars.' },
     { about: ['shipping address', 'delivery address', 'address should we', 'address to send', 'where should we ship', 'where do we ship', 'where to ship', 'address with a phone'], text: 'The shipping address, with a contact number for the courier, is sent with the agreement once the terms are confirmed.' },
+    { about: ['pays shipping', 'pay shipping', 'pays for shipping', 'pay for shipping', 'cover shipping', 'covers shipping', 'shipping cost', 'shipping costs', 'postage'], text: 'Shipping the product to me is covered by the sender.' },
     { about: ['recipe', 'cooking video', 'cooking videos'], text: 'Yes: recipe and cooking videos are what my account is about.' },
     { about: ['indemnity', 'indemnify', 'indemnification'], text: 'On indemnity: a mutual indemnity is fine, each side covering claims that arise from its own breach.' },
     { about: ['w-9', 'w9', 'vendor form', 'vendor onboarding', 'supplier form', 'onboarding form'], text: 'A W-9 and your vendor onboarding form are no problem: send the form over and it will come back completed with the signed agreement.' },
