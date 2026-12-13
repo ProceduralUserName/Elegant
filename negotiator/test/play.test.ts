@@ -724,9 +724,9 @@ describe('emails with many questions', () => {
   }
 
   it('takes up every numbered question: answers what it knows and names what it is checking', () => {
-    const t = say(agreed().deal, 'A few questions before we proceed:\n1. Can we repost the videos organically on our own Instagram?\n2. Will Maya sign our contract template instead of yours?\n3. Can you invoice in EUR?\n4. Do we get the raw footage?\n5. Which platform is the follower count from?\n6. Are Instagram Stories included?')
+    const t = say(agreed().deal, 'A few questions before we proceed:\n1. Can we repost the videos organically on our own Instagram?\n2. Will Maya sign our contract template instead of yours?\n3. Can you invoice in EUR?\n4. Can Maya come to our launch party in Austin?\n5. Which platform is the follower count from?\n6. Are Instagram Stories included?')
     expect(t.email).toMatch(/Posting the video itself on your own channels or site needs usage rights/)
-    for (const q of ['Will Maya sign our contract template instead of yours?', 'Can you invoice in EUR?', 'Do we get the raw footage?', 'Which platform is the follower count from?', 'Are Instagram Stories included?']) {
+    for (const q of ['Will Maya sign our contract template instead of yours?', 'Can you invoice in EUR?', 'Can Maya come to our launch party in Austin?', 'Which platform is the follower count from?', 'Are Instagram Stories included?']) {
       expect(t.email).toContain('- ' + q)
       expect(t.escalations.some(e => e.includes(q))).toBe(true)
     }
@@ -1439,5 +1439,56 @@ describe('round twelve: a founder typing on a phone and a UK finance team', () =
     expect(n.decision.action).toBe('COUNTER')
     expect(n.decision.options[0]!.terms.videos).toBe(2)
     expect(n.decision.options[0]!.terms.liveStreams).toBe(1)
+  })
+})
+
+describe('round thirteen: standing answers and owning a mistake', () => {
+  it('answers the everyday questions from what the creator has written down', () => {
+    const a = agreed().deal
+    const cases: [string, RegExp][] = [
+      ['Which platform will the video go on?', /posted on TikTok/],
+      ['How long will the video be?', /30 to 60 seconds/],
+      ['Can we pay by credit card?', /Card payments are not set up/],
+      ['Will we get a receipt once we pay?', /receipt is sent for every payment/],
+      ['Does she keep the product or do we need it back?', /kept and not returned/],
+      ['Can she tag our account in the caption?', /tagged in the caption/]
+    ]
+    for (const [q, want] of cases) {
+      const t = say(a, q)
+      expect(t.email, q).toMatch(want)
+      expect(t.escalations, q).toEqual([])
+    }
+  })
+
+  it('apologises when the brand has had to repeat itself', () => {
+    const t = say(agreed().deal, 'i already told you the signer is Helen. is anyone even reading these?')
+    expect(t.email).toMatch(/I am sorry you had to say this more than once/)
+  })
+
+  it('apologises when the brand corrects the record', () => {
+    const t = say(agreed().deal, 'Small correction: the signer email is helen.ward@larkspur.example, not the one you have.')
+    expect(t.email).toMatch(/my apologies for the mix-up/)
+  })
+
+  it('asks for English in the sender\'s own language too', () => {
+    const t = say(newDeal('p'), 'Guten Tag, wir sind ein Teehersteller aus Hamburg und möchten gerne mit Ihnen zusammenarbeiten. Wir hätten gern zwei Videos und unser Budget ist 1.500 Euro. Vielen Dank und viele Grüße, Jonas')
+    expect(t.email).toMatch(/could you send the key points in English/)
+    expect(t.email).toMatch(/Auf Deutsch: Ich arbeite auf Englisch/)
+  })
+
+  it('a correction that matches the record gets the record back, never silence', () => {
+    const t = say(agreed().deal, "No, that's wrong - we agreed 1 video not 2.")
+    expect(t.email).toMatch(/the terms I have on record are: 1 video/)
+  })
+
+  it('a correction that contradicts the agreed terms is not thanked for', () => {
+    const t = say(agreed().deal, 'thats wrong, we agreed 2 videos not 1')
+    expect(t.email).toMatch(/not quite the figures we agreed/)
+    expect(t.email).not.toMatch(/setting that straight/)
+  })
+
+  it('does not apologise in an ordinary message', () => {
+    const t = say(agreed().deal, 'Which platform will the video go on? Thanks again for the quick reply.')
+    expect(t.email).not.toMatch(/sorry|apolog/i)
   })
 })

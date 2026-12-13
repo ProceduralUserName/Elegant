@@ -156,8 +156,19 @@ export function render(decision: Decision, deal: Deal, creator: Creator, answers
   if (decision.action === 'IGNORE' || decision.action === 'WAIT' || (decision.action === 'HOLD' && !decision.notes.length)) return null
   const seed = deal.id + deal.round + decision.action
   const who = creator.handle
-  const noteBlock = (skip: Note[] = []) => { const ls = decision.notes.filter(n => !skip.includes(n)).map(n => (n === 'status' && decision.money && !answers.some(x => !!x.text && (x.text.startsWith('Here is where things stand') || x.text.startsWith('Everything on this deal is done'))) ? statusText(deal, creator) : null) ?? noteLine(n, who, decision.money, !!decision.heard?.live)).filter((l, i, all) => !(l.startsWith('Thanks for checking in') && answers.some(x => !!x.text && (x.text.startsWith('Here is where things stand') || x.text.startsWith('Everything on this deal is done')))) && all.indexOf(l) === i); for (const l of [...ls.filter(l => !l.endsWith(':')), ...ls.filter(l => l.endsWith(':'))]) lines.push(l, '') }
+  const noteBlock = (skip: Note[] = []) => { const ls = decision.notes.filter(n => !skip.includes(n)).map(n => (n === 'status' && (decision.money || decision.heard?.annoyed) && !answers.some(x => !!x.text && (x.text.startsWith('Here is where things stand') || x.text.startsWith('Everything on this deal is done'))) ? statusText(deal, creator) : null) ?? noteLine(n, who, decision.money, !!decision.heard?.live)).filter((l, i, all) => !(l.startsWith('Thanks for checking in') && answers.some(x => !!x.text && (x.text.startsWith('Here is where things stand') || x.text.startsWith('Everything on this deal is done')))) && all.indexOf(l) === i); for (const l of [...ls.filter(l => !l.endsWith(':')), ...ls.filter(l => l.endsWith(':'))]) lines.push(l, '') }
   const lines: string[] = [`Hi${deal.contactName ? ' ' + deal.contactName : ''},`, '']
+  const ownLanguage: Record<string, string> = {
+    de: 'Auf Deutsch: Ich arbeite auf Englisch. K\u00f6nnten Sie mir die wichtigsten Punkte bitte auf Englisch schicken? So gehe ich sicher, dass ich nichts falsch verstehe.',
+    es: 'En espa\u00f1ol: trabajo en ingl\u00e9s. \u00bfPodr\u00eda enviarme los puntos principales en ingl\u00e9s? As\u00ed me aseguro de no entender nada mal.',
+    fr: 'En fran\u00e7ais : je travaille en anglais. Pourriez-vous m\u2019envoyer les points essentiels en anglais ? Je veux \u00eatre s\u00fbr de ne rien mal comprendre.',
+    it: 'In italiano: lavoro in inglese. Potrebbe inviarmi i punti principali in inglese? Cos\u00ec sono sicuro di non fraintendere nulla.',
+    pt: 'Em portugu\u00eas: trabalho em ingl\u00eas. Poderia enviar-me os pontos principais em ingl\u00eas? Assim garanto que n\u00e3o entendo nada mal.',
+    nl: 'In het Nederlands: ik werk in het Engels. Kunt u mij de belangrijkste punten in het Engels sturen? Zo weet ik zeker dat ik niets verkeerd begrijp.'
+  }
+  if (decision.heard?.annoyed === 'repeat') lines.push('I am sorry you had to say this more than once: that is on my side, not yours.', '')
+  else if (decision.heard?.annoyed === 'correction' && !decision.notes.includes('terms_stand') && !['DECLINE', 'ESCALATE'].includes(decision.action)) lines.push('Thank you for setting that straight, and my apologies for the mix-up.', '')
+  if (decision.heard?.annoyed && deal.agreed && decision.reasons.includes('the brand corrected or repeated something')) lines.push('So that we are reading from the same page, the terms I have on record are: ' + optionLine(deal.agreed, creator, false), '')
 
   // one answer can cover several questions; it is said once
   const answered = answers.filter(a => a.text).filter((a, i, xs) => xs.findIndex(b => b.text === a.text) === i)
@@ -311,6 +322,7 @@ export function render(decision: Decision, deal: Deal, creator: Creator, answers
       lines.push('Thanks for your patience. I want to make sure we get this exactly right, so I am checking a couple of points on my side and will come back to you shortly.')
       break
   }
+  if (decision.notes.includes('english') && decision.heard?.language) lines.push('', ownLanguage[decision.heard.language]!)
   lines.push('', 'Best,', creator.signoff)
   return lines.join('\n').replace(/\n{3,}/g, '\n\n')
 }

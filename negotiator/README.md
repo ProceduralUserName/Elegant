@@ -127,11 +127,11 @@ Signals inside a thread, 150 emails (`test/corpus/thread-test.json`):
 | --- | --- | --- | --- |
 | Hand-written rules only (before the trained signal reader) | 0.82 | 0.47 | 19 / 12 / 1 |
 | Rules and trained signal reader, no model (first version) | 0.87 | 0.68 | 21 / 10 / 1 |
-| Rules and trained signal reader, no model (now) | 0.88 | 0.72 | 24 / 7 / 1 |
+| Rules and trained signal reader, no model (now, 5,870 training emails) | 0.88 | 0.71 | 24 / 7 / 1 |
 | Model alone | 0.95 | 0.95 | 31 / 1 / 0 |
 | Rules, trained reader and model merged | 0.96 | 0.94 | 30 / 2 / 0 |
 
-A second blind set written later by a different author (`test/corpus/thread-test2.json`, 160 emails, never tuned on) scores 0.93 precision and 0.86 recall without the model, up from 0.92 and 0.77 before the last round of rules and 1,440 more training emails. The two model rows were measured with subagents standing in for the API and have not been re-run since.
+A second blind set written later by a different author (`test/corpus/thread-test2.json`, 160 emails, never tuned on) scores 0.93 precision and 0.87 recall without the model, up from 0.92 and 0.77 before the last round of rules and 1,440 more training emails. The two model rows were measured with subagents standing in for the API and have not been re-run since.
 
 In the merged row, 14 deal-ending signals were seen by one reader only and held for the creator; 13 of them were real. The trained signal reader (`npm run train-signals`, 3,610 emails from twelve authors plus the tuning sets, most of the newer ones worded indirectly) adds signals the rules miss and drops ones it is sure are absent. Without the model it still misses about three in ten signals on unseen wording, so a thread needs the model reader to run unattended.
 
@@ -321,6 +321,17 @@ Two more agents then played 32-email threads against the round-eleven code (`r12
 - The alternative option kept coming back after "please stop offering the 30-day option".
 
 Still open from that round: the shipping address is only given when the creator has written it down, otherwise it waits on the creator; questions about the platform, video length and card payments go to the creator; openings of consecutive replies can read alike; and there is no "sorry, my mistake" when the brand corrects a record.
+
+### Round thirteen: standing answers, owning a mistake, and a request in the sender's language
+
+This round closed open items from rounds eleven and twelve rather than playing new threads.
+
+- Everyday questions no longer wait on the creator when the creator has written the answer down once. The example creator in `sim/run.ts` now carries standing answers (`faq`) for the platform, video length, card payments, receipts, whether the product is kept, tagging the brand, tracking numbers, a link in the bio, raw footage, music, hashtags and working hours, next to the earlier ones for customs, tax, bank fees, currency, shipping address and contract clauses. A real creator should fill in the same list: anything not written down still goes to the creator as a question.
+- When the brand has had to repeat itself ("i already told you", "for the third time", "is anyone even reading these") the reply opens with an apology. When the brand corrects a record ("small correction:", "that's wrong, it is ...") the reply thanks them and apologises for the mix-up. If the correction matches what is already agreed, the reply restates the agreed terms and where things stand instead of staying silent. If the correction contradicts the agreed terms, the reply says so and is not apologetic about it.
+- An email in German, Spanish, French, Italian, Portuguese or Dutch is still asked for in English when the model reader is off, but the request is now repeated in the sender's language so it can be understood.
+- 600 more hand-written training emails (phone-typing shop owners; UK, Irish, Australian and European company staff) were added for the signal reader, 5,870 in all. On the frozen sets this changed almost nothing (recall 0.72 to 0.71 on the first, 0.87 on the second, up from 0.866): more of the same kind of training mail has stopped helping, and the remaining misses, mostly indirect stalling, are what the model reader is for.
+
+Still open: a first email in Spanish from an unknown sender can be held for the creator rather than answered; openings of consecutive replies can read alike; the greeting can lose the contact's name after a hand-over; and a signer's title can end up in the signer's name.
 
 These play-tests, like the simulator, run without the model reader. No live model call has been made from this repository yet, because no API key was available where it was built: `npm run live` is the check to run first once there is one.
 

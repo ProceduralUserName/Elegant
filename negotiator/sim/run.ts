@@ -55,7 +55,19 @@ export const creator: Creator = {
     { about: ['drafts reach', 'send the drafts', 'receive the drafts', 'drafts be sent', 'link or file'], text: 'Drafts are sent as a private link to view and comment on.' },
     { about: ['reporting', 'performance report', 'analytics', 'view numbers', 'insights'], text: 'A screenshot of the analytics for each video (views, watch time, engagement) is sent seven days after it is posted, on request.' },
     { about: ['sample units', 'how many units', 'how many samples', 'units does she need', 'units do you need'], text: 'Two units are enough: one to film with and one spare.' },
-    { about: ['ftc', 'disclosure', '#ad'], text: 'Every sponsored post is disclosed as an ad, with the platform label and #ad.' }
+    { about: ['ftc', 'disclosure', '#ad'], text: 'Every sponsored post is disclosed as an ad, with the platform label and #ad.' },
+    { about: ['which platform will', 'what platform will', 'which platforms will', 'what platforms will', 'which platform does she post', 'which platform is this for', 'what platform is this for', 'which channel will', 'tiktok or', 'instagram or', 'posted on tiktok', 'post on tiktok', 'go on tiktok', 'where will the video', 'where will the videos', 'where will it be posted', 'where will they be posted'], text: 'The videos are posted on TikTok, on the creator account this deal is for.' },
+    { about: ['how long will the video', 'how long will each video', 'how long will the videos', 'how long is each video', 'how long are the videos', 'video length', 'length of the video', 'length of each video', 'how many seconds', 'video duration', 'duration of the video', 'duration of each video'], text: 'Each video runs 30 to 60 seconds.' },
+    { about: ['credit card', 'debit card', 'by card', 'card payment', 'pay with a card', 'pay with card', 'amex', 'stripe'], text: 'Card payments are not set up: payment is by bank transfer (ACH or wire), and the details are on the invoice.' },
+    { about: ['receipt', 'proof of payment', 'paid invoice', 'invoice marked paid'], text: 'Yes: a receipt is sent for every payment once it arrives.' },
+    { about: ['keep the product', 'keeps the product', 'keep the sample', 'keep the samples', 'keep the unit', 'keep the units', 'product back', 'samples back', 'sample back', 'send it back', 'return the product', 'return the sample', 'return the samples', 'returned to us', 'need it back', 'need them back'], text: 'Products sent for filming are kept and not returned. If you need a unit back, say so before it ships and include a prepaid return label.' },
+    { about: ['tag our', 'tag us', 'tag the brand', 'tagged in', 'mention our account', 'mention us in the caption', 'our handle in the caption'], text: 'Yes: the brand account is tagged in the caption of every sponsored video.' },
+    { about: ['tracking number', 'tracking info', 'tracking information', 'tracking link'], text: 'Yes, please send the tracking number once the parcel is on its way.' },
+    { about: ['link in bio', 'link in her bio', 'link in the bio', 'bio link'], text: 'A link in the bio is not included by default; it can be added to the terms if you would like it.' },
+    { about: ['raw footage', 'raw files', 'raw clips', 'unedited footage', 'project files'], text: 'Raw footage is not included: the deliverable is the finished video.' },
+    { about: ['music', 'audio', 'which song', 'what song'], text: 'Sponsored videos use original audio or music cleared for commercial use.' },
+    { about: ['hashtag', 'hashtags'], text: 'Your campaign hashtags can be added to the caption: send them over with the brief.' },
+    { about: ['time zone', 'timezone', 'working hours', 'office hours'], text: 'This side works on US Pacific time; replies go out on working days.' }
   ]
 }
 

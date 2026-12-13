@@ -141,6 +141,37 @@ export function handleInbound(deal: Deal, emailText: string, creator: Creator, s
     }
     if (next.postDates?.length && live && (decision.options.length || next.agreed)) heard.dates = next.postDates
   }
+  // the brand had to repeat itself, or corrected something we had wrong: the reply opens by owning it
+  {
+    const low = emailText.toLowerCase().replace(/[‘’]/g, "'")
+    if (/\b(?:is|was) (?:any(?:one|body)|someone|a (?:person|human)) (?:even |actually |really )?(?:reading|looking at|checking) (?:these|this|my|our)\b|\b(?:for the |the )?(?:second|2nd|third|3rd|fourth|4th|fifth|5th|last|umpteenth|nth) time\b[^.?!\n]{0,40}\b(?:i|we|ask\w*|sen[dt]\w*|said|tell\w*|told)\b|\b(?:i|we)(?: have|'ve)? (?:just |already |literally )+(?:said|told|sent|answered|gave|given|explained|wrote|written|confirmed|mentioned)\b|\bas (?:i|we) (?:already |just )?(?:said|wrote|mentioned|explained|told you)\b|\bhow many times\b|\bnot what i (?:asked|said)\b|\bdid (?:you|u|anyone) (?:even |actually )?read\b|\b(?:i|we) (?:keep|kept) (?:asking|saying|telling|sending)\b|\bstill (?:no|not an?) answer\b|\b(?:you|u) (?:keep|kept) asking\b|\bagain[,:]? (?:i|we|my|our|it is|it's|the)\b[^.?!\n]{0,60}\b(?:said|told|sent|is|are|was)\b/.test(low)) heard.annoyed = 'repeat'
+    else if (/\b(?:that is|that's|thats|this is|it is|it's|you have (?:it|that|this)|you've got (?:it|that|this)|you got (?:it|that|this)|which is|you are|you're|your (?:record|records|summary|recap|email|note|numbers?|figures?|terms) (?:is|are|has|have)(?: it| that)?) (?:simply |just |completely |all |plain )?(?:wrong|incorrect|not right|not correct|mistaken|not what we agreed|not what was agreed|not what i said|not what we said)\b|\b(?:small |one |quick |a )?correction\s*[:,–-]|\bto correct (?:that|this|you|the record|your)\b|\byou (?:have|'ve|wrote|put|listed|recorded|said)\b[^.?!\n]{0,60}\b(?:but|when) (?:it|that|we|i)\b[^.?!\n]{0,30}\b(?:is|was|should be|agreed|said)\b|\bshould (?:be|read|say) [^.?!\n]{1,40}\bnot\b|\bnot [^.?!\n]{1,30}\bas you (?:wrote|said|have it|put it|stated)\b|\bi never (?:said|agreed|asked)\b|\bwe never (?:said|agreed|asked)\b/.test(low)) heard.annoyed = 'correction'
+  }
+  // a correction or complaint is never met with silence: where nothing else is due, say where things stand
+  if (heard.annoyed && decision.action === 'WAIT' && next.agreed && next.status !== 'complete') {
+    const ag = next.agreed.terms, c = next.closing
+    const dep = Math.round(ag.totalFee * ag.upfrontPct) / 100
+    const paid = c?.paid ? ag.totalFee : c?.paidSoFar ?? (c?.depositPaid ? c.depositAmount ?? dep : 0)
+    decision = { ...decision, action: 'FOLLOWUP', notes: ['status'], reasons: ['the brand corrected or repeated something'], money: decision.money ?? { paid, fee: ag.totalFee, due: Math.max(0, ag.totalFee - paid), dep, netDays: ag.netDays } }
+  }
+  // a request to write in English is also made in the sender's own language, so it can be understood
+  if (decision.notes.includes('english')) {
+    const words = emailText.toLowerCase().match(/[a-zà-ÿ]+/g) ?? []
+    const stop: Record<'de' | 'es' | 'fr' | 'it' | 'pt' | 'nl', string[]> = {
+      de: ['und', 'der', 'die', 'das', 'ist', 'nicht', 'wir', 'ich', 'sie', 'mit', 'für', 'auf', 'ein', 'eine', 'zu', 'den', 'uns', 'bitte', 'vielen', 'dank', 'grüße', 'oder', 'haben', 'können', 'wäre'],
+      es: ['el', 'los', 'las', 'una', 'y', 'es', 'por', 'para', 'con', 'que', 'nos', 'gracias', 'hola', 'está', 'pero', 'como', 'más', 'nuestro', 'nuestra', 'saludos', 'del', 'se', 'su', 'podemos'],
+      fr: ['le', 'les', 'des', 'et', 'est', 'pour', 'avec', 'nous', 'vous', 'une', 'pas', 'merci', 'bonjour', 'sur', 'notre', 'votre', 'cordialement', 'que', 'je', 'du', 'au', 'serait', 'pouvons'],
+      it: ['il', 'gli', 'e', 'per', 'con', 'che', 'non', 'una', 'grazie', 'ciao', 'buongiorno', 'siamo', 'nostro', 'nostra', 'saluti', 'della', 'del', 'sono', 'più', 'vorremmo', 'possiamo', 'di'],
+      pt: ['o', 'os', 'as', 'uma', 'e', 'para', 'com', 'que', 'não', 'obrigado', 'obrigada', 'olá', 'nosso', 'nossa', 'você', 'mais', 'estamos', 'podemos', 'atenciosamente', 'do', 'da', 'em', 'são'],
+      nl: ['het', 'een', 'en', 'niet', 'wij', 'ik', 'voor', 'met', 'van', 'dat', 'zijn', 'graag', 'bedankt', 'groeten', 'groet', 'onze', 'ons', 'kunnen', 'hebben', 'naar', 'ook', 'maar', 'bij', 'jullie']
+    }
+    let best: keyof typeof stop | undefined, top = 0, second = 0
+    for (const k of Object.keys(stop) as (keyof typeof stop)[]) {
+      const n = words.filter(w => stop[k].includes(w)).length
+      if (n > top) { second = top; top = n; best = k } else if (n > second) second = n
+    }
+    if (best && top >= 3 && top >= second + 2) heard.language = best
+  }
   if (Object.keys(heard).length) decision = { ...decision, heard }
   const ratesCovered = decision.options.length > 0 || decision.rateQuote !== null || decision.action === 'CLARIFY'
   const onTable = next.agreed?.terms ?? decision.options[0]?.terms ?? next.lastProposal?.[0]?.terms ?? null
