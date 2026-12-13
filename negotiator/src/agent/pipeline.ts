@@ -2,6 +2,7 @@
 import type { Creator } from '../domain/creator.ts'
 import type { Deal } from '../domain/deal.ts'
 import { decide, nudge, type Decision } from '../engine/engine.ts'
+import { priceOption } from '../engine/counter.ts'
 import { readWithLlm, type LlmReaderConfig } from '../llm/reader.ts'
 import { reconcile, type SecondReading } from '../reader/reconcile.ts'
 import { readWithRules } from '../reader/rules.ts'
@@ -188,6 +189,26 @@ export function handleInbound(deal: Deal, emailText: string, creator: Creator, s
   const poRef = po ? /\b(?:PO|P\.O\.)[\s#:.-]*(?:number|no\.?|ref(?:erence)?)?[\s#:.-]*(?:is\s+)?([A-Z0-9][A-Z0-9-]{2,})/i.exec(po)?.[1]?.toUpperCase() ?? po.trim().toLowerCase() : null
   if (po && poRef && !next.log.includes(`po reference: ${poRef}`)) { next.log.push(`po reference: ${poRef}`); asked = [...asked, { text: po.trim().slice(0, 200), category: 'payment' }] }
   const answers = ['IGNORE', 'WAIT', 'CLOSE', 'DECLINE', 'HOLD'].includes(decision.action) || decision.notes.includes('english') ? [] : answerQuestions(asked, creator, ratesCovered, onTable, !!next.agreed, { detailsComplete: !!(next.details.legalName && next.details.signerName && next.details.signerEmail), status: statusText(next, creator), postDates: next.postDates ?? undefined, contractSigned: next.closing?.contractSigned, revisionsUsed: next.closing?.revisionsUsed, depositPaid: next.closing?.depositPaid, final: decision.final, spread: decision.heard?.spread, legalName: next.details.legalName })
+  // "what do the usage rights cost on their own, and the exclusivity?": the share of the price on the table that each
+  // right accounts for, worked out from the same rate card and at the same level as the offer itself
+  {
+    const top = decision.options[0] ?? (next.agreed ? null : next.lastProposal?.[0] ?? null)
+    const usd = (n: number) => '$' + n.toLocaleString('en-US')
+    const span = (n: number) => n >= 36500 ? 'in perpetuity' : `for ${n} days`
+    if (top) for (const a of answers) {
+      const q = a.question.text.toLowerCase()
+      if (!/\b(?:price|cost|costs|how much|charge|worth)\b/.test(q) || !/\b(?:alone|only|separately|separate|on (?:its|their) own|by (?:itself|themselves)|each|without|break ?down|itemi[sz]e\w*)\b/.test(q)) continue
+      const rights: [RegExp, 'usageRightsDays' | 'exclusivityDays' | 'sparkAdsDays', string][] = [[/usage|rights|paid ads|whitelist/, 'usageRightsDays', 'the usage rights'], [/exclusiv/, 'exclusivityDays', 'the exclusivity'], [/spark/, 'sparkAdsDays', 'Spark Ads access']]
+      const parts: string[] = []
+      for (const [re, key, label] of rights) {
+        if (!re.test(q) || !top.terms[key]) continue
+        const without = priceOption(top.kind, { ...top.terms, [key]: 0 }, top.ratio, creator.policy, next.category)
+        const share = top.terms.totalFee - without.terms.totalFee
+        if (share > 0) parts.push(`${label} ${span(top.terms[key])} ${parts.length ? 'for' : 'account for'} about ${usd(share)}`)
+      }
+      if (parts.length) a.text = `Of the ${usd(top.terms.totalFee)}, ${parts.join(' and ')}. Taking one of them out lowers the price by about that much.`
+    }
+  }
   // the status answers the message: there is nothing left to pass on
   if (decision.notes.length === 1 && decision.notes[0] === 'passed_on' && answers.some(a => !!a.text && (a.text.startsWith('Here is where things stand') || a.text.startsWith('Everything on this deal is done'))) && answers.every(a => !!a.text)) {
     decision = { ...decision, notes: [], escalate: decision.escalate.filter(e => e !== 'message on an agreed deal that needs a person') }

@@ -566,6 +566,8 @@ export function readWithRules(raw: string, ctx: ReadContext): Reading {
   const prepared = prepare(raw)
   // "how long is one video" asks for a length, not for one video
   prepared.body = plainFigures(usdEquivalent(prepared.body)).replace(/\bhow long (is|are|will|would|should)( \w+)? (?:one|a|1|a single) (video|clip|tiktok|reel)\b/gi, 'how long $1 each $3')
+    // "maybe we take only one of them" picks between two things just named; it is not a count of videos
+    .replace(/\b(?:one|1) of (them|those|these|the two|the options|the rights)\b/gi, 'either of $1')
     .replace(/\b(?:\d|one|two|three|four)[- ]video (figure|price|quote|number)\b(?=[^.?!\n]{0,40}\b(?:only|just|comparison|compare|curiosity|reference)\b)/gi, 'other $1')
   // slips in the words the reader depends on ("vidoes", "exclusvity") are read as the word that was meant
   const body = despell(prepared.body).replace(/\b(\d{1,3}) ?d\b(?= (?:of )?(?:spark|ads|usage|exclusiv|net\b))/gi, '$1 days').replace(new RegExp(`\\b(\\d{1,3})\\s*\\((?:${W})\\)`, 'gi'), '$1').replace(new RegExp(`\\b(?:${W})\\s*\\((\\d{1,3})\\)`, 'gi'), '$1')

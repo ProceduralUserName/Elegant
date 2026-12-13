@@ -1569,6 +1569,13 @@ describe('round thirteen play-tests: an impatient brand and a French team writin
     expect(u.email ?? '').not.toMatch(/Recent partners/)
   })
 
+  it('says what each right accounts for when asked, and "only one of them" is not one video', () => {
+    const first = say(newDeal('p'), 'Hi, we would like 2 videos with 90 days of usage rights and 60 days of exclusivity. Our budget is $1,300 in total.')
+    const t = say(first.deal, 'That is too much for us. What is the price of the usage rights alone, and of the exclusivity alone? Maybe we take only one of them.')
+    expect(t.email).toMatch(/the usage rights for 90 days account for about \$[\d,]+ and the exclusivity for 60 days for about \$[\d,]+/)
+    expect(t.deal.position.videos).toBe(2)
+  })
+
   it('a new campaign does not inherit the old posting dates', () => {
     let t = say(agreed().deal, 'Please post on January 12.')
     t = say(t.deal, 'Contract signed, product shipped (tracking 1Z999AA10123456784), brief attached, and the video is approved. The full $900 has been paid.')

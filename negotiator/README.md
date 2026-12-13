@@ -133,6 +133,16 @@ Signals inside a thread, 150 emails (`test/corpus/thread-test.json`):
 
 A second blind set written later by a different author (`test/corpus/thread-test2.json`, 160 emails, never tuned on) scores 0.93 precision and 0.87 recall without the model, up from 0.92 and 0.77 before the last round of rules and 1,440 more training emails. The two model rows were measured with subagents standing in for the API and have not been re-run since.
 
+The blind set was then read by the model reader too, again with subagents standing in for the API: four runs of the small model the service uses by default, each given the service's own reader prompt (`SYSTEM` in `src/llm/reader.ts`) and 40 emails with no labels (`sim/results/thread-test2-second.json`). On signals:
+
+| Reader, blind set of 160 | Precision | Recall |
+| --- | --- | --- |
+| Rules and trained signal reader, no model | 0.93 | 0.87 |
+| Small model alone | 0.90 | 0.95 |
+| Rules, trained reader and small model merged | 0.93 | 0.94 |
+
+Merged, 12 deal-ending signals were seen by one reader only and held for the creator; 7 were real. This set carries no labels for contract details, so those are not scored on it. A stand-in is not the API: the first thing to run with a key is still `npm run live`.
+
 In the merged row, 14 deal-ending signals were seen by one reader only and held for the creator; 13 of them were real. The trained signal reader (`npm run train-signals`, 3,610 emails from twelve authors plus the tuning sets, most of the newer ones worded indirectly) adds signals the rules miss and drops ones it is sure are absent. Without the model it still misses about three in ten signals on unseen wording, so a thread needs the model reader to run unattended.
 
 Terms, 60 emails (`test/corpus/final.json`):
@@ -342,7 +352,9 @@ Two agents then played 36- and 37-email threads against that code (`r13-impatien
 - "Maison Cuivrée SAS" was asked for four times because of the accent; a courier's "signed by M. COOK" replaced the signer; "this becomes a bit ridiculous, please send the contract" was held as abuse; "Video 1 is APPROVED. Video 2 is APPROVED too" was not read as approval; invoice and receipt questions were held as a change of terms. All fixed.
 - The shipping address was not given when asked without a question mark ("WHERE DO WE SHIP THE PRODUCT.", "I STILL don't have a shipping address"); an email address ending in ".example" was answered with past brand work; a second campaign inherited the first one's posting dates; after signing, replies still said the agreement "will go to the signer".
 
-Still open from these threads: questions about the price of one right on its own are not itemised; a list of asks inside a counter-offer (tagging, hashtag, link in bio) is not taken up point by point; a draft-feedback email that also asks to fix a posting time gets only one of the two handled; a creator's answer to a passed-on question is not chased; a first email in Spanish from an unknown sender can be held for the creator rather than answered; openings of consecutive replies can read alike; and a signer's title can end up in the signer's name.
+After that, two of the open items were closed. "What do the usage rights cost on their own, and the exclusivity?" is answered with the share of the quoted price each right accounts for, worked out from the rate card at the level of the offer ("maybe we take only one of them" is no longer read as one video). And the complaint that a passed-on question is never followed up turned out to be the play-test harness, which has no creator in it: in the service an open question is raised with the creator again after the reminder period (`tick`), and the creator's answer is sent to the brand and kept as a standing answer for next time.
+
+Still open from these threads: a list of asks inside a counter-offer (tagging, hashtag, link in bio) is not taken up point by point; a draft-feedback email that also asks to fix a posting time gets only one of the two handled; a first email in Spanish from an unknown sender is held for the creator rather than answered when the model reader is off (deliberately: the trained classifier is unsure of it, and an unsure first email is never answered); openings of consecutive replies can read alike; and a signer's title can end up in the signer's name.
 
 These play-tests, like the simulator, run without the model reader. No live model call has been made from this repository yet, because no API key was available where it was built: `npm run live` is the check to run first once there is one.
 
