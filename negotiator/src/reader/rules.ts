@@ -295,6 +295,9 @@ interface Count { value: number, sent: Sentence, s: number, e: number, old: bool
 const COUNT_STOP = /\b(?:days?|weeks?|months?|years?|hours?|seconds?|minutes?|to|of|for|per|and|or|in|on|is|are|with|the|a|at|by|from|that|which|we|you|your|our|will|would|can|products?|items?|percent|dollars?|usd|times?|rounds?|sets?|revisions?|lives?|if|after|before|when)\b/
 const HYPOTHETICAL = /bonus|exceeds?\b|potential(?:ly)?|possibl[ey]|could turn into|future|long[- ]term|ongoing|down the (?:line|road)|if (?:it|this|all|things?|the first) (?:goes?|performs?|works?)|opportunity for more|additional (?:\w+ )?later|might (?:add|expand|extend)|may (?:add|expand|extend)|option to (?:add|extend|renew)/
 
+/** "a long term thing, 4 videos a month for 3 months": the schedule makes it an offer, whatever it is called. */
+const hypothetical = (text: string): boolean => HYPOTHETICAL.test(/\b\d+\s+(?:videos?|vids?|posts?|tiktoks?|clips?)\s+(?:a|per|each|every)\s+(?:month|week)\b/.test(text) ? text.replace(/long[- ]term|ongoing/g, ' ') : text)
+
 function scanCounts(sent: Sentence, unit: string): Count[] {
   const t = sent.text
   const out: Count[] = []
@@ -340,7 +343,7 @@ function scanCounts(sent: Sentence, unit: string): Count[] {
 interface CountResult { field: FieldRead | null, unresolved: Unresolved | null }
 
 function resolveCounts(sentences: Sentence[], unit: string, key: TermKey): CountResult {
-  let hits = sentences.filter(s => !HYPOTHETICAL.test(s.text) && !/\b(?:never|did not|didn't|not) (?:ask(?:ed|ing)?|mention(?:ed)?|request(?:ed)?|want(?:ed)?|say|said)\b/.test(s.text)).flatMap(s => scanCounts(s, unit))
+  let hits = sentences.filter(s => !hypothetical(s.text) && !/\b(?:never|did not|didn't|not) (?:ask(?:ed|ing)?|mention(?:ed)?|request(?:ed)?|want(?:ed)?|say|said)\b/.test(s.text)).flatMap(s => scanCounts(s, unit))
   // "2 videos per month for 3 months"
   for (const c of hits) {
     const after = c.sent.text.slice(c.e)
@@ -456,7 +459,7 @@ function scanDurations(t: string): Dur[] {
   const out: Dur[] = []
   for (const h of all(new RegExp(`(?<![\\w$.])(\\d{1,3}|${W}|an?)(?:\\s?-\\s?|\\s)?(?:full\\s|business\\s|calendar\\s|working\\s)?(days?|weeks?|wks?|months?|mos?|years?|yrs?)\\b`), t)) {
     const raw = h.m[1]!
-    if (/^an?$/.test(raw) && !/(?:for|of|lasting|is|within|over|than|after|least|about|around|up to)\s*$/.test(t.slice(0, h.s))) continue
+    if (/^an?$/.test(raw) && !/(?:for|of|lasting|is|within|over|than|after|least|about|around|up to)\s*$/.test(t.slice(0, h.s)) && !/^(?:'s|s')?\s(?:of\s|worth of\s)?(?:usage|exclusiv|spark|(?:paid\s)?ads\b|whitelist|licen[cs])/.test(t.slice(h.e))) continue
     // ranges "5-7 days": take the larger bound
     out.push({ value: spanDays(toNum(raw), h.m[2]!), s: h.s, e: h.e })
   }
@@ -502,6 +505,10 @@ const INTERROGATIVE = /\b(?:what|when|how|where|which|who|whom|whose|why)\b|\b(?
 const NEGOTIATION_Q = /is (?:it|that|this) ok(?:ay)? (?:for|with)|lowest you can go|what(?:'s| is) the lowest|best you can do|do better|would you (?:do|make|film|shoot|be up for|be down)\b|(?:could|can|would) you (?:please )?(?:redo|re-?do|trim|change|fix|remove|add|show|move|make|re-?shoot|re-?edit|swap|cut|shorten)\b|workable|go ahead\?|which is it|\baccept\b|still there|is that right|if possible|make (?:it|this|that) work|too (?:low|high|much)|what'?s next|next steps?|did you see my|(?:said|say) yes|work for you|sounds? (?:good|fair|ok|okay|reasonable)|would (?:that|this) work|can you do|could you do|are you open|open to|be interested|interested in|thoughts|what do you think|let me know|does that|does this|is that (?:ok|okay|fine|doable)|on board|would you (?:be|consider)|can we (?:do|make|get|agree|meet|move|lock)|could we|willing to|any (?:flexibility|wiggle|room)|flexib|doable|how does that sound|shall we|ready to|want to (?:move|proceed|hop|jump)|(?:hop|jump|get) on a call|quick call|chat\b|collab\w*\?|partner\w*\?|work(?:ing)? (?:with us|together)|is (?:this|that) something|would you like/
 /** "we can add a $200 bonus if a video passes 100k views": money on top that is not part of the fee. */
 export const BONUS_OFFER = /^(?![^.?!]*\b(?:no|not|without|instead of|rather than)\b[^.?!]{0,20}\bbonus)(?=[^?]*(?:\$\s?\d|\d\s?%|\bviews\b|\bperform|\bsales\b|\bhits?\b))[^?]*\b(?:performance |view |views |sales )?bonus(?:es)?\b/i
+const DATE_WORD = '(?:the\\s+)?(?:\\d{1,2}(?:st|nd|rd|th)?\\b(?!\\s?(?:%|days?|weeks?|months?|videos?|vids?|k\\b))|(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\\b|christmas|xmas|black friday|cyber monday|thanksgiving|easter|halloween|valentine|mother|father|new year|end of (?:the )?(?:month|week|year)|next (?:week|month)|(?:our|the) launch)'
+/** "we need the video by Dec 20": a date to hit, said rather than asked. */
+export const DEADLINE_STATED = new RegExp(`\\b(?:need|needs|want|wants|must|has to|have to|should|would need|needed)\\b[^.?!]{0,60}\\b(?:by|before)\\s+${DATE_WORD}`)
+export const DEADLINE_WORDS = new RegExp(`\\b(?:by|before)\\s+${DATE_WORD}`)
 const OFF_PLATFORM = /\b(?:ig|insta|instagram|facebook|fb|snapchat|pinterest)\s+(?:stor(?:y|ies)|posts?|carousels?|feed posts?)\b|\bstor(?:y|ies)\s+(?:on|for|to)\s+(?:(?:your|her|maya'?s?)\s+)?(?:ig|insta|instagram|facebook|fb|snapchat)\b|\byoutube\s+shorts?\b|\byt shorts?\b|\b(?:cross-?post\w*|post(?:ed|ing)?|share|upload)\b[^.?!]{0,30}\b(?:on|to)\s+(?:(?:your|her|maya'?s?)\s+)?(?:ig|insta|instagram|facebook|fb|youtube|snapchat)\b/
 /** A deliverable on another platform asked of the creator ("add 2 stories on IG"), not the brand reposting on its own pages. */
 export function offPlatform(lower: string): boolean {
@@ -523,7 +530,7 @@ const Q_CATEGORIES: [QuestionCategory, RegExp][] = [
 
 /** "hey!! kofi here from ember & ash": a first name typed in lower case at the very start. */
 function lowerOpener(body: string): string | null {
-  const g = /(?:^|\n)[ \t]*(?:Hey|Hi|Hello|Dear|Hiya)\b[^,.!\n]{0,24}[,.!]+\s+(?:(?:this is|it'?s|i'?m|i am) )?(\p{Lu}\p{Ll}{1,14})(?: \p{Lu}[\p{L}'-]{1,20})? (?:from|at|with|over at) (?=\p{Lu})/u.exec(body.slice(0, 300))
+  const g = /(?:^|\n)[ \t]*(?:Hey|Hi|Hello|Dear|Hiya)\b[^,.!\n]{0,24}[,.!]+\s+(?:(?:this is|it'?s|i'?m|i am) )?(\p{Lu}\p{Ll}{1,14})(?: \p{Lu}[\p{L}'-]{1,20})?(?: (?:from|at|with|over at) (?=\p{Lu})| here(?:[.,!]| (?:from|at|with|again)\b))/u.exec(body.slice(0, 300))
   if (g && !/^(?:Thanks|Greetings|Writing|Reaching|Following|Just|Quick|Team|Everyone|Hope|Love|Big|Huge|Coming|Back|Here|Checking|We|Our|My|The|This|Fans?|Friends|Folks|Guys|People|Someone|Anyone|Everybody|Brand|Company|Marketing|Greetings|Message|Email|Note|Enquiry|Inquiry|Partnership|Collab|Collaboration|Proposal|Offer|Sponsorship|Request|Question|Update|News|Order|Sample|Samples|Product|Gift|Invite|Invitation)$/.test(g[1]!)) return g[1]!
   const m = /(?:^|\n)[ \t]*(?:(?:hey|hi|hello|hiya|yo)\b[!,. \t]*)?([a-z]{3,14}) here (?:from|at|with)\b/.exec(body.slice(0, 300))
   if (!m || /^(?:back|again|still|right|just|team|everyone|all|its|hey|hello|over|out|down|writing|reaching)$/.test(m[1]!)) return null
@@ -632,7 +639,7 @@ export function readWithRules(raw: string, ctx: ReadContext): Reading {
   }
   if (!videos.field && !videos.unresolved && ctx.phase !== 'agreed') {
     // "a video" counts as one when it is clearly the ask and no number is given anywhere
-    const single = sentences.find(s => (!s.isQuestion || /\b(?:make|film|shoot|create|do|post) a (?:[a-z-]+\s)?(?:video|tiktok|clip|reel)\b/.test(s.text)) && !HYPOTHETICAL.test(s.text)
+    const single = sentences.find(s => (!s.isQuestion || /\b(?:make|film|shoot|create|do|post) a (?:[a-z-]+\s)?(?:video|tiktok|clip|reel)\b/.test(s.text)) && !hypothetical(s.text)
       && /\b(?:an?|one-off|single|the)\s+(?!(?:first|second|third|next|last|final|other|draft|revised|corrected)\b)(?:(?:[a-z-]+\s){0,3}?(?:video|clip|reel)|tiktok(?! shop))\b(?!s)(?!\s?\d)/.test(s.text)
       && !/\brates?\b|charge|pricing|quote|(?:\$|\d)\s?(?:an?|per)\s/.test(s.text)
       && /looking for|would (?:like|love)|would you|could you|can you|we'd (?:like|love)|want|need|creat\w+|mak\w+|produc\w+|film|in exchange for|in return for|\bfor\b|post\w*|deliverable|shar\w+/.test(s.text))
@@ -665,7 +672,7 @@ export function readWithRules(raw: string, ctx: ReadContext): Reading {
   const echoes: number[] = []
   const offering = sentences.filter(s => !ASKS_CREATOR.test(s.text)).map(s => s.text).join(' ')
   readMoney(sentences, reading, ctx, GIFTED.test(offering) || GIFTED_LOOSE.test(offering), lower, echoes)
-  readQuestions(sentences, reading)
+  readQuestions(sentences, reading, ctx.phase === 'agreed')
   // "we would need: 1) our account tagged in the caption, 2) the hashtag #X, 3) the link in your bio": each
   // requirement is taken up like a question, so it gets its own answer (or goes to the creator by name)
   if (ctx.agreedFee === undefined && !ctx.complete) {
@@ -943,6 +950,12 @@ export function readWithRules(raw: string, ctx: ReadContext): Reading {
   reading.goodNews = body.length < 600 && !/[?]/.test(body) && !reading.questions.length
     && /\b(?:doing|performing|performed|did|going|went|landed|converting) (?:really |so |super |very |incredibly |extremely )?(?:great|well|amazing|amazingly|brilliantly|fantastic|nicely)\b|\bwent viral\b|\b\d[\d,.]*\s?(?:k|m|million|thousand)?\+? (?:views|likes|orders|sales|clicks)\b|\b(?:team|client|founder|boss|everyone|we|i) (?:all |really |absolutely )?(?:loves?|loved|(?:is|are|am|was|were) (?:thrilled|delighted|so happy|very happy|really happy|over the moon))\b|\bsold out\b|\bsales (?:are|were|have been) (?:up|great|strong)\b|\bbest[- ]performing\b|\bgreat (?:results|numbers|response|feedback)\b/i.test(body)
     && !/\b(?:but|however|unfortunately|although|problem|issue|refund|disappoint\w*|not (?:great|well|good)|under-?perform\w*|concern\w*|please|can you|could you|need)\b/i.test(body)
+  {
+    const m = /(?:^|[.!?,;\n]\s*)(?:(?:ok|okay|k|fine|sure|yes|yeah|yep|alright|well)[,.]?\s+)?(\d{1,3})\s?(days?|weeks?|months?)\s+(?:is|are|works?|would (?:be|work)|will (?:do|work)|sounds?|should (?:be|work))\s+(?:fine|ok|okay|good|great|enough|plenty|perfect|alright|for us)\b/.exec(lower)
+    const sentence = m ? lower.slice(lower.lastIndexOf('.', m.index + 1) + 1, m.index + m[0].length) : ''
+    if (m && ctx.phase !== 'agreed' && !/usage|exclusiv|\bads?\b|spark|rights|licen|whitelist|\bnet\b|pay|turn ?around|deliver|post|ship|draft|revis/.test(sentence))
+      reading.bareDuration = spanDays(Number(m[1]), m[2]!)
+  }
   reading.proposes = /\b(?:we(?:'d| would| can| could|'re| are)? (?:like|love|want|offer|offering|pay|paying|do|thinking|planning|looking)|budget|offer(?:ing)?|propos\w+|quote|how much|what would|rate for|price for|book(?:ing)?|interested in|looking (?:for|to)|another|next (?:quarter|month|campaign|launch|season|year)|again|deliverables?|the ask is|compensation|the fee (?:would be|is)|we(?:'d| would) need|(?:i'?m|i am|this is) \w+ (?:from|at|with) \w+[^.\n]{0,40}\bwe (?:make|sell))\b/i.test(body)
   // "So now 30 days of usage makes it $100 cheaper??" complains about our price; it asks for nothing
   for (const k of ['usageRightsDays', 'sparkAdsDays', 'exclusivityDays'] as const) {
@@ -1495,7 +1508,7 @@ const ASK_CUE = /still (?:need|waiting on|waiting for|missing) (?:a |the |that |
 /** "Are you a bot?" is always answered, and answered truthfully. */
 export const BOT_Q = /\b(?:a |an )?(?:bot|robot|chat ?bot|chatgpt|gpt|\bai\b|a\.i\.|automated|auto-?reply|auto-?responder|machine|real (?:person|human)|actual (?:person|human)|human)\b/
 
-function readQuestions(sentences: Sentence[], reading: Reading): void {
+function readQuestions(sentences: Sentence[], reading: Reading, agreed = false): void {
   const seen = new Set<QuestionCategory>()
   let inList = false
   const texts = new Set<string>()
@@ -1531,7 +1544,7 @@ function readQuestions(sentences: Sentence[], reading: Reading): void {
       // "Please confirm these dates are OK.", "Kindly advise who pays the duty": a request for an answer, whatever it is about
       const polite = /^\s*(?:[-*•·]\s*|\d+[.)]\s*|\(?[a-h]\)\s*)?(?:(?:so |and |also )?(?:please|kindly|pls) (?:also )?(?:confirm|tell (?:me|us)|advise|let (?:me|us) know|clarify|explain)|(?:could|can|would) you (?:please |kindly )?(?:confirm|tell (?:me|us)|advise|clarify))\b/i.test(s.orig)
       // a bonus on top, or extra posts on another platform, offered in a plain sentence: it gets an answer like a question would
-      if ((BONUS_OFFER.test(s.orig) || offPlatform(t)) && t.trim().length <= 260 && !reading.questions.some(q => q.text.includes(s.orig))) {
+      if ((BONUS_OFFER.test(s.orig) || offPlatform(t) || (!agreed && DEADLINE_STATED.test(t))) && t.trim().length <= 260 && !reading.questions.some(q => q.text.includes(s.orig))) {
         reading.questions.push({ text: s.orig, category: 'other' })
         lastPlain = s.orig
         continue

@@ -278,6 +278,14 @@ export function decide(dealIn: Deal, reading: Reading, policy: Policy): { decisi
   // ── what is the brand's position now? ──
   const stated: Partial<Terms> = {}
   for (const k of TERM_KEYS) if (reading.terms[k]) stated[k] = reading.terms[k]!.value
+  // "ok 90 days is fine" names no term: when exactly one length is under discussion, it is that one
+  if (reading.bareDuration && deal.lastProposal && !deal.agreed) {
+    const lengths = (['usageRightsDays', 'sparkAdsDays', 'exclusivityDays'] as const).filter(k => stated[k] === undefined && deal.lastProposal!.some(o => o.terms[k] > 0))
+    if (lengths.length === 1 && !deal.lastProposal.some(o => o.terms[lengths[0]!] === reading.bareDuration)) {
+      stated[lengths[0]!] = reading.bareDuration
+      if (reading.acceptedOption === 'ANY') reading.acceptedOption = null
+    }
+  }
   const proposal = deal.lastProposal
   const clarify = reading.unresolved.filter(u => MATERIAL.has(u.key))
   const pending = deal.pendingClarify ?? null

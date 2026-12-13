@@ -2,7 +2,7 @@ import type { Creator } from '../domain/creator.ts'
 import type { Deal } from '../domain/deal.ts'
 import { days, type FullTerms } from '../domain/terms.ts'
 import type { Question, QuestionCategory } from '../reader/types.ts'
-import { BOT_Q, BONUS_OFFER, offPlatform } from '../reader/rules.ts'
+import { BOT_Q, BONUS_OFFER, DEADLINE_STATED, offPlatform } from '../reader/rules.ts'
 
 const usd = (n: number) => '$' + n.toLocaleString('en-US', { minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2 })
 
@@ -282,7 +282,7 @@ export function answerQuestions(questions: Question[], creator: Creator, ratesCo
         : `The agreement includes ${terms.revisions === 1 ? 'one round' : terms.revisions + ' rounds'} of revisions, and none has been used so far.` }
     }
     // a date to hit, or a rush: what we can say is how the timing works
-    if (!agreed && /\brush\b|expedit|faster turnaround|\bsooner\b|\b(?:live|posted|up|done|ready) (?:before|by|in time)\b|in time for|before (?:the |our )?launch|\bdoable\b|\b(?:post|posting|go live|deliver|film|shoot|turn (?:it|this|them) around|have (?:it|them|this) (?:up|live|ready|done|out)) (?:by|before)\b|\bby then\b|\b(?:make|hit|meet) (?:that|the|this|our) (?:date|deadline|timeline)\b/.test(q)) {
+    if (!agreed && /\brush\b|expedit|faster turnaround|\bsooner\b|\b(?:live|posted|up|done|ready) (?:before|by|in time)\b|in time for|before (?:the |our )?launch|\bdoable\b|\b(?:post|posting|go live|deliver|film|shoot|turn (?:it|this|them) around|have (?:it|them|this) (?:up|live|ready|done|out)) (?:by|before)\b|\bby then\b|\b(?:make|hit|meet) (?:that|the|this|our) (?:date|deadline|timeline)\b/.test(q) || (!agreed && DEADLINE_STATED.test(q))) {
       const n = terms?.turnaroundDays ?? 14
       return { question, text: `On timing: content goes live within ${days(n)} of the product arriving, so a fixed date depends mostly on when the product reaches ${me ? 'me' : creator.handle}. A faster turnaround is available at a rush rate, down to ${days(l.minTurnaroundDays)} from arrival; tell me how many days you need and I will quote it.` }
     }

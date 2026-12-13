@@ -2118,3 +2118,56 @@ describe('round eighteen: budgets, deadlines, bonuses, other platforms and unans
     expect(t.email).toContain('$2,100')
   })
 })
+
+describe('round nineteen: a monthly package, a year of usage, a bare length, a stated deadline', () => {
+  it('does not take "like 4 videos a month" for a paid-to-like scam, and reads the package', () => {
+    const t = say(newDeal('r19a'), 'Hi, is this Maya? My manager wants to know if you would be open to a long term ambassador thing, like 4 videos a month for 3 months at $300 each. Also do you have a media kit?')
+    expect(t.decision.action).toBe('COUNTER')
+    expect(t.reading.terms.videos?.value).toBe(12)
+    expect(t.reading.terms.totalFee?.value).toBe(3600)
+  })
+
+  it('prices "a year of usage" as 365 days, in a statement or a question', () => {
+    let t = say(newDeal('r19b'), 'Hi Maya, 1 video with a year of usage rights.')
+    expect(t.reading.terms.usageRightsDays?.value).toBe(365)
+    t = say(newDeal('r19c'), 'Hi Maya, 1 video. How much with a year of usage?')
+    expect(t.email).toContain('usage rights for 365 days')
+  })
+
+  it('ties "ok 90 days is fine" to the one length under discussion and prices it', () => {
+    let t = say(newDeal('r19d'), 'Could you do 1 video for $400?')
+    t = say(t.deal, 'Fine, $500. But we want to own the content forever. Deal?')
+    t = say(t.deal, 'ok 90 days is fine. deal. whats next')
+    expect(t.decision.action).toBe('COUNTER')
+    expect(t.email).toContain('1 video, usage rights for 90 days')
+    expect(t.email).not.toMatch(/Which option/)
+  })
+
+  it('answers a deadline that is stated rather than asked', () => {
+    let t = say(newDeal('r19e'), 'Could you do 1 video for $400?')
+    t = say(t.deal, 'Fine, $500. But we need the video by Dec 20.')
+    expect(t.email).toMatch(/On timing: content goes live within 14 days of the product arriving/)
+  })
+})
+
+describe('round nineteen: a new contact who introduces themselves, and a parcel that "went out"', () => {
+  const agreed = (): Turn => {
+    let t = say(newDeal('r19f'), 'Hi Maya, Lena from Koru Coffee. 2 videos for $1400 total, 30 days usage. Works?')
+    t = say(t.deal, 'Yes confirmed. Legal name Koru Coffee Ltd, signer Lena Ortiz, lena@koru.example')
+    expect(t.deal.status).toBe('agreed')
+    return t
+  }
+
+  it('greets "Hi Maya, Tom here." by name and answers where to send the product', () => {
+    const t = say(agreed().deal, 'Hi Maya, Tom here. Where do I send the product?')
+    expect(t.email).toMatch(/^Hi Tom,/)
+    expect(t.email).toMatch(/shipping address/)
+  })
+
+  it('reads "the parcel went out" as the product being sent, and a payment that "went out" as not', () => {
+    let t = say(agreed().deal, 'Hi Maya, just to say the parcel went out.')
+    expect(t.email).toMatch(/Thanks for sending the product/)
+    t = say(agreed().deal, 'Payment of $700 for the deposit went out today via ACH.')
+    expect(t.email).not.toMatch(/Thanks for sending the product/)
+  })
+})

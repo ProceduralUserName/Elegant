@@ -457,6 +457,17 @@ Found by writing short threads where the brand adds things the agreement does no
 - **Extra posts on another platform** ("$1000 if you can also add 2 stories on IG", "are Instagram Stories included?") are told that the offer covers TikTok videos only. The fee stays at the price for the TikTok work.
 - **"Maybe stuff for ads later??"** is told how Spark Ads access is priced.
 
+### Round nineteen: a monthly package, a length with no term named, and small misses after agreement
+
+- **A real offer held as a scam.** "would you be open to a long term ambassador thing, like 4 videos a month for 3 months at $300 each" was held as a paid-to-like-videos scam because of the word "like", and "long term" made the reader treat the figures as a hope. It is now read as 12 videos at $300 each and answered.
+- **"A year of usage"** is read as 365 days, in a statement or inside a question ("how much with a year of usage?"), and priced.
+- **"Ok 90 days is fine. Deal."** after we capped a request for perpetual rights was answered with "which option?". A length with no term named is now tied to the one length under discussion and priced.
+- **A deadline that is stated, not asked** ("we need the video by Dec 20") gets the timing answer.
+- **"Hi Maya, Tom here."** gives "Hi Tom,".
+- **"The parcel went out"** is read as the product being sent; "payment went out today" is not.
+
+Still open from rounds eighteen and nineteen: moving one video to a later month and a change of company name after agreement are held for the creator rather than handled; "did you get the parcel?" goes to the creator; when a brand's yes names a higher fee tied to extra work we do not do, the fee stays at our quote.
+
 ## Not built yet
 
 - Electronic signature. The agreement is a text draft for the creator to review and send.
