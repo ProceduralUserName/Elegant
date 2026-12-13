@@ -2,7 +2,7 @@ import type { Creator } from '../domain/creator.ts'
 import type { Deal } from '../domain/deal.ts'
 import { days, type FullTerms } from '../domain/terms.ts'
 import type { Question, QuestionCategory } from '../reader/types.ts'
-import { BOT_Q } from '../reader/rules.ts'
+import { BOT_Q, BONUS_OFFER, offPlatform } from '../reader/rules.ts'
 
 const usd = (n: number) => '$' + n.toLocaleString('en-US', { minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2 })
 
@@ -123,7 +123,15 @@ export function answerQuestions(questions: Question[], creator: Creator, ratesCo
       }
       if (!bits.length && /\bhow (?:do|does|would|will) (?:the )?(?:payments?|billing|invoicing|paying you|getting paid) (?:usually |normally |typically |generally )?(?:work|go|happen)\b|\bhow (?:do|does) (?:it|this|that) work (?:with|for) (?:the )?(?:payments?|money|invoic\w+)\b/.test(q))
         bits.push(`Payment is ${terms?.upfrontPct ?? d.upfrontPct}% upfront with the balance due net ${terms?.netDays ?? d.netDays} from invoice.`)
+      if (!bits.length && offPlatform(q) && !/\btiktok\b[^?]{0,30}\bor\b/.test(q))
+        bits.push(`On other platforms: this offer covers TikTok videos on ${me ? 'my' : creator.handle + "'s"} TikTok account only, so stories or posts elsewhere are not included, and the terms here are for the TikTok work alone.`)
+      if (!bits.length && /\bwho(?:m)? (?:do|should|would|will|can) (?:we|i) (?:send|make|address|direct|pay|wire|transfer) (?:the |our |this |that )?(?:payments?|money|funds|transfer|deposit|fee)\b|\bwho(?:m)? (?:do|should) (?:we|i) pay\b|\bwho(?:m)? (?:is|should|does|will) the payment (?:be |go )?(?:made |sent |going |paid )?(?:to|out to)\b/.test(q))
+        bits.push(me ? 'Payment is made to me directly, against the invoice I send; the payment details are on the invoice.' : `Payment is made to ${creator.handle} directly, against the invoice; the payment details are on the invoice.`)
       if (bits.length) return { question, text: bits.join(' ') }
+      if (BONUS_OFFER.test(question.text) && !/\?\s*$/.test(question.text.trim()))
+        return { question, text: `Thank you for the bonus offer: ${me ? 'I am' : creator.handle + ' is'} glad to have that on top of the fee. It sits outside the terms here, and I will confirm separately how it is recorded.`, tell: true }
+      if (!agreed && /\b(?:maybe|perhaps|possibly|later|down the line)\b/.test(q) && /\bads?\b|\bboost/.test(q) && !/\d/.test(q))
+        return { question, text: `On ads: Spark Ads access is available and priced by how long you want it, up to ${days(l.maxSparkDays)}. Tell me the number of days and I will add it to the quote.` }
       // "what do you suggest?" is answered by the quote itself
       if (ratesCovered && !agreed && /\bwhat (?:do|would|wld|d) ?(?:you|u|she|maya) (?:suggest|recommend|advise|propose)\b|\b(?:you|u) tell me\b|\bwhat(?:'?s| is| would be) (?:normal|typical|standard|usual|best)\b|\bany (?:suggestions?|recommendations?)\b/.test(q)) return { question, text: '' }
     }
@@ -274,7 +282,7 @@ export function answerQuestions(questions: Question[], creator: Creator, ratesCo
         : `The agreement includes ${terms.revisions === 1 ? 'one round' : terms.revisions + ' rounds'} of revisions, and none has been used so far.` }
     }
     // a date to hit, or a rush: what we can say is how the timing works
-    if (!agreed && /\brush\b|expedit|faster turnaround|\bsooner\b|\b(?:live|posted|up|done|ready) (?:before|by|in time)\b|in time for|before (?:the |our )?launch|\bdoable\b/.test(q)) {
+    if (!agreed && /\brush\b|expedit|faster turnaround|\bsooner\b|\b(?:live|posted|up|done|ready) (?:before|by|in time)\b|in time for|before (?:the |our )?launch|\bdoable\b|\b(?:post|posting|go live|deliver|film|shoot|turn (?:it|this|them) around|have (?:it|them|this) (?:up|live|ready|done|out)) (?:by|before)\b|\bby then\b|\b(?:make|hit|meet) (?:that|the|this|our) (?:date|deadline|timeline)\b/.test(q)) {
       const n = terms?.turnaroundDays ?? 14
       return { question, text: `On timing: content goes live within ${days(n)} of the product arriving, so a fixed date depends mostly on when the product reaches ${me ? 'me' : creator.handle}. A faster turnaround is available at a rush rate, down to ${days(l.minTurnaroundDays)} from arrival; tell me how many days you need and I will quote it.` }
     }

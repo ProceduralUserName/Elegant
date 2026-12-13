@@ -500,6 +500,14 @@ const CHASE_Q = /\bdid my (?:last |previous |earlier )?(?:e-?mail|message|note) 
 /** A real question has a question word or an inverted verb; "550?" and "maybe we go back to 3 videos?" do not. */
 const INTERROGATIVE = /\b(?:what|when|how|where|which|who|whom|whose|why)\b|\b(?:do|does|did|is|are|was|were|can|could|would|will|should|shall|have|has|may|might)\s+(?:you|we|i|it|she|he|they|maya|the|this|that|there|your|our|my|an?|any|these|those)\b|\bany\s\w+/
 const NEGOTIATION_Q = /is (?:it|that|this) ok(?:ay)? (?:for|with)|lowest you can go|what(?:'s| is) the lowest|best you can do|do better|would you (?:do|make|film|shoot|be up for|be down)\b|(?:could|can|would) you (?:please )?(?:redo|re-?do|trim|change|fix|remove|add|show|move|make|re-?shoot|re-?edit|swap|cut|shorten)\b|workable|go ahead\?|which is it|\baccept\b|still there|is that right|if possible|make (?:it|this|that) work|too (?:low|high|much)|what'?s next|next steps?|did you see my|(?:said|say) yes|work for you|sounds? (?:good|fair|ok|okay|reasonable)|would (?:that|this) work|can you do|could you do|are you open|open to|be interested|interested in|thoughts|what do you think|let me know|does that|does this|is that (?:ok|okay|fine|doable)|on board|would you (?:be|consider)|can we (?:do|make|get|agree|meet|move|lock)|could we|willing to|any (?:flexibility|wiggle|room)|flexib|doable|how does that sound|shall we|ready to|want to (?:move|proceed|hop|jump)|(?:hop|jump|get) on a call|quick call|chat\b|collab\w*\?|partner\w*\?|work(?:ing)? (?:with us|together)|is (?:this|that) something|would you like/
+/** "we can add a $200 bonus if a video passes 100k views": money on top that is not part of the fee. */
+export const BONUS_OFFER = /^(?![^.?!]*\b(?:no|not|without|instead of|rather than)\b[^.?!]{0,20}\bbonus)(?=[^?]*(?:\$\s?\d|\d\s?%|\bviews\b|\bperform|\bsales\b|\bhits?\b))[^?]*\b(?:performance |view |views |sales )?bonus(?:es)?\b/i
+const OFF_PLATFORM = /\b(?:ig|insta|instagram|facebook|fb|snapchat|pinterest)\s+(?:stor(?:y|ies)|posts?|carousels?|feed posts?)\b|\bstor(?:y|ies)\s+(?:on|for|to)\s+(?:(?:your|her|maya'?s?)\s+)?(?:ig|insta|instagram|facebook|fb|snapchat)\b|\byoutube\s+shorts?\b|\byt shorts?\b|\b(?:cross-?post\w*|post(?:ed|ing)?|share|upload)\b[^.?!]{0,30}\b(?:on|to)\s+(?:(?:your|her|maya'?s?)\s+)?(?:ig|insta|instagram|facebook|fb|youtube|snapchat)\b/
+/** A deliverable on another platform asked of the creator ("add 2 stories on IG"), not the brand reposting on its own pages. */
+export function offPlatform(lower: string): boolean {
+  return OFF_PLATFORM.test(lower)
+    && !/\bour (?:own )?(?:ig|insta|instagram|facebook|fb|youtube|page|channels?|accounts?|socials?|stories|feed|tiktok)\b|\brepost|re-?share|\bwe(?:'d| would| will| can| could| may| might| want to| plan to|'ll)? (?:like to )?(?:also )?(?:post|share|use|upload)\b|\b(?:saw|seen|found|loved?|watched|noticed|came across|follow\w*|followers?)\b/.test(lower)
+}
 const Q_CATEGORIES: [QuestionCategory, RegExp][] = [
   ['shipping', /\b(?<!(?:email|e-mail|different|another|right|wrong|writing to (?:a|the|an) \w+) )address(?! (?:this|that|the (?:issue|point|question)))|ship (?:it|the|to|this|them|your)|where (?:should|can|do|shall) (?:we|i) (?:send|ship|mail)(?! (?:the |my |our )?(?:deposit|payment|money|invoice|funds|balance|transfer))|shipping (?:info|details|address)|mailing|what size|which size|your size|shade|color preference|which (?:flavor|scent|color|colour|variant)|preferred (?:flavor|scent|color|size)/],
   ['payment', /balance (?:is |was )?due|when(?:'?s| is| will) the (?:balance|rest|final payment|second half|payment) (?:be )?due|still owe|left to pay|owe you|outstanding balance|remaining (?:balance|amount)|paypal|venmo|zelle|invoice|w-?9|how (?:do|would|should) (?:you|we) (?:like to be |prefer to (?:be |get )?|want to (?:be |get )?)?(?:paid|pay you)|payment (?:method|details|info|terms)|bank|\bach\b|wire transfer/],
@@ -1471,6 +1479,8 @@ function readMoney(sentences: Sentence[], reading: Reading, ctx: ReadContext, gi
     // they are bargaining us down: a figure that would beat our own price if it were per video is the total
     if (deliverables > 1 && ourMax !== null && v * deliverables > ourMax) return setTotal(v, ev(v), 'inferred')
     if (deliverables > 1 && /\btogether\b|\bnot (?:for )?each\b|\bnot per\b|\baltogether\b|\ball[- ]in\b|\bfor (?:both|all|the (?:two|three|four|pair|lot|whole))\b|\bin total\b/i.test(ev(v))) return setTotal(v, ev(v), 'explicit')
+    // "our budget is $1500" for two videos: a budget is what they have for the whole thing
+    if (deliverables > 1 && /\bbudget\b/i.test(ev(v)) && !/\bper\b|\beach\b|\bapiece\b|\/\s?(?:video|vid|post)|\ba (?:video|vid|piece|post|clip)\b/i.test(ev(v))) return setTotal(v, ev(v), 'inferred')
     if (deliverables > 1) {
       reading.unresolved.push({ key: 'feeBasis', kind: 'ambiguous', candidates: [v, v * deliverables], evidence: ev(v) })
       return
@@ -1520,6 +1530,12 @@ function readQuestions(sentences: Sentence[], reading: Reading): void {
       if (!bullet) inList = asks && /:\s*$/.test(s.orig)
       // "Please confirm these dates are OK.", "Kindly advise who pays the duty": a request for an answer, whatever it is about
       const polite = /^\s*(?:[-*•·]\s*|\d+[.)]\s*|\(?[a-h]\)\s*)?(?:(?:so |and |also )?(?:please|kindly|pls) (?:also )?(?:confirm|tell (?:me|us)|advise|let (?:me|us) know|clarify|explain)|(?:could|can|would) you (?:please |kindly )?(?:confirm|tell (?:me|us)|advise|clarify))\b/i.test(s.orig)
+      // a bonus on top, or extra posts on another platform, offered in a plain sentence: it gets an answer like a question would
+      if ((BONUS_OFFER.test(s.orig) || offPlatform(t)) && t.trim().length <= 260 && !reading.questions.some(q => q.text.includes(s.orig))) {
+        reading.questions.push({ text: s.orig, category: 'other' })
+        lastPlain = s.orig
+        continue
+      }
       // "please send a receipt showing $2,550.00 received, and a W-9 for the payee": paperwork asked for without a question mark
       if (/\b(?:please|kindly|pls|can you|could you|need you to)\b[^.?!]{0,20}\b(?:send|provide|share|issue|forward|email)\b[^.?!]{0,80}\b(?:receipt|paid invoice|w-?9|tax form|vendor form)\b/i.test(s.orig) && !reading.questions.some(q => q.text.includes(s.orig))) {
         const parts = /\bw-?9\b|tax form|vendor form/i.test(s.orig) && /\breceipt\b|paid invoice/i.test(s.orig) ? [s.orig.replace(/,? and (?:a |the )?(?:w-?9|tax form|vendor form)[^.?!]*/i, ''), 'A W-9 for the payee'] : [s.orig]
@@ -1556,6 +1572,8 @@ function readQuestions(sentences: Sentence[], reading: Reading): void {
     if (hasMoney && !charge && category !== 'shipping' && category !== 'payment' && !aboutRevisions && !/\b(?:tax(?:es)?|vat|gst)\b[^?]{0,30}\b(?:on top|extra|added|included|includ\w+)\b|\b(?:includ\w+|plus|excl\w*|on top)\b[^?]{0,20}\b(?:tax(?:es)?|vat|gst)\b/.test(t)) continue
     if (category === 'other' && CHASE_Q.test(t)) continue
     // "not totally sure what yet, maybe a couple of videos??" floats an idea; it asks nothing
+    // "maybe stuff for ads later??" floats paid ads: it is told how that works
+    if (/\b(?:maybe|perhaps|possibly)\b[^?]{0,40}\?+\s*$/.test(t) && /\bads?\b|\bboost/.test(t) && !/\d/.test(t)) { reading.questions.push({ text: s.orig, category: 'usage_rights' }); continue }
     if (category === 'other' && /\b(?:maybe|perhaps|possibly)\b[^?]{0,40}\?+\s*$/.test(t) && !/^(?:and |so |but |also )*(?:(?:what|when|how|who|which|where)\b|(?:can|could|do|does|is|are|will|would|should) (?:you|u|she|maya|we|it|that|this|there)\b)/.test(t.trim())) continue
     // a row of a table with a blank to fill ("Now: 2 videos | 30 days usage | ?") is part of the offer, not a question
     if ((s.orig.match(/\|/g) ?? []).length >= 2) continue

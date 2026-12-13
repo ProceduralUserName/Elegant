@@ -82,6 +82,8 @@ export interface Deal {
   clarifyCount: number
   /** What we asked the brand to pin down in our last reply, when that reply was a clarifying question. */
   pendingClarify?: { key: string, candidates: number[] }[] | null
+  /** The per-video-or-total question has been put a second time. */
+  feeBasisReasked?: boolean
   /** Replies sent that could only give the starting rates, because no deliverables had been named. */
   infoCount?: number
   /** Identifies the options we last put forward as our own suggestion, so a loose reply to them is not met with a question. */

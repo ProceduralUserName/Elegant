@@ -728,10 +728,11 @@ describe('emails with many questions', () => {
   it('takes up every numbered question: answers what it knows and names what it is checking', () => {
     const t = say(agreed().deal, 'A few questions before we proceed:\n1. Can we repost the videos organically on our own Instagram?\n2. Will Maya sign our contract template instead of yours?\n3. Can you invoice in EUR?\n4. Can Maya come to our launch party in Austin?\n5. Which platform is the follower count from?\n6. Are Instagram Stories included?')
     expect(t.email).toMatch(/Posting the video itself on your own channels or site needs usage rights/)
-    for (const q of ['Will Maya sign our contract template instead of yours?', 'Can you invoice in EUR?', 'Can Maya come to our launch party in Austin?', 'Which platform is the follower count from?', 'Are Instagram Stories included?']) {
+    for (const q of ['Will Maya sign our contract template instead of yours?', 'Can you invoice in EUR?', 'Can Maya come to our launch party in Austin?', 'Which platform is the follower count from?']) {
       expect(t.email).toContain('- ' + q)
       expect(t.escalations.some(e => e.includes(q))).toBe(true)
     }
+    expect(t.email).toMatch(/On other platforms: this offer covers TikTok videos on my TikTok account only/)
     expect(t.email).not.toMatch(/nothing is missing/)
   })
 
@@ -2064,5 +2065,56 @@ describe('round seventeen: "2 versus 3", and a loose reply to our own suggestion
     expect(t.map(x => x.decision.action)).toEqual(['INFO', 'COUNTER', 'REPLY', 'CONFIRM'])
     expect(t[2]!.email).toMatch(/Option B: 2 videos: \$1,300/)
     expect(t[2]!.email).not.toMatch(/How many videos/)
+  })
+})
+
+describe('round eighteen: budgets, deadlines, bonuses, other platforms and unanswered checks', () => {
+  it('reads "budget is $1500" for two videos as the total and answers the deadline question', () => {
+    const t = say(newDeal('r18a'), 'Hi Maya, Sam from Brightleaf Tea here. We would love 2 TikTok videos for our launch on the 20th of next month. Budget is $1500. Can you post by then?')
+    expect(t.decision.action).toBe('CONFIRM')
+    expect(t.email).toContain('2 videos: $1,500')
+    expect(t.email).toMatch(/On timing: content goes live within 14 days of the product arriving/)
+    expect(t.escalations.length).toBe(0)
+  })
+
+  it('acknowledges a bonus, says who is paid, and tells the creator about the bonus', () => {
+    let t = say(newDeal('r18b'), 'Hi Maya, Sam from Brightleaf Tea here. 2 TikTok videos, $1500 total.')
+    t = say(t.deal, 'Great. We can also add a $200 bonus if a video passes 100k views. Who do we send the payment to?')
+    expect(t.email).toMatch(/Thank you for the bonus offer/)
+    expect(t.email).toMatch(/Payment is made to me directly, against the invoice I send/)
+    expect(t.email).not.toMatch(/\$200/)
+    expect(t.email).not.toMatch(/need to check on your question/)
+    expect(t.escalations.length).toBe(1)
+  })
+
+  it('says stories on another platform are not included and keeps the TikTok terms', () => {
+    let t = say(newDeal('r18c'), 'Hello Maya! Priya at Nordlys Skincare. 1 TikTok video, $900, 30 days usage.')
+    t = say(t.deal, 'We could do $1000 if you can also add 2 stories on IG. Thoughts?')
+    expect(t.email).toMatch(/On other platforms: this offer covers TikTok videos on my TikTok account only/)
+    expect(t.email).toContain('$900')
+    expect(t.email).not.toContain('$1,000')
+  })
+
+  it('answers a tentative line about ads with how Spark Ads access works', () => {
+    let t = say(newDeal('r18d'), 'Hi Maya, Sam from Brightleaf Tea here. 2 TikTok videos, $1500 total.')
+    t = say(t.deal, 'Ok and maybe stuff for ads later??')
+    expect(t.email).toMatch(/On ads: Spark Ads access is available and priced by how long you want it/)
+  })
+
+  it('puts an unanswered per-video-or-total check once more, then prices the lower reading', () => {
+    let t = say(newDeal('r18e'), 'Hi Maya, Jo at Peakline. 3 videos, $700. Interested?')
+    expect(t.decision.action).toBe('CLARIFY')
+    t = say(t.deal, 'Great! When can you start? We ship tomorrow.')
+    expect(t.decision.action).toBe('CLARIFY')
+    expect(t.email).toMatch(/Is the \$700 per video/)
+    t = say(t.deal, 'ok cool, shipping now')
+    expect(t.decision.action).toBe('COUNTER')
+    expect(t.email).toMatch(/3 videos: \$/)
+  })
+
+  it('still takes the answer when the check is answered', () => {
+    let t = say(newDeal('r18f'), 'Hi Maya, Jo at Peakline. 3 videos, $700. Interested?')
+    t = say(t.deal, 'Per video.')
+    expect(t.email).toContain('$2,100')
   })
 })

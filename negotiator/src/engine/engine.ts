@@ -288,6 +288,19 @@ export function decide(dealIn: Deal, reading: Reading, policy: Policy): { decisi
     stated.totalFee = Math.round((proposal[0]!.terms.totalFee + deal.position.totalFee) / 10) * 5
   }
 
+  // We asked "per video or in total?" and the reply says nothing about money. Ask once more;
+  // after that the lower reading is taken as their total and put to them to confirm.
+  const feeAsk = pending?.find(u => u.key === 'feeBasis' && u.candidates.length >= 2)
+  if (feeAsk && deal.status === 'open' && !deal.agreed && stated.totalFee === undefined && !reading.feePerVideo && !reading.budgetMax && !reading.acceptedOption
+    && !clarify.some(u => u.key === 'feeBasis' || u.key === 'totalFee')) {
+    // "thanks, will come back to you" answers nothing: the question waits for their next real message
+    if (!reading.questions.length && (sig.has('stall') || sig.has('thanks') || (reading.gratitude && Object.keys(stated).length === 0))) deal.pendingClarify = pending
+    else if (!deal.feeBasisReasked) {
+      deal.feeBasisReasked = true
+      clarify.push({ key: 'feeBasis', kind: 'ambiguous', candidates: feeAsk.candidates, evidence: '' })
+    } else stated.totalFee = Math.min(...feeAsk.candidates)
+  }
+
   let picked: Option | null = null
   if (reading.acceptedOption && proposal) {
     picked = proposal.find(o => o.label === reading.acceptedOption) ?? (proposal.length === 1 ? proposal[0]! : null)
