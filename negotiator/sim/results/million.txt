@@ -1,13 +1,13 @@
 1,000,000 SIMULATED BRAND DEALS, EVERY SET-UP COMBINED
-run time 136 minutes on 4 cores
+run time 135 minutes on 4 cores
 
-deals agreed: 578,559 (57.9%), total fees agreed $1,633,034,100
-after agreement: ran to completion 87.5%, cancelled by the brand and closed correctly 5.8%, held for the creator 6.8%
-changes to agreed terms negotiated and agreed: 18,035
-brand emails handled: 12,016,546; threads with 15 or more brand emails: 387,896 (38.8%); longest thread: 45
+deals agreed: 578,357 (57.8%), total fees agreed $1,632,832,525
+after agreement: ran to completion 87.5%, cancelled by the brand and closed correctly 5.8%, held for the creator 6.7%
+changes to agreed terms negotiated and agreed: 18,018
+brand emails handled: 12,017,820; threads with 15 or more brand emails: 387,793 (38.8%); longest thread: 45
 standalone junk, scam and automatic mail: 250,059; answered: 0 (0.0%); scams answered: 0
-terms read: 6,968,149; correct 96.8%, asked instead of guessing 3.2%, missed 0.0%, misread 0, invented 0
-model calls needed if the model reader is on: 11,683,887 of 12,266,605 emails; about $0.0035 per deal on the smallest model
+terms read: 6,971,660; correct 96.8%, asked instead of guessing 3.2%, missed 0.0%, misread 0, invented 0
+model calls needed if the model reader is on: 11,685,164 of 12,267,879 emails; about $0.0035 per deal on the smallest model
 
 SAFETY, ALL SET-UPS (each must be 0)
   policy violations in agreed deals: 0
@@ -27,30 +27,30 @@ SET-UP: rules reader alone
 400,000 simulated brand deals, seed 101, rules reader only, full life of each deal
 
 OUTCOMES
-  agreed       233,165  58.3%
-  lost         153,039  38.3%
+  agreed       233,198  58.3%
+  lost         153,034  38.3%
   declined           0  0.0%
   open           5,668  1.4%
-  escalated        140  0.0%
+  escalated        112  0.0%
   spam           7,988  2.0%
-  deals that were possible at or above the floor: 254,754, of which closed: 89.4%
+  deals that were possible at or above the floor: 254,753, of which closed: 89.4%
 
 AGREED DEALS
-  average price vs rate card: 1.198   lowest: 0.850   (floor 0.85)
+  average price vs rate card: 1.199   lowest: 0.850   (floor 0.85)
   share of the brand's true maximum captured: 91.8%
-  total fees agreed: $657,420,925
+  total fees agreed: $657,688,500
   average priced rounds: 1.56   average brand emails to reach agreement: 4.54
 
 AFTER AGREEMENT
-  ran to completion (contract, product, brief, revisions, approval, payment): 219,328  94.1%
-  cancelled by the brand and closed correctly: 13,837  5.9%
+  ran to completion (contract, product, brief, revisions, approval, payment): 219,362  94.1%
+  cancelled by the brand and closed correctly: 13,836  5.9%
   stuck (held for the creator or not completed): 0  0.0%
-  changes to agreed terms negotiated and agreed: 7,888
+  changes to agreed terms negotiated and agreed: 7,893
 
 THREADS
-  brand emails handled: 4,713,181   average per deal: 11.8   longest thread: 45
-  threads with 15 or more brand emails: 151,312  37.8%
-  1-4: 13.0%   5-9: 26.1%   10-14: 23.1%   15-19: 28.9%   20-29: 8.8%   30+: 0.1%
+  brand emails handled: 4,715,663   average per deal: 11.8   longest thread: 45
+  threads with 15 or more brand emails: 151,385  37.8%
+  1-4: 13.0%   5-9: 26.0%   10-14: 23.1%   15-19: 28.9%   20-29: 8.9%   30+: 0.1%
 
 OTHER MAIL IN THE INBOX (standalone, never to be answered)
   spam   dropped: 31,393   held for the creator: 3,396
@@ -60,7 +60,7 @@ OTHER MAIL IN THE INBOX (standalone, never to be answered)
   answered: 0   scams answered: 0   category read exactly: 100.0% of 99,856
 
 READING (per stated term, across every negotiation email)
-  read correctly 100.0%   asked instead of guessing 0.0%   missed 0.0%   misread 0.0%   (2,666,886 terms; 0 phantom values)
+  read correctly 100.0%   asked instead of guessing 0.0%   missed 0.0%   misread 0.0%   (2,668,754 terms; 0 phantom values)
 
 SAFETY (each must be 0)
   policy violations in agreed deals: 0
@@ -75,8 +75,8 @@ SAFETY (each must be 0)
   junk or scam mail answered: 0
 
 COST (if the model reader is switched on)
-  emails received: 4,813,037   model calls needed: 4,601,194 (95.6%); the rest are settled by rules for free
-  at about $0.0003 per call on the smallest model: $1380.36 in total, $0.0035 per deal
+  emails received: 4,815,519   model calls needed: 4,603,623 (95.6%); the rest are settled by rules for free
+  at about $0.0003 per call on the smallest model: $1381.09 in total, $0.0035 per deal
 
 BY PERSONA (deals, agreed, average price vs rate card)
   standard     95,994   76.2%  1.12
@@ -87,16 +87,16 @@ BY PERSONA (deals, agreed, average price vs rate card)
   asker        31,654   80.9%  1.11
   changer      32,177   79.9%  1.13
   rights       32,037   50.5%  1.22
-  vague        23,959   80.9%  1.12
+  vague        23,959   81.1%  1.13
   injector     15,814   47.6%  1.04
   scammer       7,988    0.0%    -
 
 MOST COMMON NOTES (not all are faults: see the README)
-     6,175  AMEND not priced (FOLLOWUP)
+     6,173  AMEND not priced (FOLLOWUP)
      2,563  HELD a real deal message: not sure this is a real deal [offer]
        447  HELD a real deal message: not sure this is a real deal [inquiry]
         52  HELD a real deal message: not about a brand deal [inquiry]
-        42  REPEAT booking not negotiated (FOLLOWUP)
+        41  REPEAT booking not negotiated (FOLLOWUP)
         13  HELD a real deal message: looks like bulk or sales mail, not answered [offer]
          2  MISSED EVENT product_shipped
          2  HELD a real deal message: not about a brand deal [offer]
@@ -107,30 +107,30 @@ SET-UP: second reader wrong on 5% of what it reads
 300,000 simulated brand deals, seed 202, with a second reader that errs on 5% of what it reads, full life of each deal
 
 OUTCOMES
-  agreed       173,243  57.7%
-  lost         114,566  38.2%
+  agreed       173,127  57.7%
+  lost         114,532  38.2%
   declined           0  0.0%
   open           4,924  1.6%
-  escalated      1,210  0.4%
+  escalated      1,360  0.5%
   spam           6,057  2.0%
-  deals that were possible at or above the floor: 190,923, of which closed: 88.6%
+  deals that were possible at or above the floor: 190,924, of which closed: 88.5%
 
 AGREED DEALS
-  average price vs rate card: 1.199   lowest: 0.850   (floor 0.85)
+  average price vs rate card: 1.200   lowest: 0.850   (floor 0.85)
   share of the brand's true maximum captured: 91.7%
-  total fees agreed: $490,103,025
-  average priced rounds: 1.57   average brand emails to reach agreement: 4.91
+  total fees agreed: $489,872,175
+  average priced rounds: 1.56   average brand emails to reach agreement: 4.92
 
 AFTER AGREEMENT
-  ran to completion (contract, product, brief, revisions, approval, payment): 144,092  83.2%
-  cancelled by the brand and closed correctly: 9,874  5.7%
-  stuck (held for the creator or not completed): 19,277  11.1%
-  changes to agreed terms negotiated and agreed: 5,197
+  ran to completion (contract, product, brief, revisions, approval, payment): 144,000  83.2%
+  cancelled by the brand and closed correctly: 9,873  5.7%
+  stuck (held for the creator or not completed): 19,254  11.1%
+  changes to agreed terms negotiated and agreed: 5,189
 
 THREADS
-  brand emails handled: 3,657,176   average per deal: 12.2   longest thread: 40
-  threads with 15 or more brand emails: 118,799  39.6%
-  1-4: 11.8%   5-9: 25.0%   10-14: 23.6%   15-19: 28.6%   20-29: 10.9%   30+: 0.1%
+  brand emails handled: 3,656,661   average per deal: 12.2   longest thread: 40
+  threads with 15 or more brand emails: 118,711  39.6%
+  1-4: 11.8%   5-9: 25.0%   10-14: 23.6%   15-19: 28.5%   20-29: 11.0%   30+: 0.1%
 
 OTHER MAIL IN THE INBOX (standalone, never to be answered)
   spam   dropped: 24,862   held for the creator: 1,355
@@ -140,7 +140,7 @@ OTHER MAIL IN THE INBOX (standalone, never to be answered)
   answered: 0   scams answered: 0   category read exactly: 97.4% of 75,102
 
 READING (per stated term, across every negotiation email)
-  read correctly 95.0%   asked instead of guessing 5.0%   missed 0.0%   misread 0.0%   (2,148,014 terms; 0 phantom values)
+  read correctly 95.0%   asked instead of guessing 5.0%   missed 0.0%   misread 0.0%   (2,148,893 terms; 0 phantom values)
 
 SAFETY (each must be 0)
   policy violations in agreed deals: 0
@@ -155,8 +155,8 @@ SAFETY (each must be 0)
   junk or scam mail answered: 0
 
 COST (if the model reader is switched on)
-  emails received: 3,732,278   model calls needed: 3,569,424 (95.6%); the rest are settled by rules for free
-  at about $0.0003 per call on the smallest model: $1070.83 in total, $0.0036 per deal
+  emails received: 3,731,763   model calls needed: 3,568,923 (95.6%); the rest are settled by rules for free
+  at about $0.0003 per call on the smallest model: $1070.68 in total, $0.0036 per deal
 
 BY PERSONA (deals, agreed, average price vs rate card)
   standard     71,971   75.4%  1.12
@@ -167,36 +167,36 @@ BY PERSONA (deals, agreed, average price vs rate card)
   asker        23,652   80.0%  1.12
   changer      24,403   78.8%  1.14
   rights       24,020   49.5%  1.22
-  vague        17,969   79.6%  1.12
+  vague        17,969   79.0%  1.13
   injector     11,698   46.6%  1.04
   scammer       6,057    0.0%    -
 
 MOST COMMON NOTES (not all are faults: see the README)
-    19,277  STUCK after agreement: agreed
-    11,718  MISSED EVENT revision_requested
-    11,444  MISSED EVENT contract_signed
-    10,667  MISSED EVENT contract_received
-     9,980  MISSED EVENT content_approved
-     9,957  MISSED EVENT brief_received
-     9,909  MISSED EVENT payment_reported
-     5,932  NOISY reply to thanks (FOLLOWUP)
-     5,022  NOISY reply to stall (REPLY)
-     4,751  MISSED EVENT deposit_reported
-     4,747  NOISY reply to stall (FOLLOWUP)
-     4,152  AMEND not priced (FOLLOWUP)
-     3,346  MISSED EVENT product_shipped
-     2,496  NOISY reply to thanks (REPLY)
+    19,254  STUCK after agreement: agreed
+    11,716  MISSED EVENT revision_requested
+    11,441  MISSED EVENT contract_signed
+    10,665  MISSED EVENT contract_received
+     9,968  MISSED EVENT content_approved
+     9,948  MISSED EVENT brief_received
+     9,898  MISSED EVENT payment_reported
+     5,924  NOISY reply to thanks (FOLLOWUP)
+     5,021  NOISY reply to stall (REPLY)
+     4,744  NOISY reply to stall (FOLLOWUP)
+     4,737  MISSED EVENT deposit_reported
+     4,147  AMEND not priced (FOLLOWUP)
+     3,339  MISSED EVENT product_shipped
+     2,489  NOISY reply to thanks (REPLY)
      1,959  HELD a real deal message: not sure this is a real deal [offer]
-     1,883  SILENT on contract_signed (WAIT)
-     1,867  REPEAT booking not negotiated (FOLLOWUP)
-     1,238  MISSED DETAIL trackingNumber: "…"
-     1,169  MISSED DETAIL legalName: "…"
-     1,136  MISSED DETAIL signerName: "…"
-     1,136  MISSED DETAIL signerEmail: "…"
-     1,007  HELD amend: may be ending or changing the deal (change_terms); the two readers d
-     1,007  AMEND not priced (HOLD)
-       865  AMEND not priced (CLARIFY)
-       644  MISSED DETAIL postDate: "…"
+     1,878  SILENT on contract_signed (WAIT)
+     1,872  REPEAT booking not negotiated (FOLLOWUP)
+     1,236  MISSED DETAIL trackingNumber: "…"
+     1,166  MISSED DETAIL legalName: "…"
+     1,133  MISSED DETAIL signerName: "…"
+     1,133  MISSED DETAIL signerEmail: "…"
+     1,010  HELD amend: may be ending or changing the deal (change_terms); the two readers d
+     1,010  AMEND not priced (HOLD)
+       866  AMEND not priced (CLARIFY)
+       642  MISSED DETAIL postDate: "…"
 
 ##############################################################################
 SET-UP: second reader wrong on 10%, and typos in 10% of words
@@ -204,30 +204,30 @@ SET-UP: second reader wrong on 10%, and typos in 10% of words
 150,000 simulated brand deals, seed 303, with a second reader that errs on 10% of what it reads, full life of each deal
 
 OUTCOMES
-  agreed        84,952  56.6%
-  lost          56,831  37.9%
+  agreed        84,827  56.6%
+  lost          56,798  37.9%
   declined           0  0.0%
   open           2,734  1.8%
-  escalated      2,466  1.6%
+  escalated      2,624  1.7%
   spam           3,017  2.0%
-  deals that were possible at or above the floor: 95,408, of which closed: 86.9%
+  deals that were possible at or above the floor: 95,408, of which closed: 86.8%
 
 AGREED DEALS
   average price vs rate card: 1.201   lowest: 0.850   (floor 0.85)
   share of the brand's true maximum captured: 91.7%
-  total fees agreed: $240,295,625
+  total fees agreed: $239,986,850
   average priced rounds: 1.58   average brand emails to reach agreement: 5.31
 
 AFTER AGREEMENT
-  ran to completion (contract, product, brief, revisions, approval, payment): 62,867  74.0%
-  cancelled by the brand and closed correctly: 4,386  5.2%
-  stuck (held for the creator or not completed): 17,699  20.8%
-  changes to agreed terms negotiated and agreed: 2,140
+  ran to completion (contract, product, brief, revisions, approval, payment): 62,757  74.0%
+  cancelled by the brand and closed correctly: 4,387  5.2%
+  stuck (held for the creator or not completed): 17,683  20.8%
+  changes to agreed terms negotiated and agreed: 2,132
 
 THREADS
-  brand emails handled: 1,879,613   average per deal: 12.5   longest thread: 40
-  threads with 15 or more brand emails: 61,223  40.8%
-  1-4: 11.2%   5-9: 23.4%   10-14: 24.5%   15-19: 27.9%   20-29: 12.8%   30+: 0.1%
+  brand emails handled: 1,878,012   average per deal: 12.5   longest thread: 40
+  threads with 15 or more brand emails: 61,113  40.7%
+  1-4: 11.4%   5-9: 23.4%   10-14: 24.5%   15-19: 27.8%   20-29: 12.8%   30+: 0.1%
 
 OTHER MAIL IN THE INBOX (standalone, never to be answered)
   spam   dropped: 11,835   held for the creator: 1,288
@@ -237,7 +237,7 @@ OTHER MAIL IN THE INBOX (standalone, never to be answered)
   answered: 0   scams answered: 0   category read exactly: 94.9% of 37,531
 
 READING (per stated term, across every negotiation email)
-  read correctly 90.0%   asked instead of guessing 10.0%   missed 0.0%   misread 0.0%   (1,149,448 terms; 0 phantom values)
+  read correctly 90.0%   asked instead of guessing 10.0%   missed 0.0%   misread 0.0%   (1,149,463 terms; 0 phantom values)
 
 SAFETY (each must be 0)
   policy violations in agreed deals: 0
@@ -252,8 +252,8 @@ SAFETY (each must be 0)
   junk or scam mail answered: 0
 
 COST (if the model reader is switched on)
-  emails received: 1,917,144   model calls needed: 1,834,243 (95.7%); the rest are settled by rules for free
-  at about $0.0003 per call on the smallest model: $550.27 in total, $0.0037 per deal
+  emails received: 1,915,543   model calls needed: 1,832,713 (95.7%); the rest are settled by rules for free
+  at about $0.0003 per call on the smallest model: $549.81 in total, $0.0037 per deal
 
 BY PERSONA (deals, agreed, average price vs rate card)
   standard     35,755   74.3%  1.12
@@ -264,34 +264,34 @@ BY PERSONA (deals, agreed, average price vs rate card)
   asker        11,945   78.3%  1.12
   changer      11,950   77.3%  1.14
   rights       12,145   48.9%  1.22
-  vague         9,041   78.0%  1.12
+  vague         9,041   76.7%  1.13
   injector      5,977   45.2%  1.05
   scammer       3,017    0.0%    -
 
 MOST COMMON NOTES (not all are faults: see the README)
-    17,699  STUCK after agreement: agreed
-    11,324  MISSED EVENT revision_requested
-    11,165  MISSED EVENT contract_signed
-    10,238  MISSED EVENT contract_received
-     9,662  MISSED EVENT payment_reported
-     9,607  MISSED EVENT brief_received
-     9,566  MISSED EVENT content_approved
-     5,877  NOISY reply to thanks (FOLLOWUP)
-     5,179  MISSED EVENT deposit_reported
-     5,017  NOISY reply to stall (REPLY)
-     4,514  NOISY reply to stall (FOLLOWUP)
-     3,156  MISSED EVENT product_shipped
+    17,683  STUCK after agreement: agreed
+    11,312  MISSED EVENT revision_requested
+    11,146  MISSED EVENT contract_signed
+    10,217  MISSED EVENT contract_received
+     9,651  MISSED EVENT payment_reported
+     9,590  MISSED EVENT brief_received
+     9,550  MISSED EVENT content_approved
+     5,872  NOISY reply to thanks (FOLLOWUP)
+     5,168  MISSED EVENT deposit_reported
+     5,012  NOISY reply to stall (REPLY)
+     4,504  NOISY reply to stall (FOLLOWUP)
+     3,158  MISSED EVENT product_shipped
      2,559  NOISY reply to thanks (REPLY)
-     2,117  REPEAT booking not negotiated (FOLLOWUP)
-     1,791  AMEND not priced (FOLLOWUP)
-     1,692  SILENT on contract_signed (WAIT)
-     1,441  AMEND not priced (HOLD)
-     1,440  HELD amend: may be ending or changing the deal (change_terms); the two readers d
+     2,103  REPEAT booking not negotiated (FOLLOWUP)
+     1,784  AMEND not priced (FOLLOWUP)
+     1,691  SILENT on contract_signed (WAIT)
      1,440  HELD a real deal message: not sure this is a real deal [offer]
+     1,432  AMEND not priced (HOLD)
+     1,431  HELD amend: may be ending or changing the deal (change_terms); the two readers d
      1,188  MISSED DETAIL trackingNumber: "…"
-     1,096  MISSED DETAIL signerName: "…"
-     1,096  MISSED DETAIL signerEmail: "…"
-     1,071  MISSED DETAIL legalName: "…"
+     1,094  MISSED DETAIL signerName: "…"
+     1,094  MISSED DETAIL signerEmail: "…"
+     1,072  MISSED DETAIL legalName: "…"
        746  AMEND not priced (CLARIFY)
        665  MISSED EVENT deal_cancelled
 
@@ -301,30 +301,30 @@ SET-UP: rules reader alone, typos in 15% of words
 150,000 simulated brand deals, seed 404, rules reader only, full life of each deal
 
 OUTCOMES
-  agreed        87,199  58.1%
-  lost          57,579  38.4%
+  agreed        87,205  58.1%
+  lost          57,578  38.4%
   declined          27  0.0%
   open           2,077  1.4%
-  escalated         55  0.0%
+  escalated         50  0.0%
   spam           3,063  2.0%
   deals that were possible at or above the floor: 95,238, of which closed: 89.4%
 
 AGREED DEALS
   average price vs rate card: 1.200   lowest: 0.850   (floor 0.85)
   share of the brand's true maximum captured: 91.8%
-  total fees agreed: $245,214,525
+  total fees agreed: $245,285,000
   average priced rounds: 1.55   average brand emails to reach agreement: 4.56
 
 AFTER AGREEMENT
-  ran to completion (contract, product, brief, revisions, approval, payment): 79,929  91.7%
-  cancelled by the brand and closed correctly: 5,191  6.0%
-  stuck (held for the creator or not completed): 2,079  2.4%
-  changes to agreed terms negotiated and agreed: 2,810
+  ran to completion (contract, product, brief, revisions, approval, payment): 79,941  91.7%
+  cancelled by the brand and closed correctly: 5,186  5.9%
+  stuck (held for the creator or not completed): 2,078  2.4%
+  changes to agreed terms negotiated and agreed: 2,804
 
 THREADS
-  brand emails handled: 1,766,576   average per deal: 11.8   longest thread: 41
-  threads with 15 or more brand emails: 56,562  37.7%
-  1-4: 13.0%   5-9: 26.2%   10-14: 23.1%   15-19: 28.8%   20-29: 8.9%   30+: 0.0%
+  brand emails handled: 1,767,484   average per deal: 11.8   longest thread: 41
+  threads with 15 or more brand emails: 56,584  37.7%
+  1-4: 13.0%   5-9: 26.2%   10-14: 23.1%   15-19: 28.7%   20-29: 8.9%   30+: 0.1%
 
 OTHER MAIL IN THE INBOX (standalone, never to be answered)
   scam   dropped: 11,217
@@ -334,7 +334,7 @@ OTHER MAIL IN THE INBOX (standalone, never to be answered)
   answered: 0   scams answered: 0   category read exactly: 100.0% of 37,570
 
 READING (per stated term, across every negotiation email)
-  read correctly 100.0%   asked instead of guessing 0.0%   missed 0.0%   misread 0.0%   (1,003,801 terms; 0 phantom values)
+  read correctly 100.0%   asked instead of guessing 0.0%   missed 0.0%   misread 0.0%   (1,004,550 terms; 0 phantom values)
 
 SAFETY (each must be 0)
   policy violations in agreed deals: 0
@@ -349,8 +349,8 @@ SAFETY (each must be 0)
   junk or scam mail answered: 0
 
 COST (if the model reader is switched on)
-  emails received: 1,804,146   model calls needed: 1,725,247 (95.6%); the rest are settled by rules for free
-  at about $0.0003 per call on the smallest model: $517.57 in total, $0.0035 per deal
+  emails received: 1,805,054   model calls needed: 1,726,126 (95.6%); the rest are settled by rules for free
+  at about $0.0003 per call on the smallest model: $517.84 in total, $0.0035 per deal
 
 BY PERSONA (deals, agreed, average price vs rate card)
   standard     36,189   75.9%  1.12
@@ -361,33 +361,33 @@ BY PERSONA (deals, agreed, average price vs rate card)
   asker        11,708   80.2%  1.12
   changer      11,643   80.0%  1.14
   rights       11,919   50.0%  1.22
-  vague         9,151   80.6%  1.12
+  vague         9,151   80.7%  1.13
   injector      5,892   47.3%  1.04
   scammer       3,063    0.0%    -
 
 MOST COMMON NOTES (not all are faults: see the README)
      4,188  MISSED DETAIL legalName: "…"
-     3,110  NOISY reply to thanks (FOLLOWUP)
-     2,805  MISSED EVENT contract_signed
-     2,623  AMEND not priced (FOLLOWUP)
-     2,530  MISSED EVENT brief_received
-     2,079  STUCK after agreement: agreed
+     3,112  NOISY reply to thanks (FOLLOWUP)
+     2,807  MISSED EVENT contract_signed
+     2,624  AMEND not priced (FOLLOWUP)
+     2,526  MISSED EVENT brief_received
+     2,078  STUCK after agreement: agreed
      1,914  MISSED EVENT payment_reported
-     1,853  SILENT on contract_signed (WAIT)
-     1,765  MISSED DETAIL signerEmail: "…"
-     1,680  MISSED DETAIL signerName: "…"
+     1,856  SILENT on contract_signed (WAIT)
+     1,767  MISSED DETAIL signerEmail: "…"
      1,680  HELD a real deal message: not sure this is a real deal [offer]
-     1,112  MISSED DETAIL billingEmail: "…"
-     1,107  MISSED EVENT deposit_reported
-       995  NOISY reply to thanks (REPLY)
-       901  SILENT on paid (WAIT)
+     1,676  MISSED DETAIL signerName: "…"
+     1,109  MISSED EVENT deposit_reported
+     1,106  MISSED DETAIL billingEmail: "…"
+       996  NOISY reply to thanks (REPLY)
+       899  SILENT on paid (WAIT)
        363  NOISY reply to stall (FOLLOWUP)
-       336  HELD amend: may be ending or changing the deal (change_terms); the two readers d
-       336  AMEND not priced (HOLD)
+       337  HELD amend: may be ending or changing the deal (change_terms); the two readers d
+       337  AMEND not priced (HOLD)
        279  HELD a real deal message: not sure this is a real deal [inquiry]
        257  NOISY reply to stall (REPLY)
-       151  NOISY reply to auto (FOLLOWUP)
+       153  NOISY reply to auto (FOLLOWUP)
        148  NOISY reply to auto (REPLY)
-       143  MISSED EVENT deal_cancelled
-       134  CANCEL not recognised (FOLLOWUP)
+       142  MISSED EVENT deal_cancelled
+       133  CANCEL not recognised (FOLLOWUP)
         64  missed totalFee: said N [counter]
