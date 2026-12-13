@@ -86,6 +86,12 @@ export interface Reading {
   bareDuration?: number
   /** "Take it or leave it", "the rate is non-negotiable": the brand stands on its last offer without naming it again. */
   standsFirm?: boolean
+  /** "Same deal as last time": a repeat booking on the terms of the finished one. */
+  sameAsBefore?: boolean
+  /** "Ok let's add it", "go ahead with that": takes up what our last reply described. */
+  takesIt?: boolean
+  /** A yes that hangs on something we could not read as a term ("works if you throw in a third video for free"). */
+  conditionalYes?: 'extra' | 'condition'
   /** "We have $1,200 set aside. What can we get for that?": a figure and a request to be told what it buys. */
   asksWhatFor?: boolean
   /** True when a second reader confirmed this reading. */
@@ -184,6 +190,8 @@ export interface ProposalRef {
   label: string
   fee: number
   videos: number
+  /** True when the option carries usage rights, Spark Ads access or exclusivity. */
+  rights?: boolean
 }
 
 export interface ReadContext {
@@ -198,6 +206,8 @@ export interface ReadContext {
   agreedFee?: number
   /** The agreed deal is delivered and paid: a request for more videos is a new booking. */
   complete?: boolean
+  /** We last asked "is $X the total fee you are proposing?": the X. */
+  pendingStray?: number | null
   /** First names the brand may address: the creator and the agent. */
   ourNames?: string[]
 }

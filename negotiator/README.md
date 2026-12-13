@@ -492,6 +492,27 @@ Still open: a first email that the trained reader gives even a small chance of f
 
 I also checked the fraud margin that holds some real first emails. On 4,840 training emails, each scored by a model that had not seen its source, the current margin answers 1,262 of 1,509 real deals and 2 of 1,104 scams. Loosening it for emails the rules are sure about answered about 30 more deals and 2 to 8 more scams, so it stays where it is.
 
+### Round twenty-two: a yes with a condition, counts with the noun left out, and deals that come back
+
+- **"Ok lets do 4"** after a quote for 2 videos was recorded as an agreement on the 2 videos. A count with nothing after it ("let's do 4", "make it 3") is now read as a number of videos: it picks the option with that many videos if there is one, and otherwise asks for a new quote. **"And what about 4?"** is priced beside the current offer, and **"Can we do 3 for 1500?"** is read as three videos for $1,500. Both used to get the old quote back with no comment.
+- **"That works for one video. For the second we would pay $400."** was answered as an offer of $400 for one video. It is now two videos at the quoted fee plus $400, and confirmed before closing.
+- **"Yes, as long as you throw in a giveaway"** closed the deal without the giveaway being mentioned. A yes that asks for something extra for free does not close; the reply says the price covers what is listed and asks for a plain yes. A yes that hangs on some other condition ("as long as you can deliver before Christmas") does not close either: the condition goes to the creator and the reply says so.
+- **"Sounds good, let me confirm with my manager"** is not a yes. **"My manager says yes"** is.
+- **"Yes but only if you can make it work with 1000"** got the same quote back with no mention of the figure. It is now heard as an offer of $1,000.
+- **"Can you do 4 for the price of 3?"** and **"can you throw in an extra video for free?"** now get a straight no and an offer to quote a larger package.
+- **"Ok lets add it"** after a what-if price on an agreed deal ("what would 30 days of usage rights cost?") was passed to the creator. It now becomes that change, at the price quoted, and is confirmed before the agreed terms move.
+- **A cancelled deal the brand wants back** ("the freeze is lifted, can we pick this back up?") is reinstated on the agreed terms.
+- **"The product will ship two weeks later than planned"** went to the creator. The reply now says the posting window runs from the day the product arrives; the creator is still told.
+- **"Same deal as last time, 2 videos"** on a finished deal opened at a lower price than the brand had paid. It is now priced at the last agreed fee, and "3 more videos, same rate as before" at the same price per video.
+- **"Company: Zest Co"** was not recorded as the legal name, because it has no legal suffix. A company given under a label is now recorded.
+- A note about a revision ("remove the part about the price") is no longer taken as a question about rates.
+- **"2 vids, 700 bucks"**, then **"k fine 1100 then"** after we asked whether $700 was per video or in total, got the same question again about $1,100, and the thread went to the creator on the next message. A raised figure with the same doubt is now taken as the total and put to the brand to confirm.
+- **We asked "is $950 the total fee you are proposing?" and the brand said "yes".** The yes was taken as a yes to our $1,300 and the deal closed there. This was the worst fault of the round. A yes to that question is now an offer of $950; the question stays open across "will get back to you"; and "no, ignore that, your price is fine" closes at our price. **"No, 950 is for one video"** is read as a price per video, not as a change to one video.
+- **"1,200 and we have a deal?"** and **"best we can do is 250"** are read as offers. Both used to get a question or the old quote back.
+- **"What about just a story mention for 150?"** gets the answer that the offer covers TikTok videos only. **"Nevermind then, thanks anyway"** is taken as a no and the thread is closed politely.
+- **"Do you work with a manager or directly?"** and **"when do you need the product by?"** are answered instead of going to the creator.
+- **"Go with the usage one"** and **"let's do the one without ads"** now pick the option that has, or lacks, the extra rights, when exactly one does.
+
 ## Not built yet
 
 - Electronic signature. The agreement is a text draft for the creator to review and send.

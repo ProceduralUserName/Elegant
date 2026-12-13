@@ -33,7 +33,7 @@ export type Note =
   | 'date_check' | 'checking' | 'original_stands' | 'contract_received' | 'contract_signed' | 'shipped' | 'paid'
   | 'brief' | 'revision' | 'revision_extra' | 'approved' | 'status' | 'details_thanks' | 'reminder'
   | 'agreed_ack' | 'deposit' | 'final_stands' | 'not_agreed' | 'parked' | 'passed_on' | 'signed' | 'refinal' | 'contract_differs' | 'misaddressed' | 'product_problem'
-  | 'not_approved' | 'paused' | 'limit_stands' | 'yes_check' | 'next_enquiry' | 'nothing_booked' | 'cancel_check' | 'reinstated' | 'frustrated' | 'no_worries' | 'pending' | 'delivered' | 'payment_check' | 'what_if' | 'no_change' | 'farewell' | 'misquote' | 'our_price' | 'next_campaign' | 'terms_stand' | 'payment_terms' | 'part_paid' | 'not_shipped' | 'deposit_due' | 'good_news' | 'approved_part' | 'signed_unseen' | 'net_stands' | 'product_only'
+  | 'not_approved' | 'paused' | 'limit_stands' | 'yes_check' | 'next_enquiry' | 'nothing_booked' | 'cancel_check' | 'reinstated' | 'frustrated' | 'no_worries' | 'pending' | 'delivered' | 'payment_check' | 'what_if' | 'no_change' | 'farewell' | 'misquote' | 'our_price' | 'next_campaign' | 'terms_stand' | 'payment_terms' | 'part_paid' | 'not_shipped' | 'deposit_due' | 'good_news' | 'approved_part' | 'signed_unseen' | 'net_stands' | 'product_only' | 'condition'
 
 /** What we need from the brand to write the agreement. */
 export const REQUIRED_DETAILS: (keyof Details)[] = ['legalName', 'signerName', 'signerEmail']
@@ -297,6 +297,8 @@ export function decide(dealIn: Deal, reading: Reading, policy: Policy): { decisi
   const clarify = reading.unresolved.filter(u => MATERIAL.has(u.key))
   const pending = deal.pendingClarify ?? null
   deal.pendingClarify = null
+  // "thanks, will get back to you" answers nothing: a question about a figure waits for their next real message
+  if (pending?.some(u => u.stray) && !reading.questions.length && Object.keys(stated).length === 0 && (sig.has('stall') || sig.has('thanks')) && !reading.acceptedOption && !reading.affirms) deal.pendingClarify = pending
   // "split the difference?": the midpoint between our price and their last figure is their offer
   if (reading.splitDifference && proposal && deal.position.totalFee !== null && stated.totalFee === undefined && !reading.feePerVideo && !reading.acceptedOption
     && proposal[0]!.terms.totalFee > deal.position.totalFee) {
@@ -314,6 +316,14 @@ export function decide(dealIn: Deal, reading: Reading, policy: Policy): { decisi
       deal.feeBasisReasked = true
       clarify.push({ key: 'feeBasis', kind: 'ambiguous', candidates: feeAsk.candidates, evidence: '' })
     } else stated.totalFee = Math.min(...feeAsk.candidates)
+  }
+
+  // We asked "per video or in total?" and the reply is a new figure with the same doubt ("k fine 1100 then").
+  // Asking the same thing twice gets nowhere: the lower reading is taken as their total and put to them to confirm.
+  const again = clarify.findIndex(u => u.key === 'feeBasis' && u.candidates.length >= 2 && u.evidence !== '' && !feeAsk?.candidates.includes(u.candidates[0]!))
+  if (feeAsk && again >= 0 && deal.status === 'open' && !deal.agreed && stated.totalFee === undefined && !reading.feePerVideo && !reading.budgetMax && clarify.length === 1) {
+    stated.totalFee = Math.min(...clarify[again]!.candidates)
+    clarify.splice(again, 1)
   }
 
   let picked: Option | null = null
@@ -448,7 +458,7 @@ export function decide(dealIn: Deal, reading: Reading, policy: Policy): { decisi
       return out('ESCALATE', { clarify, reasons: ['still unclear after asking twice'] })
     }
     deal.clarifyCount++
-    deal.pendingClarify = clarify.map(u => ({ key: u.key, candidates: u.candidates }))
+    deal.pendingClarify = clarify.map(u => ({ key: u.key, candidates: u.candidates, ...(u.stray ? { stray: true } : {}) }))
     return out('CLARIFY', { clarify, reasons: clarify.map(u => `${u.key} ${u.kind}`) })
   }
   // a message that reads cleanly ends any earlier confusion
@@ -483,6 +493,7 @@ export function decide(dealIn: Deal, reading: Reading, policy: Policy): { decisi
     if (sig.has('chase')) notes.push('chase')
     if (frustrated) notes.push('frustrated')
     if (reading.apology && proposal) notes.push('no_worries')
+    if (reading.conditionalYes === 'extra' && proposal) notes.push('condition')
     const asked = reading.questions.length > 0
     // "k" after we asked for a yes: ask once, rather than assume or go quiet
     if (!notes.length && !asked && reading.bareOk && proposal?.length === 1 && deal.confirmCount > 0 && !deal.log.includes('asked: is that a yes')) { deal.log.push('asked: is that a yes'); return out('REPLY', { notes: ['yes_check'], reasons: ['a bare ok after a confirmation: asked whether it is a yes'] }) }
@@ -499,6 +510,7 @@ export function decide(dealIn: Deal, reading: Reading, policy: Policy): { decisi
     }
   } else {
     deal.unknownCount = 0
+    if (reading.conditionalYes === 'extra' && proposal) notes.push('condition')
     // a counter-offer that also asks for a call or introduces a colleague still gets that answered
     if (sig.has('call_request')) notes.push('call')
     if (sig.has('handoff')) { notes.push('handoff'); deal.contactName = null }
@@ -720,6 +732,15 @@ function after(
     return out('FOLLOWUP', { notes: ['cancelled'], events: ['deal_cancelled'], escalate: ['The brand cancelled after terms were agreed. Decide whether a kill fee applies.'] })
   }
 
+  // "Ok let's add it" after we priced a change for reference: that change is now asked for, and goes through the
+  // same pricing and confirmation as any other change to agreed terms
+  deal.whatIf = null
+  if (before.whatIf && deal.status === 'agreed' && deal.amendFloor === null && !reading.hypothetical && !reading.keepOriginal && !reading.pending
+    && TERM_KEYS.every(k => reading.terms[k] === undefined) && !reading.feePerVideo && !reading.unresolved.length
+    && (reading.takesIt || reading.intent === 'accept' || (reading.affirms && sig.size === 0))) {
+    for (const k of TERM_KEYS) if (k !== 'totalFee' && before.whatIf[k] !== null && before.whatIf[k] !== agreed.terms[k]) reading.terms[k] = { value: before.whatIf[k]!, evidence: 'the change priced in our last reply', basis: 'explicit' }
+    sig.add('change_terms')
+  }
   // "$50 is fine, go ahead with the extra round": one more revision round at the listed price is a change of
   // terms like any other, priced by the rate card and confirmed before it counts
   if (reading.extraRound && deal.status === 'agreed' && !reading.hypothetical && reading.terms.revisions === undefined && deal.amendFloor === null) {
@@ -754,7 +775,7 @@ function after(
     differing.length = 0
     reading.unresolved = []
     notes.push(whatIf ? 'what_if' : 'no_change')
-    if (whatIf) extraWhatIf = whatIf
+    if (whatIf) { extraWhatIf = whatIf; deal.whatIf = whatIf.terms }
   }
   const unclear = reading.unresolved.length > 0
   // A colleague's notes, or a faulty memory, put different figures on the agreement. We say what was agreed;
@@ -774,6 +795,18 @@ function after(
     reading.unresolved = reading.unresolved.filter(u => u !== more)
   }
   if (deal.status === 'complete' && (reading.terms.videos || (reading.newWork && reading.unresolved.some(u => u.key === 'videos'))) && (reading.newWork || freshOffer) && (!sig.has('change_terms') || reading.newWork) && reading.intent !== 'accept' && !reading.extendsBy) {
+    // "same deal as last time": the finished deal's fee is what the brand is offering, per video when the count changes
+    if (reading.sameAsBefore && !reading.terms.totalFee && !reading.feePerVideo && !reading.budgetMax && agreed.terms.videos > 0) {
+      const n = reading.terms.videos?.value ?? agreed.terms.videos
+      const plain = !agreed.terms.usageRightsDays && !agreed.terms.sparkAdsDays && !agreed.terms.exclusivityDays && !agreed.terms.liveStreams
+      if (n === agreed.terms.videos) {
+        for (const k of ['usageRightsDays', 'sparkAdsDays', 'exclusivityDays', 'liveStreams'] as const) if (reading.terms[k] === undefined && agreed.terms[k]) reading.terms[k] = { value: agreed.terms[k], evidence: 'same as the last deal', basis: 'explicit' }
+        reading.terms.videos ??= { value: n, evidence: 'same as the last deal', basis: 'explicit' }
+        reading.terms.totalFee = { value: agreed.terms.totalFee, evidence: 'same as the last deal', basis: 'explicit' }
+      } else if (plain && n > 0) {
+        reading.terms.totalFee = { value: Math.round(agreed.terms.totalFee / agreed.terms.videos * n), evidence: 'the last deal\'s rate per video', basis: 'explicit' }
+      }
+    }
     deal.history.push(agreed)
     // the finished deal stays on record in full: what was agreed and how it closed
     ;(deal.finished ??= []).push({ agreed, closing: deal.closing! })

@@ -2,7 +2,7 @@ import type { Creator } from '../domain/creator.ts'
 import type { Deal } from '../domain/deal.ts'
 import { days, type FullTerms } from '../domain/terms.ts'
 import type { Question, QuestionCategory } from '../reader/types.ts'
-import { BOT_Q, BONUS_OFFER, DEADLINE_STATED, offPlatform } from '../reader/rules.ts'
+import { BOT_Q, BONUS_OFFER, DEADLINE_STATED, HANGS, SHIP_DELAY, offPlatform } from '../reader/rules.ts'
 
 const usd = (n: number) => '$' + n.toLocaleString('en-US', { minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2 })
 
@@ -147,6 +147,22 @@ export function answerQuestions(questions: Question[], creator: Creator, ratesCo
           parts.push('Understood on competitors: no competing products will appear in the video. Put any other dos and don\'ts in the brief and I will follow them.')
         if (parts.length) return { question, text: parts.join(' '), tell: true }
       }
+      if (agreed && /\bpick (?:this|it|things|the (?:deal|campaign|collab\w*)) back up\b|\b(?:resume|restart|revive)\b/i.test(question.text)) return { question, text: '' }
+      // "do you work with a manager or directly?"
+      if (/\b(?:work|deal|go|negotiate|book|contract|sign|speak|talk|liaise)\w*\b[^?]{0,30}\b(?:with|through|via) (?:a |an |your |her |the )?(?:manager|agent|agency|management|rep(?:resentative)?|talent (?:manager|agency))\b[^?]{0,20}\bor\b[^?]{0,15}\b(?:direct(?:ly)?|with (?:you|her)|yourself|herself)\b|\bdirect(?:ly)?\b[^?]{0,20}\bor\b[^?]{0,30}\b(?:manager|agent|agency|management)\b|\b(?:do you|does she|are you|is she)\b[^?]{0,15}\b(?:have|use|with|represented by|signed (?:with|to))\b[^?]{0,10}\b(?:a |an )?(?:manager|agent|agency|management|talent (?:manager|agency))\b/.test(q))
+        return { question, text: me ? 'I handle partnerships directly, so this thread is the right place for everything.' : `Partnerships for ${creator.handle} are handled here, so this thread is the right place for everything.` }
+      // "when do you need the product by?"
+      if (/\bwhen\b[^?]{0,25}\b(?:need|want|require|expect)\b[^?]{0,20}\b(?:products?|samples?|parcel|package|shipment|it|them)\b[^?]{0,12}\b(?:by|shipped|to (?:arrive|ship|be (?:there|shipped|sent|with you))|sent|delivered)\b|\b(?:by when|what date|how soon|latest)\b[^?]{0,30}\b(?:ship|send|deliver|products?|samples?)\b|\bdeadline\b[^?]{0,25}\b(?:ship\w*|send\w*|products?|samples?)\b/.test(q) && !/\b(?:draft|script|invoice|contract|payment|brief)\b/.test(q)) {
+        const t = terms?.turnaroundDays ?? 14
+        const pd = progress.postDates
+        return { question, text: pd?.length
+          ? `On the product: it needs to arrive at least ${days(t)} before ${pd.length === 1 ? 'the posting date' : 'the first posting date'}, so the sooner it ships the better.`
+          : `On the product: there is no fixed date. Posting is within ${days(t)} of the product arriving, so the sooner it ships, the sooner the content goes live.`, tell: agreed }
+      }
+      if (SHIP_DELAY.test(question.text) && !/\b(?:refund|cancel|damaged|broken|lost|wrong)\b/i.test(question.text))
+        return { question, text: `On the later shipping date: that is fine. The posting window of ${days(terms?.turnaroundDays ?? 14)} runs from the day the product arrives, so a later delivery moves the posting date with it.`, tell: true }
+      if (!agreed && HANGS.test(question.text) && !/\?\s*$/.test(question.text.trim()))
+        return { question, text: 'On your condition: I need to check that before I can confirm, and I will come back to you on it. Everything else stands as listed.', tell: true }
       if (BONUS_OFFER.test(question.text) && !/\?\s*$/.test(question.text.trim()))
         return { question, text: `Thank you for the bonus offer: ${me ? 'I am' : creator.handle + ' is'} glad to have that on top of the fee. It sits outside the terms here, and I will confirm separately how it is recorded.`, tell: true }
       if (!agreed && /\b(?:maybe|perhaps|possibly|later|down the line)\b/.test(q) && /\bads?\b|\bboost/.test(q) && !/\d/.test(q))
@@ -227,6 +243,9 @@ export function answerQuestions(questions: Question[], creator: Creator, ratesCo
       const ref = /\b(PO-[\w-]*\d[\w-]*)|\b(?:PO|P\.O\.|purchase order)(?: number| no\.?| ref(?:erence)?)?(?: for this \w+)?(?: is|:)?\s*#?\s*((?=[\w-]*\d)[A-Z0-9][\w-]+)/i.exec(question.text)
       const po = (ref?.[1] ?? ref?.[2])?.replace(/[-.,;]+$/, '')
       return { question, text: po ? `Noted: purchase order ${po}. ${me ? 'It will go on the invoice.' : `I have passed it to ${creator.handle} so it goes on the invoice.`}` : `Noted on the purchase order reference. ${me ? 'It will go on the invoice.' : `I have passed it to ${creator.handle} so it goes on the invoice.`}`, tell: true }
+    }
+    if (!agreed && /\bfor the price of\b|\b(?:buy|get) (?:one|two|\d) get (?:one|\d)\b|\b(?:throw|add) in (?:a|an|one|another|an extra)\b[^?]{0,30}\b(?:free|no (?:extra )?(?:cost|charge))\b/.test(q)) {
+      return { question, text: `On an extra video at no cost: I cannot include one for free, as each video is priced into the package. ${ratesCovered ? 'I am glad to quote a larger package if you would like to compare.' : 'Tell me how many videos you have in mind and I will quote it.'}` }
     }
     // working for product alone is not on offer: partnerships are paid
     if (/\b(?:product|gifted|gifting|barter|samples?)\b[^?]{0,40}\b(?:only|alone|instead of (?:a |the |any )?(?:fee|payment|cash|money)|in (?:exchange|return)|no (?:fee|payment|cash))\b|\bin (?:exchange|return) for (?:the |a |an |our |free |some )?(?:\w+ )?(?:product|set|kit|samples?|unit|bundle)|\b(?:unpaid|for free|free of charge|without (?:a |any )?(?:fee|payment))\b/.test(q) && !/shipping|deliver/.test(q)) {

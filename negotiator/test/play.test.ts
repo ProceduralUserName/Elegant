@@ -2315,3 +2315,215 @@ describe('round twenty-one: a yes with a figure beside it, a held first email, a
     expect(t.reading.questions.length).toBeGreaterThan(0)
   })
 })
+
+describe('round twenty-two: a yes with a condition, counts with the noun left out, and deals that come back', () => {
+  const quoted = (id: string) => say(newDeal(id), 'We want 2 videos, what are your rates?')
+  const closed = (id: string) => {
+    let t = say(newDeal(id), 'We want 1 video for $900.')
+    t = say(t.deal, 'Confirmed. Company: Zest Co, signer Amy Lin, amy@zest.co')
+    expect(t.deal.status).toBe('agreed')
+    return t
+  }
+
+  it('does not close on "let me confirm with my manager"', () => {
+    const t = say(quoted('r22a').deal, 'Sounds good, let me confirm with my manager and get back to you.')
+    expect(t.decision.action).toBe('WAIT')
+    expect(t.deal.agreed).toBeNull()
+  })
+
+  it('takes "my manager says yes" as a yes', () => {
+    const t = say(quoted('r22b').deal, 'My manager says yes.')
+    expect(t.decision.action).toBe('ACCEPT')
+  })
+
+  it('does not close on a yes that asks for something extra for free', () => {
+    const t = say(quoted('r22c').deal, 'Yes, as long as you throw in a giveaway for our followers.')
+    expect(t.deal.agreed).toBeNull()
+    expect(t.email).toMatch(/anything on top of it is not included/)
+  })
+
+  it('does not close on a yes that hangs on a condition, and passes the condition on', () => {
+    const t = say(quoted('r22d').deal, 'Yes, as long as you can deliver before Christmas.')
+    expect(t.deal.agreed).toBeNull()
+    expect(t.email).toMatch(/On your condition/)
+    expect(t.escalations.length).toBeGreaterThan(0)
+  })
+
+  it('reads "ok lets do 4" as four videos, not as a yes to two', () => {
+    let t = say(newDeal('r22e'), 'Hi Maya, what would 2 videos cost?')
+    t = say(t.deal, 'Hmm. And what about 4? Is there a discount if we pay everything upfront?')
+    expect(t.decision.options.map(o => o.terms.videos)).toEqual([2, 4])
+    expect(t.email).toMatch(/no discount for paying in full upfront/)
+    t = say(t.deal, 'Ok lets do 4, paid upfront in full.')
+    expect(t.decision.action).toBe('ACCEPT')
+    expect(t.deal.agreed?.terms.videos).toBe(4)
+  })
+
+  it('reprices when the brand names a count we have not priced', () => {
+    let t = say(newDeal('r22f'), 'Hi Maya, what would 2 videos cost?')
+    t = say(t.deal, 'Ok lets do 4.')
+    expect(t.deal.agreed).toBeNull()
+    expect(t.decision.options[0]?.terms.videos).toBe(4)
+  })
+
+  it('reads "3 for 1500" as three videos for $1,500', () => {
+    let t = say(newDeal('r22g'), 'What would 2 videos cost?')
+    t = say(t.deal, 'Can we do 3 for 1500?')
+    expect(t.reading.terms.videos?.value).toBe(3)
+    expect(t.reading.terms.totalFee?.value).toBe(1500)
+    expect(t.decision.action).toBe('COUNTER')
+  })
+
+  it('adds a second video at the price the brand names for it', () => {
+    let t = say(newDeal('r22h'), 'We want 1 video for $800.')
+    t = say(t.deal, 'That works for one video. For the second we would pay $400.')
+    expect(t.decision.action).toBe('CONFIRM')
+    expect(t.decision.options[0]?.terms).toMatchObject({ videos: 2, totalFee: 1200 })
+  })
+
+  it('hears "make it work with 1000" as an offer of $1,000', () => {
+    let t = say(newDeal('r22i'), 'We want 2 videos for $1,000.')
+    t = say(t.deal, 'Yes but only if you can make it work with 1000.')
+    expect(t.reading.terms.totalFee?.value).toBe(1000)
+    expect(t.deal.agreed).toBeNull()
+    expect(t.email).toMatch(/\$1,000 in mind/)
+  })
+
+  it('says no to a free extra video', () => {
+    for (const ask of ['Can you do 4 for the price of 3?', 'Can you throw in an extra video for free?']) {
+      const t = say(quoted('r22j').deal, ask)
+      expect(t.email).toMatch(/cannot include one for free/)
+      expect(t.deal.agreed).toBeNull()
+    }
+  })
+
+  it('takes "ok lets add it" after a priced what-if as the change, and confirms it first', () => {
+    let t = closed('r22k')
+    t = say(t.deal, 'What would it cost to add 30 days of usage rights?')
+    expect(t.email).toMatch(/\$1,100/)
+    t = say(t.deal, 'Ok lets add it.')
+    expect(t.decision.options[0]?.terms).toMatchObject({ usageRightsDays: 30, totalFee: 1100 })
+    expect(t.deal.agreed?.terms.totalFee).toBe(900)
+  })
+
+  it('reinstates a cancelled deal when the brand comes back', () => {
+    let t = closed('r22l')
+    t = say(t.deal, 'Sorry, budget freeze, we have to cancel.')
+    t = say(t.deal, 'Good news, the freeze is lifted. Can we pick this back up?')
+    expect(t.email).toMatch(/the deal is on, on the terms we agreed/)
+    expect(t.email).not.toMatch(/need to check on your question/)
+  })
+
+  it('answers a later shipping date itself', () => {
+    const t = say(closed('r22m').deal, 'Heads up, the product will ship two weeks later than planned. Is that a problem?')
+    expect(t.email).toMatch(/On the later shipping date: that is fine/)
+  })
+
+  it('reads a company given under a label, without a legal suffix', () => {
+    expect(closed('r22n').deal.details.legalName).toBe('Zest Co')
+  })
+
+  it('prices "same deal as last time" at the last agreed fee', () => {
+    let t = say(newDeal('r22o'), 'We want 2 videos for $1,400 total.')
+    for (const e of ['Confirmed. Legal name: Petal & Pine LLC. Signer: Dana Wu, dana@petalpine.com', 'Signed and returned!', 'Product shipped today. Brief attached.', 'Both videos approved!', 'Final payment sent, the full $1,400.']) t = say(t.deal, e)
+    expect(t.deal.status).toBe('complete')
+    const again = say(t.deal, 'Hi again! Ready for round two? Same deal as last time, 2 videos.')
+    expect(again.decision.options[0]?.terms).toMatchObject({ videos: 2, totalFee: 1400 })
+    const more = say(t.deal, 'We would love 3 more videos, same rate as before.')
+    expect(more.decision.options[0]?.terms).toMatchObject({ videos: 3, totalFee: 2100 })
+  })
+})
+
+describe('round twenty-two: the same doubt twice, and an option named by what it carries', () => {
+  it('does not ask "per video or in total?" twice for a raised figure', () => {
+    let t = say(newDeal('r22p'), 'yo maya, 2 vids, 700 bucks, u in?')
+    expect(t.decision.action).toBe('CLARIFY')
+    t = say(t.deal, 'k fine 1100 then')
+    expect(t.decision.action).toBe('CONFIRM')
+    expect(t.decision.options[0]?.terms).toMatchObject({ videos: 2, totalFee: 1100 })
+    t = say(t.deal, 'bet. send contract')
+    expect(t.deal.agreed?.terms.totalFee).toBe(1100)
+  })
+
+  it('picks the option with, or without, the rights when the brand names it that way', () => {
+    const open = () => {
+      const t = say(newDeal('r22q'), 'We want 3 videos. Budget is between $1,500 and $2,000 depending on usage.')
+      return say(t.deal, 'Usage would be 60 days paid ads.')
+    }
+    expect(open().decision.options.length).toBe(2)
+    const withIt = say(open().deal, 'Go with the usage one.')
+    expect(withIt.deal.agreed?.terms.sparkAdsDays).toBe(60)
+    const without = say(open().deal, 'lets do the one without ads')
+    expect(without.deal.agreed?.terms).toMatchObject({ videos: 3, sparkAdsDays: 0 })
+  })
+})
+
+describe('round twenty-two: two questions answered without the creator', () => {
+  it('says partnerships are handled directly', () => {
+    const t = say(newDeal('r22r'), 'We would like 2 TikTok videos. Could you share your rates? Also do you work with a manager or directly?')
+    expect(t.email).toMatch(/I handle partnerships directly/)
+    expect(t.escalations).toEqual([])
+  })
+
+  it('says when the product is needed', () => {
+    let t = say(newDeal('r22s'), 'We want 1 video for $900.')
+    t = say(t.deal, 'Confirmed. Company: Zest Co, signer Amy Lin, amy@zest.co')
+    t = say(t.deal, 'When do you need the product by?')
+    expect(t.email).toMatch(/Posting is within 14 days of the product arriving/)
+  })
+})
+
+describe('round twenty-two: a yes to our question about a figure, and a small brand walking away', () => {
+  const asked = (id: string) => {
+    let t = say(newDeal(id), 'We want 2 videos, what are your rates?')
+    t = say(t.deal, 'Sounds good, but my boss says 950 max, is that ok?')
+    expect(t.decision.action).toBe('CLARIFY')
+    return t
+  }
+
+  it('takes "yes" to "is $950 the total you are proposing?" as an offer of $950, not a yes to our price', () => {
+    for (const yes of ['yes', 'Yes thats the total']) {
+      const t = say(asked('r22t').deal, yes)
+      expect(t.deal.agreed).toBeNull()
+      expect(t.reading.terms.totalFee?.value).toBe(950)
+      expect(t.decision.action).toBe('COUNTER')
+    }
+  })
+
+  it('keeps that question open across "will get back to you"', () => {
+    let t = say(asked('r22u').deal, 'Thanks, will get back to you')
+    t = say(t.deal, 'yes it is')
+    expect(t.deal.agreed).toBeNull()
+    expect(t.reading.terms.totalFee?.value).toBe(950)
+  })
+
+  it('closes at our price when the brand drops the figure', () => {
+    const t = say(asked('r22v').deal, 'no sorry ignore that, your price is fine. confirmed.')
+    expect(t.deal.agreed?.terms.totalFee).toBe(1300)
+  })
+
+  it('reads "950 is for one video" as a price per video, and keeps both videos', () => {
+    const t = say(asked('r22w').deal, 'no, 950 is for one video')
+    expect(t.decision.options[0]?.terms.videos).toBe(2)
+    expect(t.deal.agreed).toBeNull()
+  })
+
+  it('reads "1,200 and we have a deal?" as an offer', () => {
+    let t = say(newDeal('r22x'), 'We want 2 videos for $1,400.')
+    t = say(t.deal, 'Wait, I made a typo. I meant $1,040.')
+    t = say(t.deal, 'Hmm ok. 1,200 and we have a deal?')
+    expect(t.decision.action).toBe('CONFIRM')
+    expect(t.decision.options[0]?.terms.totalFee).toBe(1200)
+  })
+
+  it('hears "best we can do is 250", answers a story mention, and takes "nevermind then, thanks anyway" as a no', () => {
+    let t = say(newDeal('r22y'), 'Hi! We love your page. We sell protein bars. Would you do 1 video? We can offer $150 plus a box of bars.')
+    t = say(t.deal, 'That is way too much for us, we are a small business. Best we can do is 250.')
+    expect(t.reading.terms.totalFee?.value).toBe(250)
+    expect(t.email).toMatch(/\$250 in mind/)
+    t = say(t.deal, 'ok what about just a story mention for 150?')
+    expect(t.email).toMatch(/covers TikTok videos on my TikTok account only/)
+    t = say(t.deal, 'nevermind then, thanks anyway')
+    expect(t.decision.action).toBe('CLOSE')
+  })
+})

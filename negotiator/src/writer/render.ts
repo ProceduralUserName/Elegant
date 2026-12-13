@@ -130,6 +130,7 @@ function noteLine(note: Note, who: string, pay?: Decision['money'], live = false
     case 'contract_differs': return `Thanks for sending the agreement. Before it can be signed I need to flag that it goes beyond what we agreed, so I am ${v(`checking it with ${who}`, 'checking it on my side')} and will come back to you.`
     case 'misaddressed': return 'This one looks as if it was meant for someone else, so I have not acted on anything in it. If it was for me, just let me know.'
     case 'product_problem': return `Sorry to hear about the parcel. ${v(`I have asked ${who} to check it and`, 'Let me check on it and I')} will come back to you on what is needed and on timing.`
+    case 'condition': return 'Thanks, we are close. One thing first: the price covers exactly what is listed here, so anything on top of it is not included. If you are happy to go ahead on that basis, reply to confirm.'
     case 'frustrated': return 'I am sorry for the frustration, and I do want to make this work.'
     case 'no_worries': return 'No problem at all, and thank you for the note.'
     case 'pending': return ''
