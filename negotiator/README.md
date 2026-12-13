@@ -468,6 +468,17 @@ Found by writing short threads where the brand adds things the agreement does no
 
 Still open from rounds eighteen and nineteen: moving one video to a later month and a change of company name after agreement are held for the creator rather than handled; "did you get the parcel?" goes to the creator; when a brand's yes names a higher fee tied to extra work we do not do, the fee stays at our quote.
 
+### Round twenty: product instead of a fee, a bare figure as a yes, asks about the content, and a cut budget
+
+- **"Would you do a video for free product? We don't have much budget."** was answered with a quote "based on what you have outlined". The reply now says product-only collaborations are not taken, then gives the price of a paid video.
+- **"Ok fine 650."** was not read as a figure, so the reply was "the offer I sent still stands". It is now read as the fee (a year such as 2026 is not), and the deal is confirmed at our own quote when that is lower.
+- **"Can we see the script first?" and "can you mention our discount code?"** before agreement were dropped (they were taken for a revision request) or sent to the creator. They are now answered: a draft is reviewed before posting, and the code goes in the brief. The creator is told.
+- **"The budget got cut, we can only do 2 videos for $1500"** before agreement was held with no reply because one reader took it for a cancellation. A message that states a new count and fee before agreement is treated as an offer.
+- **"Full copyright transfer", "buyout", "work for hire"** are read as rights without end, so the reply says what the longest licence is and prices it.
+- **A counter that changes nothing** no longer opens with "Thanks for sending this over. Based on what you have outlined" a second time; it says the options stay as they were. A second limit in the same reply reads "Likewise," instead of repeating "One note:".
+
+Still open: a first email that the trained reader gives even a small chance of fraud is held for the creator rather than answered (19 real deals in 3,000 in the simulation); that margin is deliberate and has not been loosened.
+
 ## Not built yet
 
 - Electronic signature. The agreement is a text draft for the creator to review and send.

@@ -128,6 +128,15 @@ export function answerQuestions(questions: Question[], creator: Creator, ratesCo
       if (!bits.length && /\bwho(?:m)? (?:do|should|would|will|can) (?:we|i) (?:send|make|address|direct|pay|wire|transfer) (?:the |our |this |that )?(?:payments?|money|funds|transfer|deposit|fee)\b|\bwho(?:m)? (?:do|should) (?:we|i) pay\b|\bwho(?:m)? (?:is|should|does|will) the payment (?:be |go )?(?:made |sent |going |paid )?(?:to|out to)\b/.test(q))
         bits.push(me ? 'Payment is made to me directly, against the invoice I send; the payment details are on the invoice.' : `Payment is made to ${creator.handle} directly, against the invoice; the payment details are on the invoice.`)
       if (bits.length) return { question, text: bits.join(' ') }
+      {
+        // what goes in the video (their code, tag or hashtag) and seeing it before it is posted
+        const parts: string[] = []
+        if (/\b(?:see|review|approve|check|look at|sign off on)\b[^?]{0,30}\b(?:script|concept|outline|storyboard|idea)s?\b|\b(?:script|concept|outline|storyboard) (?:first|before|in advance|ahead)\b/.test(q))
+          parts.push(`You see a draft of ${(terms?.videos ?? 1) > 1 ? 'each video' : 'the video'} before anything is posted, with ${(terms?.revisions ?? r.includedRevisions) === 1 ? 'one round' : (terms?.revisions ?? r.includedRevisions) + ' rounds'} of revisions included. If you want a script or outline before filming as well, say so in the brief and I will confirm.`)
+        if (/\b(?:mention|include|add|use|say|show|put|drop|plug|feature)\b[^?]{0,40}\b(?:discount code|promo code|coupon code|our code|the code|affiliate code|code [A-Z0-9]{3,})\b/i.test(question.text) && !/\b(?:bio|pinned?|story|stories)\b/.test(q))
+          parts.push('Yes on the discount code: put it in the brief with any wording you need, and it goes in the video and the caption.')
+        if (parts.length) return { question, text: parts.join(' '), tell: true }
+      }
       if (BONUS_OFFER.test(question.text) && !/\?\s*$/.test(question.text.trim()))
         return { question, text: `Thank you for the bonus offer: ${me ? 'I am' : creator.handle + ' is'} glad to have that on top of the fee. It sits outside the terms here, and I will confirm separately how it is recorded.`, tell: true }
       if (!agreed && /\b(?:maybe|perhaps|possibly|later|down the line)\b/.test(q) && /\bads?\b|\bboost/.test(q) && !/\d/.test(q))

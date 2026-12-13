@@ -2171,3 +2171,48 @@ describe('round nineteen: a new contact who introduces themselves, and a parcel 
     expect(t.email).not.toMatch(/Thanks for sending the product/)
   })
 })
+
+describe('round twenty: product instead of a fee, a bare figure as a yes, and asks about the content', () => {
+  it('says product-only is not taken and quotes a paid video', () => {
+    const t = say(newDeal('r20a'), 'hi! saw ur vids, we r a new protein bar brand. wld u do a vid for free product? we dont have much budget rn')
+    expect(t.decision.action).toBe('COUNTER')
+    expect(t.email).toMatch(/I do not take on product-only collaborations/)
+    expect(t.email).toContain('1 video: $650')
+  })
+
+  it('reads "ok fine 650" as a figure and never takes more than its own quote', () => {
+    let t = say(newDeal('r20b'), 'hi! wld u do a vid for free product? we dont have much budget rn')
+    t = say(t.deal, 'hmm ok. can u do $300 and 10% commission then?')
+    const quoted = t.decision.options[0]!.terms.totalFee
+    t = say(t.deal, 'ok fine 650. but can we see the script first and can u mention our discount code BAR20')
+    expect(t.reading.terms.totalFee?.value).toBe(650)
+    expect(t.decision.action).toBe('CONFIRM')
+    expect(t.decision.options[0]!.terms.totalFee).toBe(quoted)
+    expect(t.email).toMatch(/You see a draft of the video before anything is posted/)
+    expect(t.email).toMatch(/Yes on the discount code/)
+  })
+
+  it('takes a reduced offer before agreement as an offer, not a cancellation', () => {
+    let t = say(newDeal('r20d'), 'Hi Maya, Anna from Solstice Swim. 3 videos for $2400 total, 60 days spark ads.')
+    t = say(t.deal, 'Actually my boss just told me the budget got cut. We can only do 2 videos now for $1500. Sorry!')
+    expect(t.decision.action).not.toBe('HOLD')
+    expect(t.email).toMatch(/2 videos/)
+  })
+
+  it('reads a copyright transfer as rights without end, caps it, and does not repeat its opener', () => {
+    let t = say(newDeal('r20e'), 'Hello, I am reaching out on behalf of Lumen Lighting. We would like to book Maya for 2 TikTok videos and 1 live stream in March. Our budget is USD 3,000 all in including 90 days usage. Please send your terms.')
+    t = say(t.deal, 'Thanks. Our legal team requires net 60 payment and full copyright transfer. Is that possible?')
+    expect(t.email).toMatch(/the most I can offer on usage rights is 365 days/)
+    expect(t.email).toMatch(/Likewise, the most I can offer on payment terms is 30 days/)
+    t = say(t.deal, 'Understood on copyright. Net 30 is ok. Can we do 100% payment after posting instead of upfront?')
+    expect(t.decision.unchanged).toBe(true)
+    expect(t.email).toMatch(/the options stay as they were/)
+    expect(t.email).toMatch(/the least I can work with on upfront payment is 50%/)
+  })
+
+  it('does not read a year as a fee', () => {
+    let t = say(newDeal('r20c'), '1 video for $700?')
+    t = say(t.deal, 'ok 2026 works better for us, will come back then')
+    expect(t.reading.terms.totalFee).toBeUndefined()
+  })
+})

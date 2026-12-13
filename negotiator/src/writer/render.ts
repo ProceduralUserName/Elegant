@@ -137,6 +137,7 @@ function noteLine(note: Note, who: string, pay?: Decision['money'], live = false
     case 'next_campaign': return `Thank you, I would be glad to look at more work together. Let us get this campaign finished first, and ${v(`I am raising the next one with ${who} so that it`, 'then the next one')} can be planned properly.`
     case 'farewell': return 'Thank you, it has been a pleasure working together. Whenever you would like to plan the next one, just reply here.'
     case 'misquote': return 'One correction first: the figure you quote back is not the one in my last offer. The numbers below are the current ones.'
+    case 'product_only': return `Thank you for the offer of product. ${v(`${who} does not take on product-only collaborations`, 'I do not take on product-only collaborations')}, so here is what a paid video looks like:`
     case 'our_price': return 'My quote for this package still stands, so I have kept the fee at that figure.'
     case 'signed': return `Thanks for signing, that is everything ${v('we', 'I')} need on the paperwork.`
   }
@@ -253,10 +254,12 @@ export function render(decision: Decision, deal: Deal, creator: Creator, answers
       const opts = decision.options
       const opening = deal.round <= 1
       noteBlock()
-      if (!decision.notes.includes('refinal')) lines.push(decision.suggested
+      if (!decision.notes.includes('refinal') && !decision.notes.includes('product_only')) lines.push(decision.suggested
         ? (opts.length > 1 ? 'To make this concrete, here are two ways I would suggest doing it:' : 'To make this concrete, here is what I would suggest:')
         : decision.amendment
         ? 'Thanks for flagging the change. Keeping everything else as we agreed, this is what I can do:'
+        : decision.unchanged
+        ? (opts.length > 1 ? 'Thanks for coming back to me. With that taken into account, the options stay as they were:' : 'Thanks for coming back to me. With that taken into account, the offer stays as it was:')
         : decision.final
         ? 'Thanks for coming back on this. I have very little room left, so this is the best I can put forward:'
         : opening
@@ -267,7 +270,7 @@ export function render(decision: Decision, deal: Deal, creator: Creator, answers
       const hybrid = opts.find(o => o.kind === 'hybrid')
       if (hybrid && opts.length > 1 && !opts.some(o => o.kind !== 'hybrid' && o.terms.commissionPct)) lines.push(`Option ${hybrid.label} swaps part of the fixed fee for a commission on the sales the content drives.`, '')
       for (const c of decision.changes) {
-        lines.push(`One note: the ${typeof c.from === 'number' && typeof c.to === 'number' && c.to > c.from ? 'least I can work with' : 'most I can offer'} on ${TERM_LABEL[c.key]} is ${c.key.endsWith('Days') ? days(c.to) : c.key.endsWith('Pct') ? c.to + '%' : String(c.to)}, so the above is built on that.`, '')
+        lines.push(`${decision.changes.indexOf(c) > 0 && typeof decision.changes[0]!.to === "number" ? "Likewise, the" : "One note: the"} ${typeof c.from === 'number' && typeof c.to === 'number' && c.to > c.from ? 'least I can work with' : 'most I can offer'} on ${TERM_LABEL[c.key]} is ${c.key.endsWith('Days') ? days(c.to) : c.key.endsWith('Pct') ? c.to + '%' : String(c.to)}, so the above is built on that.`, '')
       }
       if (decision.heard?.budget !== undefined && !decision.amendment) {
         const b = decision.heard.budget

@@ -78,6 +78,8 @@ export interface Reading {
   packages?: Partial<Record<TermKey, number>>[]
   /** "If we changed to 3 videos, how does the price change?": a count to price beside the current request, not instead of it. */
   whatIf?: { videos: number }
+  /** Product offered in place of a fee, with no cash on the table. */
+  productOnly?: boolean
   /** "90 days is fine": a length in days with no term named; the engine ties it to the one length under discussion. */
   bareDuration?: number
   /** True when a second reader confirmed this reading. */

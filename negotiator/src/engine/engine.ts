@@ -33,7 +33,7 @@ export type Note =
   | 'date_check' | 'checking' | 'original_stands' | 'contract_received' | 'contract_signed' | 'shipped' | 'paid'
   | 'brief' | 'revision' | 'revision_extra' | 'approved' | 'status' | 'details_thanks' | 'reminder'
   | 'agreed_ack' | 'deposit' | 'final_stands' | 'not_agreed' | 'parked' | 'passed_on' | 'signed' | 'refinal' | 'contract_differs' | 'misaddressed' | 'product_problem'
-  | 'not_approved' | 'paused' | 'limit_stands' | 'yes_check' | 'next_enquiry' | 'nothing_booked' | 'cancel_check' | 'reinstated' | 'frustrated' | 'no_worries' | 'pending' | 'delivered' | 'payment_check' | 'what_if' | 'no_change' | 'farewell' | 'misquote' | 'our_price' | 'next_campaign' | 'terms_stand' | 'payment_terms' | 'part_paid' | 'not_shipped' | 'deposit_due' | 'good_news' | 'approved_part' | 'signed_unseen' | 'net_stands'
+  | 'not_approved' | 'paused' | 'limit_stands' | 'yes_check' | 'next_enquiry' | 'nothing_booked' | 'cancel_check' | 'reinstated' | 'frustrated' | 'no_worries' | 'pending' | 'delivered' | 'payment_check' | 'what_if' | 'no_change' | 'farewell' | 'misquote' | 'our_price' | 'next_campaign' | 'terms_stand' | 'payment_terms' | 'part_paid' | 'not_shipped' | 'deposit_due' | 'good_news' | 'approved_part' | 'signed_unseen' | 'net_stands' | 'product_only'
 
 /** What we need from the brand to write the agreement. */
 export const REQUIRED_DETAILS: (keyof Details)[] = ['legalName', 'signerName', 'signerEmail']
@@ -45,6 +45,8 @@ export interface Decision {
   clarify: Unresolved[]
   /** The options are our own suggestion: the brand named nothing to price after being asked. */
   suggested?: boolean
+  /** A counter that repeats the options already on the table, price for price. */
+  unchanged?: boolean
   /** Limits applied to what the brand asked for. */
   changes: Change[]
   ask: number | null
@@ -192,7 +194,9 @@ export function decide(dealIn: Deal, reading: Reading, policy: Policy): { decisi
 
   // before agreement a new number is just a counter-offer, so a disputed "change of terms" means nothing there
   // "we're out." before anything is agreed is a plain no, whatever the second reader makes of it
-  const contested = reading.contested.filter(k => (k !== 'change_terms' || (running && !(deal.status === 'complete' && reading.newWork))) && !(k === 'cancel' && !running && reading.intent === 'reject'))
+  const contested = reading.contested.filter(k => (k !== 'change_terms' || (running && !(deal.status === 'complete' && reading.newWork))) && !(k === 'cancel' && !running && reading.intent === 'reject')
+    // "budget got cut, we can only do 2 videos for $1500" before agreement states a new offer; it ends nothing
+    && !(k === 'cancel' && !running && !!reading.terms.videos && (!!reading.terms.totalFee || !!reading.feePerVideo)))
   // "Marco, can you check the PO?": written to someone else and sent to us by mistake. Nothing in it is acted on.
   if (reading.misaddressed && reading.category === 'deal' && !fresh) return out(running ? 'FOLLOWUP' : 'REPLY', { notes: ['misaddressed'], options: running ? [] : (deal.lastProposal ?? []), reasons: ['addressed to someone else'] })
   if (contested.length) {
@@ -660,7 +664,9 @@ export function decide(dealIn: Deal, reading: Reading, policy: Policy): { decisi
     deal.finalSent = false
     return out('FOLLOWUP', { notes: ['limit_stands'], changes, options: [deal.agreed], reasons: ['the change asked for is past a limit: the agreement stands'] })
   }
-  return out('COUNTER', { options, final, changes, ask, notes, reasons: [cashOffered ? `offer at ${r.toFixed(2)}, asking ${ask.toFixed(2)}` : `opening at ${ask.toFixed(2)}`] })
+  if (reading.productOnly && !cashOffered && !proposal && !amending) notes.unshift('product_only')
+  const unchanged = !!proposal && !amending && !final && proposal.length === options.length && options.every((o, i) => packageKey(o.terms) === packageKey(proposal[i]!.terms) && o.terms.totalFee === proposal[i]!.terms.totalFee)
+  return out('COUNTER', { options, final, changes, ask, notes, unchanged, reasons: [cashOffered ? `offer at ${r.toFixed(2)}, asking ${ask.toFixed(2)}` : `opening at ${ask.toFixed(2)}`] })
 }
 
 /**
