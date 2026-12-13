@@ -33,7 +33,7 @@ export type Note =
   | 'date_check' | 'checking' | 'original_stands' | 'contract_received' | 'contract_signed' | 'shipped' | 'paid'
   | 'brief' | 'revision' | 'revision_extra' | 'approved' | 'status' | 'details_thanks' | 'reminder'
   | 'agreed_ack' | 'deposit' | 'final_stands' | 'not_agreed' | 'parked' | 'passed_on' | 'signed' | 'refinal' | 'contract_differs' | 'misaddressed' | 'product_problem'
-  | 'not_approved' | 'paused' | 'limit_stands' | 'yes_check' | 'next_enquiry' | 'nothing_booked' | 'cancel_check' | 'reinstated' | 'frustrated' | 'no_worries' | 'pending' | 'delivered' | 'payment_check' | 'what_if' | 'no_change' | 'farewell' | 'misquote' | 'our_price' | 'next_campaign' | 'terms_stand' | 'payment_terms' | 'part_paid' | 'not_shipped' | 'deposit_due' | 'good_news' | 'approved_part' | 'signed_unseen' | 'net_stands' | 'product_only' | 'condition'
+  | 'not_approved' | 'paused' | 'limit_stands' | 'yes_check' | 'next_enquiry' | 'nothing_booked' | 'cancel_check' | 'reinstated' | 'frustrated' | 'no_worries' | 'pending' | 'delivered' | 'payment_check' | 'what_if' | 'no_change' | 'part_product' | 'price_ask' | 'usd_only' | 'farewell' | 'misquote' | 'our_price' | 'next_campaign' | 'terms_stand' | 'payment_terms' | 'part_paid' | 'not_shipped' | 'deposit_due' | 'good_news' | 'approved_part' | 'signed_unseen' | 'net_stands' | 'product_only' | 'condition'
 
 /** What we need from the brand to write the agreement. */
 export const REQUIRED_DETAILS: (keyof Details)[] = ['legalName', 'signerName', 'signerEmail']
@@ -486,6 +486,8 @@ export function decide(dealIn: Deal, reading: Reading, policy: Policy): { decisi
 
   // ── nothing new on terms: what else is the message doing? ──
   const notes: Note[] = []
+  if (reading.partProduct && !deal.agreed && !reading.productOnly) notes.push('part_product')
+  if (reading.priceObjection && proposal && !deal.agreed) notes.push('price_ask')
   if (!anythingStated && !picked) {
     if (sig.has('call_request')) notes.push('call')
     if (sig.has('handoff')) { notes.push('handoff'); deal.contactName = null }
@@ -494,6 +496,7 @@ export function decide(dealIn: Deal, reading: Reading, policy: Policy): { decisi
     if (frustrated) notes.push('frustrated')
     if (reading.apology && proposal) notes.push('no_worries')
     if (reading.conditionalYes === 'extra' && proposal) notes.push('condition')
+    if (reading.conditionalYes === 'currency' && proposal) notes.push('usd_only')
     const asked = reading.questions.length > 0
     // "k" after we asked for a yes: ask once, rather than assume or go quiet
     if (!notes.length && !asked && reading.bareOk && proposal?.length === 1 && deal.confirmCount > 0 && !deal.log.includes('asked: is that a yes')) { deal.log.push('asked: is that a yes'); return out('REPLY', { notes: ['yes_check'], reasons: ['a bare ok after a confirmation: asked whether it is a yes'] }) }
@@ -511,6 +514,7 @@ export function decide(dealIn: Deal, reading: Reading, policy: Policy): { decisi
   } else {
     deal.unknownCount = 0
     if (reading.conditionalYes === 'extra' && proposal) notes.push('condition')
+    if (reading.conditionalYes === 'currency' && proposal && !notes.includes('usd_only')) notes.push('usd_only')
     // a counter-offer that also asks for a call or introduces a colleague still gets that answered
     if (sig.has('call_request')) notes.push('call')
     if (sig.has('handoff')) { notes.push('handoff'); deal.contactName = null }

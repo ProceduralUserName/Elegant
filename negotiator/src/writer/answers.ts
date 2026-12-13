@@ -2,7 +2,7 @@ import type { Creator } from '../domain/creator.ts'
 import type { Deal } from '../domain/deal.ts'
 import { days, type FullTerms } from '../domain/terms.ts'
 import type { Question, QuestionCategory } from '../reader/types.ts'
-import { BOT_Q, BONUS_OFFER, DEADLINE_STATED, HANGS, SHIP_DELAY, offPlatform } from '../reader/rules.ts'
+import { BOT_Q, BONUS_OFFER, DEADLINE_STATED, HANGS, PAY_PROMISE, SHIP_DELAY, YES_EXCEPT, offPlatform } from '../reader/rules.ts'
 
 const usd = (n: number) => '$' + n.toLocaleString('en-US', { minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2 })
 
@@ -148,6 +148,32 @@ export function answerQuestions(questions: Question[], creator: Creator, ratesCo
         if (parts.length) return { question, text: parts.join(' '), tell: true }
       }
       if (agreed && /\bpick (?:this|it|things|the (?:deal|campaign|collab\w*)) back up\b|\b(?:resume|restart|revive)\b/i.test(question.text)) return { question, text: '' }
+      if (agreed && /\b(?:wait|oops|correction|typo|scratch that|i meant?)\b/.test(q) && /\b(?:paid|sent|wired|transferred)\b/.test(q) && (question.text.match(/\$\s?\d/g) ?? []).length >= 2)
+        return { question, text: 'On the payment: thank you for the correction. I will check what has arrived against the agreed amounts and confirm.', tell: true }
+      if (agreed && PAY_PROMISE.test(question.text) && !/\?/.test(question.text)) return { question, text: 'Thanks for the update on the payment, noted. I will confirm once it has landed.' }
+      // "can we boost it as an ad? what would that cost?"
+      {
+        const BOOST = /\b(?:boost|promote|amplify|run|use)\b[^?]{0,25}\b(?:as|for|in) (?:an? |our )?(?:paid )?ads?\b|\bboost (?:it|them|this|the (?:video|post|content)s?)\b|\bput (?:some )?(?:ad )?(?:spend|budget|money) behind\b/
+        if (BOOST.test(q) && !/\d/.test(q))
+          return { question, text: `Yes, that is possible with Spark Ads access, which lets you run the video as a paid ad from ${me ? 'my' : 'the creator\'s'} account. It is priced by duration, up to ${days(l.maxSparkDays)}: tell me how many days of Spark Ads access you would need and I will quote it.${agreed ? ' Nothing in our agreement changes unless you ask me to add it.' : ''}` }
+        if (/^(?:and |so |ok |okay )?(?:what would (?:that|it|this) (?:cost|be|run)|how much (?:would (?:that|it) (?:be|cost)|is (?:that|it)|extra|more))\b/.test(q.trim()) && q.length < 60 && questions.some(x => x !== question && BOOST.test(x.text.toLowerCase()) && !/\d/.test(x.text))) return { question, text: '' }
+      }
+      // "is that USD?"
+      if (/\b(?:is|are|was) (?:that|this|it|those|these|the (?:price|fee|rate|quote|figure|number)s?) (?:all )?(?:in |quoted in )?(?:usd|us ?\$|us dollars?|american dollars?|dollars)\b|\b(?:what|which) currency\b|\b(?:in|is it) (?:usd|us dollars?)\s*\?|\busd or\b/.test(q) && !/\b(?:eur|euros?|gbp|pounds?|cad|aud)\b[^?]{0,20}\b(?:instead|ok|possible|pay)\b/.test(q))
+        return { question, text: 'Yes, all figures are in US dollars.' }
+      // "can we pay in 3 installments?"
+      if (/\binstal?l?ments?\b|\bpayment plan\b|\bsplit (?:the |up the )?(?:payment|fee|invoice)\b|\bpay (?:it |this |you )?(?:in|over) (?:\d|two|three|four|several|multiple) (?:parts|payments|tranches|months|goes)\b|\bmonthly payments\b/.test(q) && !/\?[^?]*\?/.test(q)) {
+        const up = terms?.upfrontPct ?? d.upfrontPct, net = terms?.netDays ?? d.netDays
+        return { question, text: agreed
+          ? `On paying in instalments: the schedule we agreed is ${up}% upfront and the balance net ${net}, and I have kept to that. If that is a problem on your side, tell me and I will see what can be done.`
+          : `On paying in instalments: payment is in two parts, ${up}% upfront and the balance net ${net}, and I keep to that rather than splitting it further.`, ...(agreed ? { tell: true } : {}) }
+      }
+      // "what if the video underperforms, do we get a refund?"
+      if ((/\bunderperform\w*|\b(?:doesn'?t|does not|didn'?t|fails? to|won'?t) (?:perform|convert|do well|hit|get (?:views|traction|sales))\b|\bflops?\b|\bmoney[- ]back\b|\b(?:performance|results?|roi|sales|views?) guarantee\b|\bguarantee\w*\b[^?]{0,30}\b(?:results?|performance|roi|sales|conversions?|views|impressions|reach|clicks|\d+ ?k\b|\d{4,})\b|\b(?:minimum|min) (?:views|impressions|reach)\b/.test(q)
+        || (/\brefund\w*\b/.test(q) && /\b(?:views|perform\w*|results?|sales|convert\w*|well|traction|flop\w*)\b/.test(q)))
+        && !/\b(?:deposit|upfront|cancel\w*|product|return\w*|shipping)\b/.test(q)) {
+        return { question, text: 'On results: the fee covers making and posting the content and is not tied to how a video performs, so there is no refund or guarantee on views or sales. What I can commit to is the content itself, delivered as agreed and on time.' }
+      }
       // "do you work with a manager or directly?"
       if (/\b(?:work|deal|go|negotiate|book|contract|sign|speak|talk|liaise)\w*\b[^?]{0,30}\b(?:with|through|via) (?:a |an |your |her |the )?(?:manager|agent|agency|management|rep(?:resentative)?|talent (?:manager|agency))\b[^?]{0,20}\bor\b[^?]{0,15}\b(?:direct(?:ly)?|with (?:you|her)|yourself|herself)\b|\bdirect(?:ly)?\b[^?]{0,20}\bor\b[^?]{0,30}\b(?:manager|agent|agency|management)\b|\b(?:do you|does she|are you|is she)\b[^?]{0,15}\b(?:have|use|with|represented by|signed (?:with|to))\b[^?]{0,10}\b(?:a |an )?(?:manager|agent|agency|management|talent (?:manager|agency))\b/.test(q))
         return { question, text: me ? 'I handle partnerships directly, so this thread is the right place for everything.' : `Partnerships for ${creator.handle} are handled here, so this thread is the right place for everything.` }
@@ -161,7 +187,7 @@ export function answerQuestions(questions: Question[], creator: Creator, ratesCo
       }
       if (SHIP_DELAY.test(question.text) && !/\b(?:refund|cancel|damaged|broken|lost|wrong)\b/i.test(question.text))
         return { question, text: `On the later shipping date: that is fine. The posting window of ${days(terms?.turnaroundDays ?? 14)} runs from the day the product arrives, so a later delivery moves the posting date with it.`, tell: true }
-      if (!agreed && HANGS.test(question.text) && !/\?\s*$/.test(question.text.trim()))
+      if (!agreed && (HANGS.test(question.text) || YES_EXCEPT.test(q)) && !/\?\s*$/.test(question.text.trim()))
         return { question, text: 'On your condition: I need to check that before I can confirm, and I will come back to you on it. Everything else stands as listed.', tell: true }
       if (BONUS_OFFER.test(question.text) && !/\?\s*$/.test(question.text.trim()))
         return { question, text: `Thank you for the bonus offer: ${me ? 'I am' : creator.handle + ' is'} glad to have that on top of the fee. It sits outside the terms here, and I will confirm separately how it is recorded.`, tell: true }
@@ -372,6 +398,8 @@ export function answerQuestions(questions: Question[], creator: Creator, ratesCo
         if (/paypal|venmo|zelle|\bwire\b|\bach\b|bank|payment method|how (?:do|would|should) (?:you|we|i) (?:\w+ ){0,4}(?:paid|pay you)/.test(q) && !/upfront|deposit|net \d|when\b/.test(q)) return { question, text: null }
         return { question, text: `Payment is ${d.upfrontPct}% upfront with the balance due net ${d.netDays} from invoice.` }
       case 'contract':
+        if (agreed && !/\?/.test(question.text) && /\b(?:mistake|error|typo|wrong|incorrect|doesn'?t match|does not match)\b|\b(?:contract|agreement|paperwork|document) (?:says|states|lists|shows)\b/.test(q))
+          return { question, text: 'On the agreement: thank you for flagging that. I will check it against the terms we agreed and send a corrected copy if it is wrong.', tell: true }
         return { question, text: agreed && progress.detailsComplete ? (progress.contractSigned ? 'The agreement is signed, and nothing more is needed on the paperwork.' : `I have the signing details, thank you, and nothing is missing. ${me ? 'I am giving the agreement a final review' : creator.handle + ' is reviewing the agreement'} and it will go to the signer by email.`) : agreed ? 'The agreement for signature comes from my side as soon as I have the signing details.' : 'Once we agree terms I send a short agreement covering deliverables, usage and payment for both sides to sign.' }
       default:
         return { question, text: null }

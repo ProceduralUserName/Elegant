@@ -513,6 +513,26 @@ I also checked the fraud margin that holds some real first emails. On 4,840 trai
 - **"Do you work with a manager or directly?"** and **"when do you need the product by?"** are answered instead of going to the creator.
 - **"Go with the usage one"** and **"let's do the one without ads"** now pick the option that has, or lacks, the extra rights, when exactly one does.
 
+### Round twenty-three: ranges, add-ons after agreement, and more straight answers
+
+- **"We were hoping for something around 400-500"** got the old quote back with no comment. A range named while haggling is now an offer at its top figure.
+- **"Exclusivity in the snack category for 3 months and usage for a year"** produced a question about which length was meant, because the category sat between the right and its length. Both are read now.
+- **"Can we boost it as an ad? What would that cost?"** after agreement was held for the creator. It is now answered: Spark Ads access is available and priced by length. **"30 days of Spark Ads access would be good"** then gets the price for reference, and **"ok add it"** makes it a change that is confirmed before the terms move.
+- **"I see you signed. Deposit goes out Monday."** went to the creator. A payment promised for later is acknowledged, and nothing is recorded as paid.
+- **"We would like half the fee paid in product"** was confirmed as if the whole fee were cash. The reply now says first that the fee is paid in money and the product does not count toward it.
+- **"A pair of videos"** is two. **"Rate for a single TikTok? Also rate for 3?"** prices both. **"Deliverables: you tell us"** gets two suggested packages instead of a question back.
+- **"Our new director wants to renegotiate. $1,000 for the 2 videos or we walk."** after agreement got the agreed terms read back and nothing else. It is now treated as a request to change the terms: the reply holds the agreed price, and the creator is told the brand asked to cut the fee.
+- **New answers:** paying in instalments, refunds and guarantees on results, and "we need it by Friday".
+- One thing this round broke and fixed before shipping: reading "by Friday" as a deadline made the engine reply to "I will get back to you by Friday". The 3,000-deal run caught it; a test now covers it.
+- "yes to 2 videos, no to that price" and "love it, but the price is too high" closed the deal at our price. A price objection now clears the yes, and the reply asks for their budget.
+- "Agreed at $1,300 CAD" closed at $1,300 USD. A yes in another currency is not a yes: the reply says prices are in US dollars and asks them to confirm. "Is that USD?" beside a yes is answered.
+- "That works, assuming usage rights are included" and "yes to everything except the upfront payment" closed the deal. Both are now a yes with a condition, which goes to the creator.
+- "I think we can make that work, let me confirm budget first" and "Yes... actually no" closed the deal. Both now wait.
+- "We would say yes at 1,000" is read as an offer of $1,000 (figures written with a comma and no dollar sign were missed).
+- After agreement, "our bank says the deposit was returned", "payment failed" and "have you received the deposit?" marked the deposit as paid, and "I think the video is approved? Checking with my boss" marked the video approved. None of these change the record now; each goes to the creator.
+- "We paid $700. Wait, no, $70. Typo." records nothing and goes to the creator. "The contract has a mistake: it says 3 videos" goes to the creator with a reply that the agreement will be checked.
+- "The first video is approved, the second needs work" approves only the first.
+
 ## Not built yet
 
 - Electronic signature. The agreement is a text draft for the creator to review and send.

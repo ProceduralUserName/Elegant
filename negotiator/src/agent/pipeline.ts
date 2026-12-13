@@ -260,6 +260,9 @@ export function handleInbound(deal: Deal, emailText: string, creator: Creator, s
   const escalations = answers.filter(a => a.text === null || a.tell).map(a => `${topicLabel(a.question.category)}: ${a.question.text}`).filter(e => !waiting.has(key(e)))
     .filter((e, i, all) => all.findIndex(x => sameAsk(x) === sameAsk(e)) === i)
   if (decision.action === 'ESCALATE') escalations.push(`Unclear terms: ${decision.clarify.length ? decision.clarify.map(u => u.key).join(', ') : decision.reasons.join('; ')}`)
+  // a cut to the agreed fee is something the creator hears about, even though the reply holds the agreed price
+  if (deal.agreed && deal.amendFloor === null && next.amendFloor !== null && next.agreed && reading.terms.totalFee && reading.terms.totalFee.value < deal.agreed.terms.totalFee && (reading.terms.videos?.value ?? deal.agreed.terms.videos) >= deal.agreed.terms.videos)
+    decision = { ...decision, escalate: [...decision.escalate, `The brand asked to cut the agreed fee from $${deal.agreed.terms.totalFee.toLocaleString('en-US')} to $${reading.terms.totalFee.value.toLocaleString('en-US')}. I kept to the agreed price.`] }
   escalations.push(...decision.escalate)
   next.openQuestions.push(...escalations)
 

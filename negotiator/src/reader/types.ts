@@ -86,12 +86,16 @@ export interface Reading {
   bareDuration?: number
   /** "Take it or leave it", "the rate is non-negotiable": the brand stands on its last offer without naming it again. */
   standsFirm?: boolean
+  /** The price is refused or called too high, and no figure is named. */
+  priceObjection?: boolean
+  /** Part of the fee was offered in product or credit. */
+  partProduct?: boolean
   /** "Same deal as last time": a repeat booking on the terms of the finished one. */
   sameAsBefore?: boolean
   /** "Ok let's add it", "go ahead with that": takes up what our last reply described. */
   takesIt?: boolean
   /** A yes that hangs on something we could not read as a term ("works if you throw in a third video for free"). */
-  conditionalYes?: 'extra' | 'condition'
+  conditionalYes?: 'extra' | 'condition' | 'currency'
   /** "We have $1,200 set aside. What can we get for that?": a figure and a request to be told what it buys. */
   asksWhatFor?: boolean
   /** True when a second reader confirmed this reading. */
