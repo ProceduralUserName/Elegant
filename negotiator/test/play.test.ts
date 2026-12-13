@@ -1930,3 +1930,21 @@ describe('the replies are written as the creator, in the first person', () => {
     expect(t.email!.trimEnd().endsWith('Partnerships for @maya.cooks')).toBe(true)
   })
 })
+
+
+describe('round sixteen: a yes that names a higher fee, and payments reported above the fee', () => {
+  it('reads "1400 + 10%" as the fee, closes at our lower quote and says which figure stands', async () => {
+    const emails = JSON.parse(readFileSync(new URL('./corpus/play/r15-founder.json', import.meta.url), 'utf8')) as string[]
+    const { steps } = await replay(emails.slice(0, 12))
+    const last = steps.at(-1)!
+    expect(last.action).toBe('ACCEPT')
+    expect(last.reply).toMatch(/\$1,300 plus 10% commission/)
+    expect(last.reply).toMatch(/your email says \$1,400, and my offer was \$1,300/)
+  })
+
+  it('never shows a negative balance when the payments reported add up to more than the fee', async () => {
+    const emails = JSON.parse(readFileSync(new URL('./corpus/play/r8-rights.json', import.meta.url), 'utf8')) as string[]
+    const { steps } = await replay(emails)
+    for (const s of steps) expect(s.reply ?? '').not.toMatch(/\$-\d/)
+  })
+})

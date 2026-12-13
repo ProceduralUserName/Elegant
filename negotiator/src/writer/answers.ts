@@ -53,6 +53,7 @@ export function statusText(deal: Deal, creator: Creator): string | null {
   if (c.contentApproved) done.push('the content is approved')
   else if (c.briefReceived && c.productShipped) ours.push(`${me ? 'I am' : creator.handle + ' is'} working on the content, and drafts come to you for approval`)
   if (c.paid) done.push(`the fee of ${usd(fee)} has been reported paid in full`)
+  else if (paid > fee + 1) need.push(`a check on the payments: those reported so far add up to ${usd(paid)}, which is more than the fee of ${usd(fee)}, so I am confirming what has actually arrived before I count anything as paid`)
   else if (paid > 0) need.push(`the rest of the fee: ${usd(paid)} of ${usd(fee)} has been reported paid, which leaves ${usd(fee - paid)}${paid < dep - 1 ? ` (${usd(dep - paid)} of that to complete the upfront payment of ${usd(dep)})` : ''}`)
   else if (a.terms.upfrontPct > 0 && a.terms.upfrontPct < 100) need.push(`the upfront payment of ${usd(dep)}, with the balance of ${usd(fee - dep)} due net ${a.terms.netDays} from invoice`)
   else need.push(`payment of the ${usd(fee)} fee on the agreed terms`)

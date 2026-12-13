@@ -123,6 +123,8 @@ function scanMoney(sent: Sentence): Money[] {
   for (const h of all(M_FORALL, t)) add({ ...h, e: h.s + h.m[1]!.length + (h.m[2]?.length ?? 0) }, 1, 2, true)
   for (const h of all(M_BARE, t)) add(h, 1, 2, true)
   for (const h of all(M_FORWHAT, t)) add(h, 1, 2, true)
+  // "1400 + 10%": a bare figure with a commission added to it is the fee
+  for (const h of all(/(?<![\w$.,+-])((?!20[2-3]\d\b)\d{3,5}|\d{1,2},\d{3}|\d(?:\.\d{1,2})?(?=k\b))(k)?(?=\s*(?:\+|plus)\s*(?:the |a |that )?\d{1,2}\s?%)/, t)) add(h, 1, 2, true)
   // "550?" on its own is a counter-offer
   for (const h of all(/(?:^|[.!?,]\s+)(\d{3,5}|\d,\d{3})(k)?(?=\s*\?)/, t)) add(h, 1, 2, true)
   // "450 and we have a deal", "300, final offer", "260 for just the video"

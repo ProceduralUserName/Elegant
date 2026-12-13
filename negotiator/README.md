@@ -418,6 +418,16 @@ The 3,000-deal simulation and the corpus measure the same as before these change
 
 These play-tests, like the simulator, run without the model reader. No live model call has been made from this repository yet, because no API key was available where it was built: `npm run live` is the check to run first once there is one.
 
+### Round sixteen: the creator's own voice, a yes that names a higher fee, and payments above the fee
+
+Found by replaying a recorded thread for the person who commissioned this, and fixed:
+
+- **Voice.** Replies were written by a named representative on the creator's behalf. They are now written as the creator (see "Whose voice the replies are in").
+- **A yes with a higher figure.** "yes confirmed, 2 vids + 30 days ads, 1400 + 10%. deal" was not read as a fee at all (no currency sign), and the deal closed at our $1,300 without a word. A bare figure followed by a commission is now read as the fee. The deal still closes at the figure we quoted, never above it, and the reply says which figure stands and why.
+- **Payments above the fee.** When the payments a brand reported added up to more than the fee, a status line showed a negative balance. It now says the reported payments exceed the fee and that what arrived is being confirmed; the creator was already given a task for this.
+
+The simulation, the corpus and the frozen reading and classification sets are unchanged by these changes.
+
 ## Not built yet
 
 - Electronic signature. The agreement is a text draft for the creator to review and send.

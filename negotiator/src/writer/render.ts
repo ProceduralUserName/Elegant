@@ -303,6 +303,7 @@ export function render(decision: Decision, deal: Deal, creator: Creator, answers
         break
       }
       lines.push(pick(['Great, we have a deal.', 'Perfect, happy to move ahead.', 'Wonderful, let us do it.'], seed), '', 'The agreed terms:', optionLine(o, creator, false), paymentLine(o.terms, creator), '')
+      if (decision.over !== undefined) lines.push(`One note on the fee: your email says ${money(decision.over)}, and my offer was ${money(o.terms.totalFee)}. The lower figure is the one I quoted, so that is the fee in the agreement.`, '')
       currencyLine()
       answerBlock()
       if (decision.asks.length) lines.push(askLine(decision.asks), '')

@@ -65,6 +65,8 @@ export interface Decision {
   heard?: { language?: 'de' | 'es' | 'fr' | 'it' | 'pt' | 'nl', annoyed?: 'repeat' | 'correction', offer?: number, dates?: string[], datesNew?: boolean, fx?: { amount: number, usd: number }, budget?: number, currency?: string, live?: boolean, spread?: number, spreadNew?: boolean }
   /** Our own last figure, when the brand's yes quotes one that looks like a slip of it (two digits swapped). */
   slip?: number
+  /** The fee the brand's yes named, when it is higher than the one we offered and agreed. */
+  over?: number
 }
 
 const MATERIAL = new Set<Unresolved['key']>(['videos', 'liveStreams', 'totalFee', 'feeBasis', 'option', 'usageRightsDays', 'sparkAdsDays', 'exclusivityDays', 'commissionPct'])
@@ -427,7 +429,10 @@ export function decide(dealIn: Deal, reading: Reading, policy: Policy): { decisi
     if (deal.agreed && deal.amendFloor !== null) deal.history.push(deal.agreed)
     deal.status = 'agreed'
     deal.agreed = picked
-    return out('ACCEPT', { options: [picked], reasons: [`brand accepted option ${picked.label}`] })
+    // a yes that names a higher fee than ours: our figure is the deal, and the reply says so rather than passing over it
+    const named = reading.terms.totalFee?.value
+    const over = named !== undefined && named > picked.terms.totalFee ? named : undefined
+    return out('ACCEPT', { options: [picked], ...(over !== undefined ? { over } : {}), reasons: [`brand accepted option ${picked.label}`] })
   }
 
   // ── nothing new on terms: what else is the message doing? ──

@@ -16,6 +16,7 @@ export function validateOutbound(body: string, decision: Decision, creator: Crea
   if (decision.money) for (const n of [decision.money.paid, decision.money.fee, decision.money.due, decision.money.dep, decision.money.fee - decision.money.dep, decision.money.dep - decision.money.paid, decision.money.netDays]) allowed.add(n)
   if (decision.whatIf) for (const v of Object.values(decision.whatIf.terms)) allowed.add(v)
   if (decision.slip !== undefined) allowed.add(decision.slip)
+  if (decision.over !== undefined) allowed.add(decision.over)
   if (decision.heard?.budget !== undefined) allowed.add(decision.heard.budget)
   if (decision.heard?.fx) { allowed.add(decision.heard.fx.amount); allowed.add(decision.heard.fx.usd) }
   for (const d of decision.heard?.dates ?? []) for (const n of d.match(/\d+/g) ?? []) allowed.add(Number(n))
