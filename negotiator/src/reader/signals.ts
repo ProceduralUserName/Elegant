@@ -114,7 +114,7 @@ function afterCue(text: string, cue: RegExp, value: RegExp): string | null {
 }
 
 const LEGAL_VALUE = new RegExp(`((?:[A-Z0-9À-Ý][\\wÀ-ÿ&'.-]*,?[ \\t]|(?:\\b(?:and|of|the|y|et|und|de)|&)[ \\t]){1,7}?${LEGAL_SUFFIX}(?:,?[ \\t]${LEGAL_SUFFIX})*)(?![\\w])`)
-const LEGAL_CUE = /(?:(?:^|\n)[ \t]*(?:company|empresa|firma|entity)(?=[ \t]*:)|\bentity(?=:| is )|company on the (?:paperwork|contract|agreement)|contracting as|(?:contract|agreement) for(?= (?:The )?[A-Z])|company name for the (?:contract|agreement|paperwork|invoice)|for the invoice(?=:)|legal (?:entity name|entity|name|company name|business name)(?: for the (?:contract|agreement))?|entity name|registered (?:name|as)|company name|contracting (?:entity|party)|contract party|raz[oó]n social|(?:contract|agreement) (?:should be|is|will be) (?:with|under|made out to)|make (?:the|it) (?:contract|agreement)? ?out to|made out to|d\/b\/a|doing business as|our entity|must be signed by|(?:contract|agreement) (?:must|should|will|has to) be (?:signed|entered into) by|it'?s actually|(?:full|proper|correct|official) (?:company |legal )?name is)/
+const LEGAL_CUE = /(?:(?:^|\n)[ \t]*(?:company|empresa|firma|entity)(?=[ \t]*:)|\bentity(?=:| is )|company on the (?:paperwork|contract|agreement)|contracting as|(?:contract|agreement) for(?= (?:The )?[A-Z])|company name for the (?:contract|agreement|paperwork|invoice)|for the invoice(?=:)|legal (?:entity name|entity|name|company name|business name)(?: for the (?:contract|agreement))?|entity name|registered (?:name|as)|company name|contracting (?:entity|party)|contract party|raz[oó]n social|(?:contract|agreement) (?:should be|is|will be) (?:with|under|made out to)|make (?:the|it) (?:contract|agreement)? ?out to|made out to|d\/b\/a|doing business as|our entity|must be signed by|(?:contract|agreement) (?:must|should|will|has to) be (?:signed|entered into) by|\bcompany is(?= (?:The )?[A-Z])|it'?s actually|(?:full|proper|correct|official) (?:company |legal )?name is)/
 const SIGNER_CUE = /(?:route (?:it|the (?:contract|agreement)) to|signed on our (?:side|end|behalf) by|signing (?:on our (?:side|end|behalf)|for us) will be|the person signing(?: (?:on our (?:end|side)|for us))?(?: is| will be)?(?: me,| myself,)?|(?:the |our )?(?:authori[sz]ed )?(?:signer|signatory|signing party)(?:'s)?(?: full)?(?: name)?(?: (?:on our (?:end|side)))?(?: therefore)?(?: changes(?: too)?)?(?: is| will be)?(?: me,| myself,)?|signed by|will be signed by|send (?:it|the (?:contract|agreement)) to|(?:contract|agreement) (?:goes|should go|can go) to|address (?:it|the (?:contract|agreement)) to)/
 const NAME_VALUE = new RegExp(`(?:(?:our|the|my|their|his|her) (?:[\\w-]+,? ){1,5}?(?=[${UP}][${LET}'-]+ [${UP}][${LET}'-]+(?![${LET}])(?! of\\b))|me,? |it is |(?:Ms|Mr|Mrs|Dr|Mx|Mme|M)\\.? )*${NAME}`)
 
@@ -193,6 +193,13 @@ function readDetails(text: string): Details {
     const lead = /^\s*([a-z][a-z'-]+ [a-z][a-z'-]+)[.,]\s*(?:my )?e-?mail(?: is|:)/.exec(text)
     if (lead && !/\b(?:the|my|our|your|his|her|is|and|for|thanks|please|here|its|it's|yes|ok|okay|hey|hi|sure|sorry)\b/.test(lead[1]!)) signerName = cap(lead[1]!)
   }
+  if (!signerName && signerCue.test(text)) {
+    // "thats Kofi Mensah-Lindqvist btw. email for signing is ...": the writer names themselves as the signer
+    const self = /\b(?:that'?s|i'?m|im|i am|my (?:full )?name(?: is|'?s)|name'?s) ([A-Z][a-zA-ZÀ-ÿ'-]+ [A-Z][a-zA-ZÀ-ÿ'-]+)\b(?! (?:Ltd|LLC|Inc|GmbH|Limited|Foods|Co)\b)/.exec(text)
+    if (self) signerName = self[1]!
+  }
+  // "typo sorry, its kofi@emberandash.example not ahs": a corrected address, and the only one in the email
+  if (!d.signerEmail && !d.billingEmail && emails.length === 1 && text.length < 300 && /\btypo\b|\bmisspel\w*|\bmistyped\b|\bwrong (?:address|e-?mail)\b|\bcorrect (?:address|e-?mail)\b/i.test(text)) d.signerEmail = emails[0]![0]
   if ((d.legalName || signerName) && !d.signerEmail && emails.length === 1 && emails[0]![0] !== d.billingEmail) d.signerEmail = emails[0]![0]
   // "must be signed by Ferrand Cookware France SARL": the company signs there, not a person of that name
   if (signerName && d.legalName && d.legalName.startsWith(signerName.split(' ')[0]!)) signerName = undefined

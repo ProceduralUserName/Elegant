@@ -1758,3 +1758,140 @@ describe('round fifteen: the brand\'s own option letters, questions that name a 
     expect(t.email).toMatch(/#ad/)
   })
 })
+
+describe('round fifteen play-tests: a founder typing on a phone and a manager who quotes our words back', () => {
+  const big = (): Turn => {
+    let t = say(newDeal('p'), 'Hi, we would like 3 videos with 180 days of usage rights and can pay $4,300 total.\n\nImogen')
+    t = say(t.deal, 'Yes, confirmed. Legal name is Kessel & Rowe Ltd, the signer is Imogen Achterberg, imogen@kesselrowe.example.')
+    expect(t.deal.status).toBe('agreed')
+    return t
+  }
+  const pair = (): Turn => {
+    let t = say(newDeal('p'), 'Hi, we would like 2 videos with 30 days of Spark Ads and can pay $1,600 total.\n\nKofi')
+    t = say(t.deal, 'Yes, confirmed. Legal name is Ember & Ash Foods Ltd, the signer is Kofi Mensah, kofi@emberandash.example.')
+    expect(t.deal.status).toBe('agreed')
+    return t
+  }
+  const offer = { lastProposal: [{ label: 'A', fee: 3300, videos: 3 }, { label: 'B', fee: 1800, videos: 3 }], knownVideos: null, inThread: true, phase: 'negotiating' as const }
+
+  it('books "the first 700" as a part payment, not the whole fee', () => {
+    const t = say(pair().deal, 'got the invoice from maya thanks. just sent the first 800 by bank transfer, ref EMBER-DEP. can you check it arrived?')
+    expect(t.deal.status).toBe('agreed')
+    expect(t.deal.closing!.paid).toBe(false)
+    expect(t.deal.closing!.depositAmount).toBe(800)
+  })
+
+  it('does not count a payment that is only scheduled', () => {
+    const t = say(big().deal, "Bram, finance. Your invoice 0412 arrived. I have scheduled the deposit for Friday's payment run: $1,720, being 40% of $4,300, with the remaining $2,580 at net 45.")
+    expect(t.reading.signals).not.toContain('payment_sent')
+    expect(t.deal.closing!.depositAmount ?? 0).toBe(0)
+    expect(t.decision.notes).toContain('net_stands')
+    expect(t.deal.agreed!.terms.netDays).toBe(30)
+  })
+
+  it('marks one of two videos approved when the other is still to come, and both when the second is approved', () => {
+    let t = say(pair().deal, 'new cut of the wings vid is perfect, approved, go ahead and post that one. still waiting on the taste test one')
+    expect(t.decision.notes).toContain('approved_part')
+    expect(t.deal.closing!.contentApproved).toBe(false)
+    t = say(t.deal, 'taste test vid v2 looks great now too, approved. thats both done.')
+    expect(t.deal.closing!.contentApproved).toBe(true)
+  })
+
+  it('follows approvals video by video, with a change asked on one of them, and answers from its own record', () => {
+    let t = say(big().deal, 'Video 1 approved, post it.')
+    expect(t.deal.closing!.approvedVideos).toEqual([1])
+    t = say(t.deal, 'Video 2 draft (the celeriac remoulade, ha, so she DID have a recipe): approved as is, no changes. Lovely.\n\nVideo 3 draft: not approved yet. One change - she never says "never the dishwasher", which was a must in the brief. Add that line and I\'ll sign it off.')
+    expect(t.deal.closing!.approvedVideos).toEqual([1, 2])
+    expect(t.decision.notes).toContain('revision')
+    expect(t.email).not.toMatch(/no content is marked as approved/)
+    t = say(t.deal, 'Revised video 3 received. Video 3 approved.\n\nSo that should be all three approved on your list - 1, 2 and 3. Is that what your records show?')
+    expect(t.deal.closing!.contentApproved).toBe(true)
+    expect(t.email).toMatch(/all 3 videos are marked as approved/)
+  })
+
+  it('prices an extension asked for in other words, once, without re-selling the finished deal', () => {
+    for (const ask of ['question - the ads are doing really well for us, the 30 days runs out soon. can we extend the ad rights another 60 days? what would that cost', 'the deal is done, i dont want to rebuy the videos. i just want to keep running the 2 vids as ads (spark ads) for 60 more days after the 30 ends. whats the extra cost for just that, one number']) {
+      const t = say(pair().deal, ask)
+      expect(t.email).toMatch(/Extending Spark Ads access by 60 days would be about \$/)
+      expect(t.email).not.toMatch(/confirming rates/)
+      expect(t.deal.agreed!.terms.sparkAdsDays).toBe(30)
+    }
+  })
+
+  it('reads "210 days instead of 180" as the term last named, and a spelled-out change as a request to change', () => {
+    let t = say(big().deal, 'One small change to what we agreed. You wrote "usage rights for 180 days". We\'d like 210 days instead of 180 - one extra month, same three videos, nothing else changes. What would that cost?')
+    expect(t.decision.notes).toContain('what_if')
+    expect(t.email).toMatch(/usage rights for 210 days: \$/)
+    t = say(big().deal, 'Usage rights: from 180 days to 210 days. That is the only change. Fee for the extra 30 days, please.')
+    expect(t.decision.action).toBe('COUNTER')
+    expect(t.decision.options[0]!.terms.usageRightsDays).toBe(210)
+    expect(t.deal.agreed!.terms.usageRightsDays).toBe(180)
+  })
+
+  it('takes no terms from our own words quoted back, or from a question about our figure', () => {
+    let r = readWithRules('You wrote "a single video starts at $650" and then "3 videos, usage rights for 180 days: $4,300". Three times 650 is 1,950. So is the usage-rights portion of that $4,300 really $2,350? Yes or no - and if no, what is the split.', offer)
+    expect(r.terms.totalFee).toBeUndefined()
+    expect(r.terms.videos).toBeUndefined()
+    expect(r.questions.length).toBeGreaterThan(0)
+    r = readWithRules('Hm.\n\n> Option B: 3 videos, usage rights for 30 days: $1,800\n\nTwo emails ago you wrote "Option B: 3 videos: $1,900" with no usage rights at all. So now 30 days of usage makes it $100 cheaper?? I\'d love to see the rate card that produces that.\n\nAnyway. I\'ll go to $3,250 for Option A if the upfront comes down from 50% to 30%.', offer)
+    expect(r.terms.totalFee?.value).toBe(3250)
+    expect(r.terms.upfrontPct?.value).toBe(30)
+    expect(r.terms.usageRightsDays).toBeUndefined()
+    r = readWithRules('> Option A: 2 videos, usage rights for 180 days: $2,900\n\nNoted. So 3 videos cost us $3,300 and 2 would cost $2,900. I\'ll take that to Bram in the new year and we\'ll see. Not committing to anything today.\n\nThanks, Alex. Happy holidays to you and Maya.', offer)
+    expect(r.terms).toEqual({})
+    expect(r.intent).toBe('other')
+  })
+
+  it('reads a loose figure after what it buys, and lettered options with one withdrawn', () => {
+    const r = readWithRules('could you do 2 vids + 30 days ads for like 1.3k and keep the 10%?', { ...offer, lastProposal: [{ label: 'A', fee: 1550, videos: 2 }] })
+    expect(r.terms.totalFee?.value).toBe(1300)
+    expect(r.terms.sparkAdsDays?.value).toBe(30)
+    const first = say(newDeal('p'), 'hey! we want 2 vids for our hot sauce launch, whats the rate\n\nkofi')
+    const t = say(first.deal, 'let me lay out a few ways we could do it, tell me which works\n\na) 2 vids 1k flat\nb) a + 30 days of us running them as paid ads = ?\nc) 3 vids twelve hundred\n\nactually scrap c, we dont have enough product for 3 shoots. so a or b.')
+    expect(t.decision.action).toBe('COUNTER')
+    expect(t.email).toMatch(/Option A: 2 videos: \$/)
+    expect(t.email).toMatch(/Option B: 2 videos, Spark Ads access for 30 days: \$/)
+    expect(t.email).not.toMatch(/3 videos/)
+  })
+
+  it('keeps the level of a final offer when asked about a different package with no price named', () => {
+    let t = say(newDeal('p'), 'hey! we want 2 vids with 30 days spark ads, whats the rate\n\nkofi')
+    for (let i = 0; i < 6 && !t.deal.finalSent; i++) t = say(t.deal, 'hmm thats a lot. can you do it for $900?')
+    expect(t.deal.finalSent).toBe(true)
+    const ask = t.deal.lastAsk!
+    t = say(t.deal, 'ok and what would just the 2 videos be with no ads at all?')
+    if (t.decision.action === 'COUNTER') expect(t.decision.options[0]!.ratio).toBeGreaterThanOrEqual(Math.min(ask, 1) - 0.02)
+  })
+
+  it('takes signing details given in passing, and a corrected address', () => {
+    let t = say(newDeal('p'), 'Hi, we would like 1 video and can pay $900 total.\n\nKofi')
+    t = say(t.deal, 'Yes, confirmed.')
+    t = say(t.deal, 'great!! company is Ember & Ash Foods Ltd. ill sign it myself')
+    expect(t.deal.details.legalName).toMatch(/^Ember & Ash Foods Ltd/)
+    t = say(t.deal, 'thats Kofi Mensah-Lindqvist btw, with a q not a k. email for signing is kofi@emberandahs.example')
+    expect(t.deal.details.signerName).toBe('Kofi Mensah-Lindqvist')
+    t = say(t.deal, 'ugh typo sorry, its kofi@emberandash.example not ahs. fat thumbs')
+    expect(t.deal.details.signerEmail).toBe('kofi@emberandash.example')
+    t = say(t.deal, 'hey wheres the contract? havent seen anything come through, in case it got lost')
+    expect(t.email).not.toMatch(/parcel/)
+  })
+
+  it('answers a question asked beside draft feedback, and does not ask for an address the brand already has', () => {
+    let t = say(pair().deal, 'ok watched both drafts. love them. two changes tho: 1) in the wings vid the label is facing away for the first few secs, can she recut the opening so its visible 2) she says "applewood smoked" but it needs to be "smoked low and slow over applewood". also question - do we get the raw files or just the finished vids?')
+    expect(t.decision.notes).toContain('revision')
+    expect(t.email).toMatch(/[Rr]aw footage/)
+    t = say(pair().deal, 'ok found the address on the contract. box went out this morning, royal mail tracking is RM482915530GB. where do i send the deposit, is there an invoice coming')
+    expect(t.email).not.toMatch(/shipping address/)
+  })
+
+  it('asks whether "ok cool" with a thumbs-up is a yes to the terms just sent', () => {
+    const t = say(confirming().deal, 'ok cool 👍')
+    expect(t.decision.notes).toContain('yes_check')
+    expect(t.deal.status).toBe('open')
+  })
+
+  it('reads the sender\'s own words after a colleague\'s forwarded line', () => {
+    const r = readWithRules('Agreement received, thanks. Two comments from our legal person, forwarding her line as-is:\n\n---------- Forwarded message ---------\nFrom: Saskia de Wit\n"Clause 4 says usage rights run 180 days but doesn\'t say from when. Please have them add \'from the date each video is first published\'."\n\nI\'ll add: the second point is a nice-to-have, not a dealbreaker. Is it going to cost extra?\n\nImogen', { lastProposal: null, knownVideos: 3, inThread: true, phase: 'agreed', agreedFee: 4300 })
+    expect(r.questions.map(q => q.text).join(' ')).toMatch(/cost extra/)
+  })
+})

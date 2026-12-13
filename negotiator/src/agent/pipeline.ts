@@ -177,7 +177,7 @@ export function handleInbound(deal: Deal, emailText: string, creator: Creator, s
   const ratesCovered = decision.options.length > 0 || decision.rateQuote !== null || decision.action === 'CLARIFY'
   const onTable = next.agreed?.terms ?? decision.options[0]?.terms ?? next.lastProposal?.[0]?.terms ?? null
   // "can the code be shown on screen at the end?" inside a revision request is the request, not a question
-  let asked = reading.signals.includes('revision_request') ? reading.questions.filter(q => (q.category !== 'other' && q.category !== 'content_process') || /\b(?:left|remaining)\b/i.test(q.text) || /#ad\b|\bad label\b|\bdisclos|\bpaid partnership\b/i.test(q.text) || /\b(?:post(?:ed|ing)?|go(?:es|ing)? live|publish\w*|upload\w*)\b[^?]{0,60}\b(?:\d{1,2}(?::\d\d)?\s?(?:am|pm)\b|mondays?|tuesdays?|wednesdays?|thursdays?|fridays?|saturdays?|sundays?|morning|evening|afternoon|weekend|what time|which day|time of day)/i.test(q.text)) : reading.questions
+  let asked = reading.signals.includes('revision_request') ? reading.questions.filter(q => (q.category !== 'other' && q.category !== 'content_process') || /\b(?:left|remaining)\b/i.test(q.text) || /#ad\b|\bad label\b|\bdisclos|\bpaid partnership\b/i.test(q.text) || !/\b(?:re-?shoot|re-?cut|re-?film|re-?record|re-?edit|redo|trim|cut|change|swap|remove|add|fix|adjust|tweak|shorten|shown?|showing|visible|move|make|put|use|include|mention|say|says|start|end|open|opening|replace|lose|drop|faster|slower|brighter|louder|shorter|longer|possible|ok(?:ay)?|work|doable|feedback|revision|round)\b/i.test(q.text) || /\b(?:post(?:ed|ing)?|go(?:es|ing)? live|publish\w*|upload\w*)\b[^?]{0,60}\b(?:\d{1,2}(?::\d\d)?\s?(?:am|pm)\b|mondays?|tuesdays?|wednesdays?|thursdays?|fridays?|saturdays?|sundays?|morning|evening|afternoon|weekend|what time|which day|time of day)/i.test(q.text)) : reading.questions
   // "are we all square?", "what do you still need from us": asked in passing, and always worth a straight answer
   if (next.agreed && STATUS_Q.test(emailText.toLowerCase()) && !asked.some(q => STATUS_Q.test(q.text.toLowerCase()))) asked = [...asked, { text: 'what is the status?', category: 'other' }]
   // a new contact on an agreed deal is told where things stand
@@ -185,10 +185,20 @@ export function handleInbound(deal: Deal, emailText: string, creator: Creator, s
   // a date to hit or a rush asked about in passing: the timing is always worth a straight answer
   const TIMING = /\brush\b|expedit|\b(?:live|posted|up) (?:before|by)\b|in time for|before (?:the |our )?launch/i
   if (!next.agreed && !asked.some(q => TIMING.test(q.text))) { const s = emailText.split(/(?<=[.!?\n])\s+/).find(x => TIMING.test(x) && /\?|\bneed to know\b|\brush (?:fee|option|rate)\b|^\s*(?:is|are|do|does|can|could|will|would) /i.test(x)); if (s) asked = [...asked, { text: s.trim().slice(0, 200), category: 'availability' }] }
-  const po = next.agreed ? emailText.split(/(?<=[.!?\n])\s+/).find(s => /\b(?:PO|P\.O\.|purchase order)\b[^?]*$/i.test(s) && /\d/.test(s) && !/\?/.test(s)) : undefined
+  const po = next.agreed ? emailText.split(/(?<=[.!?\n])\s+/).find(s => /(?<![\w-])(?:PO|P\.O\.|purchase order)\b[^?]*$/i.test(s) && /\d/.test(s) && !/\?/.test(s)) : undefined
   const poRef = po ? /\b(?:PO|P\.O\.)[\s#:.-]*(?:number|no\.?|ref(?:erence)?)?[\s#:.-]*(?:is\s+)?([A-Z0-9][A-Z0-9-]{2,})/i.exec(po)?.[1]?.toUpperCase() ?? po.trim().toLowerCase() : null
   if (po && poRef && !next.log.includes(`po reference: ${poRef}`)) { next.log.push(`po reference: ${poRef}`); asked = [...asked, { text: po.trim().slice(0, 200), category: 'payment' }] }
   const answers = ['IGNORE', 'WAIT', 'CLOSE', 'DECLINE', 'HOLD'].includes(decision.action) || decision.notes.includes('english') ? [] : answerQuestions(asked, creator, ratesCovered, onTable, !!next.agreed, { detailsComplete: !!(next.details.legalName && next.details.signerName && next.details.signerEmail), status: statusText(next, creator), postDates: next.postDates ?? undefined, contractSigned: next.closing?.contractSigned, revisionsUsed: next.closing?.revisionsUsed, depositPaid: next.closing?.depositPaid, final: decision.final, spread: decision.heard?.spread, legalName: next.details.legalName })
+  // "what would that cost?" beside a what-if is answered by the figure given
+  if (decision.notes.includes('what_if')) for (const a of answers.filter(a => a.question.category === 'rates' && a.text === null && a.question.text.split(/\s+/).length <= 14)) answers.splice(answers.indexOf(a), 1)
+  // "is that what your records show?" about approvals is answered from the record
+  for (const a of answers) {
+    if (a.text !== null || !next.agreed || !next.closing || !/\b(?:your|the) (?:records?|list|side|notes|system)\b/i.test(a.question.text) || !/\bapprov/i.test(emailText)) continue
+    const n = next.agreed.terms.videos
+    const done = next.closing.approvedVideos ?? []
+    a.text = next.closing.contentApproved ? (n === 1 ? 'Yes: the video is marked as approved on my side.' : `Yes: all ${n} videos are marked as approved on my side.`)
+      : done.length ? `On my side, video${done.length === 1 ? '' : 's'} ${[...done].sort().join(' and ')} ${done.length === 1 ? 'is' : 'are'} marked as approved so far, out of ${n}.` : 'On my side, nothing is marked as approved yet.'
+  }
   // "what do the usage rights cost on their own, and the exclusivity?": the share of the price on the table that each
   // right accounts for, worked out from the same rate card and at the same level as the offer itself
   {
@@ -227,6 +237,8 @@ export function handleInbound(deal: Deal, emailText: string, creator: Creator, s
       const mine = answers.filter(a => /\bextend/i.test(a.question.text))
       if (mine.length) { mine[0]!.text = text; for (const m of mine.slice(1)) answers.splice(answers.indexOf(m), 1) }
       else answers.push({ question: { text: 'what would the extension cost?', category: 'usage_rights' }, text })
+      // the price just given is the answer to "what would that cost?"
+      for (const a of answers.filter(a => a.question.category === 'rates' && a.text === null && a.question.text.split(/\s+/).length <= 14)) answers.splice(answers.indexOf(a), 1)
       decision = { ...decision, notes: decision.notes.filter(n => n !== 'no_change' && n !== 'what_if'), escalate: [...decision.escalate, 'The brand asked what it would cost to extend the rights on a finished campaign; I gave the price and booked nothing.'] }
     }
   }

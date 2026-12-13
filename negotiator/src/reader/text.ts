@@ -32,7 +32,11 @@ export function cleanBody(raw: string): Cleaned {
   })
   if (cut >= 0) {
     const head = lines.slice(0, cut)
-    if (head.join(' ').trim().length >= 20) {
+    const fwd = /forwarded message/i.test(lines[cut]!) && /\b(?:forward\w*|fwd|passing (?:this |it )?(?:on|along)|as-is|see below)\b/i.test(head.join(' ')) && lines.slice(cut + 1).join('\n').length < 1500
+    if (fwd) {
+      // a colleague's line passed on inside the email, with the sender's own words after it: all of it is the brand speaking
+      lines = head.concat(lines.slice(cut + 1).filter(l => !HEADER_LINE.test(l) && !/^\s*From:\s/i.test(l) && !/\bwrote:\s*$/i.test(l)))
+    } else if (head.join(' ').trim().length >= 20) {
       lines = head
     } else {
       // A bare forward: the content is the forwarded part.

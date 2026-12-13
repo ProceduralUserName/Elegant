@@ -33,7 +33,7 @@ export type Note =
   | 'date_check' | 'checking' | 'original_stands' | 'contract_received' | 'contract_signed' | 'shipped' | 'paid'
   | 'brief' | 'revision' | 'revision_extra' | 'approved' | 'status' | 'details_thanks' | 'reminder'
   | 'agreed_ack' | 'deposit' | 'final_stands' | 'not_agreed' | 'parked' | 'passed_on' | 'signed' | 'refinal' | 'contract_differs' | 'misaddressed' | 'product_problem'
-  | 'not_approved' | 'paused' | 'limit_stands' | 'yes_check' | 'next_enquiry' | 'nothing_booked' | 'cancel_check' | 'reinstated' | 'frustrated' | 'no_worries' | 'pending' | 'delivered' | 'payment_check' | 'what_if' | 'no_change' | 'farewell' | 'misquote' | 'our_price' | 'next_campaign' | 'terms_stand' | 'payment_terms' | 'part_paid' | 'not_shipped' | 'deposit_due' | 'good_news' | 'approved_part' | 'signed_unseen'
+  | 'not_approved' | 'paused' | 'limit_stands' | 'yes_check' | 'next_enquiry' | 'nothing_booked' | 'cancel_check' | 'reinstated' | 'frustrated' | 'no_worries' | 'pending' | 'delivered' | 'payment_check' | 'what_if' | 'no_change' | 'farewell' | 'misquote' | 'our_price' | 'next_campaign' | 'terms_stand' | 'payment_terms' | 'part_paid' | 'not_shipped' | 'deposit_due' | 'good_news' | 'approved_part' | 'signed_unseen' | 'net_stands'
 
 /** What we need from the brand to write the agreement. */
 export const REQUIRED_DETAILS: (keyof Details)[] = ['legalName', 'signerName', 'signerEmail']
@@ -493,7 +493,7 @@ export function decide(dealIn: Deal, reading: Reading, policy: Policy): { decisi
   // We move on price only in answer to a price. A change of scope with no figure is re-quoted at the same level.
   const priced = feeStated || reading.budgetMax !== null
   const holdAsk = (!priced || brandMove < -1e-9) && deal.lastAsk !== null && !deal.finalSent
-  let ask = amending ? Math.max(S.floorRatio, deal.amendFloor!) : deal.finalSent ? S.floorRatio : holdAsk ? deal.lastAsk! : nextAsk(deal.lastAsk, deal.round, brandMove, policy)
+  let ask = amending ? Math.max(S.floorRatio, deal.amendFloor!) : deal.finalSent ? (priced || deal.lastAsk === null ? S.floorRatio : Math.max(S.floorRatio, deal.lastAsk)) : holdAsk ? deal.lastAsk! : nextAsk(deal.lastAsk, deal.round, brandMove, policy)
   const threshold = amending ? ask - 1e-9 : Math.max(S.floorRatio, Math.min(ask, S.autoAcceptRatio))
   const acceptable = cashOffered && changes.length === 0 && r >= threshold && full.totalFee >= minCash(full, policy)
 
@@ -864,7 +864,9 @@ function after(
     } else notes.push('revision')
   }
   if (sig.has('content_approved')) {
-    const only = (reading.approvedOnly ?? []).filter(n => n >= 1 && n <= agreed.terms.videos)
+    // 0 stands for "one of them, not named": the next video not yet approved
+    const nextOpen = Array.from({ length: agreed.terms.videos }, (_, i) => i + 1).find(n => !(c.approvedVideos ?? []).includes(n)) ?? 1
+    const only = (reading.approvedOnly ?? []).map(n => n === 0 ? nextOpen : n).filter(n => n >= 1 && n <= agreed.terms.videos)
     if (only.length && agreed.terms.videos > 1 && !c.contentApproved) {
       c.approvedVideos = [...new Set([...(c.approvedVideos ?? []), ...only])]
       if (c.approvedVideos.length >= agreed.terms.videos) { c.contentApproved = true; notes.push('approved'); events.push('content_approved') }
@@ -872,6 +874,8 @@ function after(
     } else { c.contentApproved = true; notes.push('approved'); events.push('content_approved') }
   }
   if (sig.has('call_request')) notes.push('call')
+  // "our standard cycle is net 45" said in passing on an agreed deal: the agreed terms are pointed to, once
+  if (reading.terms.netDays && reading.terms.netDays.value > agreed.terms.netDays && !sig.has('change_terms') && !/\?\s*$/.test(reading.terms.netDays.evidence.trim()) && !deal.log.includes('net terms pointed out')) { deal.log.push('net terms pointed out'); notes.push('net_stands') }
   if (sig.has('handoff')) { notes.push('handoff'); deal.contactName = null; events.push('contact_changed') }
   else if (reading.contactName && reading.contactName !== deal.contactName) deal.contactName = reading.contactName
   if (sig.has('chase')) { notes.push('status'); escalate.push('The brand asks for a status update.') }
