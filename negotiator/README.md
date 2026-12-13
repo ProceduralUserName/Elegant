@@ -33,6 +33,15 @@ Every inbound email goes through the same steps (`src/agent/pipeline.ts`):
 
 The model only reads. It never decides and never writes.
 
+## Whose voice the replies are in
+
+Every reply is written as the creator, in the first person, and signed with the creator's name: "I can do 2 videos for $1,300", "let me check on this and I will come back to you", "Best, Maya". The brand is talking to the creator, not to an agent for her. The creator's handle never appears as a third party, and nothing says "I am checking with her".
+
+- **What it does not know, it still does not make up.** A question only the creator can answer becomes a task for the creator, exactly as before; the brand is told "I need to check and will follow up", and the creator's answer goes out in the same voice.
+- **It does not claim to be typed by hand.** Asked whether a person or a program is writing, it says: "I use an automated assistant to help write my partnership email, including this reply. The terms are the ones I have set, and I approve every agreement myself before it is signed."
+- **Checked on every recorded thread.** A test replays all 47 play-test threads (over 500 replies) and fails if any reply names the handle, says "the creator", "she" or "her", or is not signed with the creator's name.
+- **A representative is still possible.** Setting `voice: "representative"` on the creator, with a sign-off such as "Alex / Partnerships for @maya.cooks", gives the earlier behaviour: a named person writing on the creator's behalf.
+
 ## The life of a deal
 
 | Stage | What the engine does |
@@ -181,7 +190,7 @@ The reader defaults to the smallest Claude model (`claude-haiku-5-5`). One call 
 
 | Route | What it does |
 | --- | --- |
-| `PUT /creators/:id` | Create or update a creator: inbox address, handle, sign-off, facts, and any part of the pricing policy |
+| `PUT /creators/:id` | Create or update a creator: inbox address, handle, sign-off (the creator's name), voice, facts, and any part of the pricing policy |
 | `POST /inbound` | Hand in one email, either the raw message (`Content-Type: message/rfc822`) or JSON (`from`, `to`, `subject`, `text`, `messageId`, `inReplyTo`, `references`) |
 | `GET /deals`, `GET /deals/:id` | List deals; one deal with its messages, tasks and any held email |
 | `GET /deals/:id/contract` | The draft agreement, once terms are agreed and the signer details are in |

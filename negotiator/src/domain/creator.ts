@@ -9,7 +9,13 @@ export interface Fact {
 
 export interface Creator {
   id: string
-  /** How replies are signed, e.g. "Alex, partnerships for @maya.cooks". The agent never poses as the creator. */
+  /**
+   * Who the replies are written as. 'creator' (the default): in the creator's own first person, signed with the
+   * creator's name; the handle is never used as a third party. 'representative': written by a named person on
+   * the creator's behalf, who refers to the creator by handle.
+   */
+  voice?: 'creator' | 'representative'
+  /** How replies are signed: the creator's name ("Maya"), or for a representative "Alex\nPartnerships for @maya.cooks". */
   signoff: string
   handle: string
   /** Name used on agreements; the handle is used when this is not set. */

@@ -31,11 +31,11 @@ const PERSONAS: [Persona, number][] = [['standard', 24], ['premium', 10], ['lowb
 export const creator: Creator = {
   id: 'sim-creator',
   handle: '@maya.cooks',
-  signoff: 'Alex\nPartnerships for @maya.cooks',
+  signoff: 'Maya',
   policy: { ...defaultPolicy(), fx: { yen: 0.0067 } }, // the simulated brands' euro and pound figures are scored at face value, so only yen has a rate here
   facts: [
-    { topic: 'stats', text: 'The account has 214,000 followers, and recent videos average 85,000 views with a 6.2% engagement rate.' },
-    { topic: 'audience', text: 'The audience is 78% US-based and mostly women aged 25 to 34.' },
+    { topic: 'stats', text: 'My account has 214,000 followers, and my recent videos average 85,000 views with a 6.2% engagement rate.' },
+    { topic: 'audience', text: 'My audience is 78% US-based and mostly women aged 25 to 34.' },
     { topic: 'availability', text: 'Content normally goes live within 14 days of the product arriving.' },
     { topic: 'past_work', text: 'Recent partners include kitchen and home brands; the media kit has examples.' }
   ],
@@ -45,7 +45,7 @@ export const creator: Creator = {
     { about: ['bank fee', 'bank fees', 'wire fee', 'transfer fee', 'receiving fee', 'bank charges'], text: 'Bank and transfer fees are covered by the sender, so the amount that arrives should match the invoice.' },
     { about: ['invoice be in', 'invoice in yen', 'invoice in euros', 'which currency', 'what currency'], text: 'Invoices are issued in US dollars.' },
     { about: ['shipping address', 'delivery address', 'address should we', 'address to send', 'where should we ship', 'where do we ship', 'where to ship', 'address with a phone'], text: 'The shipping address, with a contact number for the courier, is sent with the agreement once the terms are confirmed.' },
-    { about: ['recipe', 'cooking video', 'cooking videos'], text: 'Yes: recipe and cooking videos are what the account is about.' },
+    { about: ['recipe', 'cooking video', 'cooking videos'], text: 'Yes: recipe and cooking videos are what my account is about.' },
     { about: ['indemnity', 'indemnify', 'indemnification'], text: 'On indemnity: a mutual indemnity is fine, each side covering claims that arise from its own breach.' },
     { about: ['w-9', 'w9', 'vendor form', 'vendor onboarding', 'supplier form', 'onboarding form'], text: 'A W-9 and your vendor onboarding form are no problem: send the form over and it will come back completed with the signed agreement.' },
     { about: ['payment method', 'payment methods', 'ach', 'wire transfer', 'paypal', 'how do we pay', 'how should we pay'], text: 'Payment is by bank transfer (ACH or wire); the details are on the invoice.' },
@@ -56,18 +56,18 @@ export const creator: Creator = {
     { about: ['reporting', 'performance report', 'analytics', 'view numbers', 'insights'], text: 'A screenshot of the analytics for each video (views, watch time, engagement) is sent seven days after it is posted, on request.' },
     { about: ['sample units', 'how many units', 'how many samples', 'units does she need', 'units do you need'], text: 'Two units are enough: one to film with and one spare.' },
     { about: ['ftc', 'disclosure', '#ad'], text: 'Every sponsored post is disclosed as an ad, with the platform label and #ad.' },
-    { about: ['which platform will', 'what platform will', 'which platforms will', 'what platforms will', 'which platform does she post', 'which platform is this for', 'what platform is this for', 'which channel will', 'tiktok or', 'instagram or', 'posted on tiktok', 'post on tiktok', 'go on tiktok', 'where will the video', 'where will the videos', 'where will it be posted', 'where will they be posted'], text: 'The videos are posted on TikTok, on the creator account this deal is for.' },
+    { about: ['which platform will', 'what platform will', 'which platforms will', 'what platforms will', 'which platform does she post', 'which platform is this for', 'what platform is this for', 'which channel will', 'tiktok or', 'instagram or', 'posted on tiktok', 'post on tiktok', 'go on tiktok', 'where will the video', 'where will the videos', 'where will it be posted', 'where will they be posted'], text: 'The videos are posted on TikTok, on my account.' },
     { about: ['how long will the video', 'how long will each video', 'how long will the videos', 'how long is each video', 'how long are the videos', 'video length', 'length of the video', 'length of each video', 'how many seconds', 'video duration', 'duration of the video', 'duration of each video'], text: 'Each video runs 30 to 60 seconds.' },
     { about: ['credit card', 'debit card', 'by card', 'card payment', 'pay with a card', 'pay with card', 'amex', 'stripe'], text: 'Card payments are not set up: payment is by bank transfer (ACH or wire), and the details are on the invoice.' },
     { about: ['receipt', 'proof of payment', 'paid invoice', 'invoice marked paid'], text: 'Yes: a receipt is sent for every payment once it arrives.' },
     { about: ['keep the product', 'keeps the product', 'keep the sample', 'keep the samples', 'keep the unit', 'keep the units', 'product back', 'samples back', 'sample back', 'send it back', 'return the product', 'return the sample', 'return the samples', 'returned to us', 'need it back', 'need them back'], text: 'Products sent for filming are kept and not returned. If you need a unit back, say so before it ships and include a prepaid return label.' },
-    { about: ['tag our', 'tag us', 'tag the brand', 'tagged in', 'mention our account', 'mention us in the caption', 'our handle in the caption'], text: 'Yes: the brand account is tagged in the caption of every sponsored video.' },
+    { about: ['tag our', 'tag us', 'tag the brand', 'tagged in', 'mention our account', 'mention us in the caption', 'our handle in the caption'], text: 'Yes: I tag the brand account in the caption of every sponsored video.' },
     { about: ['tracking number', 'tracking info', 'tracking information', 'tracking link'], text: 'Yes, please send the tracking number once the parcel is on its way.' },
     { about: ['link in bio', 'link in her bio', 'link in the bio', 'link in your bio', 'bio link'], text: 'A link in the bio is not included by default; it can be added to the terms if you would like it.' },
     { about: ['raw footage', 'raw files', 'raw clips', 'unedited footage', 'project files'], text: 'Raw footage is not included: the deliverable is the finished video.' },
     { about: ['music', 'audio', 'which song', 'what song'], text: 'Sponsored videos use original audio or music cleared for commercial use.' },
     { about: ['hashtag', 'hashtags'], text: 'Your campaign hashtags can be added to the caption: send them over with the brief.' },
-    { about: ['time zone', 'timezone', 'working hours', 'office hours'], text: 'This side works on US Pacific time; replies go out on working days.' }
+    { about: ['time zone', 'timezone', 'working hours', 'office hours'], text: 'I work on US Pacific time; replies go out on working days.' }
   ]
 }
 

@@ -14,6 +14,7 @@ const CreatorBody = z.object({
   address: z.string().email(),
   handle: z.string().min(1),
   signoff: z.string().min(1),
+  voice: z.enum(['creator', 'representative']).optional(),
   legalName: z.string().optional(),
   facts: z.array(z.object({ topic: TOPIC, text: z.string().min(1) })).default([]),
   /** Any part of the policy; what is left out keeps its default (or its current value on an update). */
@@ -84,7 +85,7 @@ export function createApi(service: Service, store: Store, token: string): Server
       const current = store.creator(parts[1]!)
       const policy = merge(current?.creator.policy ?? defaultPolicy(), p.policy as Record<string, Record<string, unknown>> | undefined)
       if (policy.strategy.floorRatio > policy.strategy.anchorRatio) throw new HttpError(400, 'floorRatio cannot be above anchorRatio')
-      service.putCreator({ id: parts[1]!, handle: p.handle, signoff: p.signoff, legalName: p.legalName, facts: p.facts, policy }, p.address)
+      service.putCreator({ id: parts[1]!, handle: p.handle, signoff: p.signoff, voice: p.voice, legalName: p.legalName, facts: p.facts, policy }, p.address)
       return store.creator(parts[1]!)
     }
 

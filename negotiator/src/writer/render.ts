@@ -28,6 +28,9 @@ function optionLine(o: Option, creator: Creator, withLabel: boolean): string {
 let SPREAD: number | undefined
 let DATES: string[] | undefined
 let WHAT_IF = ''
+/** True when the reply is written as the creator, in the first person. */
+let ME = true
+const v = (representative: string, mine: string) => ME ? mine : representative
 const listed = (xs: string[]) => xs.length === 1 ? xs[0]! : xs.slice(0, -1).join(', ') + ' and ' + xs.at(-1)
 function paymentLine(t: FullTerms, creator: Creator): string {
   const upfront = t.upfrontPct >= 100 ? 'Payment in full upfront' : t.upfrontPct <= 0 ? `Payment net ${t.netDays} after posting` : `${t.upfrontPct}% upfront, balance net ${t.netDays}`
@@ -65,7 +68,7 @@ function clarifyLine(u: Unresolved): string {
   }
 }
 
-/** Fixed wording for everything that is not a number. `who` is the creator's handle. */
+/** Fixed wording for everything that is not a number. `who` is the creator's handle, used only by a representative. */
 function noteLine(note: Note, who: string, pay?: Decision['money'], live = false): string {
   switch (note) {
     case 'call': return 'I keep everything in writing so that nothing gets lost between us, so email is the best way to reach me. Happy to answer anything here.'
@@ -75,11 +78,11 @@ function noteLine(note: Note, who: string, pay?: Decision['money'], live = false
     case 'handoff': return 'Thanks for the introduction, and good to meet the new point of contact.'
     case 'balance': return pay ? `On the money: the fee is ${money(pay.fee)}; ${pay.paid > 0 ? `${money(pay.paid)} has been reported paid, which leaves ${money(pay.due)}` : `nothing has been reported paid yet, so ${money(pay.due)} is still to come`}.` : 'Nothing has changed on the payments since my last note.'
     case 'english': return 'Thanks for your message. I work in English, so could you send the key points in English? I do not want to misread anything.'
-    case 'cancelled': return `Understood, and thank you for letting me know. I have passed this on to ${who}. If any work has already been delivered I will follow up on that separately.`
+    case 'cancelled': return `Understood, and thank you for letting me know.${v(` I have passed this on to ${who}.`, '')} If any work has already been delivered I will follow up on that separately.`
     case 'restate': return 'So that we stay on the same page, these are the terms we agreed:'
     case 'change_unclear': return 'Could you spell out exactly which of the agreed terms you would like to change, and to what? I will then confirm what is possible.'
-    case 'date_check': return `Noted on the timing. I am confirming the date with ${who} and will come back to you.`
-    case 'checking': return `I am checking this with ${who} and will come back to you shortly.`
+    case 'date_check': return v(`Noted on the timing. I am confirming the date with ${who} and will come back to you.`, 'Noted on the timing. Let me check the date against my schedule and I will come back to you.')
+    case 'checking': return v(`I am checking this with ${who} and will come back to you shortly.`, 'Let me check on this and I will come back to you shortly.')
     case 'part_paid': return pay
       ? `Thanks for the payment update. By my count that brings what has been sent to ${money(pay.paid)} of the ${money(pay.fee)} fee, which leaves ${money(pay.due)}.${pay.paid < pay.dep - 1 ? ` Of the upfront payment of ${money(pay.dep)}, ${money(pay.dep - pay.paid)} is still to come.` : ''} I will confirm each payment once it has landed.`
       : 'Thanks for the payment update. I will confirm once it has landed.'
@@ -88,53 +91,53 @@ function noteLine(note: Note, who: string, pay?: Decision['money'], live = false
       : 'A quick note on payment: with the agreement signed, the upfront payment is now due. Let me know once it has been sent.'
     case 'not_approved': return 'You are right, and I have corrected the record: no content is marked as approved.'
     case 'not_shipped': return 'Understood, I have noted that the product has not gone out yet. Send the tracking details when it does.'
-    case 'payment_terms': return `On payment, the schedule stays as we agreed it, including the upfront part. I have put your request to ${who}, and unless I confirm a change in writing the agreed payment terms apply.`
+    case 'payment_terms': return `On payment, the schedule stays as we agreed it, including the upfront part. ${v(`I have put your request to ${who}`, 'I have noted your request')}, and unless I confirm a change in writing the agreed payment terms apply.`
     case 'terms_stand': return 'Those are not quite the figures we agreed. The terms both sides confirmed earlier in this thread, and the ones the agreement is drawn up on, are:'
     case 'cancel_check': return 'Sorry to hear things are tight. Nothing is cancelled: the deal stays exactly as agreed unless you tell me you are cancelling. If there is something that would make it easier, such as timing, tell me and I will see what can be done.'
-    case 'reinstated': return `Good to hear, and understood: nothing is cancelled and the deal is on, on the terms we agreed. I have let ${who} know.`
-    case 'next_enquiry': return `On a further campaign: yes, I would be glad to look at it, and I have let ${who} know it may be coming. The fee depends on the final scope, so send me the deliverables and dates once it is approved on your side and I will quote it then. Nothing is booked or agreed until we have both confirmed terms.`
+    case 'reinstated': return `Good to hear, and understood: nothing is cancelled and the deal is on, on the terms we agreed.${v(` I have let ${who} know.`, '')}`
+    case 'next_enquiry': return `On a further campaign: yes, I would be glad to look at it${v(`, and I have let ${who} know it may be coming`, '')}. The fee depends on the final scope, so send me the deliverables and dates once it is approved on your side and I will quote it then. Nothing is booked or agreed until we have both confirmed terms.`
     case 'nothing_booked': return 'Understood, and apologies for running ahead. Nothing new is agreed and no agreement will go out for it. When you want to pick the idea up again, just write to me here.'
     case 'yes_check': return 'Thanks. Just so I do not assume: is that a yes to the terms in my last email? A one-word yes is all I need, and I will get the agreement ready.'
-    case 'paused': return `Understood: on hold, not cancelled. I have let ${who} know not to start anything until you confirm the campaign is back on, and nothing in our agreement changes in the meantime.`
+    case 'paused': return `Understood: on hold, not cancelled. ${v(`I have let ${who} know not to start anything`, 'I will not start anything')} until you confirm the campaign is back on, and nothing in our agreement changes in the meantime.`
     case 'limit_stands': return ''
     case 'what_if': return `For reference only, and without changing anything we have agreed, that would be:\n${WHAT_IF}\nNothing changes unless you ask me to change it.`
     case 'no_change': return 'Understood: nothing changes, and the terms we agreed stay exactly as they are. No new agreement is needed.'
     case 'original_stands': return 'Understood. In that case the terms we originally agreed stay in place:'
-    case 'contract_received': return `Thanks for sending the agreement. ${who} will review and sign, and I will let you know if anything needs changing.`
-    case 'contract_signed': return 'Thanks for the signed copy, that is everything we need on the paperwork.'
+    case 'contract_received': return `Thanks for sending the agreement. ${v(`${who} will review and sign, and I`, 'I will review and sign it, and')} will let you know if anything needs changing.`
+    case 'contract_signed': return `Thanks for the signed copy, that is everything ${v('we', 'I')} need on the paperwork.`
     case 'shipped': return 'Thanks for sending the product. I will confirm once it has arrived.'
     case 'paid': return 'Thanks for the payment update. I will confirm once it has landed.'
-    case 'brief': return `Thanks for the brief, I have passed it on to ${who}.`
+    case 'brief': return v(`Thanks for the brief, I have passed it on to ${who}.`, 'Thanks for the brief, I have it.')
     case 'revision': return 'Thanks for the feedback. I have passed the changes on and a revised cut will follow.'
-    case 'revision_extra': return `Thanks for the feedback. That goes beyond the revision rounds in our agreement, so I am checking with ${who} how best to handle it and will come back to you.`
+    case 'revision_extra': return `Thanks for the feedback. That goes beyond the revision rounds in our agreement, so ${v(`I am checking with ${who} how best to handle it and`, 'let me look at how best to handle it and I')} will come back to you.`
     case 'approved': return live ? 'Great, glad you are happy with it, and thanks for confirming it is live.' : 'Great, glad you are happy with it. It will go live as agreed.'
-    case 'status': return `Thanks for checking in. I am getting an exact update from ${who} and will come back to you with timing.`
+    case 'status': return v(`Thanks for checking in. I am getting an exact update from ${who} and will come back to you with timing.`, 'Thanks for checking in. Let me pull together an exact update and I will come back to you with timing.')
     case 'details_thanks': return 'Thanks for the details, noted.'
-    case 'net_stands': return 'One note on timing: our agreement has the balance due on the payment terms we both confirmed, so I have kept the invoice on those rather than a longer cycle. If that is a problem on your side, tell me and I will raise it with ' + who + '.'
-    case 'signed_unseen': return `Thanks for letting me know it is signed. I will confirm once the signed copy is with ${who}.`
+    case 'net_stands': return 'One note on timing: our agreement has the balance due on the payment terms we both confirmed, so I have kept the invoice on those rather than a longer cycle. If that is a problem on your side, tell me and I will ' + v('raise it with ' + who, 'see what can be done') + '.'
+    case 'signed_unseen': return `Thanks for letting me know it is signed. I will confirm once the signed copy ${v(`is with ${who}`, 'has reached me')}.`
     case 'approved_part': return 'Great, glad that one is approved; I have marked it as such. The rest stay open until you have approved them too.'
-    case 'good_news': return `That is great to hear, thank you for sharing it. I will make sure ${who} sees it.`
+    case 'good_news': return `That is great to hear, thank you for sharing it.${v(` I will make sure ${who} sees it.`, '')}`
     case 'reminder': return 'Just checking in on this, in case my last note got buried.'
     case 'deposit': return 'Thanks for sending the upfront payment. I will confirm once it has landed; the balance follows on the agreed terms.'
     case 'final_stands': return 'Thank you for coming back to me. I have gone as far as I can on this one, so the terms below are where I have to stay. They remain open if you would like to go ahead.'
     case 'parked': return 'Understood, and apologies for running ahead. Nothing new is agreed and no agreement will go out for it. When you want to pick the idea up again, just write to me here.'
     case 'not_agreed': return 'Apologies, I read your last note as a yes. Nothing is agreed until you confirm, and no agreement will go out before then. For when you are ready, the offer on the table is:'
-    case 'passed_on': return `Thanks for this. I have passed it on to ${who} and will come back to you.`
+    case 'passed_on': return v(`Thanks for this. I have passed it on to ${who} and will come back to you.`, 'Thanks for this. Let me look into it and I will come back to you.')
     case 'agreed_ack': return 'Yes, we are agreed on the terms above in this thread, thank you. The agreement for signature is the next step.'
     case 'refinal': return 'Thanks for coming back to me. For that package, this is the best I can do:'
-    case 'contract_differs': return `Thanks for sending the agreement. Before it can be signed I need to flag that it goes beyond what we agreed, so I am checking it with ${who} and will come back to you.`
+    case 'contract_differs': return `Thanks for sending the agreement. Before it can be signed I need to flag that it goes beyond what we agreed, so I am ${v(`checking it with ${who}`, 'checking it on my side')} and will come back to you.`
     case 'misaddressed': return 'This one looks as if it was meant for someone else, so I have not acted on anything in it. If it was for me, just let me know.'
-    case 'product_problem': return `Sorry to hear about the parcel. I have asked ${who} to check it and will come back to you on what is needed and on timing.`
+    case 'product_problem': return `Sorry to hear about the parcel. ${v(`I have asked ${who} to check it and`, 'Let me check on it and I')} will come back to you on what is needed and on timing.`
     case 'frustrated': return 'I am sorry for the frustration, and I do want to make this work.'
     case 'no_worries': return 'No problem at all, and thank you for the note.'
     case 'pending': return ''
     case 'delivered': return 'Thanks, noted that the parcel has been delivered.'
-    case 'payment_check': return `Thanks for the payment update. The amount does not match what I have for this stage of the agreement, so I am checking it with ${who} and will come back to you.`
-    case 'next_campaign': return `Thank you, I would be glad to look at more work together. Let us get this campaign finished first, and I am raising the next one with ${who} so that it can be planned properly.`
+    case 'payment_check': return `Thanks for the payment update. The amount does not match what I have for this stage of the agreement, so I am ${v(`checking it with ${who}`, 'checking it on my side')} and will come back to you.`
+    case 'next_campaign': return `Thank you, I would be glad to look at more work together. Let us get this campaign finished first, and ${v(`I am raising the next one with ${who} so that it`, 'then the next one')} can be planned properly.`
     case 'farewell': return 'Thank you, it has been a pleasure working together. Whenever you would like to plan the next one, just reply here.'
     case 'misquote': return 'One correction first: the figure you quote back is not the one in my last offer. The numbers below are the current ones.'
     case 'our_price': return 'My quote for this package still stands, so I have kept the fee at that figure.'
-    case 'signed': return 'Thanks for signing, that is everything we need on the paperwork.'
+    case 'signed': return `Thanks for signing, that is everything ${v('we', 'I')} need on the paperwork.`
   }
 }
 
@@ -187,6 +190,7 @@ function pick<T>(xs: T[], seed: string): T {
 export function render(decision: Decision, deal: Deal, creator: Creator, answers: Answer[]): string | null {
   if (decision.action === 'IGNORE' || decision.action === 'WAIT' || (decision.action === 'HOLD' && !decision.notes.length)) return null
   const seed = deal.id + deal.round + decision.action
+  ME = creator.voice !== 'representative'
   const who = creator.handle
   const noteBlock = (skip: Note[] = []) => { const ls = decision.notes.filter(n => !skip.includes(n)).map(n => (n === 'status' && (decision.money || decision.heard?.annoyed) && !answers.some(x => !!x.text && (x.text.startsWith('Here is where things stand') || x.text.startsWith('Everything on this deal is done'))) ? statusText(deal, creator) : null) ?? noteLine(n, who, decision.money, !!decision.heard?.live)).filter((l, i, all) => !(l.startsWith('Thanks for checking in') && answers.some(x => !!x.text && (x.text.startsWith('Here is where things stand') || x.text.startsWith('Everything on this deal is done')))) && all.indexOf(l) === i); for (const l of [...ls.filter(l => !l.endsWith(':')), ...ls.filter(l => l.endsWith(':'))]) lines.push(l, '') }
   const lines: string[] = [`Hi${deal.contactName ? ' ' + deal.contactName : ''},`, '']
@@ -212,13 +216,13 @@ export function render(decision: Decision, deal: Deal, creator: Creator, answers
     const quotable = [...new Set(pending.map(p => p.question.text.trim().replace(/\s+/g, ' ')))].filter(t => !/\d/.test(t) && t.length <= 140 && !/https?:|@/.test(t))
     const distinct = new Set(pending.map(p => p.question.text.trim().replace(/\s+/g, ' '))).size
     if (pending.length >= 2 && quotable.length >= 2 && quotable.length >= distinct - 2) {
-      lines.push(`These I am checking with ${who}, and I will follow up on them separately:`)
+      lines.push(v(`These I am checking with ${who}, and I will follow up on them separately:`, 'These I need to check, and I will follow up on them separately:'))
       for (const t of quotable) lines.push('- ' + t)
       if (quotable.length < distinct) lines.push(`- and your other ${distinct - quotable.length > 1 ? 'questions' : 'question'}`)
       lines.push('')
     } else if (pending.length) lines.push(named.length
-      ? `I'm confirming ${named.join(' and ')}${named.length < topics.length ? ' and your other question' : ''} with ${who} and will follow up on that separately.`
-      : `I'm checking your ${pending.length > 1 ? 'questions' : 'question'} with ${who} and will follow up on that separately.`, '')
+      ? `${v("I'm confirming", 'I need to confirm')} ${named.join(' and ')}${named.length < topics.length ? ' and your other question' : ''}${v(` with ${who}`, '')} and will follow up on that separately.`
+      : `${v("I'm checking", 'I need to check on')} your ${pending.length > 1 ? 'questions' : 'question'}${v(` with ${who}`, '')} and will follow up on that separately.`, '')
   }
 
   SPREAD = decision.heard?.spread
@@ -228,7 +232,7 @@ export function render(decision: Decision, deal: Deal, creator: Creator, answers
 
   switch (decision.action) {
     case 'INFO': {
-      lines.push(pick(['Thanks for reaching out, this sounds like a good fit.', 'Thanks for getting in touch, happy to look at this.', 'Thanks for thinking of us for this.'], seed), '')
+      lines.push(pick(['Thanks for reaching out, this sounds like a good fit.', 'Thanks for getting in touch, happy to look at this.', v('Thanks for thinking of us for this.', 'Thanks for thinking of me for this.')], seed), '')
       noteBlock(['chase', 'nudge'])
       answerBlock()
       const q = decision.rateQuote!

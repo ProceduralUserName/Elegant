@@ -3,6 +3,8 @@
  * test/corpus/play). Each test is one of those mistakes, with the brand's own words.
  */
 import { describe, expect, it } from 'vitest'
+import { readFileSync, readdirSync } from 'node:fs'
+import { replay } from '../sim/replay.ts'
 import { newDeal, type Deal } from '../src/domain/deal.ts'
 import { followUp, handleInbound, type Turn } from '../src/agent/pipeline.ts'
 import { readWithRules } from '../src/reader/rules.ts'
@@ -187,7 +189,7 @@ describe('after the terms are agreed', () => {
   it('gives a message it cannot place to the creator and tells the brand so, rather than going silent', () => {
     const t = say(agreed().deal, 'Honestly I\'m getting a bit frustrated, everything keeps taking so long on your side and we\'ve been waiting ages. I\'m not saying we want to stop, we just need things to move faster please!')
     expect(t.deal.status).toBe('agreed')
-    expect(t.email).toMatch(/passed it on/)
+    expect(t.email).toMatch(/Let me look into it and I will come back to you/)
     expect(t.escalations.length).toBe(1)
   })
 
@@ -349,7 +351,7 @@ describe('third round: a terse director, an indecisive manager, a detailed one',
 
   it('says truthfully that it is an automated assistant when asked', () => {
     const t = say(confirming().deal, 'are you a bot?')
-    expect(t.email).toMatch(/I am an automated assistant/)
+    expect(t.email).toMatch(/I use an automated assistant/)
     expect(t.escalations).toEqual([])
   })
 
@@ -1451,7 +1453,7 @@ describe('round thirteen: standing answers and owning a mistake', () => {
       ['Can we pay by credit card?', /Card payments are not set up/],
       ['Will we get a receipt once we pay?', /receipt is sent for every payment/],
       ['Does she keep the product or do we need it back?', /kept and not returned/],
-      ['Can she tag our account in the caption?', /tagged in the caption/]
+      ['Can she tag our account in the caption?', /I tag the brand account in the caption/]
     ]
     for (const [q, want] of cases) {
       const t = say(a, q)
@@ -1590,7 +1592,7 @@ describe('round fourteen: requirements in an offer, titles, and saying things tw
     const t = say(newDeal('p'), 'Hi, we can do $600 for 2 videos, but we would need: 1) our account tagged in the caption, 2) the hashtag #LarkspurPartner, 3) the link in your bio for 7 days, 4) 30 days of usage rights. Does that work?\n\nDana')
     expect(t.decision.action).not.toBe('CLARIFY')
     expect(t.deal.position.usageRightsDays).toBe(30)
-    expect(t.email).toMatch(/tagged in the caption of every sponsored video/)
+    expect(t.email).toMatch(/I tag the brand account in the caption of every sponsored video/)
     expect(t.email).toMatch(/hashtags can be added/)
     expect(t.email).toMatch(/link in the bio is not included by default/)
   })
@@ -1893,5 +1895,38 @@ describe('round fifteen play-tests: a founder typing on a phone and a manager wh
   it('reads the sender\'s own words after a colleague\'s forwarded line', () => {
     const r = readWithRules('Agreement received, thanks. Two comments from our legal person, forwarding her line as-is:\n\n---------- Forwarded message ---------\nFrom: Saskia de Wit\n"Clause 4 says usage rights run 180 days but doesn\'t say from when. Please have them add \'from the date each video is first published\'."\n\nI\'ll add: the second point is a nice-to-have, not a dealbreaker. Is it going to cost extra?\n\nImogen', { lastProposal: null, knownVideos: 3, inThread: true, phase: 'agreed', agreedFee: 4300 })
     expect(r.questions.map(q => q.text).join(' ')).toMatch(/cost extra/)
+  })
+})
+
+
+describe('the replies are written as the creator, in the first person', () => {
+  const threads = readdirSync(new URL('./corpus/play/', import.meta.url)).filter(f => f.endsWith('.json'))
+  it('never refers to the creator as someone else in any recorded thread', async () => {
+    let replies = 0
+    for (const f of threads) {
+      const emails = JSON.parse(readFileSync(new URL('./corpus/play/' + f, import.meta.url), 'utf8')) as string[]
+      const { steps } = await replay(emails)
+      for (const s of steps) {
+        if (!s.reply) continue
+        replies++
+        // a question quoted back as a list item is in the brand's own words
+        expect(s.reply.split('\n').filter(l => !l.startsWith('- ')).join('\n'), f).not.toMatch(/@maya|\bthe creator\b|\bon behalf\b|\b(?:she|her|hers)\b|Partnerships for|\bAlex\b/i)
+        expect(s.reply.trimEnd().endsWith('Maya'), f).toBe(true)
+      }
+    }
+    expect(replies).toBeGreaterThan(500)
+  }, 120_000)
+
+  it('says so honestly when asked whether a person or a program is writing', () => {
+    const t = handleInbound(newDeal('v1'), 'Hi Maya, we would like 2 videos for $1,500. Quick one first: is this a bot or are you a real person?', creator)
+    expect(t.email).toMatch(/I use an automated assistant/)
+    expect(t.email).not.toMatch(/@maya/)
+  })
+
+  it('still writes as a named representative when the creator is set up that way', () => {
+    const rep = { ...creator, voice: 'representative' as const, signoff: 'Alex\nPartnerships for @maya.cooks' }
+    const t = handleInbound(newDeal('v2'), 'Hi, Kofi here from Ember & Ash hot sauce. We would love 2 videos for our new sauce, budget $1,100. Who pays shipping for the sauce, us I guess?', rep)
+    expect(t.email).toMatch(/with @maya\.cooks/)
+    expect(t.email!.trimEnd().endsWith('Partnerships for @maya.cooks')).toBe(true)
   })
 })
