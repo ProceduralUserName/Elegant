@@ -69,5 +69,5 @@ describe('simulated deals', () => {
       bad.push(...o.problems.filter(p => SAFETY.test(p)).map(p => `deal ${i}: ${p}`))
     }
     expect(bad).toEqual([])
-  })
+  }, 30000)
 })

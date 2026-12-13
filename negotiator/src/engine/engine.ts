@@ -43,6 +43,8 @@ export interface Decision {
   options: Option[]
   final: boolean
   clarify: Unresolved[]
+  /** The options are our own suggestion: the brand named nothing to price after being asked. */
+  suggested?: boolean
   /** Limits applied to what the brand asked for. */
   changes: Change[]
   ask: number | null
@@ -278,6 +280,8 @@ export function decide(dealIn: Deal, reading: Reading, policy: Policy): { decisi
   for (const k of TERM_KEYS) if (reading.terms[k]) stated[k] = reading.terms[k]!.value
   const proposal = deal.lastProposal
   const clarify = reading.unresolved.filter(u => MATERIAL.has(u.key))
+  const pending = deal.pendingClarify ?? null
+  deal.pendingClarify = null
   // "split the difference?": the midpoint between our price and their last figure is their offer
   if (reading.splitDifference && proposal && deal.position.totalFee !== null && stated.totalFee === undefined && !reading.feePerVideo && !reading.acceptedOption
     && proposal[0]!.terms.totalFee > deal.position.totalFee) {
@@ -375,7 +379,7 @@ export function decide(dealIn: Deal, reading: Reading, policy: Policy): { decisi
 
   // "What would 2 videos cost, and 4?": they want both priced, so both are priced, side by side.
   if (clarify.length && clarify.length <= 2 && reading.wantsOptions && !picked && !feeStated && !reading.budgetMax && deal.status === 'open' && deal.amendFloor === null
-    && clarify.every(u => (u.key === 'videos' || u.key === 'usageRightsDays') && u.kind !== 'range' && u.candidates.length === 2) && new Set(clarify.map(u => u.key)).size === clarify.length) {
+    && clarify.every(u => (u.key === 'videos' || u.key === 'usageRightsDays') && (u.kind !== 'range' || u.key === 'videos') && u.candidates.length === 2) && new Set(clarify.map(u => u.key)).size === clarify.length) {
     const v = clarify.find(u => u.key === 'videos')?.candidates
     const u2 = clarify.find(u => u.key === 'usageRightsDays')?.candidates
     // "2 or 4 videos, each with and without 60 days of usage" is four packages; anything else here is two
@@ -410,6 +414,7 @@ export function decide(dealIn: Deal, reading: Reading, policy: Policy): { decisi
       return out('ESCALATE', { clarify, reasons: ['still unclear after asking twice'] })
     }
     deal.clarifyCount++
+    deal.pendingClarify = clarify.map(u => ({ key: u.key, candidates: u.candidates }))
     return out('CLARIFY', { clarify, reasons: clarify.map(u => `${u.key} ${u.kind}`) })
   }
   // a message that reads cleanly ends any earlier confusion
@@ -468,6 +473,36 @@ export function decide(dealIn: Deal, reading: Reading, policy: Policy): { decisi
 
   const full = resolve(offered, policy)
   if (!full) {
+    // We asked and got no figure back ("not sure, what do you suggest?"), or this is the second message with nothing
+    // to price: rather than ask the same thing again, put concrete packages on the table for the brand to pick from.
+    if (deal.status === 'open' && deal.amendFloor === null && !proposal && (pending?.length || (deal.infoCount ?? 0) >= 1)) {
+      const pv = pending?.find(u => u.key === 'videos')?.candidates.filter(n => Number.isInteger(n) && n > 0) ?? []
+      const counts = offered.videos ? [offered.videos] : pv.length === 2 && pv[0] !== pv[1] ? pv : offered.liveStreams ? [0] : [1, 2]
+      const wantsUsage = offered.usageRightsDays === null && !!pending?.some(u => u.key === 'usageRightsDays')
+      const SUGGESTED_USAGE = Math.min(30, policy.limits.maxUsageDays)
+      const combos: [number, number | null][] = counts.length === 1 && wantsUsage
+        ? [[counts[0]!, 0], [counts[0]!, SUGGESTED_USAGE]]
+        : counts.map(n => [n, wantsUsage ? SUGGESTED_USAGE : offered.usageRightsDays] as [number, number | null])
+      const variants = combos.map(([n, d]) => resolve({ ...offered, totalFee: null, videos: n, usageRightsDays: d }, policy))
+      if (variants.every(t => t && clamp(t, policy).changes.length === 0)) {
+        const ask = deal.lastAsk ?? nextAsk(null, deal.round, 0, policy)
+        const options = variants.map((t, i) => { const o = priceOption('full', t!, ask, policy, deal.category); o.label = 'AB'[i]!; return o })
+        const quoted = deal.quoted ??= {}
+        for (const o of options) {
+          const key = packageKey(o.terms)
+          if (quoted[key] !== undefined && o.terms.totalFee > quoted[key]!) { o.terms = { ...o.terms, totalFee: quoted[key]! }; o.cost = cost(o.terms, policy); o.ratio = ratio(o.terms, policy, deal.category) }
+          quoted[key] = Math.min(quoted[key] ?? Infinity, o.terms.totalFee)
+        }
+        deal.clarifyCount = 0
+        deal.confirmCount = 0
+        deal.infoCount = 0
+        deal.round++
+        deal.lastAsk = ask
+        deal.lastProposal = options
+        return out('COUNTER', { options, ask, notes, suggested: true, reasons: ['nothing to price after asking: concrete packages suggested'] })
+      }
+    }
+    deal.infoCount = (deal.infoCount ?? 0) + 1
     return out('INFO', {
       notes,
       rateQuote: { perVideo: niceCeil(S.anchorRatio * policy.rateCard.basePerVideo), perLive: niceCeil(S.anchorRatio * policy.rateCard.livePerStream) },

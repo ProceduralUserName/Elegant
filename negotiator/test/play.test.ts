@@ -1980,3 +1980,46 @@ describe('round seventeen: several questions in one casual email are each answer
     expect(t.escalations.length).toBe(1)
   })
 })
+
+describe('round seventeen: a non-answer gets concrete options, not the same question again', () => {
+  const play = (emails: string[]) => { let deal = newDeal('r17b'); return emails.map((e) => { const t = handleInbound(deal, e, creator); deal = t.deal; return t }) }
+
+  it('suggests priced packages when the brand answers a clarifying question with "what do you suggest?"', () => {
+    const [a, b] = play(['Hi Maya, Sam from Brightleaf Tea. We want some videos and usage rights, budget around $2,000. Thoughts?', 'not sure really, what do you suggest?'])
+    expect(a!.decision.action).toBe('CLARIFY')
+    expect(a!.email).toMatch(/^Hi Sam,/)
+    expect(b!.decision.action).toBe('COUNTER')
+    expect(b!.decision.suggested).toBe(true)
+    expect(b!.email).toMatch(/Option A: 1 video, usage rights for 30 days: \$800/)
+    expect(b!.email).toMatch(/Option B: 2 videos, usage rights for 30 days: \$1,575/)
+    expect(b!.escalations).toEqual([])
+  })
+
+  it('prices both ends of "2 or 3 videos" at once and takes "ok B then" as the choice', () => {
+    const [a, b] = play(['Hi Maya, Jo from Peak Oats here. We would like 2 or 3 videos, what would that cost?', 'ok B then'])
+    expect(a!.decision.action).toBe('COUNTER')
+    expect(a!.email).toMatch(/Option A: 2 videos: \$1,300/)
+    expect(a!.email).toMatch(/Option B: 3 videos: \$1,950/)
+    expect(b!.decision.action).toBe('ACCEPT')
+    expect(b!.deal.agreed!.terms.videos).toBe(3)
+  })
+
+  it('does not send the starting-rates note twice: the second empty message gets a proposal', () => {
+    const [a, b, c] = play(['hi do you do collabs', 'cool what are your rates', 'A pls'])
+    expect(a!.decision.action).toBe('INFO')
+    expect(b!.decision.action).toBe('COUNTER')
+    expect(b!.email).toMatch(/Option A: 1 video: \$650/)
+    expect(c!.decision.action).toBe('ACCEPT')
+    expect(c!.deal.agreed!.terms).toMatchObject({ videos: 1, totalFee: 650 })
+  })
+
+  it('asks about a wide range without offering only its two ends', () => {
+    const [a] = play(['Hi, we need 2-4 videos. Budget to be decided.'])
+    expect(a!.email).toMatch(/How many videos exactly, between 2 and 4\?/)
+  })
+
+  it('never greets a place or a common noun as a person', () => {
+    for (const e of ['Hello! Fans from Germany here, we love the channel. Priya with Oat Co. 2 videos for $900?', 'Hi Maya! Proposal from Oat Co attached, 2 videos for $900?'])
+      expect(play([e])[0]!.email).toMatch(/^Hi,/)
+  })
+})

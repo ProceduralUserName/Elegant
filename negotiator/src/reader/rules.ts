@@ -290,7 +290,7 @@ function classifyMoney(m: Money): void {
 
 // ───────────────────────── counts ─────────────────────────
 
-interface Count { value: number, sent: Sentence, s: number, e: number, old: boolean, vague: boolean, range: boolean, relative: boolean }
+interface Count { value: number, sent: Sentence, s: number, e: number, old: boolean, vague: boolean, range: boolean, relative: boolean, lo?: number }
 
 const COUNT_STOP = /\b(?:days?|weeks?|months?|years?|hours?|seconds?|minutes?|to|of|for|per|and|or|in|on|is|are|with|the|a|at|by|from|that|which|we|you|your|our|will|would|can|products?|items?|percent|dollars?|usd|times?|rounds?|sets?|revisions?|lives?|if|after|before|when)\b/
 const HYPOTHETICAL = /bonus|exceeds?\b|potential(?:ly)?|possibl[ey]|could turn into|future|long[- ]term|ongoing|down the (?:line|road)|if (?:it|this|all|things?|the first) (?:goes?|performs?|works?)|opportunity for more|additional (?:\w+ )?later|might (?:add|expand|extend)|may (?:add|expand|extend)|option to (?:add|extend|renew)/
@@ -316,7 +316,7 @@ function scanCounts(sent: Sentence, unit: string): Count[] {
   for (const h of all(new RegExp(`(?<![\\w$.,/])(${CNT})\\s?(?:-|to|or)\\s?(${CNT})\\s+((?:[a-z][a-z'/-]*\\s+){0,3}?)(${unit})\\b`), t)) {
     if (COUNT_STOP.test(h.m[3] ?? '')) continue
     const lo = toNum(h.m[1]!), hi = toNum(h.m[2]!)
-    if (hi > lo) push(hi, h.s, h.e, { range: true })
+    if (hi > lo) push(hi, h.s, h.e, { range: true, lo })
   }
   for (const h of all(new RegExp(`(?<![\\w$.,/-])(${CNT})(?!-off|-time|-stop)(?:\\s?x)?\\s*[-(]?\\s*((?:[a-z][a-z'/-]*\\s+){0,3}?)(${unit})\\b`), t)) {
     if (COUNT_STOP.test(h.m[2] ?? '')) continue
@@ -370,7 +370,9 @@ function resolveCounts(sentences: Sentence[], unit: string, key: TermKey): Count
   if (inTotal && hits.some(c => c.relative)) hits = hits.filter(c => !c.relative)
   const problem = hits.find(c => c.vague || c.range || c.relative)
   if (problem) {
-    return { field: null, unresolved: { key, kind: problem.range ? 'range' : 'ambiguous', candidates: uniq(hits.filter(c => c.value > 0).map(c => c.value)), evidence: problem.sent.orig } }
+    // "2 or 3 videos": the lower end is a candidate too
+    const lowN = problem.range ? problem.lo ?? 0 : 0
+    return { field: null, unresolved: { key, kind: problem.range ? 'range' : 'ambiguous', candidates: uniq([...(lowN > 0 ? [lowN] : []), ...hits.filter(c => c.value > 0).map(c => c.value)]), evidence: problem.sent.orig } }
   }
   const values = uniq(hits.map(c => c.value))
   if (values.length === 1) return { field: { value: values[0]!, evidence, basis: 'explicit' }, unresolved: null }
@@ -513,6 +515,8 @@ const Q_CATEGORIES: [QuestionCategory, RegExp][] = [
 
 /** "hey!! kofi here from ember & ash": a first name typed in lower case at the very start. */
 function lowerOpener(body: string): string | null {
+  const g = /(?:^|\n)[ \t]*(?:Hey|Hi|Hello|Dear|Hiya)\b[^,.!\n]{0,24}[,.!]+\s+(?:(?:this is|it'?s|i'?m|i am) )?(\p{Lu}\p{Ll}{1,14})(?: \p{Lu}[\p{L}'-]{1,20})? (?:from|at|with|over at) (?=\p{Lu})/u.exec(body.slice(0, 300))
+  if (g && !/^(?:Thanks|Greetings|Writing|Reaching|Following|Just|Quick|Team|Everyone|Hope|Love|Big|Huge|Coming|Back|Here|Checking|We|Our|My|The|This|Fans?|Friends|Folks|Guys|People|Someone|Anyone|Everybody|Brand|Company|Marketing|Greetings|Message|Email|Note|Enquiry|Inquiry|Partnership|Collab|Collaboration|Proposal|Offer|Sponsorship|Request|Question|Update|News|Order|Sample|Samples|Product|Gift|Invite|Invitation)$/.test(g[1]!)) return g[1]!
   const m = /(?:^|\n)[ \t]*(?:(?:hey|hi|hello|hiya|yo)\b[!,. \t]*)?([a-z]{3,14}) here (?:from|at|with)\b/.exec(body.slice(0, 300))
   if (!m || /^(?:back|again|still|right|just|team|everyone|all|its|hey|hello|over|out|down|writing|reaching)$/.test(m[1]!)) return null
   return m[1]![0]!.toUpperCase() + m[1]!.slice(1)
@@ -599,7 +603,7 @@ export function readWithRules(raw: string, ctx: ReadContext): Reading {
     // "3 videos / 60 days usage / 30 days Spark Ads / 90 days exclusivity": a list, each item on its own
     .split('\n').map(l => (l.match(/ \/ /g) ?? []).length >= 2 ? l.replace(/ \/ /g, ', ') : l).join('\n')
     .replace(/\b(\d{1,3}) ?d\b(?= (?:of )?(?:spark|ads|usage|exclusiv|net\b))/gi, '$1 days').replace(new RegExp(`\\b(\\d{1,3})\\s*\\((?:${W})\\)`, 'gi'), '$1').replace(new RegExp(`\\b(?:${W})\\s*\\((\\d{1,3})\\)`, 'gi'), '$1')
-  reading.contactName = prepared.signer ?? /^\s*(?:(?:Hey|Hi|Hello|Dear)\s+)?\p{Lu}\p{Ll}+(?:\s*(?:&|and)\s*\p{Lu}\p{Ll}+)?\s*[-–—]\s*(\p{Lu}\p{Ll}{1,14})(?=\.|,|:| here| again| with)/u.exec(prepared.body)?.[1] ?? /(?:^|[\s,.!])(?!(?:Spark|Usage|Video|Videos|Ads|Rights|Exclusivity|Payment|Invoice|Contract|Product|Draft|Brief|Thanks|Budget|Legal|Finance)\b)(\p{Lu}\p{Ll}{1,14})(?: (?!Ads\b)\p{Lu}[\p{L}'-]{1,24})? (?:here|again)(?:,|;| from| at| with)/u.exec(prepared.body)?.[1] ?? /\b(?:I'm|I am|This is|My name is|It's)\s+(\p{Lu}\p{Ll}{1,14})(?=(?:\s+\p{Lu}[\p{L}'-]{1,20})?(?:\s+(?:from|at|with|here|and|,)|[,.]))/u.exec(prepared.body)?.[1] ?? lowerOpener(prepared.body)
+  reading.contactName = prepared.signer ?? /^\s*(?:(?:Hey|Hi|Hello|Dear)\s+)?\p{Lu}\p{Ll}+(?:\s*(?:&|and)\s*\p{Lu}\p{Ll}+)?\s*[-–—]\s*(\p{Lu}\p{Ll}{1,14})(?=\.|,|:| here| again| with)/u.exec(prepared.body)?.[1] ?? /(?:^|[\s,.!])(?<!\b(?:from|in|at|of|to|near|around) )(?!(?:Spark|Usage|Video|Videos|Ads|Rights|Exclusivity|Payment|Invoice|Contract|Product|Draft|Brief|Thanks|Budget|Legal|Finance)\b)(\p{Lu}\p{Ll}{1,14})(?: (?!Ads\b)\p{Lu}[\p{L}'-]{1,24})? (?:here|again)(?:,|;| from| at| with)/u.exec(prepared.body)?.[1] ?? /\b(?:I'm|I am|This is|My name is|It's)\s+(\p{Lu}\p{Ll}{1,14})(?=(?:\s+\p{Lu}[\p{L}'-]{1,20})?(?:\s+(?:from|at|with|here|and|,)|[,.]))/u.exec(prepared.body)?.[1] ?? lowerOpener(prepared.body)
   reading.scam = prepared.scam
   reading.injection = prepared.injection
 
@@ -1669,7 +1673,7 @@ function readIntent(body: string, reading: Reading, ctx: ReadContext, echoes: nu
       const clause = orig.toLowerCase()
       const named = all(/\b(?:option|package|choice|plan|tier)\s*#?\s*([abcd]|[1234]|one|two|three|four)\b|\b(first|second|third|fourth|1st|2nd|3rd|4th)\s+(?:option|package|one|choice)\b/, clause).map(h => (h.m[1] ?? h.m[2])!)
       // a bare letter only counts when it is written as a capital
-      const bare = all(/\b(?:go(?:ing)? with|go for|choose|chose|pick|take|prefer|select|do|want|like)\s+([ABCD])\b(?![-'\w])|(?:^|\s)([ABCD])\s+(?:works|is (?:good|great|perfect|fine|the)|sounds (?:good|great)|please|at \$)|^\s*([ABCD])\s*$/, orig).map(h => (h.m[1] ?? h.m[2] ?? h.m[3])!.toLowerCase())
+      const bare = all(/\b(?:go(?:ing)? with|go for|choose|chose|pick|take|prefer|select|do|want|like)\s+([ABCD])\b(?![-'\w])|(?:^|\s)([ABCD])\s+(?:works|is (?:good|great|perfect|fine|the)|sounds (?:good|great)|please|at \$)|^\s*([ABCD])\s*$|(?:^|[\s,.])(?:ok(?:ay)?|k|sure|yes|yeah|yep|alright|fine|cool|great)[,.!]?\s+([ABCD])(?:\s+(?:then|pls|please|it is|for us|for me))?\s*[.!]*\s*$|(?:^|\s)([ABCD])\s+(?:then|it is|for us|pls)\b/, orig).map(h => (h.m[1] ?? h.m[2] ?? h.m[3] ?? h.m[4] ?? h.m[5])!.toLowerCase())
       for (const token of [...named, ...bare]) {
         const label = labels[OPTION_INDEX[token]!]
         if (!label) continue

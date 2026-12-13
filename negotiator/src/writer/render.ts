@@ -50,6 +50,7 @@ function clarifyLine(u: Unresolved): string {
       if (u.candidates.length > 1) return `I see more than one figure (${u.candidates.map(money).join(', ')}). Which is the total fee you are offering?`
       return 'what total fee do you have in mind for the full set of deliverables?'
     case 'videos':
+      if (u.kind === 'range' && u.candidates.length === 2) return u.candidates[1]! - u.candidates[0]! === 1 ? `how many videos exactly: ${u.candidates.join(' or ')}?` : `how many videos exactly, between ${u.candidates[0]} and ${u.candidates[1]}?`
       return u.candidates.length > 1 ? `how many videos exactly: ${u.candidates.join(' or ')}?` : 'how many videos do you need in total?'
     case 'liveStreams':
       return 'how many live streams do you need?'
@@ -252,7 +253,9 @@ export function render(decision: Decision, deal: Deal, creator: Creator, answers
       const opts = decision.options
       const opening = deal.round <= 1
       noteBlock()
-      if (!decision.notes.includes('refinal')) lines.push(decision.amendment
+      if (!decision.notes.includes('refinal')) lines.push(decision.suggested
+        ? (opts.length > 1 ? 'To make this concrete, here are two ways I would suggest doing it:' : 'To make this concrete, here is what I would suggest:')
+        : decision.amendment
         ? 'Thanks for flagging the change. Keeping everything else as we agreed, this is what I can do:'
         : decision.final
         ? 'Thanks for coming back on this. I have very little room left, so this is the best I can put forward:'
@@ -276,7 +279,7 @@ export function render(decision: Decision, deal: Deal, creator: Creator, answers
       if (decision.heard?.offer !== undefined && !decision.amendment) lines.push(`I have your ${money(decision.heard.offer)} in mind. For this scope I cannot get all the way there${opts.length > 1 ? ', which is why there is a second option' : ''}; the above is the closest I can offer right now.`, '')
       currencyLine()
       answerBlock()
-      lines.push(opts.length > 1 ? 'Let me know which option works and I will send the agreement over.' : 'If that works, reply to confirm and I will send the agreement over.')
+      lines.push(decision.suggested ? (opts.length > 1 ? 'Let me know which option works, or tell me what you would change, and I will take it from there.' : 'If that works, reply to confirm; if you had something different in mind, tell me and I will re-quote.') : opts.length > 1 ? 'Let me know which option works and I will send the agreement over.' : 'If that works, reply to confirm and I will send the agreement over.')
       break
     }
     case 'CONFIRM': {

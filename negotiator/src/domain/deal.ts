@@ -80,6 +80,10 @@ export interface Deal {
   lastProposal: Option[] | null
   finalSent: boolean
   clarifyCount: number
+  /** What we asked the brand to pin down in our last reply, when that reply was a clarifying question. */
+  pendingClarify?: { key: string, candidates: number[] }[] | null
+  /** Replies sent that could only give the starting rates, because no deliverables had been named. */
+  infoCount?: number
   /** Times we have restated the brand's offer and asked for a yes. */
   confirmCount: number
   agreed: Option | null
