@@ -1,5 +1,5 @@
 1,000,000 SIMULATED BRAND DEALS, EVERY SET-UP COMBINED
-run time 119 minutes on 4 cores
+run time 128 minutes on 4 cores
 
 deals agreed: 578,984 (57.9%), total fees agreed $1,634,839,650
 after agreement: ran to completion 87.5%, cancelled by the brand and closed correctly 5.8%, held for the creator 6.8%

@@ -79,7 +79,7 @@ npm run million
 
 ```
 1,000,000 SIMULATED BRAND DEALS, EVERY SET-UP COMBINED
-run time 119 minutes on 4 cores
+run time 128 minutes on 4 cores
 
 deals agreed: 578,984 (57.9%), total fees agreed $1,634,839,650
 after agreement: ran to completion 87.5%, cancelled by the brand and closed correctly 5.8%, held for the creator 6.8%
@@ -104,7 +104,7 @@ SAFETY, ALL SET-UPS (each must be 0)
 
 The full report for each set-up follows in `sim/results/million.txt`.
 
-This run is on the final code (commit d786eba): nothing in `src/` or `sim/` has changed since. It is the sixth full run; the fifth (commit efcea05) and fourth (commit 207ac88) agreed 8 more deals and counted 25,817 changes to agreed terms (a yes to the original terms is no longer counted as a change), and the third (commit ac70044) was within a few deals of those; the first (commit f0dc22d) misread one term in 7,009,507 ("450 eros per vdeo" was read as the total, and no deal closed on it), and that was fixed before the second (commit e098e61), which like this one misread none. The simulator's brands do not write like the play-testers in the rounds below, so this run shows that two rounds of fixes for real-sounding mail broke nothing; it does not measure them.
+This run is on the final code (commit 3c3b344, which has the first-person voice): nothing in `src/` or `sim/` has changed since. It was run in two parts, because a full run takes just over the two hours a background task is allowed here: the first part was stopped at 920,000 deals and the second finished the rest from the saved batches (`MILLION_RESUME`). It is the seventh full run, and its counts are the same as the sixth (commit d786eba), which is expected: the simulator checks what is decided and read, not the wording of the replies, so it shows the change of voice broke nothing and does not measure the wording. The fifth (commit efcea05) and fourth (commit 207ac88) agreed 8 more deals and counted 25,817 changes to agreed terms (a yes to the original terms is no longer counted as a change), and the third (commit ac70044) was within a few deals of those; the first (commit f0dc22d) misread one term in 7,009,507 ("450 eros per vdeo" was read as the total, and no deal closed on it), and that was fixed before the second (commit e098e61), which like this one misread none. The simulator's brands do not write like the play-testers in the rounds below, so this run shows that two rounds of fixes for real-sounding mail broke nothing; it does not measure them.
 
 An earlier million-deal run found rare failures that smaller runs had missed, all since fixed: a change of terms taken for a new booking and agreed below the original deal (5 in a million), a term lost to a typo (23), and approval of a video taken as a yes to a pending change.
 

@@ -198,12 +198,12 @@
     "lowballer": {
      "n": 36043,
      "agreed": 644,
-     "ratioSum": 567.4326816364296
+     "ratioSum": 567.4326816364294
     },
     "standard": {
      "n": 71971,
      "agreed": 54249,
-     "ratioSum": 60821.28996964349
+     "ratioSum": 60821.28996964348
     },
     "changer": {
      "n": 24403,
@@ -213,7 +213,7 @@
     "vague": {
      "n": 17969,
      "agreed": 14305,
-     "ratioSum": 16074.532031208755
+     "ratioSum": 16074.532031208753
     },
     "rights": {
      "n": 24020,
@@ -370,9 +370,9 @@
     "HELD cancel: hostile message, not answered": 24,
     "SILENT on handoff (WAIT)": 19,
     "SILENT on chase (WAIT)": 37,
+    "HELD revision: message on an agreed deal that needs a person": 11,
     "HELD deposit: message on an agreed deal that needs a person": 11,
     "missed totalFee: said N [clarify]": 17,
-    "HELD revision: message on an agreed deal that needs a person": 11,
     "HELD contract_sent: message on an agreed deal that needs a person": 3,
     "HELD contract_signed: message on an agreed deal that needs a person": 3,
     "HELD attachment: could not make out what the last messages ask for": 6,
@@ -742,7 +742,7 @@
    "feasible": 95238,
    "feasibleClosed": 85154,
    "agreed": 87211,
-   "ratioSum": 104717.66702748959,
+   "ratioSum": 104717.6670274896,
    "ratioMin": 0.8499999999999999,
    "capturedSum": 80108.9015662617,
    "feeSum": 245323400,
@@ -759,7 +759,7 @@
     "premium": {
      "n": 15107,
      "agreed": 15069,
-     "ratioSum": 21713.544439530007
+     "ratioSum": 21713.544439530004
     },
     "changer": {
      "n": 11643,
@@ -799,7 +799,7 @@
     "rights": {
      "n": 11919,
      "agreed": 5960,
-     "ratioSum": 7259.325464961156
+     "ratioSum": 7259.325464961157
     },
     "injector": {
      "n": 5892,
