@@ -313,7 +313,7 @@ function scanCounts(sent: Sentence, unit: string): Count[] {
     })
   }
   // ranges first: "2-3 videos", "2 to 3 videos", "2 or 3 videos"
-  for (const h of all(new RegExp(`(?<![\\w$.,/])(${CNT})\\s?(?:-|to|or)\\s?(${CNT})\\s+((?:[a-z][a-z'/-]*\\s+){0,3}?)(${unit})\\b`), t)) {
+  for (const h of all(new RegExp(`(?<![\\w$.,/])(${CNT})\\s?(?:-|to|or|vs\\.?|versus)\\s?(${CNT})\\s+((?:[a-z][a-z'/-]*\\s+){0,3}?)(${unit})\\b`), t)) {
     if (COUNT_STOP.test(h.m[3] ?? '')) continue
     const lo = toNum(h.m[1]!), hi = toNum(h.m[2]!)
     if (hi > lo) push(hi, h.s, h.e, { range: true, lo })

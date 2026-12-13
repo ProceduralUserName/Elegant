@@ -2048,3 +2048,21 @@ describe('round seventeen: a new brief after a finished deal, and how payment wo
     expect(t.escalations).toEqual([])
   })
 })
+
+describe('round seventeen: "2 versus 3", and a loose reply to our own suggestion', () => {
+  const play = (emails: string[]) => { let deal = newDeal('r17e'); return emails.map((e) => { const t = handleInbound(deal, e, creator); deal = t.deal; return t }) }
+
+  it('prices both when asked what 2 versus 3 videos would cost', () => {
+    const [a] = play(['Hi Maya, Jo from Peak Oats. what would 2 versus 3 videos cost?'])
+    expect(a!.decision.action).toBe('COUNTER')
+    expect(a!.email).toMatch(/Option A: 2 videos: \$1,300/)
+    expect(a!.email).toMatch(/Option B: 3 videos: \$1,950/)
+  })
+
+  it('restates its suggestion instead of asking "how many videos?" again, then takes a clean offer', () => {
+    const t = play(['Hi Maya, Jo from Peak Oats. we want some content, a few bits, flexible', 'like a handful of things idk', 'some vids and maybe stuff for ads', '2 videos for $1,300 total'])
+    expect(t.map(x => x.decision.action)).toEqual(['INFO', 'COUNTER', 'REPLY', 'CONFIRM'])
+    expect(t[2]!.email).toMatch(/Option B: 2 videos: \$1,300/)
+    expect(t[2]!.email).not.toMatch(/How many videos/)
+  })
+})

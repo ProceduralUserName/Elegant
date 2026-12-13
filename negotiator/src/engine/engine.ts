@@ -408,6 +408,12 @@ export function decide(dealIn: Deal, reading: Reading, policy: Policy): { decisi
     }
   }
 
+  // our own suggestion is on the table and the reply is still loose ("some vids and maybe stuff for ads"):
+  // the suggestion is the answer to "how many?", so it is put again rather than the question
+  if (clarify.length && proposal && !picked && !feeStated && deal.suggestedKey === proposal.map(o => packageKey(o.terms) + '=' + o.terms.totalFee).join('|')
+    && clarify.every(u => u.candidates.length === 0 && (u.kind === 'ambiguous' || u.kind === 'missing'))) {
+    return out('REPLY', { options: proposal, notes: ['nudge'], reasons: ['still loose after our suggestion: the suggestion restated'] })
+  }
   if (clarify.length) {
     if (deal.clarifyCount >= MAX_CLARIFICATIONS) {
       deal.status = 'escalated'
@@ -499,6 +505,7 @@ export function decide(dealIn: Deal, reading: Reading, policy: Policy): { decisi
         deal.round++
         deal.lastAsk = ask
         deal.lastProposal = options
+        deal.suggestedKey = options.map(o => packageKey(o.terms) + '=' + o.terms.totalFee).join('|')
         return out('COUNTER', { options, ask, notes, suggested: true, reasons: ['nothing to price after asking: concrete packages suggested'] })
       }
     }

@@ -84,6 +84,8 @@ export interface Deal {
   pendingClarify?: { key: string, candidates: number[] }[] | null
   /** Replies sent that could only give the starting rates, because no deliverables had been named. */
   infoCount?: number
+  /** Identifies the options we last put forward as our own suggestion, so a loose reply to them is not met with a question. */
+  suggestedKey?: string
   /** Times we have restated the brand's offer and asked for a yes. */
   confirmCount: number
   agreed: Option | null
