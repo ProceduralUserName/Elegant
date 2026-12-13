@@ -4,11 +4,14 @@
  *   npx tsx sim/million.ts            1,000,000 deals
  *   npx tsx sim/million.ts 20000      a quick pass
  *
+ * Set MILLION_RESUME to a directory to keep each finished batch there. A run that is stopped part-way
+ * then picks up where it left off when started again with the same directory (use a new directory per commit).
+ *
  * The deals are split over four set-ups so that no single assumption about the reader carries the result:
  * rules alone, rules plus a second reader that errs on 5% or 10% of what it reads, and messages with typos.
  */
 import { spawn } from 'node:child_process'
-import { mkdirSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { cpus } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -49,14 +52,21 @@ function run(job: Job): Promise<Summary> {
   })
 }
 
-const started = Date.now()
+const keep = process.env.MILLION_RESUME
+if (keep) mkdirSync(keep, { recursive: true })
+const clock = keep ? join(keep, 'elapsed') : null
+const before = clock && existsSync(clock) ? Number(readFileSync(clock, 'utf8')) : 0
+const started = Date.now() - before
 const bySetup = new Map<string, Summary>()
 let done = 0
 let next = 0
 async function worker(): Promise<void> {
   while (next < jobs.length) {
     const job = jobs[next++]!
-    const sum = await run(job)
+    const file = keep ? join(keep, `${job.setup.seed}-${job.from}-${job.count}.json`) : null
+    const sum = file && existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) as Summary : await run(job)
+    if (file && !existsSync(file)) writeFileSync(file, JSON.stringify(sum))
+    if (clock) writeFileSync(clock, String(Date.now() - started))
     const have = bySetup.get(job.setup.name)
     bySetup.set(job.setup.name, have ? merge(have, sum) : sum)
     done += job.count
@@ -64,6 +74,7 @@ async function worker(): Promise<void> {
   }
 }
 await Promise.all(Array.from({ length: Math.max(1, cpus().length) }, worker))
+for (const setup of SETUPS) { const sum = bySetup.get(setup.name); if (sum) { bySetup.delete(setup.name); bySetup.set(setup.name, sum) } }
 
 const num = (n: number) => n.toLocaleString('en-US')
 const pct = (a: number, b: number) => b ? `${(100 * a / b).toFixed(1)}%` : '-'
