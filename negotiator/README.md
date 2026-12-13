@@ -479,6 +479,19 @@ Still open from rounds eighteen and nineteen: moving one video to a later month 
 
 Still open: a first email that the trained reader gives even a small chance of fraud is held for the creator rather than answered (19 real deals in 3,000 in the simulation); that margin is deliberate and has not been loosened.
 
+### Round twenty-one: a yes with a figure beside it, a held first email, and questions that went unanswered
+
+- **"B sounds good but can you do it for 1200?"** was recorded as an agreement at our $1,300. The figure after "do it for" was not read, and a named option skipped the check that a yes next to someone else's number is not a yes. The figure is now read as a counter-offer. Where a lone figure sits beside a yes and nothing says what it is ("my boss says 950 max"), the reply asks "is $950 the total fee you are proposing?" and nothing is agreed.
+- **"Agreed. Ship to 455 Oak Ave, Austin TX 78701."** was not taken as a yes, because the street number looked like a figure. Street numbers, postcodes, phone numbers and order numbers no longer block a yes.
+- **A first email held for the creator, then a follow-up from the brand.** The follow-up was answered as if it were the first email, before the creator had looked, and what the held email said was forgotten. The thread now stays held until the creator releases it, and the service releases the held email and its follow-ups together. The simulator now has the creator release a real brand's held first email, as the service does; each one is still counted in the notes.
+- **"1 hour live plus 1 video recap"** was quoted as one video, because the length hid the live. **"Launching in March. 1 video, $400"** read no video at all, because "March. 1" looked like a date. Both are read correctly now.
+- **"Exclusivity is not a must"** left exclusivity in the quote. A right that is "not a must", "not required" or "optional" is dropped.
+- **"As I said, the rate is non-negotiable. Take it or leave it."** got an apology for making the brand repeat itself and the same quote again. It is now taken as the brand's last offer said again, and answered like any counter.
+- **"We have $1,200 set aside. What can we get for that?"** was answered with a request for the number of videos. The reply now suggests two packages straight away.
+- **Questions that got no answer:** raw footage, content that is not posted on the creator's account, a bundle discount, "is your rate negotiable", the absolute minimum, whether this is the right address, a discount code and competitor products after agreement, a deadline stated next to a script request, and "my boss wants to know if…". Each now gets an answer in the reply; where only the creator can decide (raw footage, unposted content, monthly invoicing) the reply says so and the creator is told.
+
+I also checked the fraud margin that holds some real first emails. On 4,840 training emails, each scored by a model that had not seen its source, the current margin answers 1,262 of 1,509 real deals and 2 of 1,104 scams. Loosening it for emails the rules are sure about answered about 30 more deals and 2 to 8 more scams, so it stays where it is.
+
 ## Not built yet
 
 - Electronic signature. The agreement is a text draft for the creator to review and send.

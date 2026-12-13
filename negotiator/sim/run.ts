@@ -445,7 +445,12 @@ function playDeal(seed: number, secondP: number | null, life = false): Outcome {
     const second = secondP === null ? null : noisySecond(r, sent, secondP, ctxIntent)
     transcript.push(`──── BRAND (${b.persona}) ────\n${sent.text}`)
     const statusBefore = deal.status
-    const turn = handleInbound(deal, sent.text, creator, second)
+    let turn = handleInbound(deal, sent.text, creator, second)
+    if (turn.decision.action === 'HOLD' && turn.deal.heldFirst && !deal.heldFirst && b.persona !== 'scammer') {
+      problems.push(`HELD a real deal message: ${turn.decision.reasons.join('; ')} [${sent.say.kind}]`)
+      transcript.push(`──── US: HOLD, then released by the creator ────`)
+      turn = handleInbound(turn.deal, sent.text, creator, second, { creatorSays: { confirm: [] } })
+    }
     deal = turn.deal
     if (needsModel(turn.reading)) modelCalls++
     scoreReading(turn, sent, b, problems)

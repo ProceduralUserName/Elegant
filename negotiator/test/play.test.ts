@@ -2216,3 +2216,102 @@ describe('round twenty: product instead of a fee, a bare figure as a yes, and as
     expect(t.reading.terms.totalFee).toBeUndefined()
   })
 })
+
+describe('round twenty-one: a yes with a figure beside it, a held first email, and questions that went unanswered', () => {
+  it('does not take "B sounds good but can you do it for 1200?" as a yes at our price', () => {
+    let t = say(newDeal('r21a'), 'Hi Maya! Tessa from Brightside Tea. We have $1,200 set aside for creators this quarter and would love to do something with you. What can we get for that?')
+    expect(t.decision.action).toBe('COUNTER')
+    expect(t.decision.options.map(o => o.terms.videos)).toEqual([1, 2])
+    t = say(t.deal, 'B sounds good but can you do it for 1200?')
+    expect(t.reading.terms.totalFee?.value).toBe(1200)
+    expect(t.decision.action).not.toBe('ACCEPT')
+    expect(t.deal.agreed).toBeNull()
+  })
+
+  it('asks what a lone figure next to a yes means', () => {
+    let t = say(newDeal('r21b'), 'We want 2 videos, what are your rates?')
+    t = say(t.deal, 'Sounds good, but my boss says 950 max, is that ok?')
+    expect(t.decision.action).toBe('CLARIFY')
+    expect(t.email).toMatch(/Is \$950 the total fee you are proposing\?/)
+    expect(t.deal.agreed).toBeNull()
+  })
+
+  it('takes a yes with a street address or an order number as a yes', () => {
+    let t = say(newDeal('r21c'), 'We want 2 videos, what are your rates?')
+    t = say(t.deal, 'Agreed. Ship to 455 Oak Ave, Austin TX 78701.')
+    expect(t.decision.action).toBe('ACCEPT')
+    t = say(say(newDeal('r21d'), 'We want 2 videos, what are your rates?').deal, 'Yes, confirmed. Our PO is 4521 and the office is at 1200 Main Street.')
+    expect(t.decision.action).toBe('ACCEPT')
+  })
+
+  it('keeps a thread held until the creator has looked at its first email', () => {
+    const first = 'We want to send you our new blender (retail $250) and pay $600 for a video. We also need the right to use the video on our Amazon listing forever.'
+    let t = say(newDeal('r21e'), first)
+    expect(t.decision.action).toBe('HOLD')
+    const held = t.deal
+    t = say(held, 'Hi, just following up on my email. Would love to hear your thoughts on 1 video for $600.')
+    expect(t.decision.action).toBe('HOLD')
+    expect(t.email).toBeNull()
+    // the creator says it is genuine: the first email is read again and answered
+    t = handleInbound(held, first, creator, null, { creatorSays: { confirm: [] } })
+    expect(t.decision.action).toBe('COUNTER')
+    expect(t.email).toMatch(/usage rights for 365 days/)
+    t = say(t.deal, 'What about 1 year on Amazon instead?')
+    expect(t.decision.action).not.toBe('HOLD')
+  })
+
+  it('counts a live with a length in front of it, and one video after a month name', () => {
+    let t = say(newDeal('r21f'), "Hello Maya, we're interested in a TikTok LIVE to launch our new palette. 1 hour live plus 1 video recap. What's the cost?")
+    expect(t.reading.terms.liveStreams?.value).toBe(1)
+    expect(t.reading.terms.videos?.value).toBe(1)
+    expect(t.decision.options[0]!.terms.liveStreams).toBe(1)
+    t = say(newDeal('r21g'), 'Hey, we have a campaign for our new protein bar launching in March. 1 video, $400, live by March 10th. Interested?')
+    expect(t.reading.terms.videos?.value).toBe(1)
+    expect(t.reading.terms.liveStreams).toBeUndefined()
+    expect(t.decision.action).toBe('COUNTER')
+  })
+
+  it('drops a right the brand says is not a must', () => {
+    let t = say(newDeal('r21h'), 'Hello! 3 videos. We pay $450 per video. We also need 30 day exclusivity.')
+    expect(t.decision.options[0]!.terms.exclusivityDays).toBe(30)
+    t = say(t.deal, "Can you do $500 per video then? That's our ceiling. Exclusivity is not a must.")
+    expect(t.decision.options[0]!.terms.exclusivityDays).toBe(0)
+    expect(t.decision.options[0]!.terms.videos).toBe(3)
+  })
+
+  it('takes "take it or leave it" as the last offer said again, without apologising for it', () => {
+    let t = say(newDeal('r21i'), "Hi, we'd like to book 2 videos. Our standard creator rate is $400 per video, non-negotiable. Please confirm.")
+    const before = t.decision.options[0]!.terms.totalFee
+    t = say(t.deal, 'As I said, the rate is non-negotiable. Take it or leave it.')
+    expect(t.decision.action).toBe('COUNTER')
+    expect(t.decision.options[0]!.terms.totalFee).toBeLessThanOrEqual(before)
+    expect(t.email).not.toMatch(/sorry you had to say this more than once/)
+    t = say(t.deal, "Fine. What's the absolute minimum you'd do 2 videos for?")
+    expect(t.email).toMatch(/On price:/)
+    expect(t.escalations).toHaveLength(0)
+  })
+
+  it('answers raw footage, unposted content, a bundle discount, content rules and whether this is the right address', () => {
+    let t = say(newDeal('r21j'), 'We want 2 videos. rates?')
+    t = say(t.deal, 'Could you do $900 for both? Also, can we get the raw footage?')
+    expect(t.email).toMatch(/On raw footage: the fee covers the finished videos/)
+    t = say(newDeal('r21k'), "Hi there, quick q - do you do UGC only (not posted on your account)? We'd need 5 clips for our ads.")
+    expect(t.email).toMatch(/On content that is not posted: what I offer here is videos posted on my TikTok account/)
+    t = say(say(newDeal('r21l'), 'We want 2 videos with spark ads for 60 days. What would that cost?').deal, 'Can you do a bundle discount if we commit to 4?')
+    expect(t.email).toMatch(/There is no fixed volume discount/)
+    t = say(newDeal('r21m'), "Hi, is this still the right email for partnerships? We sent a brief last week and haven't heard back.")
+    expect(t.email).toMatch(/Yes, this is the right address for partnerships\./)
+    t = say(say(say(newDeal('r21n'), "we'd like 1 TikTok video. Budget $700.").deal, "Confirmed, let's go.").deal, 'Product is on its way. Can you make sure to mention the code MAYA10 and not show any competitor candles?')
+    expect(t.email).toMatch(/Yes on the discount code/)
+    expect(t.email).toMatch(/no competing products will appear in the video/)
+  })
+
+  it('answers a stated deadline together with a script request, and a question passed on from a boss', () => {
+    let t = say(newDeal('r21o'), 'Budget is $2,000 for 3 videos.')
+    t = say(t.deal, 'They need the videos by end of month, and they want to approve scripts. Also 2 rounds of revisions.')
+    expect(t.email).toMatch(/On timing: content goes live within 14 days of the product arriving/)
+    expect(t.email).toMatch(/You see a draft of each video/)
+    t = say(say(newDeal('r21p'), '3 videos, $450 per video.').deal, 'Great. Yes to 3 videos at $1,650. My boss wants to know if you can invoice monthly instead of 50% upfront.')
+    expect(t.reading.questions.length).toBeGreaterThan(0)
+  })
+})

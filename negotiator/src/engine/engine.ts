@@ -168,6 +168,8 @@ export function decide(dealIn: Deal, reading: Reading, policy: Policy): { decisi
 
   // ── what kind of message is this? Only a deal message is ever negotiated with. ──
   if (deal.status === 'spam') return out('WAIT', { reasons: ['deal is spam'] })
+  // the first email is still with the creator: whatever follows it waits as well, so nobody is answered before they have looked
+  if (dealIn.heldFirst && reading.category !== 'auto') return hold('an earlier email in this thread is still waiting for you')
   if (reading.category === 'scam' || reading.scam.length) {
     const why = reading.scam.length ? reading.scam : reading.categoryReasons
     // a thread we are already in is closed as fraud only when a second reader agrees; the rules alone hold it
@@ -186,10 +188,11 @@ export function decide(dealIn: Deal, reading: Reading, policy: Policy): { decisi
       deal.status = 'spam'
       return out('IGNORE', { reasons: ['bulk or sales mail'] })
     }
+    if (fresh) deal.heldFirst = true
     return hold('looks like bulk or sales mail, not answered')
   }
-  if (reading.category === 'other') return hold('not about a brand deal')
-  if (fresh && !sure && reading.categoryReasons.some(r => /^(?:scam|spam|other): /.test(r))) return hold('not sure this is a real deal')
+  if (reading.category === 'other') { if (fresh) deal.heldFirst = true; return hold('not about a brand deal') }
+  if (fresh && !sure && reading.categoryReasons.some(r => /^(?:scam|spam|other): /.test(r))) { deal.heldFirst = true; return hold('not sure this is a real deal') }
   if (deal.status === 'cancelled') return hold('message on a cancelled deal')
 
   // before agreement a new number is just a counter-offer, so a disputed "change of terms" means nothing there
@@ -506,7 +509,8 @@ export function decide(dealIn: Deal, reading: Reading, policy: Policy): { decisi
   if (!full) {
     // We asked and got no figure back ("not sure, what do you suggest?"), or this is the second message with nothing
     // to price: rather than ask the same thing again, put concrete packages on the table for the brand to pick from.
-    if (deal.status === 'open' && deal.amendFloor === null && !proposal && (pending?.length || (deal.infoCount ?? 0) >= 1)) {
+    const whatFor = !!reading.asksWhatFor && (offered.totalFee !== null || !!reading.budgetMax) && !offered.videos && !offered.liveStreams && !clarify.length
+    if (deal.status === 'open' && deal.amendFloor === null && !proposal && (pending?.length || (deal.infoCount ?? 0) >= 1 || whatFor)) {
       const pv = pending?.find(u => u.key === 'videos')?.candidates.filter(n => Number.isInteger(n) && n > 0) ?? []
       const counts = offered.videos ? [offered.videos] : pv.length === 2 && pv[0] !== pv[1] ? pv : offered.liveStreams ? [0] : [1, 2]
       const wantsUsage = offered.usageRightsDays === null && !!pending?.some(u => u.key === 'usageRightsDays')

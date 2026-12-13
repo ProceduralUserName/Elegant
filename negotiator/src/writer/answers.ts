@@ -127,6 +127,8 @@ export function answerQuestions(questions: Question[], creator: Creator, ratesCo
         bits.push(`On other platforms: this offer covers TikTok videos on ${me ? 'my' : creator.handle + "'s"} TikTok account only, so stories or posts elsewhere are not included, and the terms here are for the TikTok work alone.`)
       if (!bits.length && /\bwho(?:m)? (?:do|should|would|will|can) (?:we|i) (?:send|make|address|direct|pay|wire|transfer) (?:the |our |this |that )?(?:payments?|money|funds|transfer|deposit|fee)\b|\bwho(?:m)? (?:do|should) (?:we|i) pay\b|\bwho(?:m)? (?:is|should|does|will) the payment (?:be |go )?(?:made |sent |going |paid )?(?:to|out to)\b/.test(q))
         bits.push(me ? 'Payment is made to me directly, against the invoice I send; the payment details are on the invoice.' : `Payment is made to ${creator.handle} directly, against the invoice; the payment details are on the invoice.`)
+      if (!bits.length && /\bright (?:e-?mail|e-?mail address|address|contact|person|place|inbox)\b/.test(q) && !/\bship|\bparcel|\bpackage|\bdeliver/.test(q))
+        bits.push('Yes, this is the right address for partnerships.')
       if (bits.length) return { question, text: bits.join(' ') }
       {
         // what goes in the video (their code, tag or hashtag) and seeing it before it is posted
@@ -135,6 +137,14 @@ export function answerQuestions(questions: Question[], creator: Creator, ratesCo
           parts.push(`You see a draft of ${(terms?.videos ?? 1) > 1 ? 'each video' : 'the video'} before anything is posted, with ${(terms?.revisions ?? r.includedRevisions) === 1 ? 'one round' : (terms?.revisions ?? r.includedRevisions) + ' rounds'} of revisions included. If you want a script or outline before filming as well, say so in the brief and I will confirm.`)
         if (/\b(?:mention|include|add|use|say|show|put|drop|plug|feature)\b[^?]{0,40}\b(?:discount code|promo code|coupon code|our code|the code|affiliate code|code [A-Z0-9]{3,})\b/i.test(question.text) && !/\b(?:bio|pinned?|story|stories)\b/.test(q))
           parts.push('Yes on the discount code: put it in the brief with any wording you need, and it goes in the video and the caption.')
+        if (parts.length && !agreed && DEADLINE_STATED.test(q))
+          parts.unshift(`On timing: content goes live within ${days(terms?.turnaroundDays ?? 14)} of the product arriving, so a fixed date depends mostly on when the product reaches ${me ? 'me' : creator.handle}.`)
+        if (/\braw (?:footage|files|clips)\b|\bunedited (?:footage|files|clips)\b/.test(q))
+          parts.push(`On raw footage: the fee covers the finished ${(terms?.videos ?? 1) > 1 ? 'videos' : 'video'}, and raw footage is not included as standard. I will confirm separately whether it can be added.`)
+        if (!agreed && /\bugc\b[^?]{0,40}\b(?:only|not posted|without posting)\b|\b(?:not|without|no need to|don'?t (?:need|have) to) (?:be )?post(?:ed|ing)?\b[^?]{0,30}\b(?:your|her|maya'?s?) (?:own )?(?:account|page|profile|tiktok|channel)\b/.test(q))
+          parts.push(`On content that is not posted: what I offer here is videos posted on ${me ? 'my' : creator.handle + "'s"} TikTok account, which you can also run as ads through Spark Ads. Videos made only for your own channels and ads are a separate arrangement, and I will confirm separately whether that is possible.`)
+        if (/\b(?:not|n't|never|avoid|without|no)\b[^?]{0,30}\bcompet(?:itors?|ing)\b|\bcompet(?:itors?|ing)\b[^?]{0,40}\b(?:not|n't|never|out of|off)\b/.test(q))
+          parts.push('Understood on competitors: no competing products will appear in the video. Put any other dos and don\'ts in the brief and I will follow them.')
         if (parts.length) return { question, text: parts.join(' '), tell: true }
       }
       if (BONUS_OFFER.test(question.text) && !/\?\s*$/.test(question.text.trim()))
@@ -228,7 +238,7 @@ export function answerQuestions(questions: Question[], creator: Creator, ratesCo
     if (!agreed && /discount|cheaper|better (?:price|rate|deal)|lower (?:price|rate|fee)|deal on|price break|customer deal/.test(q) && /bulk|volume|for (?:doing |booking |taking )?(?:\d|two|three|four)\b|returning|more (?:videos|vids|posts|content)|multiple|several|\b(?:\d+|two|three|four|five|six|seven|eight|ten) (?:videos|vids|posts|tiktoks|reels)|package|bundle|long[- ]term|retainer|ongoing|repeat|monthly|series/.test(q)) {
       return { question, text: `There is no fixed volume discount; each package is priced as a whole. ${ratesCovered ? 'The quote here is for the package as you have described it, and I am glad to price a different number of videos if you want to compare.' : 'Tell me how many videos you have in mind and I will quote it.'}` }
     }
-    if (!agreed && ratesCovered && /\bdiscount|\d ?% (?:off|less)|lowest (?:she|you|maya)|best (?:price|rate|offer|you can)|lowest (?:price|rate)|wiggle room|room (?:to move|to negotiate|on (?:the |your )?(?:price|fee|rate))|flexib\w+ on (?:the |your )?(?:price|fee|rate|budget)|(?:price|fee|rate|that|this|it) (?:is |be )?negotiable|come down|any movement on/.test(q)) {
+    if (!agreed && ratesCovered && /\bdiscount|\d ?% (?:off|less)|\bnon-?negotiable\b|(?:absolute|bare|very) minimum|minimum (?:you|u|she|maya)|rock[- ]bottom|the lowest\b|lowest (?:she|you|maya)|best (?:price|rate|offer|you can)|lowest (?:price|rate)|wiggle room|room (?:to move|to negotiate|on (?:the |your )?(?:price|fee|rate))|flexib\w+ on (?:the |your )?(?:price|fee|rate|budget)|(?:price|fee|rate|that|this|it) (?:is |be )?negotiable|come down|any movement on/.test(q)) {
       return { question, text: progress.final
         ? 'On price: this is as far as I can go for this package. A smaller package would bring the total down, if that helps.'
         : 'On price: the quote here is for exactly this package. If there is a figure you need to land on, tell me and I will see what I can fit to it.' }

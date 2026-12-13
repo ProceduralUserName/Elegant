@@ -129,6 +129,20 @@ describe('the service, end to end', () => {
     expect(next.action).not.toBe('HOLD')
   })
 
+  it('holds a follow-up to a held first email, and reads both when the creator releases them', async () => {
+    const { store, mailer, service, brand } = setup(false)
+    const r = await brand('Hi, I\'m Sam from Lumaire, we make a vitamin C serum. We\'d love 2 videos.\n\nSam')
+    expect(r.action).toBe('HOLD')
+    const again = await brand('Forgot to say: we can pay $900 total for the two.\n\nSam')
+    expect(again.action).toBe('HOLD')
+    expect(mailer.sent).toHaveLength(0)
+    const released = await service.release(r.dealId!, 'deal')
+    expect(released!.action).toBe('COUNTER')
+    expect(mailer.sent).toHaveLength(1)
+    expect(store.deal(r.dealId!)!.deal.position.videos).toBe(2)
+    expect(store.deal(r.dealId!)!.deal.position.totalFee).toBe(900)
+  })
+
   it('lets the creator mark a held email as junk, and never answers that sender again', async () => {
     const { mailer, service, brand, store } = setup(false)
     const r = await brand('Hi, we would love 2 videos for $900 total.\n\nSam')

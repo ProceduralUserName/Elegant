@@ -55,6 +55,7 @@ export interface InboundOptions {
 const sameAsk = (e: string) => e.slice(e.indexOf(': ') + 1).toLowerCase().replace(/\byou\b/g, 'u').replace(/\bplease\b|\bpls\b/g, '').replace(/[^a-z0-9]+/g, '')
 
 export function handleInbound(deal: Deal, emailText: string, creator: Creator, second: SecondReading | null = null, options: InboundOptions = {}): Turn {
+  if (options.creatorSays && deal.heldFirst) deal = { ...deal, heldFirst: false, turns: 0 }
   const ctx = readContext(deal, creator)
   const reading = reconcile(readWithRules(emailText, ctx), second, emailText)
   if (options.holdUncheckedFirstContact && !reading.verified && !ctx.inThread && reading.category === 'deal') {
@@ -64,6 +65,11 @@ export function handleInbound(deal: Deal, emailText: string, creator: Creator, s
   if (options.holdFirstContact && !ctx.inThread && reading.category === 'deal') {
     reading.categoryConfidence = 'low'
     reading.categoryReasons.push(`other: ${options.holdFirstContact}`)
+  }
+  if (reading.standsFirm && !reading.terms.totalFee && !reading.feePerVideo && !reading.budgetMax && !deal.agreed && deal.lastProposal && deal.position.totalFee !== null && reading.category === 'deal'
+    && reading.acceptedOption === null && !reading.affirms && reading.intent !== 'reject' && reading.intent !== 'accept') {
+    reading.terms.totalFee = { value: deal.position.totalFee, evidence: emailText.trim().slice(0, 160), basis: 'explicit' }
+    if (reading.intent === 'other' || reading.intent === 'question' || reading.intent === 'inquiry') reading.intent = 'counter'
   }
   if (options.creatorSays) {
     reading.category = 'deal'
@@ -149,6 +155,8 @@ export function handleInbound(deal: Deal, emailText: string, creator: Creator, s
     else if (/\b(?:that is|that's|thats|this is|it is|it's|you have (?:it|that|this)|you've got (?:it|that|this)|you got (?:it|that|this)|which is|you are|you're|your (?:record|records|summary|recap|email|note|numbers?|figures?|terms) (?:is|are|has|have)(?: it| that)?) (?:simply |just |completely |all |plain )?(?:wrong|incorrect|not right|not correct|mistaken|not what we agreed|not what was agreed|not what i said|not what we said)\b|\b(?:small |one |quick |a )?correction\s*[:,–-]|\bto correct (?:that|this|you|the record|your)\b|\byou (?:have|'ve|wrote|put|listed|recorded|said)\b[^.?!\n]{0,60}\b(?:but|when) (?:it|that|we|i)\b[^.?!\n]{0,30}\b(?:is|was|should be|agreed|said)\b|\bi never (?:said|agreed|asked)\b|\bwe never (?:said|agreed|asked)\b/.test(low) && !reading.signals.includes('revision_request')) heard.annoyed = 'correction'
   }
   // a correction or complaint is never met with silence: where nothing else is due, say where things stand
+  // "as I said, the rate is non-negotiable" repeats a position, not a question we left unanswered
+  if (heard.annoyed === 'repeat' && reading.standsFirm) delete heard.annoyed
   if (heard.annoyed && decision.action === 'WAIT' && next.agreed && next.status !== 'complete') {
     const ag = next.agreed.terms, c = next.closing
     const dep = Math.round(ag.totalFee * ag.upfrontPct) / 100
@@ -295,6 +303,7 @@ export function needsModel(rules: Reading): boolean {
  * a first email is then held for the creator, and inside a thread every term is confirmed back before it binds.
  */
 export async function handleInboundWithLlm(deal: Deal, emailText: string, creator: Creator, config: LlmReaderConfig = {}, options: InboundOptions = {}): Promise<Turn> {
+  if (options.creatorSays && deal.heldFirst) deal = { ...deal, heldFirst: false, turns: 0 }
   const ctx = readContext(deal, creator)
   const second = needsModel(readWithRules(emailText, ctx)) ? await readWithLlm(emailText, ctx, config) : null
   return handleInbound(deal, emailText, creator, second, { holdUncheckedFirstContact: true, ...options })

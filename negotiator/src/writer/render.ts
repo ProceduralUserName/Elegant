@@ -48,6 +48,7 @@ function clarifyLine(u: Unresolved): string {
     case 'totalFee':
       if (u.kind === 'range' && a !== undefined && b !== undefined) return `is the ${money(a)} to ${money(b)} per video or for the whole package?`
       if (u.candidates.length > 1) return `I see more than one figure (${u.candidates.map(money).join(', ')}). Which is the total fee you are offering?`
+      if (u.stray && a !== undefined) return `is ${money(a)} the total fee you are proposing?`
       return 'what total fee do you have in mind for the full set of deliverables?'
     case 'videos':
       if (u.kind === 'range' && u.candidates.length === 2) return u.candidates[1]! - u.candidates[0]! === 1 ? `how many videos exactly: ${u.candidates.join(' or ')}?` : `how many videos exactly, between ${u.candidates[0]} and ${u.candidates[1]}?`

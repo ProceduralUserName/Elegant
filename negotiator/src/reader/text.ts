@@ -105,7 +105,7 @@ const MASKS: RegExp[] = [
   /(?:\+?\d{1,2}[\s.-]?)?\(?\d{3}\)?[\s.-]\d{3}[\s.-]\d{4}\b/g,
   /\b(?:order|ref|reference|invoice|po|ticket|case|campaign id|id)\s*(?:no\.?|number|#)?\s*[:#]?\s*[a-z]*-?\d{4,}\b/g,
   /#\s?\d+\b/g,
-  new RegExp(`\\b${MONTH}\\.?\\s+\\d{1,2}(?:st|nd|rd|th)?(?:\\s*-\\s*\\d{1,2}(?:st|nd|rd|th)?)?(?:,?\\s+20\\d{2})?\\b`, 'g'),
+  new RegExp(`\\b${MONTH}\\.?\\s+\\d{1,2}(?:st|nd|rd|th)?(?:\\s*-\\s*\\d{1,2}(?:st|nd|rd|th)?)?(?:,?\\s+20\\d{2})?\\b(?!\\s+(?:x\\s+)?(?:tiktok\\s+|short\\s+|ugc\\s+)?(?:vids?|videos?|tiktoks?|posts?|clips?|reels?|live\\s?streams?|lives?)\\b)`, 'g'),
   new RegExp(`\\b\\d{1,2}(?:st|nd|rd|th)?\\s+(?:of\\s+)?${MONTH}\\b(?:,?\\s+20\\d{2})?`, 'g'),
   /\b(?:0?[1-9]|1[0-2])\/(?:0?[1-9]|[12]\d|3[01])(?:\/(?:20)?\d{2})?\b(?!\s*(?:split|payment|upfront))/g,
   /\b\d{1,2}(?:st|nd|rd|th)\b/g,

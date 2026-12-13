@@ -194,7 +194,10 @@ export class Service {
       id: mail.messageId, dealId: rec.id, direction: 'in', at, from: mail.from, to: who.address, subject: mail.subject, text: mail.text,
       action: turn.decision.action, reasons: [...turn.decision.reasons, ...turn.events]
     })
-    rec.held = turn.decision.action === 'HOLD' ? { messageId: mail.messageId, from: mail.from, text, before, references: [...mail.references, mail.messageId] } : null
+    const waiting = rec.held && before.heldFirst && turn.decision.action === 'HOLD' ? rec.held : null
+    rec.held = turn.decision.action === 'HOLD'
+      ? { messageId: mail.messageId, from: mail.from, text: waiting ? `${waiting.text}\n\n${text}` : text, before: waiting ? waiting.before : before, references: [...mail.references, mail.messageId] }
+      : null
     const { replied, tasks } = await this.apply(who, rec, turn, mail.from, mail.messageId, [...mail.references, mail.messageId])
     this.save()
     return { status: 'handled', dealId: rec.id, action: turn.decision.action, replied, tasks, events: turn.events }

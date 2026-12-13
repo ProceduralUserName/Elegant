@@ -22,6 +22,8 @@ export interface Unresolved {
   kind: 'ambiguous' | 'conflict' | 'missing' | 'range'
   candidates: number[]
   evidence: string
+  /** A lone figure next to a yes, with nothing saying what it is. */
+  stray?: boolean
 }
 
 export interface Question {
@@ -82,6 +84,10 @@ export interface Reading {
   productOnly?: boolean
   /** "90 days is fine": a length in days with no term named; the engine ties it to the one length under discussion. */
   bareDuration?: number
+  /** "Take it or leave it", "the rate is non-negotiable": the brand stands on its last offer without naming it again. */
+  standsFirm?: boolean
+  /** "We have $1,200 set aside. What can we get for that?": a figure and a request to be told what it buys. */
+  asksWhatFor?: boolean
   /** True when a second reader confirmed this reading. */
   verified: boolean
   /** The brand says it has not agreed ("I did not say yes, I still need my boss to approve"). */

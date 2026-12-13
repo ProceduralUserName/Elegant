@@ -82,6 +82,8 @@ export interface Deal {
   clarifyCount: number
   /** What we asked the brand to pin down in our last reply, when that reply was a clarifying question. */
   pendingClarify?: { key: string, candidates: number[] }[] | null
+  /** The first email of this thread was held for the creator and has not been released: nothing is answered until it is. */
+  heldFirst?: boolean
   /** The per-video-or-total question has been put a second time. */
   feeBasisReasked?: boolean
   /** Replies sent that could only give the starting rates, because no deliverables had been named. */
