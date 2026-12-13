@@ -90,6 +90,8 @@ export interface Reading {
   priceObjection?: boolean
   /** Part of the fee was offered in product or credit. */
   partProduct?: boolean
+  /** pay per view or per result offered in place of a fee */
+  perfPay?: boolean
   /** "Same deal as last time": a repeat booking on the terms of the finished one. */
   sameAsBefore?: boolean
   /** "Ok let's add it", "go ahead with that": takes up what our last reply described. */
@@ -208,6 +210,10 @@ export interface ReadContext {
   phase?: 'negotiating' | 'agreed'
   /** The fee of the agreed deal, when there is one. */
   agreedFee?: number
+  /** how many videos the agreed deal has */
+  /** our last reply priced a change to the agreed terms for reference only */
+  pendingWhatIf?: boolean
+  agreedVideos?: number
   /** The agreed deal is delivered and paid: a request for more videos is a new booking. */
   complete?: boolean
   /** We last asked "is $X the total fee you are proposing?": the X. */

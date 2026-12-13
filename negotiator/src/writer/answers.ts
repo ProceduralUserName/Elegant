@@ -2,7 +2,7 @@ import type { Creator } from '../domain/creator.ts'
 import type { Deal } from '../domain/deal.ts'
 import { days, type FullTerms } from '../domain/terms.ts'
 import type { Question, QuestionCategory } from '../reader/types.ts'
-import { BOT_Q, BONUS_OFFER, DEADLINE_STATED, HANGS, PAY_PROMISE, SHIP_DELAY, YES_EXCEPT, offPlatform } from '../reader/rules.ts'
+import { BOT_Q, BONUS_OFFER, DEADLINE_STATED, HANGS, MEET_MIDDLE, PAY_PROMISE, SHIP_DELAY, YES_EXCEPT, offPlatform } from '../reader/rules.ts'
 
 const usd = (n: number) => '$' + n.toLocaleString('en-US', { minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2 })
 
@@ -98,6 +98,32 @@ export function answerQuestions(questions: Question[], creator: Creator, ratesCo
   return questions.map((question) => {
     {
       const ql = question.text.toLowerCase()
+      if (/\bwhy\b[^?]{0,50}\b(?:legal name|company name|signer|signatory|who (?:signs|is signing)|sign\w* (?:details|info\w*)|(?:their|the|an?) e-?mail)\b/.test(ql))
+        return { question, text: 'On why I ask: the agreement names the company as the contracting party and is sent to the person signing by email, so I need the legal name, the name of the signer and their email address to prepare it.' }
+      // "our budget is $1,500. Is there anything you can do?": the reply itself is the answer
+      if (!agreed && /^\W*(?:so |and |but )*(?:is there )?(?:anything|something) (?:you|u) (?:can|could) do\b|\bany ?way (?:to|you (?:can|could)) make (?:it|this|that) work\b|\bcan (?:you|u) (?:work with|do anything|make (?:it|this|that) work)\b/.test(ql) && ql.length <= 90) return { question, text: '' }
+      // "what if we drop the ads and just do the 2 videos?": the quote in the reply is the answer
+      if (!agreed && ratesCovered && /\bwhat if we (?:just )?(?:drop(?:ped)?|remove[d]?|skip(?:ped)?|lose|lost|cut|leave out|left out|do without|did without|take out|took out)\b/.test(ql) && ql.length <= 120) return { question, text: '' }
+      // "whats the cheapest option then": the options in the reply start from the smallest package
+      if (!agreed && ratesCovered && /\b(?:cheapest|lowest|most affordable|smallest|least expensive|entry[- ]level)\b[^?]{0,30}\b(?:option|package|rate|price|deal|thing|one|you (?:do|offer|have))\b|\bwhat(?:'?s| is) the (?:cheapest|minimum|lowest|smallest)\b/.test(ql)) return { question, text: 'The smallest package is a single video.' }
+      // "what do we actually get for 650"
+      if (!agreed && terms && /\bwhat (?:do|would|will|does) (?:we|i|u|you|that|it|one|the brand) (?:actually |really |even )?(?:get|receive|include|cover)\b|\bwhat(?:'?s| is) (?:actually )?included\b/.test(ql)) {
+        const extras = [terms.usageRightsDays ? `usage rights for ${terms.usageRightsDays} days` : '', terms.sparkAdsDays ? `Spark Ads access for ${terms.sparkAdsDays} days` : '', terms.exclusivityDays ? `category exclusivity for ${terms.exclusivityDays} days` : ''].filter(Boolean)
+        const n = terms.videos
+        return { question, text: `What the fee covers: ${n} ${n === 1 ? 'video' : 'videos'}, filmed and edited by ${me ? 'me' : creator.handle} and posted on ${me ? 'my' : creator.handle + "'s"} TikTok account; a draft to review before anything is posted, with ${terms.revisions} ${terms.revisions === 1 ? 'round' : 'rounds'} of revisions${n > 1 ? ' per video' : ''}; and posting within ${terms.turnaroundDays} days of the product arriving${extras.length ? `; plus ${extras.join(' and ')}` : ''}.` }
+      }
+      // after agreement: a rush is a change to the agreed timing, quoted once they say how fast
+      if (agreed && terms && /\brush\b|expedit|faster turnaround/.test(ql) && !/\d+ ?(?:days?|hours?|hrs?)\b/.test(ql))
+        return { question, text: `On a rush: the agreement has the content live within ${terms.turnaroundDays} days of the product arriving. A faster turnaround is available at a rush rate; tell me how many days from arrival you need and I will quote the change.` }
+      // "do i pay now?"
+      if (agreed && terms && !progress.depositPaid && terms.upfrontPct > 0 && /\b(?:do|should|shall) (?:i|we) pay (?:now|yet|first|up ?front|today|right away)\b|\bwhen (?:do|should|shall) (?:i|we) pay\b|\bpay (?:u|you) now\b/.test(ql)) {
+        const up = Math.round(terms.totalFee * terms.upfrontPct / 100)
+        return { question, text: `On paying: the upfront part, $${up.toLocaleString('en-US')}, is due once the agreement is signed, and the balance of $${(terms.totalFee - up).toLocaleString('en-US')} is due net ${terms.netDays} from invoice. I will send the payment details separately.`, tell: true }
+      }
+      // "can you post it by March 20?" after agreement: the date is taken up as a date and checked
+      if (agreed && /\b(?:post(?:ed)?|live|up|out|publish\w*)\b[^?]{0,30}\b(?:by|before|on)\b[^?]{0,12}(?:\d{1,2}(?:st|nd|rd|th)?\b|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)/.test(ql) && (progress.postDates?.length ?? 0) === 0 && /\?/.test(question.text) && ql.length <= 120) return { question, text: '' }
+      // "can we split the difference?" names no figure: the reply asks for one, and nothing goes to the creator
+      if (!agreed && MEET_MIDDLE.test(ql) && !/\$\s?\d/.test(ql)) return { question, text: '' }
       if (/\bwho (?:signs|is signing|will sign|countersigns)\b[^?]{0,30}\b(?:your|ur|her|his|their|maya'?s|the creator'?s) (?:side|end)\b/.test(ql)) return { question, text: me ? `On my side I sign the agreement myself${creator.legalName ? ', as ' + creator.legalName : ''}.` : `On our side the agreement is signed by ${creator.legalName ?? creator.handle}.` }
       if (/\bwhat(?:'?s| is| does)? (?:a |the )?net ?\d+\b(?: mean| stand for)?|\bnet ?\d+ mean/.test(ql)) {
         const n = terms?.netDays ?? d.netDays
@@ -109,6 +135,21 @@ export function answerQuestions(questions: Question[], creator: Creator, ratesCo
         return { question, text: `The agreement and the invoices are made out to ${progress.legalName}, the legal name I have on file. If that should be different, send me the name to use.` }
     }
     const q = question.text.toLowerCase()
+    // "does the usage licence cover Meta and YouTube, or TikTok only?": about where the brand may use the videos,
+    // not about where they are posted
+    if (/\b(?:usage|licen[cs]e|rights)\b/.test(q) && /\b(?:meta|facebook|instagram|ig|youtube|shorts|reels|other (?:platforms?|channels?)|all (?:platforms?|channels?)|tiktok only|only tiktok|just tiktok|cross[- ]platform|which (?:platforms?|channels?))\b/.test(q) && /\b(?:cover|include|extend|appl(?:y|ies)|valid|limited|only|just|which|allow)\b/.test(q)) {
+      const paid = /\b(?:paid|ads?|advertis\w+|placements?|boost\w*|whitelist\w*|dark posts?)\b/.test(q)
+      return { question, text: `On the usage licence: usage rights let you post the videos on your own channels and site on any platform, with no paid spend behind them, for the agreed period. Running them as paid ads is separate: on TikTok that is Spark Ads access, priced by duration${paid ? ', and paid placements on other platforms are something I need to check before I say yes' : ''}.`, ...(paid ? { tell: 'The brand asked whether the usage licence covers paid placements on other platforms (Meta, YouTube). I said organic use on their own channels is covered and that paid use elsewhere needs your answer.' } : {}) }
+    }
+    // "is the 90 days counted from posting?": the licence period in the quote, not the posting window
+    {
+      const m = /\b(\d{1,3})[- ]days?\b[^?]{0,30}\b(?:count(?:ed|s|ing)?|start(?:s|ing)?|run(?:s|ning)?|measured|calculated|begin(?:s|ning)?)\b/.exec(q) ?? /\b(?:count(?:ed|s|ing)?|start(?:s|ing)?|run(?:s|ning)?|begin(?:s|ning)?)\b[^?]{0,30}\b(\d{1,3})[- ]days?\b/.exec(q)
+      const n = m ? Number(m[1]) : 0
+      if (terms && n && n !== terms.turnaroundDays && n !== terms.netDays) {
+        const which = [n === terms.usageRightsDays ? 'usage rights' : '', n === terms.sparkAdsDays ? 'Spark Ads access' : '', n === terms.exclusivityDays ? 'exclusivity' : ''].filter(Boolean)
+        if (which.length) return { question, text: `The ${n} days of ${which.join(' and ')} run from the first post, for all of the videos together.` }
+      }
+    }
     {
       // which platform, when it posts, how the whole thing works: answered from what the agreement itself says
       const bits: string[] = []
@@ -240,6 +281,22 @@ export function answerQuestions(questions: Question[], creator: Creator, ratesCo
       return { question, text: `Yes: posting on ${pd.length === 1 ? pd[0] : pd.slice(0, -1).join(', ') + ' and ' + pd.at(-1)} is part of the terms, provided the product arrives at least ${terms?.turnaroundDays ?? 14} days before ${pd.length === 1 ? 'then' : 'the first date'}.` }
     }
     // "is that per video or all together"
+    // "is that per video??", "is that for both?"
+    if (!agreed && /\b(?:is|was) (?:that|this|it|the (?:price|fee|quote|rate|number|figure)) (?:per (?:video|vid|post|tiktok)|each|for (?:both|all|everything|the (?:two|pair|lot|whole thing))|(?:the |in )?total)\b/.test(q))
+      return { question, text: terms && terms.videos > 1 && !terms.usageRightsDays && !terms.sparkAdsDays && !terms.exclusivityDays ? `The $${terms.totalFee.toLocaleString('en-US')} is the total for ${terms.videos === 2 ? 'both' : `all ${terms.videos}`} videos, not a price per video.` : 'Every figure I quote is the total for the whole package, not a price per video.' }
+    // "finance asked for a breakdown of the fee"
+    if (!agreed && /\b(?:breakdown|break down|itemi[sz]ed?|line items?)\b/.test(q) && /\b(?:fee|price|quote|cost|rate|total|budget|number|figure|it|that)\b/.test(q) && !/\baudience|demograph|\bviews?\b|followers/.test(q)) {
+      if (!terms) return { question, text: null }
+      const extras = [terms.usageRightsDays ? `usage rights for ${terms.usageRightsDays} days` : '', terms.sparkAdsDays ? `Spark Ads access for ${terms.sparkAdsDays} days` : '', terms.exclusivityDays ? `category exclusivity for ${terms.exclusivityDays} days` : ''].filter(Boolean)
+      const fee = `$${terms.totalFee.toLocaleString('en-US')}`
+      if (extras.length) return { question, text: `On the breakdown: the ${fee} is one price for the package as a whole: ${terms.videos} ${terms.videos === 1 ? 'video' : 'videos'} with ${extras.join(', ')}. I will send a line-by-line split separately.`, tell: true }
+      const each = terms.totalFee / Math.max(1, terms.videos)
+      return { question, text: terms.videos > 1 && Number.isInteger(each)
+        ? `On the breakdown: the ${fee} is ${terms.videos} videos at $${each.toLocaleString('en-US')} each. That covers filming, editing, posting on my TikTok account and ${terms.revisions} ${terms.revisions === 1 ? 'round' : 'rounds'} of revisions per video.`
+        : `On the breakdown: the ${fee} covers ${terms.videos} ${terms.videos === 1 ? 'video' : 'videos'}: filming, editing, posting on my TikTok account and ${terms.revisions} ${terms.revisions === 1 ? 'round' : 'rounds'} of revisions${terms.videos > 1 ? ' per video' : ''}.` }
+    }
+    // "is the offer still valid?": the closing line of the reply says it stands
+    if (!agreed && ratesCovered && /\b(?:offer|quote|price|proposal|deal|that)\b[^?]{0,20}\bstill (?:valid|good|stand\w*|open|available|on the table|on offer)\b|\bstill (?:honou?r|hold)\b/.test(q)) return { question, text: 'Yes, it is.' }
     if (/\bper (?:video|vid)\b[^?]{0,25}\b(?:or|vs)\b[^?]{0,25}\b(?:all together|altogether|total|for (?:both|all|everything)|the lot|everything)\b|\b(?:total|all together|altogether)\b[^?]{0,25}\bor\b[^?]{0,15}\bper (?:video|vid)\b/.test(q)) return { question, text: 'Every figure I quote is the total for the whole package, not a price per video.' }
     // when drafts arrive
     if (/\bdrafts?\b/.test(q) && /\bwhen|eta\b|how (?:long|soon)|dunno|don'?t know/.test(q) && !/\bpost(?:ed|ing)? date/.test(q)) return { question, text: `A draft comes to you for review before anything is posted, and the content goes live within ${terms?.turnaroundDays ?? 14} days of the product arriving, so drafts reach you inside that window. ${me ? 'I will come back to you with' : 'I have asked ' + creator.handle + ' for'} a firmer date.`, tell: true }
@@ -389,6 +446,17 @@ export function answerQuestions(questions: Question[], creator: Creator, ratesCo
         return { question, text: ratesCovered ? '' : null }
       case 'usage_rights':
         if (/commission/.test(q)) return { question, text: null }
+        // "does that include usage rights?": what the quote on the table covers
+        if (terms && !agreed && /\b(?:includ\w+|cover\w*|come with|part of)\b/.test(q) && /\b(?:that|it|this|the (?:price|fee|quote|rate|total|number|offer|package))\b/.test(q) && !/\bown(?:s|ership)?\b|perpetu|forever|buy ?out/.test(q)) {
+          const spark = /spark|whitelist|allowlist|boost|paid ads?|\bads?\b/.test(q), excl = /exclusiv/.test(q)
+          const have = spark ? terms.sparkAdsDays : excl ? terms.exclusivityDays : terms.usageRightsDays
+          const name = spark ? 'Spark Ads access' : excl ? 'category exclusivity' : 'usage rights'
+          const fee = '$' + terms.totalFee.toLocaleString('en-US')
+          const mine = me ? 'my' : creator.handle + "'s"
+          return { question, text: have
+            ? `Yes: the ${fee} includes ${name} for ${days(have)}.`
+            : `No: the ${fee} covers the ${terms.videos === 1 ? 'video' : 'videos'} posted on ${mine} TikTok account. ${name[0]!.toUpperCase() + name.slice(1)} ${excl || spark ? 'is' : 'are'} priced on top by duration; tell me how many days you need and I will quote it.` }
+        }
         if (/\bowns?\b|ownership/.test(q)) return { question, text: (me ? 'I keep' : 'The creator keeps') + ' ownership of the content. Usage rights give you a licence to use it on your own channels for the agreed period.' }
         if (/spark/.test(q) && /what (?:is|are|does|do)|explain|understand|mean|need (?:it|them)/.test(q)) return { question, text: 'Spark Ads access lets you run the video as a paid ad from ' + (me ? 'my' : 'the creator\'s') + ' account for an agreed period. It is optional and priced separately, so it is only included if you ask for it.' }
         if (!/how much|price|pricing|cost|\bfee\b|rates?\b|charge|available|\boffer\b|do you (?:do|offer|sell)|can we (?:get|add|have|buy)|how long can|maximum|longest|options?\b|extra\b/.test(q)) return { question, text: null }

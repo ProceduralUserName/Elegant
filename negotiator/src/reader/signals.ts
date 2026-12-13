@@ -26,7 +26,7 @@ const RULES: Rule[] = [
   ['chase', /\b(?:any (?:update|updates|news|word|thoughts|progress|movement|luck)|just (?:checking in|following up|circling back|bumping|wanted to (?:follow up|check in|bump|circle back|see (?:if|where|how|whether)))|following up (?:on|here|again|to see)|follow(?:ing)?[- ]up|checking in (?:on|here|again|to see)|circling back|bump(?:ing)? this|did you (?:get|see|receive|have a chance)|have(?:n't)? (?:you )?(?:had a chance|heard back|heard from)|haven't heard|still (?:interested|waiting to hear|keen|on for)|where (?:are we|do we stand|does this stand|is this at|are things)|when (?:can|will|should|do|might) (?:we|i)\s(?:\w+\s){0,3}?(?:expect|see|get|have|hear|receive)|when (?:can|will|should|do|might) you\s(?:\w+\s){0,3}?(?:post|send|share|go live|be live)|when (?:will|is|does|are) (?:the |it |this |that |they |your |our )?(?:\w+\s){0,3}?(?:go(?:ing)? live|be (?:posted|live|ready|up|done|sent|delivered)|post(?:ed|ing)?|ready|due|land|arrive|happen)|what(?:'s| is) the (?:status|eta|timeline|latest|hold[- ]?up)|status (?:update|check)|eta (?:on|for)|gentle (?:nudge|reminder)|friendly reminder|reminder that|second (?:email|follow)|third (?:email|follow)|radio silence|hello\?+)/],
   ['unsubscribe', /\b(?:no (?:more|further) (?:e-?mails?|messages?|contact|outreach|correspondence)\b|(?:stop|quit) spamming|cease (?:all |any )?(?:further )?(?:correspondence|contact|communication)|(?:do not|don't) contact (?:me|us) (?:further|again)|keine weiteren (?:e-?mails|nachrichten)|ne (?:nous|me) contactez plus|no (?:nos|me) (?:escriba|contacte)n? m[aá]s|n[aã]o (?:nos|me) contacte(?:m)? mais|non (?:ci|mi) contatt\w+ pi[uù]|(?:please |kindly )?(?:stop|quit|cease) (?:emailing|contacting|messaging|writing|reaching out|sending)|take (?:me|us|this address) off (?:your|this|the|all) (?:e-?mails?|lists?|mailing|outreach|distribution)|(?:do not|don't|stop|never) e-?mail(?:ing)? (?:this|that|my|our) (?:address|inbox|account)|remove (?:me|us|this address|my (?:e-?mail|address))\b|(?:do not|don't|never) (?:contact|email|message|write to) (?:me|us)(?: again| anymore| any more)?|remove (?:me|us|this (?:email|address)) from (?:your|this|the) (?:list|mailing|database|contacts|outreach)|take (?:me|us) off (?:your|this|the) (?:list|mailing)|unsubscribe me|not interested[.,!]? (?:please )?(?:stop|do not|don't|remove)|lose (?:my|this) (?:email|number|address)|leave (?:me|us) alone)/],
   ['hostile', /\b(?:scam(?:mer|mers)?\b(?![- ]?(?:proof|free))|fraud(?:ster)?s?\b|rip[- ]?off|con ?artist|you people|ridiculous|insult(?:ing)?|joke of|what a joke|are you (?:kidding|serious|insane|nuts|high)|delusional|greedy|pathetic|clown|idiot|stupid|moron|trash|garbage|screw you|f\*+k|f[*u]ck|bullsh\w+|b\.s\.|wtf|go to hell|shame on you|report (?:you|this) to|my (?:lawyer|attorney)|legal action|sue (?:you|her|him)|lawsuit|expose (?:you|her)|blast (?:you|her) (?:on|all over)|leave (?:a |you a )?(?:bad|negative|1[- ]star) review|waste of (?:my|our) time|laughable|nobody (?:pays|charges) that|who do you think you are|unprofessional|disgust(?:ed|ing))/],
-  ['handoff', /\b(?:(?:i(?:'m| am)|i've|i have) (?:cc(?:'| e)?(?:d|ing)|copy(?:ing)?|copied|loop(?:ing|ed)(?: in)?|adding|added|including|introduc(?:ing|e)|connect(?:ing|ed)) (?!you\b)[^.!?\n]{2,50}|(?:cc(?:'| e)?(?:d|ing)|looping in|loop in|adding|copying|introducing|meet) (?!you\b)(?:my |our )?(?:colleague|manager|boss|coordinator|team ?mate|associate|director|\w+ (?:from|on|in) (?:our|the|legal|finance|ops))|(?:will|who(?:'ll| will)|to) (?:be )?(?:tak(?:e|ing) (?:over|it|this|things) from here|take it from here|handl(?:e|ing) (?:this|it|things|the rest|logistics|the contract|contracts|next steps)|be your (?:main |primary |new )?(?:point of )?contact|run point|own this|pick (?:this|it) up|manage (?:this|the))|(?:wrong (?:person|contact|department|inbox)|not the right (?:person|contact)|no longer (?:with|at|work(?:ing)? (?:at|for|with))|(?:i(?:'m| am)|i've) (?:left|leaving|moved on from|moving on from)|my last day|i don't handle|doesn't handle|please (?:contact|reach out to|email|direct (?:this|all|future)|work with) (?!me\b|us\b)[^.!?\n]{0,30}(?:instead|going forward|from (?:now|here)|for (?:this|contracts|payment|logistics|shipping|next steps|all)))|(?:reach out to|contact|email) [^.!?\n]{2,30} (?:instead|going forward|directly) )/i]
+  ['handoff', /\b(?:(?:i(?:'m| am)|i've|i have) (?:cc(?:'| e)?(?:d|ing)|copy(?:ing)?|copied|loop(?:ing|ed)(?: in)?|adding|added|including|introduc(?:ing|e)|connect(?:ing|ed)) (?!you\b)[^.!?\n]{2,50}|(?:cc(?:'| e)?(?:d|ing)|looping in|loop in|adding|copying|introducing|meet) (?!you\b|me\b|us\b)(?:my |our )?(?:colleague|manager|boss|coordinator|team ?mate|associate|director|\w+ (?:from|on|in) (?:our|the|legal|finance|ops))|(?:will|who(?:'ll| will)|to) (?:be )?(?:tak(?:e|ing) (?:over|it|this|things) from here|take it from here|handl(?:e|ing) (?:this|it|things|the rest|logistics|the contract|contracts|next steps)|be your (?:main |primary |new )?(?:point of )?contact|run point|own this|pick (?:this|it) up|manage (?:this|the))|(?:wrong (?:person|contact|department|inbox)|not the right (?:person|contact)|no longer (?:with|at|work(?:ing)? (?:at|for|with))|(?:i(?:'m| am)|i've) (?:left|leaving|moved on from|moving on from)|my last day|i don't handle|doesn't handle|please (?:contact|reach out to|email|direct (?:this|all|future)|work with) (?!me\b|us\b)[^.!?\n]{0,30}(?:instead|going forward|from (?:now|here)|for (?:this|contracts|payment|logistics|shipping|next steps|all)))|(?:reach out to|contact|email) [^.!?\n]{2,30} (?:instead|going forward|directly) )/i]
 ]
 
 /** Wider, plainer patterns added after scoring the first set against the development corpus. */
@@ -72,6 +72,7 @@ const MORE: Rule[] = [
   ['content_approved', /\b(?:(?:v\d|video \d|the (?:draft|cut|video|edit)) is spot on\b[^.!?\n]{0,80}(?:[.!]\s*)?(?:happy|fine|ok(?:ay)?) for it to go (?:up|live|out)|happy for (?:it|them|this) to go (?:up|live|out)|good to go from (?:our|my) (?:side|end)\b[^.!?\n]{0,20}[.!]\s*(?:the )?(?:draft|video|cut)|don't change a thing|(?:cleared|clear|free|good) to (?:publish|post)|post away|(?:is|are) a yes from (?:everyone|the team|us|all of us))\b/],
   ['chase', /\b(?:(?:third|second|2nd|3rd) (?:time|ping|email|nudge|attempt)|pinging (?:you )?again|emailed (?:you )?(?:twice|three times|\w+ times)(?: now)? (?:with|and) (?:no|not a|heard no)|where(?:'s| is) the (?:revised|new|updated|final) (?:cut|draft|video|version)|sigo esperando|haven't had a reply|still waiting(?: on| for)? (?:your|a|an|the) (?:reply|answer|response))\b/],
   ['stall', /\b(?:give me (?:till|until) (?:the |next |end of )?\w+|(?:need|have) to get (?:\w+ ){0,3}(?:ok'?d|okayed|approved|signed off) by|(?:sitting|stuck|waiting) in (?:our |the )?(?:\w+ ){0,2}(?:approval )?queue|logged with our (?:vendor|procurement|review) (?:committee|team|board)|no action is required (?:from|on) your (?:side|end)|will circle back|i'll shout (?:the moment|when|once)|don't want to commit (?:from|until|before|yet))\b/],
+  ['change_terms', /(?:^|[.!?\n]\s*)(?:please |pls |kindly |can you |could you |also |and )*add (?:\w+ ){0,4}?(?:usage|whitelist\w*|spark|exclusivity|rights)\b/i],
   ['change_terms', /\b(?:new deal:|(?:wants?|wanting|needs?|have|has|going|like|decided) to renegotiate|renegotiat\w+ (?:the |our |this )?(?:fee|rate|price|deal|terms|contract|agreement)|(?:\$\s?[\d,]+|\d{3,5})\b[^.!?\n]{0,30}\bor we (?:walk|are out|'re out|cancel|pull out|go elsewhere)|i know we (?:agreed|shook on|said|settled on)\b[^.!?\n]{0,60}\bbut\b|the most i can get approved is|(?:cut|reduced|trimmed) the (?:scope|budget|fee) (?:we agreed|from)|need to (?:change|revisit|reopen|push) (?:both|the (?:agreed )?(?:fee|dates?|terms|posting date|scope))|push (?:it|the (?:post|posting|go-?live)(?: date)?) to (?:the )?\d)\b/],
   ['handoff', /\b(?:handing (?:this|the) (?:account|project|campaign|thread|relationship) (?:over )?to|will be your (?:day-to-day |main |new )?contact|stepping away from (?:the|this) (?:project|campaign|account))\b/, /\b(?:not|n't|still your)\b[^.!?\n]{0,40}$/],
   ['hostile', /\b(?:talentless|parasite|grifter|clowns?|frauds\b|bury (?:you|her|him|maya) in legal|embarrassing\b[^.!?\n]{0,60}\bchild|spare me the|overrated)\b/],
@@ -157,6 +158,7 @@ function readDetails(text: string): Details {
     else if (signerCue.test(context) && !d.signerEmail) d.signerEmail = m[0]
   }
   // "must be signed by Ferrand Cookware France SARL" names the company; the person is named elsewhere
+  text = text.replace(/\b(?:Dr|Mr|Mrs|Ms|Mx|Prof|Herr|Frau|Mme|M)\.? (?=[A-Z][a-z]+ [A-Z])/g, '')
   const cued = afterCue(text.replace(new RegExp(`signed by (?:[A-Z][\\w&'-]*[ \\t]+){1,5}${LEGAL_SUFFIX}`, 'g'), ' '), SIGNER_CUE, NAME_VALUE)
   const signer = (cued ? [cued, cued] : null)
     ?? new RegExp(`${NAME}(?:,? (?:our|my|the) [\\w ]{2,30})?,? (?:will|would|can|is going to|is the one (?:who will|to)|signs?|will be the one) (?:be )?(?:sign(?:ing)?|countersign(?:ing)?|the signer|the signatory|execute|executing)`).exec(text)
@@ -199,9 +201,19 @@ function readDetails(text: string): Details {
     const lead = /^\s*([a-z][a-z'-]+ [a-z][a-z'-]+)[.,]\s*(?:my )?e-?mail(?: is|:)/.exec(text)
     if (lead && !/\b(?:the|my|our|your|his|her|is|and|for|thanks|please|here|its|it's|yes|ok|okay|hey|hi|sure|sorry)\b/.test(lead[1]!)) signerName = cap(lead[1]!)
   }
+  if (!signerName) {
+    // "petal & pine llc / dana wu / dana@petalpine.com": company, person, address on one line
+    const tri = new RegExp(`^\\s*[^/|\\n]{2,60}\\b${LEGAL_SUFFIX}\\s*[/|]\\s*([A-Za-zÀ-ÿ'-]+ [A-Za-zÀ-ÿ'-]+)\\s*[/|]\\s*[\\w.+-]+@[\\w.-]+\\s*$`, 'im').exec(text)
+    if (tri && !/\b(?:the|my|our|your|legal|finance|team|dept|department)\b/i.test(tri[1]!)) signerName = cap(tri[1]!)
+  }
+  if (!signerName && !d.legalName) {
+    // "its just me lol. Firebird Sauce Co, Tomas Reyes, tomas@firebirdsauce.com": company, person, address
+    const csv = /(?:^|[.!\n]\s*)([A-Z][\w&'-]*(?: [A-Z&][\w&'.-]*){0,5}),\s*([A-Z][a-zÀ-ÿ'-]+ [A-Z][a-zÀ-ÿ'-]+),\s*([\w.+-]+@[\w-]+(?:\.[\w-]+)+)\s*$/m.exec(text)
+    if (csv && !/^(?:Hi|Hey|Hello|Thanks|Dear|Regards|Best|Cheers)\b/.test(csv[1]!)) { d.legalName = csv[1]!; signerName = csv[2]!; if (!d.signerEmail) d.signerEmail = csv[3]! }
+  }
   if (!signerName && signerCue.test(text)) {
     // "thats Kofi Mensah-Lindqvist btw. email for signing is ...": the writer names themselves as the signer
-    const self = /\b(?:that'?s|i'?m|im|i am|my (?:full )?name(?: is|'?s)|name'?s) ([A-Z][a-zA-ZÀ-ÿ'-]+ [A-Z][a-zA-ZÀ-ÿ'-]+)\b(?! (?:Ltd|LLC|Inc|GmbH|Limited|Foods|Co)\b)/.exec(text)
+    const self = /\b(?:that'?s|[iI]'?m|im|[iI] am|[iI]t'?s now|(?:is|will be) now|my (?:full )?name(?: is|'?s)|name'?s) ([A-Z][a-zA-ZÀ-ÿ'-]+ [A-Z][a-zA-ZÀ-ÿ'-]+)\b(?! (?:Ltd|LLC|Inc|GmbH|Limited|Foods|Co)\b)/.exec(text)
     if (self) signerName = self[1]!
   }
   // "typo sorry, its kofi@emberandash.example not ahs": a corrected address, and the only one in the email
@@ -230,6 +242,11 @@ function readDetails(text: string): Details {
   if (moved) d.postDate = (moved[1] ?? moved[2] ?? moved[3])!
   else if (post && !past) d.postDate = (post[1] ?? post[2])!
   else if (dayDate && !post) d.postDate = dayDate[1]!
+  // "can it be up by the 20th?"
+  if (!d.postDate) {
+    const nth = /\b(?:live|up|posted|out|published|online)\s(?:by|before|on)\s(the\s\d{1,2}(?:st|nd|rd|th))\b/i.exec(text)
+    if (nth) d.postDate = nth[1]!.toLowerCase()
+  }
   return d
 }
 

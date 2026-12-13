@@ -31,9 +31,9 @@ export type Action =
 export type Note =
   | 'balance' | 'call' | 'attachment' | 'chase' | 'nudge' | 'handoff' | 'english' | 'cancelled' | 'restate' | 'change_unclear'
   | 'date_check' | 'checking' | 'original_stands' | 'contract_received' | 'contract_signed' | 'shipped' | 'paid'
-  | 'brief' | 'revision' | 'revision_extra' | 'approved' | 'status' | 'details_thanks' | 'reminder'
+  | 'brief' | 'revision' | 'revision_extra' | 'approved' | 'status' | 'details_thanks' | 'details_done' | 'reminder'
   | 'agreed_ack' | 'deposit' | 'final_stands' | 'not_agreed' | 'parked' | 'passed_on' | 'signed' | 'refinal' | 'contract_differs' | 'misaddressed' | 'product_problem'
-  | 'not_approved' | 'paused' | 'limit_stands' | 'yes_check' | 'next_enquiry' | 'nothing_booked' | 'cancel_check' | 'reinstated' | 'frustrated' | 'no_worries' | 'pending' | 'delivered' | 'payment_check' | 'what_if' | 'no_change' | 'part_product' | 'price_ask' | 'usd_only' | 'farewell' | 'misquote' | 'our_price' | 'next_campaign' | 'terms_stand' | 'payment_terms' | 'part_paid' | 'not_shipped' | 'deposit_due' | 'good_news' | 'approved_part' | 'signed_unseen' | 'net_stands' | 'product_only' | 'condition'
+  | 'not_approved' | 'paused' | 'limit_stands' | 'yes_check' | 'next_enquiry' | 'nothing_booked' | 'cancel_check' | 'reinstated' | 'frustrated' | 'no_worries' | 'pending' | 'delivered' | 'payment_check' | 'what_if' | 'no_change' | 'part_product' | 'flat_fee' | 'price_ask' | 'usd_only' | 'farewell' | 'misquote' | 'our_price' | 'next_campaign' | 'terms_stand' | 'payment_terms' | 'part_paid' | 'not_shipped' | 'deposit_due' | 'good_news' | 'approved_part' | 'signed_unseen' | 'net_stands' | 'product_only' | 'condition'
 
 /** What we need from the brand to write the agreement. */
 export const REQUIRED_DETAILS: (keyof Details)[] = ['legalName', 'signerName', 'signerEmail']
@@ -295,6 +295,23 @@ export function decide(dealIn: Deal, reading: Reading, policy: Policy): { decisi
   }
   const proposal = deal.lastProposal
   const clarify = reading.unresolved.filter(u => MATERIAL.has(u.key))
+    // "2 videos + whitelisting at 2,000": an add-on named again without its length keeps the length already on the table
+    .filter(u => !(u.kind === 'missing' && !deal.agreed && (u.key === 'usageRightsDays' || u.key === 'sparkAdsDays' || u.key === 'exclusivityDays')
+      && ((deal.position[u.key] ?? 0) > 0 || (deal.position[u.key] === null && !!proposal?.some(o => o.terms[u.key as 'usageRightsDays' | 'sparkAdsDays' | 'exclusivityDays'] > 0)))))
+  // "what about 2 videos for $2,000?" after they offered $2,400 for three: read per video it would be more than
+  // they have ever offered and more than we ask, so it is the total
+  if (!deal.agreed && deal.status === 'open' && stated.totalFee === undefined && !reading.feePerVideo) {
+    const i = clarify.findIndex(u => u.key === 'feeBasis' && u.candidates.length === 2)
+    const theirs = Math.max(deal.position.totalFee ?? 0, deal.budgetMax ?? 0)
+    const ours = Math.max(0, ...(proposal ?? []).map(o => o.terms.totalFee))
+    if (i >= 0) {
+      const lo = Math.min(...clarify[i]!.candidates), hi = Math.max(...clarify[i]!.candidates)
+      if ((theirs > 0 && hi > theirs * 1.2 && lo <= theirs * 1.2) || (ours > 0 && hi > ours * 1.15 && lo <= ours)) {
+        stated.totalFee = lo
+        clarify.splice(i, 1)
+      }
+    }
+  }
   const pending = deal.pendingClarify ?? null
   deal.pendingClarify = null
   // "thanks, will get back to you" answers nothing: a question about a figure waits for their next real message
@@ -364,7 +381,9 @@ export function decide(dealIn: Deal, reading: Reading, policy: Policy): { decisi
   const offered = mergeTerms(base, stated)
   if (reading.feePerVideo && stated.totalFee === undefined && offered.videos) offered.totalFee = reading.feePerVideo.value * offered.videos
   // a fee quoted for a different number of deliverables no longer applies
-  if (deliverablesChanged && !feeStated) offered.totalFee = null
+  // "what if we drop the ads and just do the 2 videos?": a figure they named for more than this is not their offer for less
+  const addonsCut = (['usageRightsDays', 'sparkAdsDays', 'exclusivityDays'] as const).some(k => stated[k] !== undefined && base[k] !== null && stated[k]! < base[k]!)
+  if ((deliverablesChanged || addonsCut) && !feeStated) offered.totalFee = null
   deal.position = offered
   if (reading.noCommission && stated.commissionPct === undefined) deal.noCommission = true
   if (reading.budgetMax) deal.budgetMax = reading.budgetMax.value
@@ -481,13 +500,17 @@ export function decide(dealIn: Deal, reading: Reading, policy: Policy): { decisi
     // a yes that names a higher fee than ours: our figure is the deal, and the reply says so rather than passing over it
     const named = reading.terms.totalFee?.value
     const over = named !== undefined && named > picked.terms.totalFee ? named : undefined
-    return out('ACCEPT', { options: [picked], ...(over !== undefined ? { over } : {}), reasons: [`brand accepted option ${picked.label}`] })
+    // "fine 650. but can it be up by the 20th?": the yes stands, and the date goes to the creator
+    const liveBy = reading.provides.postDate && reading.provides.postDate !== dealIn.details.postDate ? reading.provides.postDate : null
+    return out('ACCEPT', { options: [picked], ...(over !== undefined ? { over } : {}), reasons: [`brand accepted option ${picked.label}`],
+      ...(liveBy ? { notes: ['date_check' as Note], escalate: [`The brand wants the content live on ${liveBy}. Confirm the date.`] } : {}) })
   }
 
   // ── nothing new on terms: what else is the message doing? ──
   const notes: Note[] = []
   if (reading.partProduct && !deal.agreed && !reading.productOnly) notes.push('part_product')
-  if (reading.priceObjection && proposal && !deal.agreed) notes.push('price_ask')
+  if (reading.perfPay && !deal.agreed && !reading.terms.totalFee && !reading.feePerVideo) notes.push('flat_fee')
+  if (reading.priceObjection && proposal && !deal.agreed && !(reading.splitDifference && deal.position.totalFee !== null)) notes.push('price_ask')
   if (!anythingStated && !picked) {
     if (sig.has('call_request')) notes.push('call')
     if (sig.has('handoff')) { notes.push('handoff'); deal.contactName = null }
@@ -639,7 +662,8 @@ export function decide(dealIn: Deal, reading: Reading, policy: Policy): { decisi
     category: deal.category,
     budget: deal.budgetMax ?? (cashOffered ? full.totalFee : null),
     feeFloor: cashOffered && changes.length > 0 ? full.totalFee : 0,
-    alternatives: !final && !deal.log.includes('single option only'),
+    // a brand already offering our price or more needs no cheaper alternative, only the term we cannot move on
+    alternatives: !final && !deal.log.includes('single option only') && !(reading.terms.totalFee !== undefined && !!proposal?.length && reading.terms.totalFee.value >= Math.max(...proposal.map(o => o.terms.totalFee))),
     noCommission: deal.noCommission === true
   }, policy)
   let options = build(ask)
@@ -763,10 +787,15 @@ function after(
     if (reading.extendsAsks) delete reading.terms[k]
     else reading.terms[k] = { value: agreed.terms[k] + add, evidence: reading.terms[k]?.evidence ?? `extend by ${add} days`, basis: 'explicit' }
   }
+  if (reading.extendsBy && reading.extendsAsks && deal.status === 'agreed' && deal.amendFloor === null && !reading.keepOriginal) {
+    const t = { ...agreed.terms }
+    for (const k of ['usageRightsDays', 'sparkAdsDays'] as const) if (reading.extendsBy[k]) t[k] = agreed.terms[k] + reading.extendsBy[k]!
+    if (clamp(t, policy).changes.length === 0) deal.whatIf = t
+  }
   const differing = TERM_KEYS.filter(k => reading.terms[k] !== undefined && (reading.terms[k]!.basis === 'explicit' || sig.has('change_terms')) && reading.terms[k]!.value !== agreed.terms[k])
   if (reading.feePerVideo && !differing.includes('totalFee')
     && reading.feePerVideo.value * (reading.terms.videos?.value ?? agreed.terms.videos) !== agreed.terms.totalFee) differing.push('totalFee')
-  if (reading.hypothetical && deal.amendFloor === null && deal.status === 'agreed' && (differing.length || sig.has('change_terms') || reading.keepOriginal)) {
+  if ((reading.hypothetical || (!!before.whatIf && reading.keepOriginal)) && deal.amendFloor === null && deal.status === 'agreed' && (differing.length || sig.has('change_terms') || reading.keepOriginal)) {
     let whatIf: Option | undefined
     if (differing.length && !reading.keepOriginal) {
       const t = resolve({ ...agreed.terms, ...Object.fromEntries(differing.filter(k => k !== 'totalFee').map(k => [k, reading.terms[k]!.value])), totalFee: null } as Terms, policy)
@@ -1038,6 +1067,8 @@ function after(
   deal.unknownCount = 0
   const missing = REQUIRED_DETAILS.filter(k => !deal.details[k])
   const asks = !c.contractSent && missing.length && c.asked < MAX_DETAIL_ASKS ? missing : []
+  // the last missing detail has just arrived: say what happens next
+  if (!missing.length && !c.contractSent && notes.length === 1 && notes[0] === 'details_thanks' && REQUIRED_DETAILS.some(k => !before.details[k])) notes[0] = 'details_done'
   if (asks.length) c.asked++
   if (c.contentApproved && c.paid && deal.status !== 'complete') { deal.status = 'complete'; events.push('deal_complete') }
   return out('FOLLOWUP', { notes, asks, events, escalate, options: restate ? [agreed] : [], money })

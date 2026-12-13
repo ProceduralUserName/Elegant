@@ -78,7 +78,7 @@ const M_NUMWORD = new RegExp(`(?<![\\w$])(${W}|a|\\d+(?:\\.\\d+)?)\\s(hundred|th
 const M_UNIT = /(?<![\w$.,])(\d{2,}[\d,]*(?:\.\d+)?)(k)?\s?(?:\/\s?|per\s|a\s|an\s)(?:video|vid|post|clip|tiktok|piece|deliverable|live)\b/
 const M_MARK = /(?<![\w$.,])(\d{2,}[\d,]*(?:\.\d+)?|\d(?:\.\d{1,2})?(?=k\b))(k)?\s(?:flat|total|all[- ]in|each|apiece)\b(?!\s+(?:videos?|vids?|posts?|tiktoks?|clips?|days?|weeks?|months?|deliverables?|pieces?))/
 const M_FORALL = /(?<![\w$.,])(\d{2,}[\d,]*|\d(?:\.\d{1,2})?(?=k\b))(k)?(?=\sfor (?:all|both|the (?:two|three|four|\d|pair|set|package)|everything|(?:\d+|two|three|four|five|six)\s(?:videos?|vids?))\b)/
-const M_BARE = /\b(?:(?:do|did|make|have|get|take|book|lock|close|sign|agree)(?: on| to)? (?:it|that|this|them|both|those|these|all|everything|the (?:lot|pair|package|bundle|whole thing|two|three|deal)|option [a-d]|[a-d]|(?:\d+|two|three|four|five) (?:videos?|vids?)) (?:for|at)|do|offer(?:ing)?|pay(?:ing)?(?: you)?|how about|what about|go (?:up )?to|up to|meet (?:you |in the middle )?at|budget (?:is|of|:)|budget (?:is |of |will be |would be )?(?:probably |likely |maybe |somewhere )?(?:around|about|roughly)|rate of|fee of|stretch to|counter (?:at|with)|land at|settle (?:at|on)|make (?:it|this|that) work (?:with|for|at|on)|(?:best|most|max(?:imum)?) (?:we|i) can (?:do|offer|pay|go(?: to)?|stretch to) is|(?:we|i) can (?:only |maybe |probably )?(?:do|offer|pay)|make it|say yes at|yes at|deal at|say|at|accept|take|max|approve(?:d)?(?: max)?|(?:ok(?:ay)?|fine|alright),?(?=\s+(?!20[2-3]\d\b)\d{3,4}\b\s*(?:[.!,]|$|then\b|works\b|it is\b|is fine\b|deal\b)))\s+(\d{1,2},\d{3}|\d{2,3}(?:,\d{3})?|\d{4,5}|\d(?:\.\d{1,2})?(?=k\b))(k)?\b(?!\s*(?:%|percent|pct|videos?|vids?|days?|weeks?|months?|years?|tiktoks?|posts?|clips?|x\b|-\s?(?:day|week|month|video|year)|k?\s+(?:followers|views|units|orders)|:|\/\d|st\b|nd\b|rd\b|th\b|am\b|pm\b|,\d))/
+const M_BARE = /\b(?:(?:do|did|make|have|get|take|book|lock|close|sign|agree)(?: on| to)? (?:it|that|this|them|both|those|these|all|everything|the (?:lot|pair|package|bundle|whole thing|two|three|deal)|option [a-d]|[a-d]|(?:\d+|two|three|four|five) (?:videos?|vids?)) (?:for|at)|do|offer(?:ing)?|pay(?:ing)?(?: you)?|how about|what about|go (?:up )?to|up to|meet (?:you |in the middle )?at|budget (?:is|of|:)|budget (?:is |of |will be |would be )?(?:probably |likely |maybe |somewhere )?(?:around|about|roughly)|rate of|fee of|stretch to|counter (?:at|with)|land at|settle (?:at|on)|make (?:it|this|that) work (?:with|for|at|on)|(?:best|most|max(?:imum)?) (?:we|i) can (?:do|offer|pay|go(?: to)?|stretch to) is|(?:we|i) can (?:only |maybe |probably )?(?:do|offer|pay)|make it|say yes at|yes at|deal at|no(?:t)? more than|at most|capped at|cap is|ceiling (?:is|of)|limit (?:is|of)|only (?:have|got)|say|at|accept|take|max|approve(?:d)?(?: max)?|(?:ok(?:ay)?|fine|alright),?(?=\s+(?!20[2-3]\d\b)\d{3,4}\b\s*(?:[.!,]|$|then\b|works\b|it is\b|is fine\b|deal\b)))\s+(\d{1,2},\d{3}|\d{2,3}(?:,\d{3})?|\d{4,5}|\d(?:\.\d{1,2})?(?=k\b))(k)?\b(?!\s*(?:%|percent|pct|videos?|vids?|days?|weeks?|months?|years?|tiktoks?|posts?|clips?|x\b|-\s?(?:day|week|month|video|year)|k?\s+(?:followers|views|units|orders)|:|\/\d|st\b|nd\b|rd\b|th\b|am\b|pm\b|,\d))/
 
 // "2 vids + 30 days ads for like 1.3k", "2 videos for 1300": a figure straight after what it buys
 const M_FORWHAT = /\b(?:videos?|vids?|ads|rights|reels?|tiktoks?|posts?|clips?|usage|exclusivity)\s+for\s+(?:like |about |around |roughly |maybe |say )?((?!20[2-3]\d\b)\d{3,5}|\d{1,2},\d{3}|\d(?:\.\d{1,2})?(?=k\b))(k)?\b(?!\s*(?:%|percent|pct|days?|weeks?|months?|years?|videos?|vids?|tiktoks?|posts?|clips?|k?\s+(?:followers|views|units|orders|people|subs)|,\d|\.\d))/
@@ -202,10 +202,14 @@ function classifyMoney(m: Money): void {
     || /(?:save|saving|discount of|coupon (?:for|worth)|code for|credit of|minimum (?:order|purchase) of|orders? over|orders? above)\s*$/.test(bw)) { m.role = 'ignore'; return }
   if (/^\s?\+?\s?(?:in |of |worth of |per month in |a month in |\/mo(?:nth)? in |monthly in )?(?:sales|gmv|revenue|orders|arr\b|mrr\b|funding|ad spend|media spend|media\b|paid media|ads\b|commissions? (?:paid|earned)|\+? every month)/.test(aw)
     || /(?:generat\w+|gross\w*|sold|earn(?:ed|s|ing)?|made|makes?(?: us| me)?|making|doing|nets?(?: us)?|margin (?:is|of)|did|averag\w+|raised|revenue of|gmv of|sales of|paid out|payouts? of|spend(?:ing)?|spent|committing|profit[^$]{0,30}|margin[^$]{0,30}|(?:paid|pay|paying) (?:our |other |most |some |the )?(?:last |past |previous )?(?:\w+ )?(?:creators|influencers|affiliates|partners))\s+(?:between |from |over |about |around |more than |nearly |up to |an average of |on average |roughly |approximately )*$/.test(bw)) { m.role = 'ignore'; return }
-  if (/bonus|incentive|if (?:the|your|a|any|it) (?:video|post|content|one)?s?\s?(?:hits?|reach\w*|gets?|exceeds?|goes viral|pass\w*|cross\w*|performs?)|per (?:sale|order|conversion|unit sold|1,?000 views|thousand views)|cpm\b|tier(?:ed|s)?\b|milestone|prize|giveaway|contest|leaderboard|top (?:performer|seller|creator)|sales target|for every \d/.test(near)) { m.role = 'ignore'; return }
+  // "$800 for one video plus a bonus of $5 per 1,000 views": the fee stands; the bonus is the later amount
+  const laterBonus = /^[^$.!?\n]{0,40}\b(?:plus|and|with|as well as)\b[^$.!?\n]{0,15}(?:\b(?:bonus|incentive|commission)\w*[^$.!?\n\d]{0,12}(?:\$\s?\d|\d{1,2}\s?%)|\$\s?\d[\d,.]*k?\s(?:\w+ )?(?:bonus|incentive)|(?:another|an extra|a further|an additional) \$\s?\d[\d,.]*k?\s(?:more |extra |on top )?(?:if|when|once)\b)/.test(aw) && !/bonus|incentive|cpm|per (?:sale|order)/.test(bw.slice(-45))
+  if (/bonus|incentive|if (?:the|your|a|any|it) (?:video|post|content|one)?s?\s?(?:hits?|reach\w*|gets?|exceeds?|goes viral|pass\w*|cross\w*|performs?)|per (?:sale|order|conversion|unit sold|1,?000 views|thousand views)|cpm\b|tier(?:ed|s)?\b|milestone|prize|giveaway|contest|leaderboard|top (?:performer|seller|creator)|sales target|for every \d/.test(laterBonus ? bw.slice(-45) : near)) { m.role = 'ignore'; return }
+  // "$50 per 1,000 views, capped at $2,000": the cap on pay per view is not a fee offered
+  if (/\bper (?:1,?000|1k|thousand|\d+k?) views\b|\bper view\b|\bcpm\b|\bper (?:sale|order|conversion|click)\b/i.test(m.sent.orig) && /(?:capped at|cap of|cap at|up to|max(?:imum)? of|maximum|max|ceiling of)\s*$/.test(bw)) { m.role = 'ignore'; return }
   if (/^\s?(?:shipping|ship\b|customs|tax\b|in taxes)/.test(aw)) { m.role = 'ignore'; return }
   // what a bank transfer or a courier costs the brand is not money for the creator
-  if (/\b(?:transfer|swift|wire|bank|fees?|charges?|shipping|postage|courier|dhl|ups|fedex|customs|duty)\b[^$.!?]{0,50}\b(?:costs?|takes?|charges?|is|are)\b[^$.!?]{0,25}$/.test(bw) && !/\b(?:videos?|budget|offer|fee for|pay you|pay maya)\b/.test(bw)) { m.role = 'ignore'; return }
+  if (/\b(?:transfer|swift|wire|bank|(?:processing|transaction|service|handling|paypal|platform|late|admin\w*|conversion|fx) (?:fees?|charges?)|shipping|postage|courier|dhl|ups|fedex|customs|duty)\b[^$.!?]{0,50}\b(?:costs?|takes?|charges?|is|are)\b[^$.!?]{0,25}$/.test(bw) && !/\b(?:videos?|budget|offer|fee for|pay you|pay maya)\b/.test(bw)) { m.role = 'ignore'; return }
   if (/\b(?:another|other|different|a) (?:creator|influencer|person|guy|girl|one)s?\b[^$.!?]{0,40}$|\b(?:he|she|they|who)(?:'ll|'d| will| would| can| charges?| quoted| asked) (?:do (?:it|this|that) |only |just )?(?:for|at)?\s*$/.test(bw.slice(-70))) { m.role = 'ignore'; return }
   if (/(?:basket|order value|order size|\baov|cart|ticket|purchase)(?: size| value)?(?: is| of| at|:| sits at| runs)?\s*(?:about|around|roughly|~)?\s*$/.test(bw)) { m.role = 'ignore'; return }
   // what something costs, what someone else was paid, what the shop turns over, what the rent is
@@ -268,7 +272,7 @@ function classifyMoney(m: Money): void {
   if (/\b(?:option|package|choice)\s*#?\s*(?:[abcd]|[1234])\b[^$]{0,30}$/.test(bw)) m.role = 'optionRef'
   if (m.role === 'optionRef') { m.fresh = true; m.basis = 'total'; return }
   if (/(?:\bhad|'d|previously|originally|earlier|already) offer(?:ed)?(?: you)?\s*$/.test(bw)) { m.role = 'old'; return }
-  if (/(?:original(?:ly)?|initial(?:ly)?|previous(?:ly)?|earlier|first|last time|before|instead of|rather than|up from|down from|\bfrom|above the|over the|beyond the|than the|than|\bnot|\bwas|\bwere|had been)\s+(?:the\s+|our\s+)?(?:offer(?:ed)?|budget|quote|number|proposal|figure|bid)?\s*(?:of|was|at|is|were)?\s*$/.test(bw)) { m.role = 'old'; return }
+  if (/(?:original(?:ly)?|initial(?:ly)?|previous(?:ly)?|earlier|first|last time|before|instead of|rather than|up from|down from|\bfrom|above the|over the|beyond the|than the|than|\bnot|\bwas|\bwere|had been)\s+(?:the\s+|our\s+)?(?:offer(?:ed)?|budget|quote|number|proposal|figure|bid)?\s*(?:of|was|at|is|were)?\s*$/.test(bw) && !/\b(?:no|not|nothing|never|can(?:'t|not)(?: \w+){0,2}|won'?t(?: \w+){0,2}) (?:more|higher|above|over|beyond)(?: than)?\s*$/.test(bw)) { m.role = 'old'; return }
 
   if (/^\s?(?:\/\s?|per\s|a\s|each\s)(?:month|mo\b|week|wk\b)/.test(aw)) { m.role = 'retainer'; return }
 
@@ -296,7 +300,9 @@ const COUNT_STOP = /\b(?:days?|weeks?|months?|years?|hours?|seconds?|minutes?|to
 const HYPOTHETICAL = /bonus|exceeds?\b|potential(?:ly)?|possibl[ey]|could turn into|future|long[- ]term|ongoing|down the (?:line|road)|if (?:it|this|all|things?|the first) (?:goes?|performs?|works?)|opportunity for more|additional (?:\w+ )?later|might (?:add|expand|extend)|may (?:add|expand|extend)|option to (?:add|extend|renew)/
 
 /** "a long term thing, 4 videos a month for 3 months": the schedule makes it an offer, whatever it is called. */
-const hypothetical = (text: string): boolean => HYPOTHETICAL.test(/\b\d+\s+(?:videos?|vids?|posts?|tiktoks?|clips?)\s+(?:a|per|each|every)\s+(?:month|week)\b/.test(text) ? text.replace(/long[- ]term|ongoing/g, ' ') : text)
+// "$800 for one video plus a bonus of $5 per 1,000 views": the bonus is tacked on; the video before it is real
+const tackedOn = (text: string): string => text.replace(/(\b(?:videos?|vids?|posts?|tiktoks?|clips?)\b[^.!?]{0,20})\b(?:plus|and|with|as well as)\s+(?:a |an |the )?(?:\$\s?[\d,.]+k?\s)?(?:\w+ ){0,2}?bonus.*$/, '$1')
+const hypothetical = (text0: string): boolean => { const text = tackedOn(text0); return HYPOTHETICAL.test(/\b\d+\s+(?:videos?|vids?|posts?|tiktoks?|clips?)\s+(?:a|per|each|every)\s+(?:month|week)\b/.test(text) ? text.replace(/long[- ]term|ongoing/g, ' ') : text) }
 
 function scanCounts(sent: Sentence, unit: string): Count[] {
   const t = sent.text
@@ -420,7 +426,7 @@ function resolveCounts(sentences: Sentence[], unit: string, key: TermKey): Count
 type DurField = 'usageRightsDays' | 'sparkAdsDays' | 'exclusivityDays' | 'turnaroundDays' | 'netDays' | 'ignore'
 
 const DUR_KEYWORDS: [DurField, RegExp][] = [
-  ['sparkAdsDays', /spark|\bdays? (?:of )?ads\b|\bads thing\b|whitelist\w*|allowlist\w*|ad code|ads? authorization|authorization code|auth code|boost code|partnership ads?|dark post\w*|paid amplification|run (?:it|them|(?:the|a|one) (?:\w+ ){0,3}(?:video|content|reel|clip)s?) as (?:an? )?(?:paid )?ads?|\b(?:us |we |you |them |brand )?running (?:it|them|the (?:videos?|vids?|content)) as (?:paid )?ads\b|\bdays? (?:of )?paid ads\b|as a paid ad\b|paid ad usage(?= \(spark)|ads? access|boost(?:ing)? (?:it|the|your)/],
+  ['sparkAdsDays', /spark|\bdays? (?:of )?ads\b|\b(?:with|plus|and|\+) (?:paid )?ads\b(?! (?:team|manager|agency|budget|spend))|\bpaid ads\b|\brun(?:ning)? (?:paid )?ads (?:on|with|behind|using|from) (?:it|them|the|these|those|your|her)\b|\bads thing\b|whitelist\w*|allowlist\w*|ad code|ads? authorization|authorization code|auth code|boost code|partnership ads?|dark post\w*|paid amplification|run (?:it|them|(?:the|a|one) (?:\w+ ){0,3}(?:video|content|reel|clip)s?) as (?:an? )?(?:paid )?ads?|\b(?:us |we |you |them |brand )?running (?:it|them|the (?:videos?|vids?|content)) as (?:paid )?ads\b|\bdays? (?:of )?paid ads\b|as a paid ad\b|paid ad usage(?= \(spark)|ads? access|boost(?:ing)? (?:it|the|your)/],
   ['exclusivityDays', /exclusiv\w+(?: (?:in|within|for|across) (?:the|our|your|this|that) (?:[\w-]+\s){0,3}(?:category|space|vertical|niche|sector|industry|market))?|non-?compet\w+|competitors?|competing|no (?:other|competing|similar) (?:[\w-]+\s){0,2}(?:brands?|products?|companies)|other (?:[\w-]+\s){0,2}brands|same category|category lock/],
   ['usageRightsDays', /usage|licens\w+|repurpos\w+|repost\w*|content rights|rights? to (?:use|the content|post|share|repost)|rights|use (?:the|your|this|these|it) (?:content|video|footage|clip|asset)?s?|organic (?:use|rights)|paid media|ours to use|to use (?:it|them|the content|in perpetuity)|across (?:our|all) (?:site|channels|platforms|socials)|on our (?:own )?(?:site|website|socials?|social media|channels|pdp|page|emails?|ads|listing)|ownership|own the (?:content|video)s?|copyright|buy-?out|work[- ]for[- ]hire|intellectual property/],
   ['netDays', /\bbalance\b|\bthe rest\b|\bremainder\b|\bpay(?:ment|out)?s?\b|\bpaid\b(?! (?:and|or|media|ads?|usage|social|amplification|partnership))|invoice\w*|remit\w*|\bnet\b|processed/],
@@ -433,7 +439,7 @@ const MISSING_KEYWORDS: [TermKey, RegExp][] = [
   ['exclusivityDays', /exclusiv\w+|non-?compete/],
   ['usageRightsDays', /usage rights?|usage|licens\w+|repurpos\w+|rights? to (?:use|repost|share)|content rights|use (?:the|your|this) (?:content|video|footage)s?|repost\w*/]
 ]
-const NEGATED = /(?:\bdrop(?:ping)?\b|\bforget\b|\bskip(?:ping)?\b|\bremov\w+|\bscrap\b|\btake out\b|\bminus\b|\bcut\b|\bno\b|\bnot\b|without|don't need|do not need|won't need|not asking for|\bnon-?|zero|waiv\w+|n't require|not requir\w+|no need for)\s*(?:[\w-]+\s){0,3}$/
+const NEGATED = /(?:\bdrop(?:ping)?\b|\blos(?:e|ing)\b|\bditch(?:ing)?\b|\bleav(?:e|ing) out\b|\bdo(?:ing)? without\b|\bnix(?:ing)?\b|\bstrip(?:ping)?(?: out)?\b|\bforget\b|\bskip(?:ping)?\b|\bremov\w+|\bscrap\b|\btake out\b|\bminus\b|\bcut\b|\bno\b|\bnot\b|without|don't need|do not need|won't need|not asking for|\bnon-?|zero|waiv\w+|n't require|not requir\w+|no need for)\s*(?:[\w-]+\s){0,3}$/
 /** Asking what a right is, or saying it is not decided, is not asking for it. */
 const UNDECIDED = /understand|what (?:it|they|that|this) (?:is|are|means?|does|do)|don't know|do not know|explain|haven't decided|have not decided|not sure|not decided|only asked|just asked|don't assume|curious|wondering|keep seeing/
 /** The brand quoting our own offer back at us. */
@@ -481,7 +487,7 @@ function gap(aS: number, aE: number, bS: number, bE: number, t: string): number 
 // ───────────────────────── main ─────────────────────────
 
 const OPTION_INDEX: Record<string, number> = { 'a': 0, 'b': 1, 'c': 2, 'd': 3, '1': 0, '2': 1, '3': 2, '4': 3, 'one': 0, 'two': 1, 'three': 2, 'four': 3, 'first': 0, 'second': 1, 'third': 2, 'fourth': 3, '1st': 0, '2nd': 1, '3rd': 2, '4th': 3 }
-const ACCEPT_CUE = /\b(?!go(?:ing)? with (?:another|someone|a different|other))(?:works? (?:for us|for me|great|perfectly|well|on our end)|that works|this works|sounds (?:good|great|perfect|fair|like a plan)|(?:like|love|happy|glad|ready|excited) to (?:go|move|proceed) (?:with|forward|ahead)|let's (?:go|do|move|proceed|lock|make it happen|get started|roll)|go(?:ing)? (?:ahead )?with|we(?:'ll| will) (?:take|go with|do)|i(?:'ll| will) (?:take|go with)|we accept|i accept|accepted|my acceptance|our acceptance|as (?:you )?quoted|approved|we(?:'re| are) (?:good|happy|fine|in\b|on board|aligned|all set)|i(?:'m| am) (?:good|happy|fine|in\b|on board)|happy with|it's a deal|we have a deal|agreed|send (?:over |us |me |through )?(?:the |a |an )?(?:contract|agreement|paperwork|invoice)|(?<!(?:please|kindly|can you|could you|will you|would you|you|to|and|then) )confirm(?:ing)?\b(?! (?:when|if|whether|once|receipt|you\b|that you|your|the address|delivery|arrival|it (?:has|arrived)))|confirmed\b|locked? (?:it |this )?in|green ?light|good to go|is perfect|looks (?:good|great|perfect)|all good|we're in|count us in|sign us up|you've got a deal|(?:we(?:'re| are)|i(?:'m| am)) back in\b|same terms as before)/
+const ACCEPT_CUE = /\b(?!go(?:ing)? with (?:another|someone|a different|other))(?:works? (?:for us|for me|great|perfectly|well|on our end)|that works|this works|sounds (?:good|great|perfect|fair|like a plan)|(?:like|love|happy|glad|ready|excited) to (?:go|move|proceed) (?:with|forward|ahead)|let's (?:go|do|move|proceed|lock|make it happen|get started|roll)|go(?:ing)? (?:ahead )?with|we(?:'ll| will) (?:take|go with|do)|i(?:'ll| will) (?:take|go with)|we accept|i accept|accepted|my acceptance|our acceptance|as (?:you )?quoted|approved|we(?:'re| are) (?:good|happy|fine|in\b|on board|aligned|all set)|i(?:'m| am) (?:good|happy|fine|in\b|on board)|happy with|it's a deal|we have a deal|agreed|send (?:over |us |me |through )?(?:the |a |an )?(?:contract|agreement|paperwork|invoice)|(?<!(?:please|kindly|can you|could you|will you|would you|you|to|and|then) )confirm(?:ing)?\b(?! (?:when|if|whether|once|receipt|you\b|that you|your|the address|delivery|arrival|it (?:has|arrived)))|confirmed\b|locked? (?:it |this )?in|green ?light|good to go|is perfect|looks (?:good|great|perfect)|all good|we're in|count us in|sign us up|you've got a deal|(?:we(?:'re| are)|i(?:'m| am)) back in\b|same terms as before|(?:please|kindly|you may|you can) (?:proceed|go ahead)\b(?! (?:to |and )?(?:post|publish|ship|send|share|with (?:the )?(?:post|draft|shoot|film)))|we (?:will|would like to|wish to|are happy to|are pleased to) proceed\b(?! (?:at|if|provided|once|when|only|with (?:another|a different|someone))))/
 /** A yes that hangs on a condition: "deal, as long as you can start next week". */
 /** A yes with something carved out, or something assumed to be included. */
 export const YES_EXCEPT = /\b(?:yes|yep|yeah|ok(?:ay)?|confirm(?:ed)?|agreed?|deal|fine|works?|good|everything|all (?:good|fine))\b[^.!?\n]{0,30}\b(?:except|excluding|apart from|other than|minus|aside from|but not|just not)\b|\b(?:assuming|provided|as long as|so long as|given|if)\b[^.!?\n]{0,50}\b(?:is|are|be|being|comes?) (?:all |also )?included\b|\b(?:incl(?:uding|usive of|udes?)|with) (?:the |all |full |unlimited |perpetual )?(?:usage|rights|whitelist\w*|spark ads?|paid ads|exclusiv\w*|raw (?:footage|files)|all taxes|taxes)\b[^.!?\n]{0,20}\b(?:included|right|yes|correct)?\s*[.!?]?\s*$/
@@ -509,6 +515,7 @@ const INTERROGATIVE = /\b(?:what|when|how|where|which|who|whom|whose|why)\b|\b(?
 const NEGOTIATION_Q = /is (?:it|that|this) ok(?:ay)? (?:for|with)|lowest you can go|what(?:'s| is) the lowest|best you can do|do better|would you (?:do|make|film|shoot|be up for|be down)\b|(?:could|can|would) you (?:please )?(?:redo|re-?do|trim|change|fix|remove|add|show|move|make|re-?shoot|re-?edit|swap|cut|shorten)\b|workable|go ahead\?|which is it|\baccept\b|still there|is that right|if possible|make (?:it|this|that) work|too (?:low|high|much)|what'?s next|next steps?|did you see my|(?:said|say) yes|work for you|sounds? (?:good|fair|ok|okay|reasonable)|would (?:that|this) work|can you do|could you do|are you open|open to|be interested|interested in|thoughts|what do you think|let me know|does that|does this|is that (?:ok|okay|fine|doable)|on board|would you (?:be|consider)|can we (?:do|make|get|agree|meet|move|lock)|could we|willing to|any (?:flexibility|wiggle|room)|flexib|doable|how does that sound|shall we|ready to|want to (?:move|proceed|hop|jump)|(?:hop|jump|get) on a call|quick call|chat\b|collab\w*\?|partner\w*\?|work(?:ing)? (?:with us|together)|is (?:this|that) something|would you like/
 /** "our product won't ship for another 3 weeks": the parcel will be late. */
 /** A payment promised for later: "deposit goes out Monday". */
+export const MEET_MIDDLE = /\b(?:is|was) \$\s?[\d,]+ (?:really )?(?:your|the) (?:best|lowest|final) (?:price|rate|offer|number|figure)\b|\bsplit the difference\b|\bmeet (?:me |us |you )?(?:in the middle|half-?way)\b|\b(?:any )?(?:wiggle|wriggle) room\b|\bcome down (?:a (?:bit|little)|some|at all)\b/i
 export const PAY_PROMISE = /\b(?:deposit|payment|upfront(?: payment)?|balance|invoice|wire|transfer|funds|money|first half|second half|the rest)\b[^.?!\n]{0,30}\b(?:goes|go|going|will go|will be going) out\b|\b(?:deposit|payment|upfront(?: payment)?|balance|invoice|wire|transfer|funds|first half|second half)\b[^.?!\n]{0,30}\b(?:will be|is being|gets|is (?:scheduled|set|due) to be|should be) (?:sent|paid|processed|released|wired|transferred|issued)\b|\b(?:we(?:'ll| will)|i(?:'ll| will)|finance will|accounts will|ap will) (?:send|pay|process|release|wire|transfer|settle)\b[^.?!\n]{0,30}\b(?:deposit|payment|upfront|balance|invoice|first half|second half|the rest)\b/i
 export const SHIP_DELAY = /\b(?:products?|parcel|package|shipment|samples?|units?|stock|inventory|order)\b[^.?!]{0,50}\b(?:won'?t|will not|can'?t|cannot|isn'?t going to|not going to|unable to) (?:ship|arrive|go out|be (?:ready|sent|shipped|dispatched|with you|in stock))\b|\bship(?:ping|ment)?\b[^.?!]{0,40}\b(?:is |has been |got |will be )?(?:delayed|late|pushed(?: back)?|held up|slipp\w+)\b|\b(?:products?|parcel|package|shipment|samples?|units?|order)\b[^.?!]{0,40}\b(?:ship|arrive|go out|be (?:sent|shipped|dispatched|with you))\b[^.?!]{0,30}\b(?:later than|late\b|(?:days?|weeks?) (?:later|late|behind))|\b(?:delay|hold-?up)\b[^.?!]{0,30}\b(?:shipping|shipment|product|parcel|package|customs|stock)\b/i
 /** "we can add a $200 bonus if a video passes 100k views": money on top that is not part of the fee. */
@@ -784,6 +791,17 @@ export function readWithRules(raw: string, ctx: ReadContext): Reading {
     const asks = m && /\bwhat if\b|\bhow (?:does|would|will|much)\b|\bwhat (?:would|is|does|will)\b|\bprice change\b|\bcost\b/i.test(m[0])
     const n = m ? (WORD[m[1]!.toLowerCase()] ?? Number(m[1])) : 0
     const rest = m ? body.replace(m[0], ' ') : body
+    const priced = m ? /\$\s?(\d[\d,]*)/.exec(m[0]) : null
+    if (m && priced && n > 0) {
+      // "what if we did 3 videos, would you do $1,700?": a count with its own price is an offer, and the price is for all of them
+      const fee = Number(priced[1]!.replace(/,/g, ''))
+      const each = Math.min(...ctx.lastProposal.map(p => p.fee / Math.max(1, p.videos)))
+      const fb = reading.unresolved.find(u => u.key === 'feeBasis')
+      if (fb && fee > each * 1.6 && fee / n >= each * 0.4) {
+        reading.unresolved = reading.unresolved.filter(u => u !== fb)
+        reading.terms.totalFee = { value: fee, evidence: m[0].trim(), basis: 'explicit' }
+      }
+    } else
     if (m && asks && n > 0 && !ctx.lastProposal.some(p => p.videos === n) && !/\b(?:\d+|one|two|three|four|five|six) (?:videos?|vids?)\b/i.test(rest) && !/\b(?:let'?s|we(?:'ll| will)|please) (?:do|go with|change|switch|make it)\b/i.test(body)) {
       reading.whatIf = { videos: n }
       delete reading.terms.videos
@@ -1029,6 +1047,53 @@ export function readWithRules(raw: string, ctx: ReadContext): Reading {
     if (ord && /\b(?:cost|price|how much|run)\b/i.test(body)) reading.terms.videos = { value: ({ '2': 2, s: 2, '3': 3, t: 3, '4': 4, '5': 5 } as Record<string, number>)[ord[1]![0]!.toLowerCase()] ?? (/^fo/i.test(ord[1]!) ? 4 : 5), evidence: ord[0], basis: 'explicit' }
   }
   reading.hypothetical = /\bhypothetic(?:al(?:ly)?)?\b|\b(?:we )?chang(?:e|ing) nothing\b|\bnothing changes\b|\b(?:only|just) (?:to know|for (?:my |our )?info(?:rmation)?|for (?:the |our |my )?(?:budget|planning|records?))\b|\bwhat would it cost\b|\bjust (?:curious|wondering|asking|a question)\b|\b(?:wasn'?t|was not|not|am not|i'?m not) asking to (?:buy|change|add|extend)\b|\bwhat (?:would|wld|wud|might) (?:it|that|an?|the|\w+ing) [^.?!\n]{0,40}?\b(?:cost|be|run)\b|\b(?:do not|don'?t|dont|not) chang(?:e|ing) anything\b|\bhow much (?:would|wld|wud) (?:it|that) (?:be|cost|run)\b|\bwhat(?:'?s| is| would be) the (?:cost|price) (?:to|of|for) (?:extend|add)\w*\b[^.?!\n]{0,60}\b(?:later|down the line|in future|if (?:they|it|we|things))\b/i.test(body + '\n' + unquoted)
+  // "ok do the rush. 5 days", "can you do a 5 day turnaround instead? how much?": a faster turnaround on an agreed deal
+  if (ctx.phase === 'agreed' && !ctx.complete && /\brush\w*\b|expedit\w*|\bfaster\b|\bquicker\b|turn ?around/i.test(body) && !reading.signals.includes('cancel')) {
+    if (!reading.terms.turnaroundDays) {
+      const all = [...body.matchAll(/\b(\d{1,2})[ -]?(?:days?|d)\b/gi)]
+      if (all.length === 1 && !reading.terms.netDays && !reading.terms.usageRightsDays && !reading.terms.sparkAdsDays && !reading.terms.exclusivityDays) reading.terms.turnaroundDays = { value: Number(all[0]![1]), evidence: body.trim().slice(0, 160), basis: 'explicit' }
+    }
+    if (reading.terms.turnaroundDays) {
+      const asksOnly = /\bhow much\b|\bwhat (?:would|will|does)\b|\bcost\b|\bextra\?|\bprice\b/i.test(body) && !/\bdo the rush\b|\brush it\b|\bgo ahead\b|\blet'?s (?:do|go)\b|\bwe need\b|\bneed it\b|\bplease (?:do|add|rush|change|make)\b/i.test(body)
+      if (asksOnly) { reading.hypothetical = true; reading.signals = reading.signals.filter(x => x !== 'change_terms') }
+      else if (!reading.signals.includes('change_terms')) reading.signals.push('change_terms')
+      reading.contested = reading.contested.filter(k => k !== 'change_terms')
+      reading.questions = reading.questions.filter(q => !/\bhow much\b|\bcost\b|\bturn ?around\b|\brush\b/i.test(q.text))
+    }
+  }
+  // "add a third video", "one more video please": a count relative to what is agreed
+  if (ctx.phase === 'agreed' && ctx.agreedVideos && !ctx.complete) {
+    const ORD: Record<string, number> = { second: 2, third: 3, fourth: 4, fifth: 5, '2nd': 2, '3rd': 3, '4th': 4, '5th': 5 }
+    const NUM: Record<string, number> = { one: 1, two: 2, three: 3, '1': 1, '2': 2, '3': 3 }
+    const VERB = String.raw`\b(?:add|adding|include|want|like|need|book|do|get|have)\b[^.!?\n]{0,25}\b`
+    const o = new RegExp(VERB + String.raw`a (second|third|fourth|fifth|2nd|3rd|4th|5th) (?:video|vid|tiktok)\b[^.!?\n]*[.!?]?`, 'i').exec(body)
+    const r = new RegExp(VERB + String.raw`(?:(one|two|three|1|2|3) (?:more|additional|extra)|another|an additional|an extra) (?:videos?|vids?|tiktoks?)\b[^.!?\n]*[.!?]?`, 'i').exec(body)
+    const asksPrice = /\bhow much\b|\bwhat (?:would|will|does|is)\b[^.!?\n]{0,30}\b(?:cost|be|price|total|come to|run)\b|\bcost\?|\bprice\?/i.test(body) && !/\b(?:please|pls) add\b|\blet'?s add\b|\bgo ahead\b/i.test(body)
+    const bare = !o && !r && asksPrice ? /\b(?:a|the|for a|for the) (second|third|fourth|fifth|2nd|3rd|4th|5th) (?:video|vid|tiktok)\b[^.!?\n]*[.!?]?/i.exec(body) : null
+    const hit = o ?? r ?? bare
+    const ord = o ?? bare
+    const n = ord ? ORD[ord[1]!.toLowerCase()]! : r ? ctx.agreedVideos + (r[1] ? NUM[r[1].toLowerCase()]! : 1) : 0
+    // "can you add a fourth video?" on a two-video deal does not follow from what is agreed: a person reads it, and it is no revision
+    const cur = reading.terms.videos?.value
+    if (hit && ord && n > ctx.agreedVideos + 1 && (cur === undefined || cur === n)) {
+      delete reading.terms.videos
+      reading.signals = reading.signals.filter(x => x !== 'revision_request')
+      if (!reading.questions.some(q => q.text.includes(hit[0].trim().slice(0, 30)))) reading.questions.push({ text: hit[0].trim(), category: 'other' })
+    }
+    if (hit && n > ctx.agreedVideos && (cur === undefined || cur === n) && (!ord || n === ctx.agreedVideos + 1) && !/\b(?:later|next (?:month|quarter|year|campaign|time)|down the (?:line|road)|future|might|may\b|maybe|not now|another time|some ?day)\b/i.test(body)) {
+      reading.terms.videos = { value: n, evidence: hit[0].trim(), basis: 'explicit' }
+      reading.unresolved = reading.unresolved.filter(u => u.key !== 'videos')
+      reading.signals = reading.signals.filter(x => x !== 'revision_request')
+      if (asksPrice) { reading.hypothetical = true; reading.questions = reading.questions.filter(q => !/\b(?:second|third|fourth|fifth|2nd|3rd|4th|5th|another|more|additional|extra) (?:video|vid|tiktok)/i.test(q.text)) }
+      else if (!reading.signals.includes('change_terms')) reading.signals.push('change_terms')
+      reading.contested = reading.contested.filter(k => k !== 'change_terms')
+    }
+  }
+  if (ctx.phase === 'agreed' && !ctx.complete && reading.contested.includes('change_terms') && (reading.terms.sparkAdsDays || reading.terms.usageRightsDays || reading.terms.exclusivityDays)
+    && /(?:^|[.!?\n]\s*)(?:please |pls |kindly |also |and )*add (?:\w+ ){0,4}?(?:usage|whitelist\w*|spark|exclusivity|rights)\b/i.test(body) && !/\?/.test(body)) {
+    reading.contested = reading.contested.filter(k => k !== 'change_terms')
+    if (!reading.signals.includes('change_terms')) reading.signals.push('change_terms')
+  }
   // "30 days of Spark Ads access would be good", in answer to "tell me how many days and I will quote it": a length to
   // price, not yet an instruction to add it
   if (ctx.phase === 'agreed' && !reading.hypothetical && !reading.signals.includes('change_terms') && (reading.terms.sparkAdsDays || reading.terms.usageRightsDays || reading.terms.exclusivityDays) && !reading.terms.totalFee
@@ -1055,6 +1120,8 @@ export function readWithRules(raw: string, ctx: ReadContext): Reading {
     }
   }
   // "half the fee paid in product": part of the fee offered in goods
+  reading.perfPay = ctx.phase !== 'agreed' && !/\bbonus|\bon top\b|\bplus\b|\bin addition\b|\bas well as\b/i.test(body)
+    && /\$\s?\d[\d,.]*\s?(?:per|\/|for every|for each|a) (?:1,?000 |1k |thousand |\d+k? )?views?\b|\bcpm\b|\bpay[- ]per[- ](?:view|click|sale)\b|\bperformance[- ]based (?:pay|payment|compensation|deal|model|fee)\b|\bpaid (?:per|by|on) (?:view|views|performance|results)\b/i.test(body)
   reading.partProduct = /\b(?:half|part|some|a portion|portion|\d{1,2} ?%) (?:of )?(?:the |your |that |our )?(?:fee |payment |rate |compensation |budget |it |that )?(?:would be |to be |will be |is |can be )?(?:paid |payable |covered |settled )?(?:in|as|via|through|with) (?:products?|merch(?:andise)?|store credit|gift ?cards?|credit|trade|kind|goods)\b|\bpart[- ]cash,? (?:and )?part[- ]product\b|\bmix of (?:cash|product|money) and (?:products?|cash|money)\b|\b(?:in|as) (?:products?|store credit|gift ?cards?|goods) and (?:the )?(?:other half|half|rest|remainder|balance) in (?:cash|money)\b/i.test(body) && !/\bno\b[^.!?\n]{0,20}\b(?:product|credit)\b/i.test(body)
   reading.withAndWithout = /\bcost on top\s*\?|\bdoes (?:it|that|the price) include any\b|\bwith(?:,? and|\/| or) without\b|\borganic only\b|\bwithout (?:any )?(?:paid )?usage\b|\bno (?:paid )?usage\b/i.test(body)
   reading.checksTerms = /\b(?:correct|right|yes)\s*\?|\bor not\s*\?|\b(?:so|to) (?:i|we) (?:have|get|got) (?:it|this|that) right\b|\bmy notes? sa(?:y|id|ys)\b|\bi(?:'m| am| was) sure we (?:said|agreed)|\b(?:we|you) (?:said|agreed)\b[^.!?\n]{0,40}\bnot\b|\bcan you (?:confirm|correct)\b|\bis (?:it|that|this)\b[^.!?\n]{0,80}\?|\bi (?:thought|understood|had)\b[^.!?\n]{0,40}\b(?:was|were|it as)\b/i.test(body)
@@ -1085,6 +1152,13 @@ export function readWithRules(raw: string, ctx: ReadContext): Reading {
     && /\btake it or leave it\b|\bnon-?negotiable\b|\bnot (?:negotiable|up for (?:negotiation|discussion))\b|\b(?:that(?:'s| is)|this is|it(?:'s| is)) (?:our|my|the) (?:final|last|best|only) (?:offer|price|number|rate)\b|\b(?:can(?:'t|not)|won'?t|will not|unable to) (?:go|do|pay|offer|move) (?:any )?(?:higher|more|above that|further|up)\b|\b(?:our|the|my) (?:rate|budget|offer|price|number) (?:is|stays|remains) (?:fixed|firm|final|what it is)\b|\bas (?:high|far) as (?:we|i) (?:can )?go\b|\bno (?:room|wiggle room|flexibility) (?:on|in) (?:the |our )?(?:rate|budget|price|fee)\b/i.test(s))
   reading.keepOriginal = /\b(?:leave|keep)\b[^.!?\n]{0,30}\bas[- ]is\b|\b(?:leave|keep|stick|stay|proceed|go ahead|continue|back to)\b[^.!?\n]{0,60}\b(?:as (?:we )?(?:originally )?agreed|as (?:it )?was|the original|originally agreed|what we (?:had|agreed)|agreed terms)\b|\b(?:forget|drop|scrap|withdraw|never ?mind)\b[^.!?\n]{0,30}\b(?:change|extension|request|amendment|that|off|discount|reduction)\b|\bnot asking for\b[^.!?\n]{0,40}\bany ?more\b|\bno changes?\b(?! (?:to|in) (?:the |our )?(?:brief|script|video|draft)| (?:needed|required|from))|\bno extension\b|\b(?:stays?|remains?|leave it|keep it) (?:exactly )?as (?:originally |it was )?(?:agreed|signed)\b|\bnothing changes\b|\b(?:we are|we're|i am|i'm) declining\b|\bdeclin\w+ (?:the|that|your) (?:extension|add-?on|uplift|quote)\b|\b(?:keep|leave) it (?:at|as is|as it is|how it is)\b/i.test(body.replace(/[^.!?\n]*\b(?:everything|all|anything) else\b[^.!?\n]*|[^.!?\n]*\bthe rest (?:stays|remains|as)\b[^.!?\n]*|[^.!?\n]*\botherwise (?:as|unchanged|the same)\b[^.!?\n]*/gi, ' ').replace(/\bnothing else changes\b|\bno other changes?\b/gi, ' '))
   // "ok good to know, no change for now": on an agreed deal that turns an add-on down, however friendly the opening
+  if (ctx.pendingWhatIf && ctx.phase === 'agreed' && !reading.keepOriginal && /\b(?:too (?:much|expensive|steep|high)|over (?:our )?budget|not worth)\b[^.!?\n]{0,40}[.,!]?\s*(?:so )?(?:let'?s |we(?:'ll| will) )?(?:leave it|skip it|pass|forget it|never ?mind)\b|^\W*(?:ok(?:ay)?,? )?(?:let'?s |we(?:'ll| will) )?(?:leave it|skip it|never ?mind|forget it)\b(?! (?:with|to)\b)/i.test(body)) reading.keepOriginal = true
+  if (ctx.pendingWhatIf && ctx.phase === 'agreed' && !reading.keepOriginal && reading.signals.includes('content_approved')
+    && body.length < 160 && !/\b(?:videos?|drafts?|cuts?|content|clips?|edits?|post(?:ing|ed)?|live)\b/i.test(body)
+    && /\b(?:go ahead|proceed|yes|do it|let'?s do|add it|book it|confirm)\b/i.test(body)) {
+    reading.signals = reading.signals.filter(x => x !== 'content_approved')
+    reading.affirms = true
+  }
   if (reading.keepOriginal && ctx.phase === 'agreed') { reading.acceptedOption = null; reading.affirms = false; if (reading.intent === 'accept') reading.intent = 'other' }
   reading.goodNews = body.length < 600 && !/[?]/.test(body) && !reading.questions.length
     && /\b(?:doing|performing|performed|did|going|went|landed|converting) (?:really |so |super |very |incredibly |extremely )?(?:great|well|amazing|amazingly|brilliantly|fantastic|nicely)\b|\bwent viral\b|\b\d[\d,.]*\s?(?:k|m|million|thousand)?\+? (?:views|likes|orders|sales|clicks)\b|\b(?:team|client|founder|boss|everyone|we|i) (?:all |really |absolutely )?(?:loves?|loved|(?:is|are|am|was|were) (?:thrilled|delighted|so happy|very happy|really happy|over the moon))\b|\bsold out\b|\bsales (?:are|were|have been) (?:up|great|strong)\b|\bbest[- ]performing\b|\bgreat (?:results|numbers|response|feedback)\b/i.test(body)
@@ -1098,6 +1172,13 @@ export function readWithRules(raw: string, ctx: ReadContext): Reading {
   // "would you do a video for free product? we don't have much budget": product in place of a fee
   if (!reading.terms.totalFee && !reading.feePerVideo && !reading.budgetMax && ctx.phase !== 'agreed'
     && /\b(?:for|in exchange for|in return for) (?:a |some |the |our )?(?:free |gifted |complimentary )(?:products?|samples?|bars|box|stuff|goodies|merch)|product[- ]only|gifted (?:collab\w*|campaign|partnership|basis)|\b(?:no|zero|don'?t have (?:a|any|much)|do not have (?:a|any|much)|without (?:a|any)) (?:\w+ )?budget\b|\bunpaid\b|\bcan(?:'t|not) pay\b/.test(lower)) reading.productOnly = true
+  // "would u be down to try some and post about it? we can send a box": product offered, no money named anywhere
+  if (!reading.productOnly && ctx.phase !== 'agreed' && !ctx.lastProposal?.length && !reading.terms.totalFee && !reading.feePerVideo && !reading.budgetMax
+    && !/[$€£]\s?\d|\b(?:budget|paid|pay|fee|rates?|compensat\w+|commission|price|charge|cost|quote)\b/i.test(body)
+    && /\b(?:send|ship|mail|gift)(?:ing)? (?:you|u|her|maya|over) (?:a |an |some |our |the |one of our )?(?:\w+ ){0,2}(?:box|bottles?|jars?|samples?|products?|packs?|package|bundle|set|kit|goodies|stuff)\b|\bcan send (?:a |some |our )?(?:\w+ ){0,2}(?:box|bottles?|jars?|samples?|products?|package|bundle|kit)\b|\btry (?:some|it|them|our \w+)(?: out)? and (?:post|share|make|film|review|tell)\b/i.test(body)) {
+    reading.productOnly = true
+    reading.unresolved = reading.unresolved.filter(u => u.key !== 'videos')
+  }
   reading.proposes = /\b(?:we(?:'d| would| can| could|'re| are)? (?:like|love|want|offer|offering|pay|paying|do|thinking|planning|looking)|budget|offer(?:ing)?|propos\w+|quote|how much|what would|rate for|price for|book(?:ing)?|interested in|looking (?:for|to)|another|next (?:quarter|month|campaign|launch|season|year)|again|deliverables?|the ask is|compensation|the fee (?:would be|is)|we(?:'d| would) need|(?:i'?m|i am|this is) \w+ (?:from|at|with) \w+[^.\n]{0,40}\bwe (?:make|sell))\b/i.test(body)
   // "So now 30 days of usage makes it $100 cheaper??" complains about our price; it asks for nothing
   for (const k of ['usageRightsDays', 'sparkAdsDays', 'exclusivityDays'] as const) {
@@ -1116,16 +1197,21 @@ export function readWithRules(raw: string, ctx: ReadContext): Reading {
   }
   if ((ctx.complete || ctx.phase === 'agreed') && !reading.newWork) {
     const ext: { usageRightsDays?: number, sparkAdsDays?: number } = {}
-    for (const m of body.matchAll(/\b(?:extend\w*|keep (?:running|using)|continue (?:running|using)|carry on (?:running|using))\b([^.?!\n]{0,80}?)\b(?:by (?:another |an extra |a further )?(\d{1,3}) days|(?:for )?(?:another|an extra|a further) (\d{1,3}) (?:more )?days|(?:for|by) (\d{1,3}) more days)\b/gi)) {
-      const what = m[1]!.toLowerCase()
-      const n = Number(m[2] ?? m[3] ?? m[4])
+    for (const m of body.matchAll(/\b(?:extend\w*|keep (?:running|using)|continue (?:running|using)|carry on (?:running|using))\b([^.?!\n]{0,80}?)\b(?:by (?:another |an extra |a further )?(\d{1,3}|an?|one|two|three|four|five|six|nine|twelve) (days?|weeks?|months?)|(?:for )?(?:another|an extra|a further) (\d{1,3}|one|two|three|four|five|six|nine|twelve)? ?(?:more )?(days?|weeks?|months?)|(?:for|by) (\d{1,3}|one|two|three|four|five|six|nine|twelve) more (days?|weeks?|months?))\b/gi)) {
+      const what = (m[1]!.toLowerCase().trim() || body.slice(Math.max(0, m.index! - 0), m.index! + m[0].length + 40).toLowerCase())
+      const raw = (m[2] ?? m[4] ?? m[6] ?? 'one').toLowerCase()
+      const unit = (m[3] ?? m[5] ?? m[7])!.toLowerCase()
+      const EXT_WORDS: Record<string, number> = { a: 1, an: 1, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, nine: 9, twelve: 12 }
+      const n = (EXT_WORDS[raw] ?? Number(raw)) * (unit.startsWith('month') ? 30 : unit.startsWith('week') ? 7 : 1)
+      if (!Number.isFinite(n) || n <= 0 || n > 365) continue
       if (/spark|whitelist|\bads?\b/.test(what)) ext.sparkAdsDays = n
-      else if (/usage|rights|licen[cs]e/.test(what)) ext.usageRightsDays = n
+      else if (/usage|rights|licen[cs]e/.test(what) || (/^(?:keep|continue|carry on)/i.test(m[0]) && /videos?|content|clips?|footage|\bit\b|\bthem\b/.test(what))) ext.usageRightsDays = n
     }
     if (Object.keys(ext).length && !/\b(?:new|more|another|additional) (?:\w+ )?videos?\b/i.test(body.replace(/\bno new videos?\b/gi, ' '))) {
       reading.extendsBy = ext
       reading.extendsAsks = /\bwhat would\b|\bhow much\b|\bwhat'?s the (?:extra |added |additional )?(?:cost|price)\b|\bwhat (?:does|will|is)\b[^.?!\n]{0,40}\bcost\b|\bprice (?:for|of|to)\b|\bwhat-?ifs?\b/i.test(body) && !/\bplease (?:extend|go ahead)\b|\bwe(?:'d| would) like to extend\b|\b(?:want|need) to extend\b|\bgo ahead (?:and|with)\b/i.test(body)
       if (reading.extendsAsks) reading.signals = reading.signals.filter(x => x !== 'change_terms')
+      else if (ctx.phase === 'agreed' && !reading.signals.includes('change_terms') && !/\?/.test(body)) { reading.signals.push('change_terms'); reading.contested = reading.contested.filter(k => k !== 'change_terms') }
     }
   }
   reading.gratitude = body.length < 500 && /\b(?:thank you|thanks|pleasure|appreciate|grateful)\b/i.test(body) && !/[?]/.test(body) && !/\d/.test(body) && !reading.questions.length && Object.keys(reading.terms).length === 0
@@ -1396,7 +1482,7 @@ export function readWithRules(raw: string, ctx: ReadContext): Reading {
   if (ctx.phase !== 'agreed' && ctx.lastProposal?.length && reading.category === 'deal' && reading.intent !== 'reject' && !reading.terms.totalFee && !reading.feePerVideo && !reading.budgetMax && !reading.unresolved.some(u => u.key === 'totalFee' || u.key === 'feeBasis')) {
     const P = String.raw`(?:price|pricing|fee|rate|rates|number|figure|quote|cost|amount|total)`
     const no = new RegExp(String.raw`\bno(?:t)? (?:to|on|at|for) (?:that|the|your|this) ${P}\b|\b${P}\b[^.!?\n]{0,15}\b(?:is|are|was|seems|looks|feels)\b[^.!?\n]{0,12}\b(?:a no\b|no-?go|too (?:high|much|steep|rich|expensive|pricey)|way (?:too|over|above)|out of (?:our |my )?(?:budget|range|reach)|over (?:our |my )?budget|not (?:workable|doable|going to work|possible)|a (?:bit|little|lot|tad) (?:high|much|steep|more))|\b${P} (?:doesn'?t|does not|won'?t|will not) work\b|\b(?:can'?t|cant|cannot|won'?t|unable to|not able to) (?:do|pay|afford|meet|approve|swing|stretch to|go (?:for|with)|make) (?:that|the|your|this) ${P}\b|\b(?:need|needs|want|looking for|hoping for) (?:a |an )?(?:better|lower|smaller|more reasonable) ${P}\b|\b(?:that(?:'s| is)|it(?:'s| is)|this is) (?:way |just |a (?:bit|little|lot|tad) |far |much |simply )?(?:too (?:expensive|much|high|steep|pricey)|more than we (?:can|planned|wanted|expected|budgeted|have))\b|\b(?:can|could) (?:you|u) do (?:any |a (?:bit|little) )?better\b|\b(?:any|some) (?:wiggle|wriggle) room\b`, 'i')
-    if (no.test(body)) {
+    if (no.test(body) || MEET_MIDDLE.test(body) || /\b(?:way|a lot|much|far|lots|quite a bit|well) (?:more|higher|above|over) (?:than )?(?:what )?(?:we|i)(?:'ve| have)? (?:paid|pay|budgeted|expected|had in mind|planned|thought|usually pay|normally pay|can (?:afford|do|pay|spend))\b|\bmore than (?:we|i) can (?:afford|pay|spend|do)\b/i.test(body)) {
       reading.priceObjection = true
       reading.acceptedOption = null
       reading.affirms = false
@@ -1595,7 +1681,7 @@ function readMoney(sentences: Sentence[], reading: Reading, ctx: ReadContext, gi
   const ourFees = new Set((ctx.lastProposal ?? []).map(p => p.fee))
   for (const m of mentions) if (m.role === 'optionRef') m.role = ourFees.has(m.value) ? 'echo' : 'fee'
   // one of our own prices inside a question about what it covers is a reference to our offer, not theirs
-  for (const m of mentions) if (m.role === 'fee' && ourFees.has(m.value) && m.sent.isQuestion && /\b(?:includes?|included|covers?|comes? with|whether|does (?:that|the|this|it))\b/.test(m.sent.text)) m.role = 'echo'
+  for (const m of mentions) if (m.role === 'fee' && ourFees.has(m.value) && m.sent.isQuestion && /\b(?:includes?|included|covers?|comes? with|whether|does (?:that|the|this|it)|(?:your |the )?(?:best|lowest|final|firmest)\b|firm\b|negotiable|flexib\w+|any (?:room|wiggle room|movement)|set in stone)\b/.test(m.sent.text)) m.role = 'echo'
   let fees = mentions.filter(m => m.role === 'fee')
   // a number that only repeats one of our own prices is a reference, not an offer, when they also give their own
   if (ctx.lastProposal && fees.length > 1) {
@@ -1768,6 +1854,12 @@ function readQuestions(sentences: Sentence[], reading: Reading, agreed = false):
         lastPlain = s.orig
         continue
       }
+      // "finance asked for a breakdown of the fee": a request passed on in a plain sentence
+      if (!agreed && /\b(?:ask(?:ed|ing|s)?|need(?:s|ed)?|want(?:s|ed)?|require(?:s|d)?|request(?:ed|ing|s)?) (?:for |to see |us for |me for )?(?:a |an |the )?(?:\w+ )?(?:breakdown|itemi[sz]ed (?:quote|invoice|list)|line items?)\b/i.test(s.orig) && !/\$\s?\d/.test(s.orig) && s.orig.length <= 200 && !reading.questions.some(q => q.text.includes(s.orig))) {
+        reading.questions.push({ text: s.orig, category: 'rates' })
+        lastPlain = s.orig
+        continue
+      }
       // "please send a receipt showing $2,550.00 received, and a W-9 for the payee": paperwork asked for without a question mark
       if (/\b(?:please|kindly|pls|can you|could you|need you to)\b[^.?!]{0,20}\b(?:send|provide|share|issue|forward|email)\b[^.?!]{0,80}\b(?:receipt|paid invoice|w-?9|tax form|vendor form)\b/i.test(s.orig) && !reading.questions.some(q => q.text.includes(s.orig))) {
         const parts = /\bw-?9\b|tax form|vendor form/i.test(s.orig) && /\breceipt\b|paid invoice/i.test(s.orig) ? [s.orig.replace(/,? and (?:a |the )?(?:w-?9|tax form|vendor form)[^.?!]*/i, ''), 'A W-9 for the payee'] : [s.orig]
@@ -1801,7 +1893,8 @@ function readQuestions(sentences: Sentence[], reading: Reading, agreed = false):
     // "Has the $787.50 deposit arrived?" asks whether money came in; only the creator can say
     if (/\b(?:has|have|did|can you confirm|could you confirm)\b[^?]{0,50}\b(?:deposit|payment|transfer|wire|money|funds)\b[^?]{0,30}\b(?:arrived?|landed|come through|came through|been received|received|reached|shown up|show up|cleared|gone through|go through)\b/.test(t)) { reading.questions.push({ text: s.orig, category: 'payment' }); seen.add('payment'); continue }
     const charge = /\b(?:portion|split|breakdown)\b[^?]{0,60}\$|\byes or no\b|\b(?:being|be|get|getting|been) charged\b|\bcharging (?:me|us)\b|\bis there (?:a|an|any) (?:\w+ )?discount\b/.test(t)
-    if (hasMoney && !charge && category !== 'shipping' && category !== 'payment' && !aboutRevisions && !/\b(?:tax(?:es)?|vat|gst)\b[^?]{0,30}\b(?:on top|extra|added|included|includ\w+)\b|\b(?:includ\w+|plus|excl\w*|on top)\b[^?]{0,20}\b(?:tax(?:es)?|vat|gst)\b/.test(t)) continue
+    const whatFor = /\bwhat (?:do|would|will|does) (?:we|i|u|you|that|it|one|the brand) (?:actually |really |even )?(?:get|receive|include|cover)\b|\bwhat(?:'?s| is) (?:actually )?included\b/.test(t)
+    if (hasMoney && !charge && category !== 'shipping' && category !== 'payment' && !aboutRevisions && !whatFor && !/\b(?:tax(?:es)?|vat|gst)\b[^?]{0,30}\b(?:on top|extra|added|included|includ\w+)\b|\b(?:includ\w+|plus|excl\w*|on top)\b[^?]{0,20}\b(?:tax(?:es)?|vat|gst)\b/.test(t)) continue
     if (category === 'other' && CHASE_Q.test(t)) continue
     // "not totally sure what yet, maybe a couple of videos??" floats an idea; it asks nothing
     // "maybe stuff for ads later??" floats paid ads: it is told how that works
@@ -1818,11 +1911,14 @@ function readQuestions(sentences: Sentence[], reading: Reading, agreed = false):
     const words = t.replace(/^\s*(?:[-*•·]|\d+[.)])\s+/, '').trim().split(/\s+/)
     const startsAsQuestion = /^(?:do|does|did|is|are|was|were|can|could|would|will|should|shall|have|has|may|might)$/.test(words[0] ?? '')
     const pointsElsewhere = /\b(?:it|that|this|those|these|them|so)\b/.test(t)
-    if (category === 'other' && !BOT_Q.test(t) && ((!INTERROGATIVE.test(t) && !(startsAsQuestion && words.length >= 4 && !pointsElsewhere) && !charge) || words.length <= 3 || (words.length <= 4 && pointsElsewhere))) continue
+    // "wait, does that include tax?", "is that per video??": short, and "that" is our quote
+    const aboutQuote = /\b(?:that|it|this|the (?:price|fee|quote|rate|total|number))\b/.test(t) && /\b(?:tax(?:es)?|vat|gst|per (?:video|vid|post|tiktok)|each|in total|total|for (?:both|all|everything|the (?:two|pair|lot)))\b/.test(t)
+      || /\b(?:does|do|is|are|will|would)\b[^?]{0,12}\b(?:that|it|this|the (?:price|fee|quote|rate|total|number|offer|package))\b[^?]{0,10}\b(?:includ\w+|cover\w*|come with)\b/.test(t)
+    if (category === 'other' && !BOT_Q.test(t) && !aboutQuote && !whatFor && ((!INTERROGATIVE.test(t) && !(startsAsQuestion && words.length >= 4 && !pointsElsewhere) && !charge) || words.length <= 3 || (words.length <= 4 && pointsElsewhere))) continue
     // a date to go live by is taken up as a date, not as an open question
     if ((category === 'other' || category === 'availability') && /\b(?:live|posted|up|out|published|online)\b[^?]{0,30}\b(?:by|before|on)\b[^?]{0,25}(?:\d|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|monday|tuesday|wednesday|thursday|friday|end of)/.test(t) && category === 'other') continue
     const topical = /\bfor the price of\b|\bstor(?:y|ies) (?:mention|shout-?out|feature|tag|post|set)s?\b|\b(?:buy|get) (?:one|two|\d) get (?:one|\d)\b|\b(?:throw|add) in (?:a|an|one|another|an extra)\b[^?]{0,30}\b(?:free|no (?:extra )?(?:cost|charge))\b|\braw (?:footage|files|clips)\b|\bunedited (?:footage|files|clips)\b|\b(?:bundle|bulk|volume|package|multi-?video) (?:discount|deal|rate|pricing|price)\b|\bdiscount\b[^?]{0,40}\b(?:if|for|when) (?:we |i )?(?:commit\w*|book\w*|do|did|take|took|order\w*|sign\w*|go with|went with)\b|\bugc\b[^?]{0,40}\b(?:only|not posted|without posting)\b|\b(?:discount|promo|coupon|affiliate) code\b|\bthe code [a-z]*\d+\b|\bcompetitors?\b|\bcompeting (?:brands?|products?)\b|\bright (?:e-?mail|e-?mail address|address|contact|person|place|inbox)\b|\b(?:absolute|bare|very) minimum\b|\bminimum (?:you|u|she|maya)(?:'d| would| could| can)?\b|\brock[- ]bottom\b|\blowest (?:you|u|she|maya)\b|\bwhat(?:'s| is) the lowest\b/.test(t)
-    if (!topical && NEGOTIATION_Q.test(t) && !reportAsk && (category === 'other' || category === 'usage_rights' || category === 'availability' || category === 'content_process' || category === 'contract')) {
+    if (!topical && !aboutQuote && !whatFor && NEGOTIATION_Q.test(t) && !reportAsk && (category === 'other' || category === 'usage_rights' || category === 'availability' || category === 'content_process' || category === 'contract')) {
       if (category === 'other' || !/^(?:what|when|how|where|which|who|do you have|can you (?:share|send|tell)|could you (?:share|send|tell))/.test(t.trim())) continue
     }
     // the same topic asked twice in different words is two questions; the same words twice is one

@@ -115,6 +115,7 @@ function noteLine(note: Note, who: string, pay?: Decision['money'], live = false
     case 'approved': return live ? 'Great, glad you are happy with it, and thanks for confirming it is live.' : 'Great, glad you are happy with it. It will go live as agreed.'
     case 'status': return v(`Thanks for checking in. I am getting an exact update from ${who} and will come back to you with timing.`, 'Thanks for checking in. Let me pull together an exact update and I will come back to you with timing.')
     case 'details_thanks': return 'Thanks for the details, noted.'
+    case 'details_done': return 'Thanks for the details, that is everything I need for the agreement. It will come to the signer by email for signature.'
     case 'net_stands': return 'One note on timing: our agreement has the balance due on the payment terms we both confirmed, so I have kept the invoice on those rather than a longer cycle. If that is a problem on your side, tell me and I will ' + v('raise it with ' + who, 'see what can be done') + '.'
     case 'signed_unseen': return `Thanks for letting me know it is signed. I will confirm once the signed copy ${v(`is with ${who}`, 'has reached me')}.`
     case 'approved_part': return 'Great, glad that one is approved; I have marked it as such. The rest stay open until you have approved them too.'
@@ -130,6 +131,7 @@ function noteLine(note: Note, who: string, pay?: Decision['money'], live = false
     case 'contract_differs': return `Thanks for sending the agreement. Before it can be signed I need to flag that it goes beyond what we agreed, so I am ${v(`checking it with ${who}`, 'checking it on my side')} and will come back to you.`
     case 'misaddressed': return 'This one looks as if it was meant for someone else, so I have not acted on anything in it. If it was for me, just let me know.'
     case 'product_problem': return `Sorry to hear about the parcel. ${v(`I have asked ${who} to check it and`, 'Let me check on it and I')} will come back to you on what is needed and on timing.`
+    case 'flat_fee': return `One thing to be clear on first: ${v(`${who} works`, 'I work')} for a fixed fee per video, not for pay per view or per result. A bonus for performance on top of the fee is welcome.`
     case 'part_product': return `One thing to be clear on first: the fee is paid in money. ${v(`${who} is glad to receive the product for the content`, 'I am glad to receive the product for the content')}, but it does not count toward the fee.`
     case 'price_ask': return 'Understood that the price is more than you had in mind. Tell me the budget you are working with and I will see what I can fit to it.'
     case 'usd_only': return 'One thing to check before we go ahead: my prices are in US dollars, so the figure in my offer is USD. If that works for you, reply to confirm.'
@@ -316,6 +318,7 @@ export function render(decision: Decision, deal: Deal, creator: Creator, answers
       lines.push(pick(['Great, we have a deal.', 'Perfect, happy to move ahead.', 'Wonderful, let us do it.'], seed), '', 'The agreed terms:', optionLine(o, creator, false), paymentLine(o.terms, creator), '')
       if (decision.over !== undefined) lines.push(`One note on the fee: your email says ${money(decision.over)}, and my offer was ${money(o.terms.totalFee)}. The lower figure is the one I quoted, so that is the fee in the agreement.`, '')
       currencyLine()
+      if (decision.notes.includes('date_check')) lines.push(noteLine('date_check', who), '')
       answerBlock()
       if (decision.asks.length) lines.push(askLine(decision.asks), '')
       lines.push('I will send the agreement for signature next. The deal is final once both sides have signed.')

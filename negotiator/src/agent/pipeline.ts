@@ -31,7 +31,7 @@ function ourNames(creator: Creator): string[] {
 export function readContext(deal: Deal, creator?: Creator): ReadContext {
   const lastProposal = deal.lastProposal?.map(o => ({ label: o.label, fee: o.terms.totalFee, videos: o.terms.videos, rights: !!(o.terms.usageRightsDays || o.terms.sparkAdsDays || o.terms.exclusivityDays) })) ?? null
   const agreed = deal.status === 'agreed' || deal.status === 'complete' || deal.status === 'cancelled'
-  return { lastProposal, knownVideos: lastProposal ? null : deal.position.videos, inThread: deal.turns > 0 || lastProposal !== null, phase: agreed ? 'agreed' : 'negotiating', complete: deal.status === 'complete', agreedFee: deal.agreed?.terms.totalFee, pendingStray: deal.pendingClarify?.find(u => u.key === 'totalFee' && u.stray && u.candidates.length === 1)?.candidates[0] ?? null, ...(creator ? { ourNames: ourNames(creator) } : {}) }
+  return { lastProposal, knownVideos: lastProposal ? null : deal.position.videos, inThread: deal.turns > 0 || lastProposal !== null, phase: agreed ? 'agreed' : 'negotiating', complete: deal.status === 'complete', agreedFee: deal.agreed?.terms.totalFee, agreedVideos: deal.agreed?.terms.videos, pendingWhatIf: !!deal.whatIf, pendingStray: deal.pendingClarify?.find(u => u.key === 'totalFee' && u.stray && u.candidates.length === 1)?.candidates[0] ?? null, ...(creator ? { ourNames: ourNames(creator) } : {}) }
 }
 
 /** `second` is the model reader's output when there is one; without it the rules reader stands alone. */

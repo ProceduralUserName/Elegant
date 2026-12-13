@@ -533,6 +533,34 @@ I also checked the fraud margin that holds some real first emails. On 4,840 trai
 - "We paid $700. Wait, no, $70. Typo." records nothing and goes to the creator. "The contract has a mistake: it says 3 videos" goes to the creator with a reply that the agreement will be checked.
 - "The first video is approved, the second needs work" approves only the first.
 
+### Round twenty-four: fees said plainly, pay per view, and short questions about the quote
+
+Found by sweeping first emails, replies to a standing quote, and replies to the request for contract details.
+
+- "The fee is $600 for one video" was not read as an offer: a rule meant for bank and transfer fees discarded any figure after "fee is". It now needs a bank, transfer or processing word.
+- "$800 for one video plus a bonus of $5 per 1,000 views" lost both the fee and the video count, because a bonus anywhere in the sentence made everything in it hypothetical. A bonus tacked on after the fee no longer does.
+- "$50 per 1,000 views, capped at $2,000" was read as a $2,000 offer. The cap is ignored, and the reply says the fee is fixed and not paid per view.
+- "What if we did 3 videos, would you do $1,700?" was answered with the 2-video quote at our price. A what-if that names its own price is an offer for that count.
+- "Can we split the difference?" went to the creator and "Meet me in the middle?" was taken as an introduction to a new contact. Both, and "is $1,300 your best price?", "any wiggle room?" and "way more than we paid the last creator", now get one reply that holds the quote and asks for their figure.
+- "No more than 1k" and "we cannot go higher than $1,100" were discarded as an old figure because of the word "than".
+- "Is that per video??", "is that for both?", "does that include usage rights?", "does that include whitelisting?" and "is the offer still valid?" were either dropped as negotiation talk or sent to the creator. They are answered from the quote on the table. "Does that include tax?" was dropped and now goes to the creator.
+- "Finance asked for a breakdown of the fee" is answered with the per-video split.
+- After agreement, "add a third video, same rate" and "please add one more video" were held for a person or asked back as unclear. They are priced as a change to confirm (3 videos at the agreed per-video price). "How much would a third video cost?" gets the price and changes nothing. "Can you add a fourth video?" on a two-video deal was logged as a revision request; it now goes to the creator and nothing is recorded.
+- "Add whitelisting for 30 days please. Send the updated total." restated the agreed terms; it is priced as a change.
+- A budget named for a bigger package was kept as the offer after the brand cut the package: "what if we drop the ads and just do the 2 videos?" was confirmed at the $1,500 they had named for videos with ads. A figure named for more no longer carries over to less; the smaller package is quoted afresh.
+- "Is there anything you can do?" beside a budget and "what if we drop the ads?" left an "I need to check on your question" line and a task for the creator although the reply answered them.
+- "2 videos with ads for a month", "plus paid ads for 30 days" and "we will run ads on them for 60 days" were quoted without the ad access.
+- An agency thread went wrong step by step and closed at our $3,050 when the client had approved $2,000. Three causes, each fixed: "could we lose the exclusivity?" was not read as dropping it, so every later quote still carried it; "2 videos + whitelisting for $2,000" was asked back as "per video or in total?" although per video it would have been more than they had ever offered; and whitelisting named again without its length was treated as a new add-on with the length missing. The thread now closes at 2 videos with 60 days of Spark Ads access for $2,000.
+- A small business writing in lowercase: "would u be down to try some and post about it? we can send a box" was asked how many videos it needed (it now gets the rates); "whats the cheapest option" and "what do we actually get for 650" were passed on or ignored and are answered; "fine 650. but can it be up by the 20th?" closed the deal and dropped the date, which now goes to the creator; "Firebird Sauce Co, Tomas Reyes, tomas@..." was not read as contract details; "do i pay now?" is answered with the amounts.
+- A rush after agreement ("rush it, we need it in 3 days", "ok do the rush. 5 days") went to the creator or was held. It is priced as a change to confirm; "how much for a 3 day turnaround?" gets the price and changes nothing.
+- Contract details: "I'll sign, I'm Dana Wu", "company / name / email" on one line and "the signer changed: it's now Mark Lee" were not read. "Why do you need our legal name?" is answered. When the last missing detail arrives the reply says the agreement comes next.
+- **"Please proceed" is a yes.** Formal brands accept with "Very well, net 30. Please proceed." or "Kindly go ahead"; these were read as nothing and the quote was restated. "We can proceed at $900 if…" is still an offer, not a yes.
+- **No cheaper alternatives when the brand offers our price or more.** A brand that offered more than the quote but with net 45 got the quote back with a lower-priced commission option beside it. It now gets the one quote and the note on payment terms.
+- **What the usage licence covers.** "Does the usage licence cover Meta and YouTube placements, or TikTok only?" was answered as a question about where the videos are posted. It now says what usage rights allow (the brand's own channels and site, no paid spend), that paid ads are separate, and asks the creator about paid placements on other platforms.
+- **"Is the 90 days counted from posting?"** was answered with the posting window. It now answers for the licence period in the quote.
+- **Extensions in weeks and months.** "Extend usage rights by three months", "for another month", "keep using the videos for a further 6 weeks" are read as days added to what was agreed. Asked as a price question it is quoted and booked only when the brand says go ahead; "Yes please, go ahead" after that quote is a yes to the extension (it was taken as approval of a draft), and "too much, leave it" drops it with nothing changed.
+- **Signers with a title.** "Dr. Ingrid Solberg" is read as the signer's name.
+
 ## Not built yet
 
 - Electronic signature. The agreement is a text draft for the creator to review and send.
