@@ -33,7 +33,7 @@ export type Note =
   | 'date_check' | 'no_record' | 'leaving' | 'extension_go' | 'checking' | 'original_stands' | 'contract_received' | 'contract_signed' | 'shipped' | 'paid'
   | 'brief' | 'revision' | 'revision_extra' | 'approved' | 'status' | 'details_thanks' | 'details_done' | 'reminder'
   | 'agreed_ack' | 'deposit' | 'final_stands' | 'not_agreed' | 'parked' | 'passed_on' | 'signed' | 'refinal' | 'contract_differs' | 'misaddressed' | 'product_problem'
-  | 'not_approved' | 'paused' | 'limit_stands' | 'yes_check' | 'next_enquiry' | 'nothing_booked' | 'cancel_check' | 'reinstated' | 'resumed' | 'frustrated' | 'no_worries' | 'pending' | 'delivered' | 'payment_check' | 'what_if' | 'no_change' | 'part_product' | 'flat_fee' | 'option_noted' | 'pay_stands' | 'pay_noted' | 'not_yet_agreed' | 'again_later' | 'price_ask' | 'usd_only' | 'farewell' | 'misquote' | 'our_price' | 'next_campaign' | 'terms_stand' | 'payment_terms' | 'part_paid' | 'not_shipped' | 'deposit_due' | 'good_news' | 'approved_part' | 'signed_unseen' | 'net_stands' | 'product_only' | 'condition'
+  | 'not_approved' | 'paused' | 'limit_stands' | 'yes_check' | 'next_enquiry' | 'nothing_booked' | 'cancel_check' | 'reinstated' | 'resumed' | 'frustrated' | 'no_worries' | 'pending' | 'delivered' | 'payment_check' | 'what_if' | 'no_change' | 'part_product' | 'flat_fee' | 'option_noted' | 'pay_stands' | 'pay_noted' | 'not_yet_agreed' | 'again_later' | 'price_ask' | 'usd_only' | 'farewell' | 'misquote' | 'our_price' | 'next_campaign' | 'terms_stand' | 'payment_terms' | 'part_paid' | 'not_shipped' | 'deposit_due' | 'good_news' | 'approved_part' | 'signed_unseen' | 'net_stands' | 'product_only' | 'condition' | 'fee_stands' | 'refund_ask'
 
 /** What we need from the brand to write the agreement. */
 export const REQUIRED_DETAILS: (keyof Details)[] = ['legalName', 'signerName', 'signerEmail']
@@ -351,7 +351,8 @@ export function decide(dealIn: Deal, reading: Reading, policy: Policy): { decisi
     else if (!deal.feeBasisReasked) {
       deal.feeBasisReasked = true
       clarify.push({ key: 'feeBasis', kind: 'ambiguous', candidates: feeAsk.candidates, evidence: '' })
-    } else stated.totalFee = Math.min(...feeAsk.candidates)
+    // a figure asked about for three videos is not their offer for two
+    } else if (stated.videos === undefined || stated.videos === deal.position.videos) stated.totalFee = Math.min(...feeAsk.candidates)
   }
 
   // We asked "per video or in total?" and the reply is a new figure with the same doubt ("k fine 1100 then").
@@ -1137,6 +1138,14 @@ function after(
   if (reading.leaving) { notes.push('leaving'); escalate.push('The brand contact is leaving and has not said who takes over.') }
   else if (sig.has('handoff')) { notes.push('handoff'); deal.contactName = reading.newContact ?? null; events.push('contact_changed') }
   else if (reading.contactName && reading.contactName !== deal.contactName) deal.contactName = reading.contactName
+  if (reading.deduction) {
+    notes.push('fee_stands')
+    escalate.push(`The brand says it will pay ${reading.deduction.pct ? reading.deduction.amount + '%' : '$' + reading.deduction.amount} less than the agreed fee of $${agreed.terms.totalFee}. I said the agreed fee stands unless you decide otherwise.`)
+  }
+  if (reading.refundDemand) {
+    notes.push('refund_ask')
+    escalate.push(`The brand asks for its money back${c.paidSoFar ? ` ($${c.paidSoFar} reported paid so far)` : ''}. Nothing has been promised. Decide how to respond.`)
+  }
   if (sig.has('chase')) { notes.push('status'); escalate.push('The brand asks for a status update.') }
   const date = reading.provides.postDate
   if (date && date !== before.details.postDate) { notes.push('date_check'); escalate.push(`The brand wants the content live on ${date}. Confirm the date.`) }

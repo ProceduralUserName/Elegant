@@ -168,6 +168,10 @@ export interface Reading {
   contractPoints?: boolean
   /** "we'll pay within 30 days as agreed": a payment that is coming, with nothing asked */
   payPromise?: boolean
+  /** "we'll pay the balance, but minus $100 for the delay": a deduction the brand has decided on by itself */
+  deduction?: { amount: number, pct: boolean } | null
+  /** "we want our deposit back" */
+  refundDemand?: boolean
   /** "might have to cancel": a worry, not a cancellation. */
   mayCancel?: boolean
   /** The brand takes back a cancellation: "we are NOT cancelling, the deal is on". */

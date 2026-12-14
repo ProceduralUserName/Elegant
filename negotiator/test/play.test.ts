@@ -3988,3 +3988,52 @@ describe('round thirty-eight: the brand\'s own contract, and a yes that waits on
     expect(t.email).toMatch(/engagement rate/)
   })
 })
+
+describe('round thirty-nine: disputes once the deal is agreed', () => {
+  const agreedDeal = (id: string): Turn => {
+    let t = say(newDeal(id), 'Hi Maya, Abe from Rivet Tools. 2 videos for $1,300?')
+    t = say(t.deal, 'Yes')
+    t = say(t.deal, 'Rivet Tools Inc, Abe Stone, abe@rivet.example')
+    return say(t.deal, 'Signed and deposit of $650 sent.')
+  }
+  it('"we\'ll pay the balance, but minus $100 for the delay" is not waved through', () => {
+    const t = say(agreedDeal('r39a').deal, "Both approved. We'll pay the balance, but minus $100 for the delay.")
+    expect(t.decision.notes).toContain('fee_stands')
+    expect(t.decision.notes).not.toContain('pay_noted')
+    expect(t.email).toMatch(/the fee we agreed is \$1,300 and it stays as it is/)
+    expect(t.escalations.join(' ')).toMatch(/\$100 less than the agreed fee/)
+    expect(t.deal.agreed!.terms.totalFee).toBe(1300)
+  })
+  it('"we want our deposit back" is acknowledged and goes to the creator; nothing is promised', () => {
+    const t = say(agreedDeal('r39b').deal, "It's been 3 weeks. This is unacceptable. We want our deposit back.")
+    expect(t.decision.notes).toContain('refund_ask')
+    expect(t.email).toMatch(/A refund is not something I can settle in a quick reply/)
+    expect(t.escalations.join(' ')).toMatch(/asks for its money back/)
+  })
+  it('"Paid $650 in full then. Can we get a receipt?" books the fee as paid and answers the receipt', () => {
+    const t = say(agreedDeal('r39c').deal, 'Paid $650 in full then. Can we get a receipt?')
+    expect(t.deal.closing!.paid).toBe(true)
+    expect(t.email).toMatch(/receipt/i)
+  })
+  it('"3 videos + 30 days usage for $2,350?" is a total, and dropping to two videos is repriced lower', () => {
+    let t = say(newDeal('r39d'), 'Hi Maya, Cleo from Halo Haircare. 3 videos + 30 days usage for $2,350?')
+    expect(t.decision.action).toBe('CONFIRM')
+    expect(t.decision.options[0]!.terms.totalFee).toBe(2350)
+    t = say(t.deal, 'Confirmed')
+    expect(t.deal.agreed!.terms.totalFee).toBe(2350)
+    t = say(t.deal, 'Halo Haircare Ltd, Cleo Banks, cleo@halo.example')
+    t = say(t.deal, 'Signed. Change of plan - we only have budget for 2 videos now. Can we amend to 2 videos + 30 days usage?')
+    expect(t.decision.options[0]!.terms.videos).toBe(2)
+    expect(t.decision.options[0]!.terms.totalFee).toBeLessThan(2350)
+    t = say(t.deal, 'OK that works, amend it.')
+    expect(t.deal.agreed!.terms.videos).toBe(2)
+    expect(t.deal.agreed!.terms.totalFee).toBeLessThan(2350)
+  })
+  it('a figure we asked about for three videos is not carried onto two', () => {
+    let t = say(newDeal('r39e'), 'Hi Maya, Cleo from Halo. 3 videos, $800?')
+    t = say(t.deal, 'ok')
+    t = say(t.deal, 'Actually we only have budget for 2 videos now. Can we do 2 videos?')
+    for (const o of t.decision.options) if (o.terms.videos === 2) expect(o.terms.totalFee).not.toBe(2400)
+    expect(t.deal.agreed).toBeNull()
+  })
+})

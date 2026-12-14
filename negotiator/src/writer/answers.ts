@@ -113,6 +113,12 @@ export function answerQuestions(questions: Question[], creator: Creator, ratesCo
       // "is tax included? do you charge GST?": the quote does not answer that, and how tax applies is the creator's to say
       if (/\b(?:is|are|does|do|will|would|plus|incl\w*|charg\w+|add\w*|on top)\b[^?]{0,40}\b(?:tax(?:es)?|vat|gst|hst)\b|\b(?:tax(?:es)?|vat|gst|hst)\b[^?]{0,30}\b(?:includ\w+|on top|extra|added|charged)\b/.test(ql) && !/\b(?:w-?9|w-?8|tax form|tax id|vat (?:number|id)|invoice)\b/.test(ql))
         return { question, text: 'On tax: the figures are the fee itself. I will confirm how tax applies and come back to you on that.', tell: true }
+      // "Can we get a receipt?": the creator's own standing answer if there is one, otherwise a plain yes
+      if (/\b(?:receipt|proof of payment|payment confirmation|paid invoice)\b/.test(ql) && !/\bw-?9\b|tax form|vendor form/.test(ql)) {
+        const f = faq(question.text)
+        if (f !== null) return { question, text: f }
+        if (agreed) return { question, text: 'On the receipt: yes, I will send one once the payment has landed.', tell: true }
+      }
       if (/\bwhy\b[^?]{0,50}\b(?:legal name|company name|signer|signatory|who (?:signs|is signing)|sign\w* (?:details|info\w*)|(?:their|the|an?) e-?mail)\b/.test(ql))
         return { question, text: 'On why I ask: the agreement names the company as the contracting party and is sent to the person signing by email, so I need the legal name, the name of the signer and their email address to prepare it.' }
       if (/\bwhy\b[^?]{0,60}\b(?:charg\w+|pay|cost|extra|fee|free)\b[^?]{0,60}\busage\b|\bwhy\b[^?]{0,30}\busage\b[^?]{0,40}\b(?:extra|cost|charg\w+|separate|not (?:included|free))/.test(ql))

@@ -110,6 +110,8 @@ function noteLine(note: Note, who: string, pay?: Decision['money'], live = false
     case 'paused': return `Understood: on hold, not cancelled. ${v(`I have let ${who} know not to start anything`, 'I will not start anything')} until you confirm the campaign is back on, and nothing in our agreement changes in the meantime.`
     case 'limit_stands': return ''
     case 'what_if': return `For reference only, and without changing anything we have agreed, that would be:\n${WHAT_IF}\nNothing changes unless you ask me to change it.`
+    case 'fee_stands': return `On the deduction: the fee we agreed${pay ? ` is ${money(pay.fee)} and it` : ''} stays as it is, so the balance is due as agreed. ${v(`I have passed your point to ${who}, who will come back to you on it.`, 'I have heard your point, and I will come back to you on it separately.')}`
+    case 'refund_ask': return v(`I understand, and I am sorry it has come to this. I have passed your request for a refund to ${who}, who will come back to you on it directly.`, 'I understand, and I am sorry it has come to this. A refund is not something I can settle in a quick reply, so let me look at exactly where things stand and I will come back to you on it directly.')
     case 'pay_stands': return `On payment terms: I would like to keep to what we agreed${pay ? `, with the balance due net ${pay.netDays} from invoice` : ''}. I have noted your request, and if anything can be done on it I will come back to you.`
     case 'pay_noted': return 'Thank you for confirming, that is noted on the payment.'
     case 'no_change': return 'Understood: nothing changes, and the terms we agreed stay exactly as they are. No new agreement is needed.'

@@ -822,6 +822,16 @@ After: 23 of 24, no deal dropped, nothing that is not a deal answered (the one m
 
 Tests 560/560.
 
+### Round thirty-nine: disputes once the deal is agreed
+
+- **"Both approved. We'll pay the balance, but minus $100 for the delay."** was answered "Thank you for confirming, that is noted on the payment", with nothing raised for the creator. A deduction the brand decides on by itself now gets "the fee we agreed is $1,300 and it stays as it is, so the balance is due as agreed", and the creator is told what the brand intends.
+- **"It's been 3 weeks. This is unacceptable. We want our deposit back."** got a status summary and no word on the refund. The demand is now acknowledged, nothing is promised, and it goes to the creator with what has been reported paid.
+- **"Paid $650 in full then. Can we get a receipt?"** was booked as the upfront payment a second time, and the receipt was not mentioned. "Paid $650 in full" now settles the fee, and the receipt is answered from the creator's standing answer, or with a plain yes.
+- **"3 videos + 30 days usage for $2,350?"** was asked "per video or for everything?". A count, its add-ons and then "for $X" is a total.
+- A figure we had asked about for three videos was carried onto two when the brand cut the order before answering, so two videos were confirmed at the price of three. The figure is dropped when the count changes.
+
+Tests 565/565.
+
 ## Not built yet
 
 - Electronic signature. The agreement is a text draft for the creator to review and send.
