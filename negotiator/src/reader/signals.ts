@@ -54,6 +54,8 @@ const MORE: Rule[] = [
   ['payment_sent', /\b(?:sent|paid|wired|zelled|venmoed|transferred) (?:you |over |u )?the (?:other|second|last|remaining) (?:half|part|bit|payment|instal+ment|\d+ ?%)|\bpaid (?:you |u )?(?:the|what'?s) (?:rest|remainder|remaining|left)\b|\b(?:remainder|rest|balance|second half|final payment|money|funds|payment)\b (?:has |have )?(?:now )?left (?:our|the|my) (?:account|bank)\b/i, NOT_YET],
   ['contract_signed', /\bsigned it\b(?! yet)[^.?!\n]{0,25}\b(?:n|and|&|then) (?:sent|mailed|emailed|returned) (?:it )?back\b|\bsigned it on my (?:phone|laptop|ipad|tablet)\b/i, NOT_YET],
   ['revision_request', /\b(?:drafts?|vid|video|cut|edit|first one|second one)\b[^\n]{0,120}\b(?:can|could) (?:it|she|maya) (?:be|make it|get) (?:a bit |a little |a touch )?(?:more|less|shorter|punchier|faster|brighter|louder|quieter)\b|\b(?:beginning|intro|opening|start|ending) (?:kinda |really )?(?:drags|is too slow|is too long|feels slow)\b/i],
+  // "Deposit sent today, ref KL-8841." as one line of a longer message
+  ['payment_sent', /(?:^|[.!\n]\s*)(?:the |our |your |fyi,? |btw,? )?(?:deposit|payment|balance|upfront payment|first half|second half|wire|transfer|funds)(?: of \$?[\d,.]+)? (?:sent|paid|wired|transferred|released|processed|made)\b(?=\s*(?:[.!]|$|,? ?(?:today|yesterday|just now|this (?:morning|afternoon)|on (?:mon|tues|wednes|thurs|fri)day|ref\b|reference\b|confirmation\b)))/im, NOT_YET],
   ['payment_sent', /\bmade (?:today )?(?:the |a |our )?(?:bank |wire |swift )?(?:transfer|payment)\b|\b(?:transfer|payment) of the (?:advance|deposit|balance|rest|remaining)\b/i, NOT_YET],
   ['contract_signed', /(?:^|[.!\n]\s*)signed\b(?! (?:up|off|in)\b)(?=\s*(?:[.!,]|\u{1F44D}|\u2705|$|and\b|btw\b))/iu, NOT_YET],
   ['contract_signed', /(?:^|[.!\n]\s*)(?:the )?(?:contract|agreement|paperwork)(?: is| now| all)? signed\b(?=\s*(?:[.!,]|$|and\b|on our\b|from our\b))/i, NOT_YET],
@@ -187,6 +189,11 @@ function readDetails(text: string): Details {
     ?? new RegExp(`${NAME}(?:,? (?:our|my|the) [\\w ]{2,30})?,? (?:will|would|can|is going to|is the one (?:who will|to)|signs?|will be the one) (?:be )?(?:sign(?:ing)?|countersign(?:ing)?|the signer|the signatory|execute|executing)`).exec(text)
   let signerName = signer?.[1]!.replace(/^(?:LLC|Inc\.?|Ltd\.?|GmbH|Corp\.?|Limited|Co\.?)\s+/, '').split(/\.\s/)[0]!.replace(/[.,]+$/, '').trim()
   if (!signerName && sole) signerName = sole
+  if (!signerName) {
+    // "Sign people is Li Wei": a signer named in halting English
+    const sp = /\b[Ss]ign(?:ing|er|atory)? (?:people|person|man|contact|name|party)(?: is| will be|:)\s*([A-Z][a-zÀ-ÿ'-]+(?: [A-Z][a-zÀ-ÿ'-]+){1,2})\b/.exec(text)
+    if (sp) signerName = sp[1]!
+  }
   if (!signerName && owner) signerName = owner.replace(/\b[a-z]/g, c => c.toUpperCase())
   // written from a phone, with no capitals and no labels: "scorch mama llc, jess okafor. jess@scorchmama.co"
   const cap = (x: string) => x.replace(/\b[a-z]/g, c => c.toUpperCase()).replace(/\b(Llc|Gmbh|Plc)\b/g, m => m.toUpperCase())

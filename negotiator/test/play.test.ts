@@ -4242,3 +4242,51 @@ describe('round forty-three: an agency net fee, equity, and payment on posting',
     expect(t.decision.options.some(o => o.terms.exclusivityDays === 14)).toBe(true)
   })
 })
+
+describe('round forty-four: halting English, a payment reported early, and a parcel that arrived', () => {
+  it('"OK. Agree. Company name … Sign people is Li Wei." is an acceptance with the signer read', () => {
+    let t = say(newDeal('r44a'), 'Hello, I am Li Wei from Shenzhen Brightstar Electronics. We want 1 video. How much?')
+    const fee = t.decision.options[0]!.terms.totalFee
+    t = say(t.deal, 'OK. Agree. Company name Shenzhen Brightstar Electronics Co., Ltd. Sign people is Li Wei. Email liwei@brightstar.example. How to pay you? Paypal OK?')
+    expect(t.decision.action).toBe('ACCEPT')
+    expect(t.deal.agreed!.terms.totalFee).toBe(fee)
+    expect(t.reading.provides).toMatchObject({ signerName: 'Li Wei', signerEmail: 'liwei@brightstar.example' })
+  })
+  it('"We paid 200 USD by Paypal already" before any agreement is not an offer of $200', () => {
+    let t = say(newDeal('r44b'), 'Hello, I am Li Wei from Shenzhen Brightstar Electronics. We want 1 video. How much?')
+    const fee = t.decision.options[0]!.terms.totalFee
+    t = say(t.deal, 'We paid 200 USD by Paypal already. Please check. Sample sent by DHL, tracking 4455667788.')
+    expect(t.reading.terms.totalFee).toBeUndefined()
+    expect(t.deal.agreed).toBeNull()
+    expect(t.deal.lastProposal![0]!.terms.totalFee).toBe(fee)
+    expect(t.escalations.length).toBeGreaterThan(0)
+  })
+  it('"before we talk numbers - are you working with any other skincare brands?" goes to the creator, not answered with audience figures', () => {
+    const t = say(newDeal('r44c'), 'Hi Maya, quick question before we talk numbers - are you currently working with any other skincare brands? We need category exclusivity for 3 months.')
+    expect(t.email).not.toContain('followers')
+    expect(t.escalations.length).toBeGreaterThan(0)
+  })
+  const agreed = () => {
+    let t = say(newDeal('r44d'), "Hi Maya, Noor from Kettle & Leaf tea. 2 videos, 30 days usage. What's your rate?")
+    t = say(t.deal, 'That works, confirmed. Legal name Kettle & Leaf Trading Ltd, signer Noor Haddad, noor@kettleleaf.example.')
+    expect(t.deal.agreed).not.toBeNull()
+    return t
+  }
+  it('"Deposit sent today, ref KL-8841." in a longer message is recorded as a payment', () => {
+    let t = agreed()
+    t = say(t.deal, "Deposit sent today, ref KL-8841. Also our CEO wondered if you could come to our London pop-up on the 14th and film there? We'd cover the train.")
+    expect(t.reading.signals).toContain('payment_sent')
+    expect(t.email).toContain('upfront payment')
+  })
+  it('"Payment sent once the video is live" states how payment works: no payment is recorded', () => {
+    let t = agreed()
+    t = say(t.deal, 'Just to check how this works on our side: payment sent once the video is live, correct?')
+    expect(t.reading.signals).not.toContain('payment_sent')
+  })
+  it('"it\'s been 10 days since the product arrived": the parcel is recorded as delivered and no longer asked for', () => {
+    let t = agreed()
+    t = say(t.deal, "Hi Maya, any update on the first draft? It's been 10 days since the product arrived.")
+    expect(t.deal.closing!.productShipped).toBe(true)
+    expect(t.email).not.toContain('with tracking details once it ships')
+  })
+})

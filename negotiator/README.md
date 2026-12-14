@@ -878,6 +878,17 @@ Tests 584/584.
 
 Tests 591/591.
 
+### Round forty-four: halting English, a payment reported early, and a parcel that arrived
+
+- **"OK. Agree. Company name Shenzhen Brightstar Electronics Co., Ltd. Sign people is Li Wei."** was not taken as a yes, and the offer was simply repeated. "Agree." on its own is an acceptance, and "sign people is" names the signer.
+- **"We paid 200 USD by Paypal already. Please check."**, sent before anything was agreed, was read as a new offer of $200 and countered. Money reported as sent is not an offer; the creator is told a payment is claimed before any terms were settled.
+- **"Quick question before we talk numbers - are you currently working with any other skincare brands?"** was answered with follower counts, because of the word "numbers". It goes to the creator.
+- **"Deposit sent today, ref KL-8841."** followed by an unrelated question was not recorded as a payment, so the next status still asked for the deposit.
+- **"Payment sent once the video is live"** and **"Deposit paid on signing"** were recorded as payments made. They describe how payment works, and no payment is recorded.
+- **"It's been 10 days since the product arrived"** was answered with a status that still asked for the product and its tracking. A parcel the brand says has arrived is recorded as delivered.
+
+Tests 597/597.
+
 ## Not built yet
 
 - Electronic signature. The agreement is a text draft for the creator to review and send.

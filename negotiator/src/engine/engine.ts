@@ -1038,7 +1038,8 @@ function after(
   }
   const newTracking = reading.provides.trackingNumber !== undefined && reading.provides.trackingNumber !== before.details.trackingNumber
   if (reading.shipRetracted) { /* nothing has gone out */ } else if (sig.has('product_shipped') || (newTracking && !c.productShipped)) { c.productShipped = true; if (!reading.productProblem) notes.push(reading.delivered ? 'delivered' : 'shipped'); if (!before.closing?.productShipped) events.push('product_shipped'); if (reading.delivered) events.push('product_delivered') }
-  else if (reading.delivered && c.productShipped && !reading.productProblem) { notes.push('delivered'); events.push('product_delivered') }
+  // "it's been 10 days since the product arrived": the brand reports the parcel delivered, whether or not it ever said it shipped
+  else if (reading.delivered && !reading.productProblem) { if (!c.productShipped) { c.productShipped = true; events.push('product_shipped') } notes.push('delivered'); events.push('product_delivered') }
   const led = reading.ledger
   const ledgerSays = (led.total !== null || led.outstanding !== null || (led.deniesFull && !!c.paid)) && (sig.has('payment_sent') || (c.paidSoFar ?? 0) > 0 || !!c.depositPaid || !!c.paid)
   if (sig.has('payment_sent') || ledgerSays) {
