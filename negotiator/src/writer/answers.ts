@@ -100,8 +100,25 @@ export function answerQuestions(questions: Question[], creator: Creator, ratesCo
       const ql = question.text.toLowerCase()
       if (/\bwhy\b[^?]{0,50}\b(?:legal name|company name|signer|signatory|who (?:signs|is signing)|sign\w* (?:details|info\w*)|(?:their|the|an?) e-?mail)\b/.test(ql))
         return { question, text: 'On why I ask: the agreement names the company as the contracting party and is sent to the person signing by email, so I need the legal name, the name of the signer and their email address to prepare it.' }
+      if (/\bwhy\b[^?]{0,60}\b(?:charg\w+|pay|cost|extra|fee|free)\b[^?]{0,60}\busage\b|\bwhy\b[^?]{0,30}\busage\b[^?]{0,40}\b(?:extra|cost|charg\w+|separate|not (?:included|free))/.test(ql))
+        return { question, text: 'On usage rights: the fee for the videos covers making them and posting them on my own channel. Usage rights are a separate licence for you to run the content on your channels and in ads, so they are priced on top. A package without usage rights is available if you would rather keep the fee down.' }
+      if (!agreed && ratesCovered && /\b(?:final|best|lowest|bottom[- ]line|rock[- ]bottom) (?:number|figure|price|offer|rate|quote)\b|\bbottom line\b/.test(ql))
+        return { question, text: progress.final ? 'On price: this is as far as I can go for this package. A smaller package would bring the total down, if that helps.' : 'On price: the quote here is for exactly this package. If there is a figure you need to land on, tell me and I will see what I can fit to it.' }
+      // "can you mention the 20% launch discount in the video?": their offer to her audience, not a discount on the fee
+      if (/\b(?:mention|include|say|add|share|plug|promote|talk about|call out)\b[^?]{0,40}\b(?:discount|promo|coupon|launch offer|sale)\b[^?]{0,40}\b(?:in|on|during|at the end of) (?:the |your |each |every )?(?:video|videos|vid|content|caption|post|tiktok)/.test(ql))
+        return { question, text: 'Yes, I can mention a discount or code in the video and the caption; send the exact wording along with the brief.' }
+      // contract points from the brand's legal side: the creator settles each one
+      if (question.category === 'contract' && /\bredlin\w+|\bkill fee\b|\bclause\b|\bprovision\b|\bowns? the\b|\b(?:legal|counsel|lawyers?)\b/.test(ql))
+        return { question, text: `On the contract points: I will go through each of them and come back to you.${agreed ? ' Until then the terms we agreed stay as they are.' : ''}`, tell: true }
+      // "is there a version of this package that fits?": the options in the reply are the answer
+      if (!agreed && ratesCovered && /\bis there (?:a|any|some) (?:version|option|package|way|variant)\b[^?]{0,50}\b(?:fits?|works?|within|under|for (?:that|this|our budget))\b/.test(ql) && ql.length <= 140) return { question, text: '' }
+      // "can we get the performance stats after 7 days?": the figures for this campaign, not the account's averages
+      if (/\b(?:stats?|statistics|analytics|insights|metrics|numbers|results|performance|report\w*|screenshots?)\b/.test(ql) && /\b(?:after (?:\d+|a|one|two|the|it|they|posting|launch|the campaign)|\d+[- ]days?|once (?:it|they|the \w+) (?:is|are|go|goes|has|have) (?:been )?live|post-?campaign|when the campaign (?:ends|is over)|at the end)\b/.test(ql) && !/\b(?:media kit|recent|average|typical|usual)\b/.test(ql))
+        return { question, text: 'Yes, I can share the numbers for the content once it has been live for a while; I will confirm exactly what I can send and when.', tell: true }
+      // "split the difference at $2,700?": an offer, and the reply itself is the answer
+      if (!agreed && /\bsplit the difference\b|\bmeet (?:me |us |you )?(?:in the middle|half ?way)\b/.test(ql) && ql.length <= 120) return { question, text: '' }
       // "our budget is $1,500. Is there anything you can do?": the reply itself is the answer
-      if (!agreed && /^\W*(?:so |and |but )*(?:is there )?(?:anything|something) (?:you|u) (?:can|could) do\b|\bany ?way (?:to|you (?:can|could)) make (?:it|this|that) work\b|\bcan (?:you|u) (?:work with|do anything|make (?:it|this|that) work)\b/.test(ql) && ql.length <= 90) return { question, text: '' }
+      if (!agreed && /^\W*(?:so |and |but )*(?:is there )?(?:anything|something) (?:you|u) (?:can|could) do\b|\bany ?way (?:to|you (?:can|could)) make (?:it|this|that) work\b|\bcan (?:you|u) (?:work with (?:that|this|it|us on (?:the )?(?:price|budget)|our budget)|do anything|make (?:it|this|that) work)\b/.test(ql) && ql.length <= 90) return { question, text: '' }
       // "what if we drop the ads and just do the 2 videos?": the quote in the reply is the answer
       if (!agreed && ratesCovered && /\bwhat if we (?:just )?(?:drop(?:ped)?|remove[d]?|skip(?:ped)?|lose|lost|cut|leave out|left out|do without|did without|take out|took out)\b/.test(ql) && ql.length <= 120) return { question, text: '' }
       // "whats the cheapest option then": the options in the reply start from the smallest package
@@ -188,6 +205,8 @@ export function answerQuestions(questions: Question[], creator: Creator, ratesCo
           parts.push('Yes on the discount code: put it in the brief with any wording you need, and it goes in the video and the caption.')
         if (parts.length && !agreed && DEADLINE_STATED.test(q))
           parts.unshift(`On timing: content goes live within ${days(terms?.turnaroundDays ?? 14)} of the product arriving, so a fixed date depends mostly on when the product reaches ${me ? 'me' : creator.handle}.`)
+        if (/\b(?:without|no|remove the|minus the) (?:the |a |any )?(?:tiktok )?watermark\b|\bunwatermarked\b|\bwatermark[- ]free\b|\b(?:video|original|source|clean|hd|4k|mp4|master) files?\b/.test(q) && !/\braw\b|\bunedited\b/.test(q))
+          parts.push(`On the video file: the fee covers the video posted on my TikTok account. A clean file without the watermark is for use on your own channels, which goes with usage rights${terms && terms.usageRightsDays > 0 ? `, and ${terms.usageRightsDays} days of those are in the ${agreed ? 'agreement' : 'offer'}` : ''}. I will confirm separately how the file is delivered.`)
         if (/\braw (?:footage|files|clips)\b|\bunedited (?:footage|files|clips)\b/.test(q))
           parts.push(`On raw footage: the fee covers the finished ${(terms?.videos ?? 1) > 1 ? 'videos' : 'video'}, and raw footage is not included as standard. I will confirm separately whether it can be added.`)
         if (!agreed && /\bugc\b[^?]{0,40}\b(?:only|not posted|without posting)\b|\b(?:not|without|no need to|don'?t (?:need|have) to) (?:be )?post(?:ed|ing)?\b[^?]{0,30}\b(?:your|her|maya'?s?) (?:own )?(?:account|page|profile|tiktok|channel)\b/.test(q))
@@ -415,8 +434,10 @@ export function answerQuestions(questions: Question[], creator: Creator, ratesCo
       const n = terms?.turnaroundDays ?? 14
       return { question, text: `On timing: content goes live within ${days(n)} of the product arriving, so a fixed date depends mostly on when the product reaches ${me ? 'me' : creator.handle}. A faster turnaround is available at a rush rate, down to ${days(l.minTurnaroundDays)} from arrival; tell me how many days you need and I will quote it.` }
     }
+    // "can you repost it at a better time?" asks the creator to post again: hers to decide
+    if (/\b(?:can|could|would|will) (?:you|u|maya|she)\b[^?]{0,30}\b(?:re-?post|re-?upload|post (?:it|them|this|that|the (?:video|videos|content)) again|take (?:it|them) down and)\b/.test(q)) return { question, text: null }
     // reposting is what usage rights are for: answered from the terms on the table
-    if (terms && /\brepost|re-?share|repurpos|(?:use|post|share|put) (?:the |these |those |it |them |maya'?s? )?(?:videos? |vids? |content |clips? )?(?:organically )?on our (?:own )?(?:channels?|page|account|instagram|ig|tiktok|site|website|socials?)|include any usage/.test(q) && !/paid|ads?\b|spark|whitelist/.test(q)) {
+    if (terms && /\brepost|re-?share|repurpos|(?:use|post|share|put) (?:the |these |those |it |them |maya'?s? )?(?:videos? |vids? |content |clips? )?(?:organically )?on our (?:own )?(?:channels?|page|account|instagram|insta|ig|facebook|fb|youtube|feed|profile|tiktok|site|website|socials?)|include any usage/.test(q) && !/paid|ads?\b|spark|whitelist/.test(q)) {
       return { question, text: terms.usageRightsDays
         ? `Yes. The ${agreed ? 'agreement' : 'offer'} includes usage rights for ${days(terms.usageRightsDays)}, which covers reposting the content on your own channels in that period.`
         : `You may reshare the original post organically with credit. Posting the video itself on your own channels or site needs usage rights, which are not part of ${agreed ? 'what we agreed' : 'the current offer'}. They are available and priced by duration, so tell me how long you would need and I will quote it.` }
@@ -454,6 +475,13 @@ export function answerQuestions(questions: Question[], creator: Creator, ratesCo
         return { question, text: ratesCovered ? '' : null }
       case 'usage_rights':
         if (/commission/.test(q)) return { question, text: null }
+        if (terms && /\bexclusiv\w*\b/.test(q) && /\bother (?:\w+ ){0,2}brands?\b|\bcompetitors?\b|\bcompeting\b|\bexclusive to (?:us|our)\b/.test(q) && !/\bhow (?:much|long)\b|\bcost\b|\bprice\b/.test(q)) {
+          return { question, text: terms.exclusivityDays > 0
+            ? `On exclusivity: the ${agreed ? 'agreement' : 'offer'} includes category exclusivity for ${days(terms.exclusivityDays)}, so I will not work with competing brands in that period.`
+            : `On exclusivity: the ${agreed ? 'agreement' : 'offer'} does not include exclusivity, so I stay free to work with other brands in the category. Category exclusivity is available and priced by duration, up to ${days(l.maxExclusivityDays)}; tell me how long you would want and I will quote it.` }
+        }
+        if (terms && /\bhow long\b[^?]{0,30}\b(?:usage|licen[cs]e|rights)\b|\b(?:usage|licen[cs]e|rights)\b[^?]{0,20}\b(?:how long|for how long|last)\b/.test(q) && !/spark|whitelist|\bads?\b|exclusiv/.test(q))
+          return { question, text: terms.usageRightsDays ? `Usage rights in the ${agreed ? 'agreement' : 'offer'} run for ${days(terms.usageRightsDays)}.` : `Usage rights are not part of ${agreed ? 'what we agreed' : 'the current offer'}. They are priced by duration, up to ${days(l.maxUsageDays)}; tell me how long you would need and I will quote it.` }
         // "does that include usage rights?": what the quote on the table covers
         if (terms && !agreed && /\b(?:includ\w+|cover\w*|come with|part of)\b/.test(q) && /\b(?:that|it|this|the (?:price|fee|quote|rate|total|number|offer|package))\b/.test(q) && !/\bown(?:s|ership)?\b|perpetu|forever|buy ?out/.test(q)) {
           const spark = /spark|whitelist|allowlist|boost|paid ads?|\bads?\b/.test(q), excl = /exclusiv/.test(q)

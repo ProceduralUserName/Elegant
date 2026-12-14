@@ -586,6 +586,43 @@ A third thread, an agency buying for a client, found the most serious fault of t
 - **"Video 1 is live and doing great!"** reports a post; it was taken as approval of a draft.
 - **"Boost it for an extra 30 days. Cost?"** is priced as more Spark Ads days on the videos already made, and "Approved, add the 30 days" starts that change.
 
+### Round twenty-six: a seller writing in plain, non-native English
+
+Found by playing a thread from an overseas seller ("ok 550 we can accept but you must give us video file without watermark and we can use on amazon listing forever").
+
+- **"ok 550 we can accept", "ok 600 but…"** are read as the brand's figure. They were passed over and the quote restated.
+- **"We can use on amazon listing forever"** is a request for usage rights, capped at the longest period offered; "we use the video on our amazon listing" with no period gets the question "how long?". Both were ignored, so the brand could have believed unlimited use was included.
+- **The clean file.** "Give us the video file without watermark" is answered (it goes with usage rights) and passed to the creator.
+- **Payment or parcel before agreement.** "Payment sent 50%, we ship sample today" while the quote was still open got the quote again. The reply now says that nothing is agreed or booked yet, and the creator is told to check what has actually happened.
+- **"i am Wei from…"** in lower case still gives the contact's name.
+
+A second thread (a protein brand that picks an option, then asks three questions before signing) added:
+
+- **"Option A works. Before we sign, a few questions…"** The yes rightly waits on the answers, but the reply went back to "let me know which option works". It now keeps only the option named on the table and says so.
+- **"Is the content exclusive to us, or can you work with other protein brands?"** was silently dropped (a rule for "can you work with that?" swallowed it). It is answered from the offer: exclusivity is or is not included, and what it would take to add it.
+- **"Fine, we'll keep all three."** after asking to cancel one video got no reply. It now gets "nothing changes".
+
+Two more threads (a campaign brief with a signature, quoted history and a legal footer; a gifted offer that became a paid one with commission) added:
+
+- **"30 days paid usage (Spark Ads)."** The duration was read as usage rights and Spark Ads as a right with no period, so the deal closed on the wrong right. The bracket now says which right the period belongs to.
+- **"Great. Sunday Slow LLC, me (Hannah Brooks), hannah@…"** after a confirmation is the yes and the contract details. It got the quote again.
+- **A live stream after agreement.** "Would you be open to doing a TikTok Live with us? How much would that be?" went to the creator. It is priced for reference like any other add-on; "we'd like to add one live stream" starts the change; "let's skip the live for now" drops it.
+- **A figure for the add-on is not a new total.** After the live was priced, "could you do it for $600?" was read as a new fee for the whole deal and confirmed as "1 video: $600". The figure is now taken as the brand's offer for the add-on, on top of what is agreed.
+
+Four more whole threads (a fifteen-email haggle, a Norwegian brand quoting in kroner, a candle shop writing in shorthand, an agency with legal redlines) added:
+
+- **Other currencies.** "Budget is 15,000 NOK" was read as $15,000 and put back to the brand as the deal; "90,000 INR", "2000 AUD", "5000 zł", "A$2,000", "20000 pesos" and "3000 dirhams" likewise, and "15 000 NOK" as $15. A figure in a currency with no dollar reading is now never taken as an offer: the quote goes out in dollars and the reply asks for the budget in dollars. A dollar figure given beside it ("15,000 NOK, about $1,400") is still used.
+- **"Why do you charge for usage?"**, **"what's your absolute final number?"**, **"split the difference at $2,700?"** each went to the creator or got no answer. The first two are answered; the third is an offer and the reply itself answers it.
+- **"What can I get for $2,000?"** on the last round got the full package again. It now keeps the option built to the budget.
+- **Net 60 asked for after agreement** got the terms restated with "tell me exactly what to change". The reply now says the agreed payment terms stand, and the creator is told of the request. "We'll pay within 30 days as agreed" is acknowledged instead of going to a person.
+- **"Can you mention the 20% launch discount in the video?"** was dropped as a money statement, or read as a revision request before any draft existed. It is answered: yes, send the wording with the brief.
+- **"Can you repost it at a better time?"** was answered as if the brand wanted to reshare the video. It goes to the creator.
+- **Shorthand.** "ok ok 500 final" is their figure; "can we use it on our insta too?" and "how long is the usage?" are answered from the offer; "30 days is fine. so 500 + usage?" adds 30 days of usage rights to the package; "whats the total then" gets the offer set out again rather than "the offer still stands".
+- **"sent the candles!!"** is the product shipped. Only "product", "package", "samples" and the like were recognised, so the status went on asking for the parcel. "We sent some feedback" and "sent the invoice today" were read as a payment and no longer are.
+- **Legal redlines after agreement** ("a kill fee clause, unlimited revisions, the client owns the raw footage") got the agreed terms restated and nobody was told. The reply now says the points will be gone through, nothing agreed changes, and the creator gets them.
+- **"Can we get the performance stats after 7 days?"** was answered with the account's follower count. It is a request for this campaign's numbers: a yes in principle, passed to the creator.
+- **"Could you share your rate and media kit?"** answered the rate and skipped the kit; **"the signatory is Dana Whitfield (Managing Director), Lumen Agency Ltd."** gave the signer but not the company. Both are read.
+
 ## Not built yet
 
 - Electronic signature. The agreement is a text draft for the creator to review and send.

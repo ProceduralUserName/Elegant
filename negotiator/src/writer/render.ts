@@ -103,6 +103,8 @@ function noteLine(note: Note, who: string, pay?: Decision['money'], live = false
     case 'paused': return `Understood: on hold, not cancelled. ${v(`I have let ${who} know not to start anything`, 'I will not start anything')} until you confirm the campaign is back on, and nothing in our agreement changes in the meantime.`
     case 'limit_stands': return ''
     case 'what_if': return `For reference only, and without changing anything we have agreed, that would be:\n${WHAT_IF}\nNothing changes unless you ask me to change it.`
+    case 'pay_stands': return `On payment terms: I would like to keep to what we agreed${pay ? `, with the balance due net ${pay.netDays} from invoice` : ''}. I have noted your request, and if anything can be done on it I will come back to you.`
+    case 'pay_noted': return 'Thank you for confirming, that is noted on the payment.'
     case 'no_change': return 'Understood: nothing changes, and the terms we agreed stay exactly as they are. No new agreement is needed.'
     case 'original_stands': return 'Understood. In that case the terms we originally agreed stay in place:'
     case 'contract_received': return `Thanks for sending the agreement. ${v(`${who} will review and sign, and I`, 'I will review and sign it, and')} will let you know if anything needs changing.`
@@ -141,6 +143,8 @@ function noteLine(note: Note, who: string, pay?: Decision['money'], live = false
     case 'pending': return ''
     case 'delivered': return 'Thanks, noted that the parcel has been delivered.'
     case 'payment_check': return `Thanks for the payment update. The amount does not match what I have for this stage of the agreement, so I am ${v(`checking it with ${who}`, 'checking it on my side')} and will come back to you.`
+    case 'option_noted': return 'Noted which option you are leaning to; I have kept that one on the table, and nothing is fixed until you confirm.'
+    case 'not_yet_agreed': return 'One thing first: we have not settled the terms yet, so nothing is agreed or booked on my side. I will look into what you mention and come back to you on it.'
     case 'again_later': return 'On working together again: yes, I would be glad to. When you know what you have in mind, send me the deliverables and timing and I will put a quote together. Nothing is booked until we have both confirmed terms.'
     case 'next_campaign': return `Thank you, I would be glad to look at more work together. Let us get this campaign finished first, and ${v(`I am raising the next one with ${who} so that it`, 'then the next one')} can be planned properly.`
     case 'farewell': return 'Thank you, it has been a pleasure working together. Whenever you would like to plan the next one, just reply here.'
@@ -238,7 +242,7 @@ export function render(decision: Decision, deal: Deal, creator: Creator, answers
   SPREAD = decision.heard?.spread
   DATES = decision.heard?.dates
   WHAT_IF = decision.whatIf ? optionLine(decision.whatIf, creator, false) : ''
-  const currencyLine = () => { if (decision.heard?.spreadNew) lines.push('I have set the posting schedule the way you asked: it is in the terms below.', ''); if (decision.heard?.datesNew && decision.options.length) lines.push('The posting dates you asked for are now in the terms.', ''); if (decision.heard?.fx && decision.heard.currency) lines.push(`A note on currency: ${decision.heard.fx.amount.toLocaleString('en-US')} ${decision.heard.currency} comes to roughly ${money(decision.heard.fx.usd)} at the rate I have on file, and all of my figures are in US dollars.`, ''); else if (decision.heard?.currency) lines.push(`A note on currency: you mentioned ${decision.heard.currency}, and all of my figures are in US dollars.`, '') }
+  const currencyLine = () => { if (decision.heard?.spreadNew) lines.push('I have set the posting schedule the way you asked: it is in the terms below.', ''); if (decision.heard?.datesNew && decision.options.length) lines.push('The posting dates you asked for are now in the terms.', ''); if (decision.heard?.fx && decision.heard.currency) lines.push(`A note on currency: ${decision.heard.fx.amount.toLocaleString('en-US')} ${decision.heard.currency} comes to roughly ${money(decision.heard.fx.usd)} at the rate I have on file, and all of my figures are in US dollars.`, ''); else if (decision.heard?.currency) lines.push(`A note on currency: you mentioned ${decision.heard.currency}, and all of my figures are in US dollars.${decision.heard.currency === 'another currency' ? ' If you have a budget in mind, send it to me in US dollars and I will work to it.' : ''}`, '') }
 
   switch (decision.action) {
     case 'INFO': {
@@ -335,7 +339,7 @@ export function render(decision: Decision, deal: Deal, creator: Creator, answers
         for (const o of opts) lines.push(optionLine(o, creator, opts.length > 1))
         lines.push('', paymentLine(opts[0]!.terms, creator), '', opts.length > 1 ? 'Let me know which option works and I will send the agreement over.' : 'If that works, reply to confirm and I will send the agreement over.', '')
         answerBlock()
-      } else if (opts.length && decision.notes.some(n => n === 'chase' || n === 'handoff' || n === 'nudge' || n === 'reminder' || n === 'frustrated' || n === 'no_worries')) {
+      } else if (opts.length && (decision.notes.some(n => n === 'chase' || n === 'handoff' || n === 'nudge' || n === 'reminder' || n === 'frustrated' || n === 'no_worries') || answers.some(a => a.text === '' && /\b(?:total|price|cost|number|figure|damage|how much)\b/i.test(a.question.text)))) {
         // they may not have the earlier email to hand: put the numbers in front of them again
         lines.push(opts.length > 1 ? 'Here is where we stand:' : 'Here is where we stand. What I can offer is:')
         for (const o of opts) lines.push(optionLine(o, creator, opts.length > 1))

@@ -33,7 +33,7 @@ export type Note =
   | 'date_check' | 'checking' | 'original_stands' | 'contract_received' | 'contract_signed' | 'shipped' | 'paid'
   | 'brief' | 'revision' | 'revision_extra' | 'approved' | 'status' | 'details_thanks' | 'details_done' | 'reminder'
   | 'agreed_ack' | 'deposit' | 'final_stands' | 'not_agreed' | 'parked' | 'passed_on' | 'signed' | 'refinal' | 'contract_differs' | 'misaddressed' | 'product_problem'
-  | 'not_approved' | 'paused' | 'limit_stands' | 'yes_check' | 'next_enquiry' | 'nothing_booked' | 'cancel_check' | 'reinstated' | 'frustrated' | 'no_worries' | 'pending' | 'delivered' | 'payment_check' | 'what_if' | 'no_change' | 'part_product' | 'flat_fee' | 'again_later' | 'price_ask' | 'usd_only' | 'farewell' | 'misquote' | 'our_price' | 'next_campaign' | 'terms_stand' | 'payment_terms' | 'part_paid' | 'not_shipped' | 'deposit_due' | 'good_news' | 'approved_part' | 'signed_unseen' | 'net_stands' | 'product_only' | 'condition'
+  | 'not_approved' | 'paused' | 'limit_stands' | 'yes_check' | 'next_enquiry' | 'nothing_booked' | 'cancel_check' | 'reinstated' | 'frustrated' | 'no_worries' | 'pending' | 'delivered' | 'payment_check' | 'what_if' | 'no_change' | 'part_product' | 'flat_fee' | 'option_noted' | 'pay_stands' | 'pay_noted' | 'not_yet_agreed' | 'again_later' | 'price_ask' | 'usd_only' | 'farewell' | 'misquote' | 'our_price' | 'next_campaign' | 'terms_stand' | 'payment_terms' | 'part_paid' | 'not_shipped' | 'deposit_due' | 'good_news' | 'approved_part' | 'signed_unseen' | 'net_stands' | 'product_only' | 'condition'
 
 /** What we need from the brand to write the agreement. */
 export const REQUIRED_DETAILS: (keyof Details)[] = ['legalName', 'signerName', 'signerEmail']
@@ -520,6 +520,12 @@ export function decide(dealIn: Deal, reading: Reading, policy: Policy): { decisi
     if (reading.apology && proposal) notes.push('no_worries')
     if (reading.conditionalYes === 'extra' && proposal) notes.push('condition')
     if (reading.conditionalYes === 'currency' && proposal) notes.push('usd_only')
+    const early = (['payment_sent', 'product_shipped', 'contract_signed'] as Signal[]).filter(k => sig.has(k))
+    let earlyTask: string[] = []
+    if (early.length && proposal && !deal.agreed && !reading.hypothetical) {
+      notes.push('not_yet_agreed')
+      earlyTask = [`The brand reports ${early.map(k => k === 'payment_sent' ? 'a payment' : k === 'product_shipped' ? 'a shipment' : 'a signature').join(' and ')} before any terms were agreed. Check what has actually happened.`]
+    }
     const asked = reading.questions.length > 0
     // "k" after we asked for a yes: ask once, rather than assume or go quiet
     if (!notes.length && !asked && reading.bareOk && proposal?.length === 1 && deal.confirmCount > 0 && !deal.log.includes('asked: is that a yes')) { deal.log.push('asked: is that a yes'); return out('REPLY', { notes: ['yes_check'], reasons: ['a bare ok after a confirmation: asked whether it is a yes'] }) }
@@ -532,7 +538,9 @@ export function decide(dealIn: Deal, reading: Reading, policy: Policy): { decisi
         deal.unknownCount++
         if (!notes.length) notes.push('nudge')
       } else deal.unknownCount = 0
-      return out('REPLY', { options: proposal, notes })
+      const leaning = reading.prefersOption && proposal.length > 1 ? proposal.find(o => o.label === reading.prefersOption) : undefined
+      if (leaning) { notes.push('option_noted'); return out('REPLY', { options: [leaning], notes, ...(earlyTask.length ? { escalate: earlyTask } : {}) }) }
+      return out('REPLY', { options: proposal, notes, ...(earlyTask.length ? { escalate: earlyTask } : {}) })
     }
   } else {
     deal.unknownCount = 0
@@ -663,7 +671,7 @@ export function decide(dealIn: Deal, reading: Reading, policy: Policy): { decisi
     budget: deal.budgetMax ?? (cashOffered ? full.totalFee : null),
     feeFloor: cashOffered && changes.length > 0 ? full.totalFee : 0,
     // a brand already offering our price or more needs no cheaper alternative, only the term we cannot move on
-    alternatives: !final && !deal.log.includes('single option only') && !(!!proposal?.length && ((reading.terms.totalFee !== undefined && reading.terms.totalFee.value >= Math.max(...proposal.map(o => o.terms.totalFee))) || (cashOffered && full.totalFee !== null && full.totalFee >= Math.max(...proposal.map(o => o.terms.totalFee))))),
+    alternatives: (!final || !!reading.asksWhatFor) && !deal.log.includes('single option only') && !(!!proposal?.length && ((reading.terms.totalFee !== undefined && reading.terms.totalFee.value >= Math.max(...proposal.map(o => o.terms.totalFee))) || (cashOffered && full.totalFee !== null && full.totalFee >= Math.max(...proposal.map(o => o.terms.totalFee))))),
     noCommission: deal.noCommission === true
   }, policy)
   let options = build(ask)
@@ -769,6 +777,18 @@ function after(
     for (const k of TERM_KEYS) if (k !== 'totalFee' && before.whatIf[k] !== null && before.whatIf[k] !== agreed.terms[k]) reading.terms[k] = { value: before.whatIf[k]!, evidence: 'the change priced in our last reply', basis: 'explicit' }
     sig.add('change_terms')
   }
+  // "could you do it for $600?" after we priced an add-on for reference: the figure is for the add-on, not a new total
+  if (before.whatIf && before.whatIf.totalFee !== null && deal.status === 'agreed' && deal.amendFloor === null && !reading.keepOriginal && reading.terms.totalFee
+    && reading.terms.videos === undefined && reading.terms.liveStreams === undefined && !reading.feePerVideo) {
+    const addOn = before.whatIf.totalFee - agreed.terms.totalFee
+    const named = reading.terms.totalFee.value
+    if (addOn > 0 && named <= addOn) {
+      for (const k of TERM_KEYS) if (k !== 'totalFee' && reading.terms[k] === undefined && before.whatIf[k] !== null && before.whatIf[k] !== agreed.terms[k]) reading.terms[k] = { value: before.whatIf[k]!, evidence: 'the change priced in our last reply', basis: 'explicit' }
+      reading.terms.totalFee = { value: agreed.terms.totalFee + named, evidence: reading.terms.totalFee.evidence, basis: 'explicit' }
+      reading.hypothetical = false
+      sig.add('change_terms')
+    }
+  }
   // "$50 is fine, go ahead with the extra round": one more revision round at the listed price is a change of
   // terms like any other, priced by the rate card and confirmed before it counts
   if (reading.extraRound && deal.status === 'agreed' && !reading.hypothetical && reading.terms.revisions === undefined && deal.amendFloor === null) {
@@ -790,12 +810,12 @@ function after(
   if (reading.extendsBy && reading.extendsAsks && deal.status === 'agreed' && deal.amendFloor === null && !reading.keepOriginal) {
     const t = { ...agreed.terms }
     for (const k of ['usageRightsDays', 'sparkAdsDays'] as const) if (reading.extendsBy[k]) t[k] = agreed.terms[k] + reading.extendsBy[k]!
-    if (clamp(t, policy).changes.length === 0) deal.whatIf = t
+    if (clamp(t, policy).changes.length === 0) deal.whatIf = priceOption('full', t, agreed.ratio, policy, deal.category, agreed.terms.totalFee).terms
   }
   const differing = TERM_KEYS.filter(k => reading.terms[k] !== undefined && (reading.terms[k]!.basis === 'explicit' || sig.has('change_terms')) && reading.terms[k]!.value !== agreed.terms[k])
   if (reading.feePerVideo && !differing.includes('totalFee')
     && reading.feePerVideo.value * (reading.terms.videos?.value ?? agreed.terms.videos) !== agreed.terms.totalFee) differing.push('totalFee')
-  if ((reading.hypothetical || (!!before.whatIf && reading.keepOriginal)) && deal.amendFloor === null && deal.status === 'agreed' && (differing.length || sig.has('change_terms') || reading.keepOriginal)) {
+  if ((reading.hypothetical || reading.keepOriginal) && deal.amendFloor === null && deal.status === 'agreed' && (differing.length || sig.has('change_terms') || reading.keepOriginal)) {
     let whatIf: Option | undefined
     if (differing.length && !reading.keepOriginal) {
       const t = resolve({ ...agreed.terms, ...Object.fromEntries(differing.filter(k => k !== 'totalFee').map(k => [k, reading.terms[k]!.value])), totalFee: null } as Terms, policy)
@@ -1022,6 +1042,12 @@ function after(
   if (sig.has('call_request')) notes.push('call')
   // "our standard cycle is net 45" said in passing on an agreed deal: the agreed terms are pointed to, once
   if (reading.terms.netDays && reading.terms.netDays.value > agreed.terms.netDays && !sig.has('change_terms') && !/\?\s*$/.test(reading.terms.netDays.evidence.trim()) && !deal.log.includes('net terms pointed out')) { deal.log.push('net terms pointed out'); notes.push('net_stands') }
+  // "can we do net 60?" once terms are agreed: the agreed payment terms stand, and the creator hears of the request
+  if (!sig.has('change_terms') && !notes.includes('net_stands') && deal.amendFloor === null && differing.length > 0 && differing.every(k => k === 'netDays' || k === 'upfrontPct')
+    && ((reading.terms.netDays !== undefined && reading.terms.netDays.value > agreed.terms.netDays) || (reading.terms.upfrontPct !== undefined && reading.terms.upfrontPct.value < agreed.terms.upfrontPct))) {
+    notes.push('pay_stands')
+    escalate.push(`The brand asks to change the agreed payment terms (${differing.map(k => k === 'netDays' ? 'net ' + reading.terms.netDays!.value : reading.terms.upfrontPct!.value + '% upfront').join(', ')}). I said the agreed terms stand unless you decide otherwise.`)
+  }
   if (sig.has('handoff')) { notes.push('handoff'); deal.contactName = null; events.push('contact_changed') }
   else if (reading.contactName && reading.contactName !== deal.contactName) deal.contactName = reading.contactName
   if (sig.has('chase')) { notes.push('status'); escalate.push('The brand asks for a status update.') }
@@ -1059,6 +1085,7 @@ function after(
     deal.finalSent = false
     return out('FOLLOWUP', { notes: ['original_stands'], options: [deal.agreed] })
   }
+  if (!notes.length && !reading.questions.length && reading.payPromise) return out('FOLLOWUP', { notes: ['pay_noted'] })
   if (!notes.length && !reading.questions.length) {
     if (reading.gratitude || sig.has('stall') || sig.has('thanks') || reading.intent === 'accept' || reading.acceptedOption || deal.amendFloor !== null) return out('WAIT', { reasons: ['nothing to answer'] })
     // We cannot tell what this is. The creator gets it; the brand gets a line saying so, never silence, and

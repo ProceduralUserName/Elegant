@@ -31,7 +31,7 @@ function ourNames(creator: Creator): string[] {
 export function readContext(deal: Deal, creator?: Creator): ReadContext {
   const lastProposal = deal.lastProposal?.map(o => ({ label: o.label, fee: o.terms.totalFee, videos: o.terms.videos, rights: !!(o.terms.usageRightsDays || o.terms.sparkAdsDays || o.terms.exclusivityDays) })) ?? null
   const agreed = deal.status === 'agreed' || deal.status === 'complete' || deal.status === 'cancelled'
-  return { lastProposal, knownVideos: lastProposal ? null : deal.position.videos, inThread: deal.turns > 0 || lastProposal !== null, phase: agreed ? 'agreed' : 'negotiating', complete: deal.status === 'complete', agreedFee: deal.agreed?.terms.totalFee, agreedVideos: deal.agreed?.terms.videos, pendingWhatIf: !!deal.whatIf, pendingStray: deal.pendingClarify?.find(u => u.key === 'totalFee' && u.stray && u.candidates.length === 1)?.candidates[0] ?? null, ...(creator ? { ourNames: ourNames(creator) } : {}) }
+  return { lastProposal, knownVideos: lastProposal ? null : deal.position.videos, inThread: deal.turns > 0 || lastProposal !== null, phase: agreed ? 'agreed' : 'negotiating', complete: deal.status === 'complete', agreedFee: deal.agreed?.terms.totalFee, agreedVideos: deal.agreed?.terms.videos, agreedLives: deal.agreed?.terms.liveStreams, pendingWhatIf: !!deal.whatIf, pendingStray: deal.pendingClarify?.find(u => u.key === 'totalFee' && u.stray && u.candidates.length === 1)?.candidates[0] ?? null, ...(creator ? { ourNames: ourNames(creator) } : {}) }
 }
 
 /** `second` is the model reader's output when there is one; without it the rules reader stands alone. */
@@ -80,7 +80,7 @@ export function handleInbound(deal: Deal, emailText: string, creator: Creator, s
     reading.signals = reading.signals.filter(k => k !== 'hostile' || options.creatorSays!.confirm.includes(k))
     reading.contested = []
   }
-  const cur = /(?:€|\beur(?:os?)?\b)\s?\d|\d[\d,.]*k?\s?(?:€|eur\b|euros?\b)/i.test(emailText) ? 'euros' : /(?:£|\bgbp\b)\s?\d|\d[\d,.]*k?\s?(?:£|gbp\b|pounds\b|quid\b)/i.test(emailText) ? 'pounds' : /¥\s?\d|\d[\d,.]*k?\s?(?:yen|円)|\bjpy\b/i.test(emailText) ? 'yen' : /\b(?:cad|aud|chf|pln|sek|nok|dkk|inr|jpy)\s?\d|\d[\d,.]*k?\s?(?:cad|aud|chf|pln|sek|nok|dkk|inr|jpy|zł)\b/i.test(emailText) ? 'another currency' : undefined
+  const cur = /(?:€|\beur(?:os?)?\b)\s?\d|\d[\d,.]*k?\s?(?:€|eur\b|euros?\b)/i.test(emailText) ? 'euros' : /(?:£|\bgbp\b)\s?\d|\d[\d,.]*k?\s?(?:£|gbp\b|pounds\b|quid\b)/i.test(emailText) ? 'pounds' : /¥\s?\d|\d[\d,.]*k?\s?(?:yen|円)|\bjpy\b/i.test(emailText) ? 'yen' : /\b(?:cad|aud|nzd|sgd|hkd|chf|inr|mxn|sek|nok|dkk|pln|czk|huf|ron|aed|sar|brl|zar|php|idr|thb|krw|cny|rmb|ils|ngn|kes|jpy)\s?\d|(?:\b[car]\$|\bau?\$|₹)\s?\d|\d[\d,.]*k?\s?(?:(?:cad|aud|nzd|sgd|hkd|chf|inr|mxn|sek|nok|dkk|pln|czk|huf|ron|aed|sar|brl|zar|php|idr|thb|krw|cny|rmb|ils|ngn|kes|jpy)\b|z\u0142|kr\b|kroner\b|kronor\b|pesos?\b|rupees?\b|dirhams?\b|zloty\b|francs?\b|reais\b|lira\b|baht\b|yuan\b|shekels?\b|naira\b)/i.test(emailText) ? 'another currency' : undefined
   let fx: { amount: number, usd: number } | undefined
   {
     // a figure in another currency is never taken as dollars; with a rate on file the reply says what it comes to

@@ -150,8 +150,14 @@ export interface Reading {
   bareSent?: boolean
   /** After a finished deal: asks whether more work would be possible, without booking it. */
   enquiry?: boolean
+  /** "Option A works. Before we sign, a few questions": the option named, while the yes waits on the answers */
+  prefersOption?: string
   /** asks whether we would work together again, with no scope or figure */
   againAsk?: boolean
+  /** contract points raised by the brand's legal side after agreement */
+  contractPoints?: boolean
+  /** "we'll pay within 30 days as agreed": a payment that is coming, with nothing asked */
+  payPromise?: boolean
   /** "might have to cancel": a worry, not a cancellation. */
   mayCancel?: boolean
   /** The brand takes back a cancellation: "we are NOT cancelling, the deal is on". */
@@ -216,6 +222,7 @@ export interface ReadContext {
   /** our last reply priced a change to the agreed terms for reference only */
   pendingWhatIf?: boolean
   agreedVideos?: number
+  agreedLives?: number
   /** The agreed deal is delivered and paid: a request for more videos is a new booking. */
   complete?: boolean
   /** We last asked "is $X the total fee you are proposing?": the X. */
