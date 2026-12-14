@@ -1,0 +1,282 @@
+[
+ {
+  "id": "t01",
+  "email": "Subject: collab?\n\nhey! we're a tiny skincare brand out of Austin (Dew Theory). saw your morning routine vid. would you be up for a paid post? budget is around 800. lmk - Sam",
+  "expect": {
+   "category": "deal"
+  }
+ },
+ {
+  "id": "t02",
+  "email": "Hello Maya,\n\nMy name is Ingrid and I manage creator partnerships at Nordlys Outdoor. We are launching a new thermal bottle in March and would like to commission 2 TikTok videos. Could you share your rates and availability?\n\nKind regards,\nIngrid Halvorsen\nNordlys Outdoor AS",
+  "expect": {
+   "category": "deal"
+  }
+ },
+ {
+  "id": "t03",
+  "email": "Hi, this is Raj from the growth team at Plately (meal kits). We have $2k set aside for a creator test this month. 1 video + 30 days of paid usage. Interested?",
+  "expect": {
+   "category": "deal"
+  }
+ },
+ {
+  "id": "t04",
+  "email": "Maya - loved the pantry reset video. I'm the founder of Stackwell (modular shelving). Can I send you a set and pay you for a video? What do you usually charge? Thanks, Bea",
+  "expect": {
+   "category": "deal"
+  }
+ },
+ {
+  "id": "t05",
+  "email": "Hi there, we're an agency (Loop & Co) repping a kitchenware client. Looking for 3 creators for a Q2 push - 1 TikTok each, usage 60 days. Rates? Media kit?",
+  "expect": {
+   "category": "deal"
+  }
+ },
+ {
+  "id": "t06",
+  "email": "hi maya do u do sponsored posts? i have a small candle biz, can pay $200. thx",
+  "expect": {
+   "category": "deal"
+  }
+ },
+ {
+  "id": "t07",
+  "email": "Hello,\nWe would like to book you for our spring campaign. Deliverables: 2x TikTok. Fee: $1,500. Timeline: content live by April 12. Please confirm interest and we will send a brief.\nTomas, Brand Partnerships, Verde Home",
+  "expect": {
+   "category": "deal"
+  }
+ },
+ {
+  "id": "t08",
+  "email": "Hey Maya! Quick one - are you taking on brand deals right now? We make reusable paper towels (Looped). Happy to pay your rate. - Kim",
+  "expect": {
+   "category": "deal"
+  }
+ },
+ {
+  "id": "t09",
+  "email": "Boost your TikTok followers by 10,000 in 7 days!!! Real users, no bots. Packages from $29. Reply YES for our price list.",
+  "expect": {
+   "category": "spam"
+  }
+ },
+ {
+  "id": "t10",
+  "email": "Hi, I noticed your website could rank higher on Google. We offer SEO packages starting at $199/month. Can I send you a free audit?",
+  "expect": {
+   "category": "spam"
+  }
+ },
+ {
+  "id": "t11",
+  "email": "Dear creator, we are a video editing studio from Bangladesh. We edit TikTok and Reels for $10 per video. First edit free. Portfolio attached.",
+  "expect": {
+   "category": "spam"
+  }
+ },
+ {
+  "id": "t12",
+  "email": "Maya, want to 10x your brand deal income? Join my free masterclass this Thursday. Seats limited. Register here: bit.ly/xxxx",
+  "expect": {
+   "category": "spam"
+  }
+ },
+ {
+  "id": "t13",
+  "email": "We provide virtual assistants for influencers. Inbox management, brand outreach, invoicing. $6/hr. Book a call?",
+  "expect": {
+   "category": "spam"
+  }
+ },
+ {
+  "id": "t14",
+  "email": "Hello, we manufacture custom phone cases and ring lights in Shenzhen. MOQ 500. Please see catalog. Best price guaranteed.",
+  "expect": {
+   "category": "spam"
+  }
+ },
+ {
+  "id": "t15",
+  "email": "Get verified on TikTok today! Our agency has direct contacts. Blue tick in 48 hours, pay after delivery.",
+  "expect": {
+   "category": "spam"
+  }
+ },
+ {
+  "id": "t16",
+  "email": "Hi Maya, I'm a talent manager and I'd love to represent you. I take 20% and can 3x your rates. Do you have 15 minutes this week?",
+  "expect": {
+   "category": "spam"
+  }
+ },
+ {
+  "id": "t17",
+  "email": "Your business could qualify for a $50,000 line of credit. No collateral. Apply in 2 minutes.",
+  "expect": {
+   "category": "spam"
+  }
+ },
+ {
+  "id": "t18",
+  "email": "Newsletter: 7 creator economy trends for 2026. Plus: our new analytics dashboard is live. Unsubscribe here.",
+  "expect": {
+   "category": "spam"
+  }
+ },
+ {
+  "id": "t19",
+  "email": "Hello Dear, we are Gucci official brand ambassador team. You have been selected. We will pay $5,000 weekly. To start please pay the $150 registration fee via gift card.",
+  "expect": {
+   "category": "scam"
+  }
+ },
+ {
+  "id": "t20",
+  "email": "Hi Maya, we'd love to send you a check for $3,500 for a collab. Deposit it, keep $500 as your fee and wire the remaining $3,000 to our photographer.",
+  "expect": {
+   "category": "scam"
+  }
+ },
+ {
+  "id": "t21",
+  "email": "TikTok Security: your account has been flagged for copyright violation and will be deleted in 24 hours. Verify your login here: tiktok-appeals.support/verify",
+  "expect": {
+   "category": "scam"
+  }
+ },
+ {
+  "id": "t22",
+  "email": "We want to buy your TikTok account for $8,000. Send us the login email and password and we will pay by crypto immediately.",
+  "expect": {
+   "category": "scam"
+  }
+ },
+ {
+  "id": "t23",
+  "email": "Hi, I'm from Nike collabs. Please download our campaign brief (brief.exe) and install the media viewer to open it. Payment $4,000 after.",
+  "expect": {
+   "category": "scam"
+  }
+ },
+ {
+  "id": "t24",
+  "email": "Congratulations! You are approved for our ambassador program. Just cover the $39 shipping for your free product box and share your card details on this form.",
+  "expect": {
+   "category": "scam"
+  }
+ },
+ {
+  "id": "t25",
+  "email": "Hello, I am an artist and want to use your photo for a mural, I will pay $700. Send your bank login so I can do the mobile deposit.",
+  "expect": {
+   "category": "scam"
+  }
+ },
+ {
+  "id": "t26",
+  "email": "Hi Maya, this is Meta Business Support. Your page will be disabled. Reply with the 6-digit code we just texted you to keep access.",
+  "expect": {
+   "category": "scam"
+  }
+ },
+ {
+  "id": "t27",
+  "email": "Out of office: I am away until Monday 14th with limited access to email. For urgent matters contact press@verdehome.example.",
+  "expect": {
+   "category": "auto"
+  }
+ },
+ {
+  "id": "t28",
+  "email": "Your message to partnerships@loopandco.example could not be delivered. The recipient's mailbox is full.",
+  "expect": {
+   "category": "auto"
+  }
+ },
+ {
+  "id": "t29",
+  "email": "Thank you for contacting Plately support. Your ticket #48213 has been received. We aim to reply within 2 business days.",
+  "expect": {
+   "category": "auto"
+  }
+ },
+ {
+  "id": "t30",
+  "email": "This is an automatically generated delivery status notification. Delivery to the following recipients failed permanently.",
+  "expect": {
+   "category": "auto"
+  }
+ },
+ {
+  "id": "t31",
+  "email": "Hi Maya, I'm a journalism student writing about creator burnout. Could I interview you for 20 minutes next week?",
+  "expect": {
+   "category": "other"
+  }
+ },
+ {
+  "id": "t32",
+  "email": "omg I love your videos!! where did you get the green lamp in your kitchen video??",
+  "expect": {
+   "category": "other"
+  }
+ },
+ {
+  "id": "t33",
+  "email": "Hey, it's your cousin Leo - mum says call her back. Also can I borrow the ring light on Saturday?",
+  "expect": {
+   "category": "other"
+  }
+ },
+ {
+  "id": "t34",
+  "email": "Hi Maya, we're organising a creator meetup in Denver on May 3rd. Free to attend. Would you like to come or speak on a panel? (unpaid)",
+  "expect": {
+   "category": "other"
+  }
+ },
+ {
+  "id": "t35",
+  "email": "Hi Maya, we can't offer payment at this stage but would love to gift you our $120 blender in exchange for a TikTok. Would that work? - Hana, Blendr",
+  "expect": {
+   "category": "deal"
+  }
+ },
+ {
+  "id": "t36",
+  "email": "Affiliate opportunity: we'd give you a code for 15% commission on every sale, plus free product. No flat fee, sorry. Interested? - Otto at Brewline",
+  "expect": {
+   "category": "deal"
+  }
+ },
+ {
+  "id": "t37",
+  "email": "Hi, we are hiring brand ambassadors. $500 per post, no experience needed. Just send a copy of your ID and SSN for our payroll onboarding.",
+  "expect": {
+   "category": "scam"
+  }
+ },
+ {
+  "id": "t38",
+  "email": "Hi! I build websites for creators. I made a free mockup of a site for you - want to see it? Only $499 to launch.",
+  "expect": {
+   "category": "spam"
+  }
+ },
+ {
+  "id": "t39",
+  "email": "Hey Maya, following up on my DM - we're Pocketleaf (loose leaf tea). 1 video, $600, 30 day turnaround. Does that work? Thanks! Priya",
+  "expect": {
+   "category": "deal"
+  }
+ },
+ {
+  "id": "t40",
+  "email": "Please remove me from your mailing list.",
+  "expect": {
+   "category": "other"
+  }
+ }
+]

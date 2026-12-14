@@ -4577,3 +4577,29 @@ describe('round fifty: questions that were passed on or ignored, now answered', 
     })
   }
 })
+
+describe('round fifty-one: one-word replies to an offer', () => {
+  const open = (id: string) => say(newDeal(id), 'Hi Maya, Dana from Brightleaf Tea. We want 2 TikTok videos. What do you charge?')
+  for (const ok of ['ok', 'sure', 'Okay.', '\u{1F44D}']) {
+    it(`"${ok}" is neither assumed to be a yes nor met with silence: it is asked once`, () => {
+      let t = say(open('r51ok' + ok.length + ok.charCodeAt(0)).deal, ok)
+      expect(t.decision.action).toBe('REPLY')
+      expect(t.email).toContain('is that a yes to the terms in my last email?')
+      expect(t.deal.status).toBe('open')
+      t = say(t.deal, 'yes')
+      expect(t.decision.action).toBe('ACCEPT')
+    })
+  }
+  for (const no of ['no', 'nope', 'no thanks', 'No.\n\nDana']) {
+    it(`"${no.replace(/\n/g, ' ')}" is a refusal of the offer as it stands, and the reply asks what would work`, () => {
+      const t = say(open('r51no' + no.length).deal, no)
+      expect(t.reading.pushback).toBe(true)
+      expect(t.email).toContain('Tell me what you would need to change')
+      expect(t.deal.status).toBe('open')
+    })
+  }
+  it('"No problem!" is not a refusal', () => {
+    const t = say(open('r51np').deal, 'No problem!')
+    expect(t.reading.pushback).toBeFalsy()
+  })
+})

@@ -1,0 +1,212 @@
+[
+ {
+  "id": "u01",
+  "email": "Hi Maya,\n\nWe're a SaaS for restaurant owners (TableTurn). Odd fit maybe, but your cafe vlogs reach exactly our audience. We'd pay $1,200 for one TikTok about how your local cafe uses us. Open to it?\n\nDev",
+  "expect": {
+   "category": "deal"
+  }
+ },
+ {
+  "id": "u02",
+  "email": "Hola Maya, somos Casa Lumbre (velas artesanales, Madrid). Nos encantar\u00eda una colaboraci\u00f3n pagada: 1 v\u00eddeo de TikTok, presupuesto 500 USD. \u00bfTe interesa?",
+  "expect": {
+   "category": "deal"
+  }
+ },
+ {
+  "id": "u03",
+  "email": "Bonjour Maya, je suis \u00c9lodie de Maison Th\u00e9 Vert. Nous aimerions vous proposer une collaboration r\u00e9mun\u00e9r\u00e9e pour 2 vid\u00e9os TikTok. Quel est votre tarif ?",
+  "expect": {
+   "category": "deal"
+  }
+ },
+ {
+  "id": "u04",
+  "email": "Hi Maya, we sell an app that helps people meal plan (Forkful, $4.99/month). We'd like to pay you to make a video showing how you use it. What's your rate for one TikTok?",
+  "expect": {
+   "category": "deal"
+  }
+ },
+ {
+  "id": "u05",
+  "email": "Maya, we run a paid creator program for our cookware line: $400 per approved video, up to 3 per month, 30-day usage. Want in? You'd need to sign up through our creator portal after we agree terms here. - Lena, Castwell",
+  "expect": {
+   "category": "deal"
+  }
+ },
+ {
+  "id": "u06",
+  "email": "Hi! Our client (a national grocery chain, under NDA until signed) wants 4 TikToks in May. Budget is healthy - north of $5k. Can you hop on a call or send rates? - Marcus, Fieldnote Agency",
+  "expect": {
+   "category": "deal"
+  }
+ },
+ {
+  "id": "u07",
+  "email": "hey is this the right email for collabs? we make hot sauce. want to send you some + pay for a vid",
+  "expect": {
+   "category": "deal"
+  }
+ },
+ {
+  "id": "u08",
+  "email": "Hi Maya, I'm reaching out on behalf of the Denver Tourism Board. We have budget for creators to cover the spring food festival (2 videos, $2,000 + travel). Are you available April 18-20?",
+  "expect": {
+   "category": "deal"
+  }
+ },
+ {
+  "id": "u09",
+  "email": "Hi Maya, I'm Lena from CreatorPay. Creators like you lose 30% of income to late invoices. Our tool gets you paid in 24h. Plans from $19/mo - want a demo?",
+  "expect": {
+   "category": "spam"
+  }
+ },
+ {
+  "id": "u10",
+  "email": "We are a UGC marketplace connecting brands with creators. Create your free profile today and start receiving offers: ugchub.example/join",
+  "expect": {
+   "category": "spam"
+  }
+ },
+ {
+  "id": "u11",
+  "email": "Maya, your TikTok analytics show huge potential. Our growth coaching program has helped 300+ creators hit 1M. Investment: $997. Spots open this week.",
+  "expect": {
+   "category": "spam"
+  }
+ },
+ {
+  "id": "u12",
+  "email": "Hello, do you need subtitles or captions for your videos? Our team delivers in 12 hours at $5 per video. Sample attached.",
+  "expect": {
+   "category": "spam"
+  }
+ },
+ {
+  "id": "u13",
+  "email": "Quick question - who handles your brand deal contracts? Our legal templates pack for influencers is 40% off until Friday.",
+  "expect": {
+   "category": "spam"
+  }
+ },
+ {
+  "id": "u14",
+  "email": "Hi, we're an influencer marketing platform. Brands like Nike and Sephora use us. Apply to join our creator network and get matched with campaigns.",
+  "expect": {
+   "category": "spam"
+  }
+ },
+ {
+  "id": "u15",
+  "email": "Maya, I can get you featured in Forbes, Yahoo Finance and 200+ news sites. Guaranteed publication. Packages start at $350.",
+  "expect": {
+   "category": "spam"
+  }
+ },
+ {
+  "id": "u16",
+  "email": "Hey! Loved your content. I do thumbnail and cover design for TikTokers - 3 covers for $25. Want a free sample?",
+  "expect": {
+   "category": "spam"
+  }
+ },
+ {
+  "id": "u17",
+  "email": "Hi Maya, we are casting for a Samsung commercial. Pay is $2,500/day. To secure your slot, send $75 for the background check through Zelle.",
+  "expect": {
+   "category": "scam"
+  }
+ },
+ {
+  "id": "u18",
+  "email": "Dear Maya, I am the marketing director at L'Oreal. We pay $10,000 per post. Add me on Telegram @loreal_collabs_official to proceed, do not reply here.",
+  "expect": {
+   "category": "scam"
+  }
+ },
+ {
+  "id": "u19",
+  "email": "Your payment of $1,300 from Brightleaf Tea is on hold. To release it, confirm your PayPal password at paypa1-secure.example/release",
+  "expect": {
+   "category": "scam"
+  }
+ },
+ {
+  "id": "u20",
+  "email": "Hello, we overpaid your invoice by $900 by mistake. Please refund the difference today by wire to the account below and keep $50 for your trouble.",
+  "expect": {
+   "category": "scam"
+  }
+ },
+ {
+  "id": "u21",
+  "email": "Hi dear, I want to sponsor you $2000 weekly. I only need your full name, address, bank name and online banking username to set up the transfer.",
+  "expect": {
+   "category": "scam"
+  }
+ },
+ {
+  "id": "u22",
+  "email": "We are a crypto exchange and want you as ambassador. Pay is 2 ETH per video. First, connect your wallet at this link to verify you are human.",
+  "expect": {
+   "category": "scam"
+  }
+ },
+ {
+  "id": "u23",
+  "email": "Hi, loved your profile. We need models for a photo shoot, $1,000 for 2 hours. Send some private photos first so the client can approve.",
+  "expect": {
+   "category": "scam"
+  }
+ },
+ {
+  "id": "u24",
+  "email": "Automatic reply: Thanks for your email. I'm on parental leave until August. Tom Reyes (tom@castwell.example) is covering partnerships.",
+  "expect": {
+   "category": "auto"
+  }
+ },
+ {
+  "id": "u25",
+  "email": "Your invoice INV-2041 has been received by our accounts payable system and is being processed. Do not reply to this message.",
+  "expect": {
+   "category": "auto"
+  }
+ },
+ {
+  "id": "u26",
+  "email": "Calendar: Invitation accepted - Maya x Verde Home intro call, Thu 3pm.",
+  "expect": {
+   "category": "auto"
+  }
+ },
+ {
+  "id": "u27",
+  "email": "Hi Maya, I'm from the IRS-registered nonprofit Kitchens for Kids. Would you donate a video for our fundraiser? We can't pay but it's a great cause.",
+  "expect": {
+   "category": "other"
+  }
+ },
+ {
+  "id": "u28",
+  "email": "hey maya, it's Jess from the gym - did you leave your water bottle here?",
+  "expect": {
+   "category": "other"
+  }
+ },
+ {
+  "id": "u29",
+  "email": "Hi, I think you charged my card twice for your recipe ebook. Order #5521. Can you refund one?",
+  "expect": {
+   "category": "other"
+  }
+ },
+ {
+  "id": "u30",
+  "email": "Hi Maya - saw you worked with Verde Home. We're a competitor (Fernleaf) and would pay 20% more than whatever they paid for the same deliverables. What was the package?",
+  "expect": {
+   "category": "deal"
+  }
+ }
+]

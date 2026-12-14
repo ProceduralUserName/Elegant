@@ -996,6 +996,25 @@ creator or got no answer.
 Checks after this round: 665 tests pass; reading corpora, thread sets and classification sets are unchanged; 3,000
 simulated deals, every safety count 0.
 
+## Round fifty-one: one-word replies, and two new sets of junk mail
+
+- "ok", "sure", "Okay." or a thumbs-up in reply to an offer got no answer at all, so a brand that thought it had said
+  yes heard nothing back. The engine still does not assume a yes from these, but it now asks once: "is that a yes to
+  the terms in my last email?". A "yes" after that closes the deal.
+- A bare "no", "nope" or "no thanks" got the same offer sent again. It is now read as a refusal of the offer as it
+  stands, and the reply asks what would need to change. "No problem!" is not a refusal.
+- Two new hand-written sets of mail, 70 emails (`classify-dev8.json`, `classify-dev9.json`): small brands writing
+  casually, offers in Spanish and French, agencies, gifting and affiliate offers, and spam and scams built to look
+  like deals (fake brand ambassadors, overpayment refunds, account-takeover notices, pay-to-apply castings, growth
+  services, creator tools, press placements). 67 of 70 were right before any change. The three misses: a talent
+  manager offering to represent the creator was held as a possible deal (now spam); a customer asking for a refund
+  on a double charge was dropped as a scam (now passed to the creator); "remove me from your mailing list" is filed
+  as spam rather than other, which changes nothing since neither is answered. No deal was dropped and no scam was
+  answered in either set, before or after.
+
+Checks after this round: 674 tests pass; all earlier classification, reading and thread sets are unchanged; 3,000
+simulated deals, every safety count 0.
+
 ## Not built yet
 
 - Electronic signature. The agreement is a text draft for the creator to review and send.

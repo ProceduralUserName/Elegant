@@ -614,8 +614,8 @@ export function decide(dealIn: Deal, reading: Reading, policy: Policy): { decisi
       earlyTask = [`The brand reports ${early.map(k => k === 'payment_sent' ? 'a payment' : k === 'product_shipped' ? 'a shipment' : 'a signature').join(' and ')} before any terms were agreed. Check what has actually happened.`]
     }
     const asked = reading.questions.length > 0
-    // "k" after we asked for a yes: ask once, rather than assume or go quiet
-    if (!notes.length && !asked && reading.bareOk && proposal?.length === 1 && deal.confirmCount > 0 && !deal.log.includes('asked: is that a yes')) { deal.log.push('asked: is that a yes'); return out('REPLY', { notes: ['yes_check'], reasons: ['a bare ok after a confirmation: asked whether it is a yes'] }) }
+    // "ok", "sure" or a thumbs-up to an offer: ask once whether it is a yes, rather than assume or go quiet
+    if (!notes.length && !asked && reading.bareOk && proposal?.length === 1 && !deal.log.includes('asked: is that a yes')) { deal.log.push('asked: is that a yes'); return out('REPLY', { notes: ['yes_check'], reasons: ['a bare ok to an offer: asked whether it is a yes'] }) }
     if (!notes.length && !asked && (sig.has('stall') || sig.has('thanks'))) return out('WAIT', { reasons: ['nothing to answer yet'] })
     if (proposal) {
       // our proposal is on the table: never bid against ourselves, but do not go silent either
