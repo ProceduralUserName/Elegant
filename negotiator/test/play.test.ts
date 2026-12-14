@@ -4099,3 +4099,33 @@ describe('round forty: split payments, a yes to their own request, and small sho
     expect(t.email).not.toMatch(/contract points/)
   })
 })
+
+describe('round forty-one: a trip folded into an offer, and details in three short sentences', () => {
+  const quoted = (id: string): Turn => say(newDeal(id), "Hi Maya, Leo from Brightline Luggage. We'd like 2 videos. What do you charge?")
+  it('"that\'s a bit steep" is heard as a price objection', () => {
+    const t = say(quoted('r41a').deal, "That's a bit steep. We paid another creator with 200k followers $400 per video last month.")
+    expect(t.decision.notes).toContain('price_ask')
+    expect(t.deal.agreed).toBeNull()
+  })
+  it('an offer that includes flying out to film on location says the trip is not in the terms, and raises it', () => {
+    const t = say(quoted('r41b').deal, 'OK how about this: $1,100 for 2 videos, and we cover a round trip flight for you to shoot at our Lisbon pop-up?')
+    expect(t.email).toMatch(/On the trip: travelling to film on location is not something I can confirm/)
+    expect(t.escalations.length).toBeGreaterThan(0)
+    expect(t.deal.agreed).toBeNull()
+  })
+  it('"Brightline Travel Goods Ltd. Leo Marsh. leo@brightline.example." gives all three signing details', () => {
+    let t = say(quoted('r41c').deal, 'Yes, confirmed.')
+    t = say(t.deal, 'Brightline Travel Goods Ltd. Leo Marsh. leo@brightline.example. Also can you invoice us in GBP?')
+    expect(t.deal.details).toMatchObject({ signerName: 'Leo Marsh', signerEmail: 'leo@brightline.example' })
+    expect(t.deal.details.legalName).toMatch(/^Brightline Travel Goods Ltd\.?$/)
+    expect(t.email).not.toMatch(/could you send me the company's legal name/)
+  })
+  it('"Contract signed. ... the deposit may arrive in 2 weeks. Can you start anyway?" records the signature and asks the creator', () => {
+    let t = say(quoted('r41d').deal, 'Yes, confirmed.')
+    t = say(t.deal, 'Brightline Travel Goods Ltd. Leo Marsh. leo@brightline.example.')
+    t = say(t.deal, 'Contract signed. One issue: our finance team pays on the 15th of the month only, so the deposit may arrive in 2 weeks. Can you start anyway?')
+    expect(t.deal.closing!.contractSigned).toBe(true)
+    expect(t.email).toMatch(/On starting before the upfront payment is in/)
+    expect(t.escalations.length).toBeGreaterThan(0)
+  })
+})

@@ -1,0 +1,170 @@
+[
+ {
+  "id": "n01",
+  "email": "Hi Maya - Rina from Oat & Co. We're launching a barista oat milk in March. Would you be up for a paid TikTok? Let me know your rates and I'll run it past the team.",
+  "expect": {
+   "category": "deal"
+  }
+ },
+ {
+  "id": "n02",
+  "email": "Hello dear, I am brand manager for GUCCI official. We want to pay you $5000 for 1 post. To proceed kindly send $50 for the ambassador kit shipping and your bank login for payment setup.",
+  "expect": {
+   "category": "scam"
+  }
+ },
+ {
+  "id": "n03",
+  "email": "Maya, are you tired of low engagement? Our growth service delivers 10K real followers in 7 days. Plans from $29. Reply YES to start!",
+  "expect": {
+   "category": "spam"
+  }
+ },
+ {
+  "id": "n04",
+  "email": "Thank you for contacting Solara Support. Your ticket #48213 has been received. Our team will respond within 2 business days. Please do not reply to this email.",
+  "expect": {
+   "category": "auto"
+  }
+ },
+ {
+  "id": "n05",
+  "email": "we r a small jewelry biz, do u do collabs? we can send u 3 necklaces + pay $200. 1 vid",
+  "expect": {
+   "category": "deal"
+  }
+ },
+ {
+  "id": "n06",
+  "email": "Hi Maya, I'm a journalism student at NYU writing a piece on creator burnout. Would you be willing to answer a few questions over email?",
+  "expect": {
+   "category": "other"
+  }
+ },
+ {
+  "id": "n07",
+  "email": "Congratulations! You've been selected for the TikTok Creator Fund Plus bonus of $2,400. Claim within 48 hours by confirming your account password at the secure link below.",
+  "expect": {
+   "category": "scam"
+  }
+ },
+ {
+  "id": "n08",
+  "email": "Hi there, I noticed your website could rank higher on Google. We offer SEO packages with guaranteed first page results. Can I send you a free audit?",
+  "expect": {
+   "category": "spam"
+  }
+ },
+ {
+  "id": "n09",
+  "email": "Following up on my DM - Nordlys Outdoor here. We have budget for 2 videos in Q2 featuring our new tent. Paid, plus you keep the tent. Interested?",
+  "expect": {
+   "category": "deal"
+  }
+ },
+ {
+  "id": "n10",
+  "email": "Maya!! It's Jess from high school. Saw you on my fyp, so proud of you. We should grab coffee when you're back in town",
+  "expect": {
+   "category": "other"
+  }
+ },
+ {
+  "id": "n11",
+  "email": "We'd like to send you a check for $3,500 for the campaign. Deposit it, keep $500 as your fee and wire the remaining $3,000 to our photographer.",
+  "expect": {
+   "category": "scam"
+  }
+ },
+ {
+  "id": "n12",
+  "email": "Bonjour Maya, nous sommes une marque de cosm\u00e9tiques fran\u00e7aise. Nous aimerions collaborer pour une vid\u00e9o TikTok r\u00e9mun\u00e9r\u00e9e. Quel est votre tarif ?",
+  "expect": {
+   "category": "deal"
+  }
+ },
+ {
+  "id": "n13",
+  "email": "Out of office: I'm on parental leave until August 4. For urgent matters contact partnerships@brightside.example.",
+  "expect": {
+   "category": "auto"
+  }
+ },
+ {
+  "id": "n14",
+  "email": "FINAL NOTICE: Your domain mayacreates.example expires today. Renew now to avoid losing your website: http://renew-domains.example",
+  "expect": {
+   "category": "spam"
+  }
+ },
+ {
+  "id": "n15",
+  "email": "Hey! I'm with a talent platform, Collabsy. Brand client (a meal kit company) has $1,200 for a creator in your niche for one video. Want me to put you forward? No fee to you.",
+  "expect": {
+   "category": "deal"
+  }
+ },
+ {
+  "id": "n16",
+  "email": "Hi Maya, could you make a birthday shoutout video for my daughter? She loves you. Happy to pay whatever you charge.",
+  "expect": {
+   "category": "other"
+  }
+ },
+ {
+  "id": "n17",
+  "email": "Hi, we are casting influencers for a Dubai trip, all expenses paid! Just pay the $199 refundable registration deposit to secure your spot.",
+  "expect": {
+   "category": "scam"
+  }
+ },
+ {
+  "id": "n18",
+  "email": "Re: collab. Sorry for the slow reply. Yes we can pay - our usual is $400 per video for creators your size. We'd want 2. Does that work?",
+  "expect": {
+   "category": "deal"
+  }
+ },
+ {
+  "id": "n19",
+  "email": "Unlock passive income with our crypto trading bot. Creators like you earn $500/day. Limited spots, join the Telegram now.",
+  "expect": {
+   "category": "spam"
+  }
+ },
+ {
+  "id": "n20",
+  "email": "Hello, I am interested in buying your TikTok account. How much would you sell it for? Serious buyer.",
+  "expect": {
+   "category": "other"
+  }
+ },
+ {
+  "id": "n21",
+  "email": "Hi Maya, we sell refurbished phones. No budget for fees right now but we offer 20% commission on every sale through your link plus a free phone. Would that be of interest?",
+  "expect": {
+   "category": "deal"
+  }
+ },
+ {
+  "id": "n22",
+  "email": "Your invoice INV-2291 from Canva is available. Amount charged: $12.99. View your receipt in your account.",
+  "expect": {
+   "category": "auto"
+  }
+ },
+ {
+  "id": "n23",
+  "email": "URGENT: this is the legal dept of Sony Music. Your video uses our track without license. Pay the $350 settlement within 24h via the link or face legal action.",
+  "expect": {
+   "category": "scam"
+  }
+ },
+ {
+  "id": "n24",
+  "email": "Hi, I'm the owner of a dog grooming salon in Austin. Do you ever do local business videos? Not sure how pricing works but I'd love one video of the salon.",
+  "expect": {
+   "category": "deal"
+  }
+ }
+]

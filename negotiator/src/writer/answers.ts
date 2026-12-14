@@ -114,6 +114,9 @@ export function answerQuestions(questions: Question[], creator: Creator, ratesCo
       // "is tax included? do you charge GST?": the quote does not answer that, and how tax applies is the creator's to say
       if (/\b(?:is|are|does|do|will|would|plus|incl\w*|charg\w+|add\w*|on top)\b[^?]{0,40}\b(?:tax(?:es)?|vat|gst|hst)\b|\b(?:tax(?:es)?|vat|gst|hst)\b[^?]{0,30}\b(?:includ\w+|on top|extra|added|charged)\b/.test(ql) && !/\b(?:w-?9|w-?8|tax form|tax id|vat (?:number|id)|invoice)\b/.test(ql))
         return { question, text: 'On tax: the figures are the fee itself. I will confirm how tax applies and come back to you on that.', tell: true }
+      // "the deposit may arrive in 2 weeks. Can you start anyway?": whether to start before the money is in is the creator's call
+      if (agreed && /\b(?:start|begin|get started|go ahead|get going|film|shoot|post)\b[^?]{0,30}\b(?:anyway|regardless|in the meantime|before (?:the |our )?(?:deposit|payment|money|funds)|without (?:the |our )?(?:deposit|payment)|while (?:we|you) wait)\b/.test(ql))
+        return { question, text: 'On starting before the upfront payment is in: the agreement has that payment first, so let me confirm whether I can begin ahead of it and come back to you.', tell: true }
       // "who owns the content after the usage period ends?"
       if (/\bwho (?:owns|will own|keeps|holds|has)\b[^?]{0,40}\b(?:content|videos?|footage|rights|copyright|ip)\b|\bownership of the (?:content|videos?|footage)\b|\bwhat happens (?:to the (?:content|videos?) )?(?:after|when|once) the (?:usage|licen[cs]e)\b/.test(ql) && !/\b(?:we|brand) (?:own|owns|will own|would own|to own|get ownership|take ownership)\b|buy ?out|transfer|assign|work[- ]for[- ]hire/.test(ql)) {
         if (answeredOwn) return { question, text: '' }
@@ -544,8 +547,11 @@ export function answerQuestions(questions: Question[], creator: Creator, ratesCo
     if (question.category === 'payment' && terms && /upfront|deposit|when|due|on (?:signature|signing|delivery)|after|before|net\b|terms|balance/.test(q)) {
       return { question, text: terms.upfrontPct >= 100 ? 'Payment is due in full on signing the agreement.' : terms.upfrontPct <= 0 ? `Payment is due net ${terms.netDays} from invoice.` : `The ${terms.upfrontPct}% upfront is due on signing the agreement, and the balance is due net ${terms.netDays} from invoice.` }
     }
-    if (EVENT_ASK.test(q) && !agreed)
+    if (EVENT_ASK.test(q) && !agreed) {
+      if (/\b(?:shoot|film|record)(?:ing)? (?:it |them |the \w+ )?(?:at|in|on) (?:our|the)\b|\bflights?\b|\btravel\b|\bairfare\b|\bhotel\b|\bon[- ]location\b|\bfly\b/.test(question.text.toLowerCase()))
+        return { question, text: me ? 'On the trip: travelling to film on location is not something I can confirm in this email, so the figures here are for videos filmed at my usual setup. I will come back to you on the trip separately.' : `On the trip: travelling to film on location is not something I can confirm, so the figures here are for videos filmed at ${creator.handle}'s usual setup. I am checking with ${creator.handle} and will follow up separately.`, tell: true }
       return { question, text: me ? 'On the event: appearing in person is not something I can quote in this email, so the figures here are for the TikTok videos only. I will come back to you on the event separately.' : `On the event: an appearance in person is not something I can quote, so the figures here are for the TikTok videos only. I am confirming that with ${creator.handle} and will follow up separately.`, tell: true }
+    }
     if (DIRECT_ASK.test(q) && !BOT_Q.test(q))
       return { question, text: me ? 'On speaking directly: you are dealing with me, and I approve every agreement myself before it is signed. If you would rather talk it through, tell me and I will come back to you personally.' : `On speaking directly: I have passed that on to ${creator.handle}, who will come back to you personally.`, tell: true }
     if (question.category === 'other' && BOT_Q.test(q) && /\b(?:you|u|this|am i|is (?:this|that|it)|talking|speaking|writing|bot or|human or)\b/.test(q)) {

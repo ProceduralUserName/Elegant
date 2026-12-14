@@ -844,6 +844,16 @@ Tests 565/565.
 
 Tests 574/574.
 
+### Round forty-one: a trip folded into an offer, and details in three short sentences
+
+- **"$1,100 for 2 videos, and we cover a round trip flight for you to shoot at our Lisbon pop-up?"** was confirmed as 2 videos for $1,100 with no word about Lisbon. Filming on location, flights and travel are now heard like an event: the reply says the trip is not in the terms, and the creator is asked.
+- **"That's a bit steep."** got "Thanks for the note" and the same offer again. It is a price objection.
+- **"Brightline Travel Goods Ltd. Leo Marsh. leo@brightline.example."** gave none of the three signing details, so they were asked for again. Company, person and address written as three short sentences are read.
+- **"Contract signed. One issue: ... the deposit may arrive in 2 weeks. Can you start anyway?"** was answered "Content goes live within 14 days of the product arriving", and the signature was not recorded. A bare "Contract signed." is a signature, and whether to start before the upfront payment is the creator's to decide: the reply says so.
+- A fresh set of 24 messages (scams, sales pitches, auto-replies, personal notes, eight real enquiries) is in `test/corpus/classify-dev6.json`: 22 read exactly, no deal dropped, nothing that is not a deal answered.
+
+Tests 578/578.
+
 ## Not built yet
 
 - Electronic signature. The agreement is a text draft for the creator to review and send.

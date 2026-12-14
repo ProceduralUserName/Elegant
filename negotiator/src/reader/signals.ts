@@ -55,6 +55,7 @@ const MORE: Rule[] = [
   ['revision_request', /\b(?:drafts?|vid|video|cut|edit|first one|second one)\b[^\n]{0,120}\b(?:can|could) (?:it|she|maya) (?:be|make it|get) (?:a bit |a little |a touch )?(?:more|less|shorter|punchier|faster|brighter|louder|quieter)\b|\b(?:beginning|intro|opening|start|ending) (?:kinda |really )?(?:drags|is too slow|is too long|feels slow)\b/i],
   ['payment_sent', /\bmade (?:today )?(?:the |a |our )?(?:bank |wire |swift )?(?:transfer|payment)\b|\b(?:transfer|payment) of the (?:advance|deposit|balance|rest|remaining)\b/i, NOT_YET],
   ['contract_signed', /(?:^|[.!\n]\s*)signed\b(?! (?:up|off|in)\b)(?=\s*(?:[.!,]|\u{1F44D}|\u2705|$|and\b|btw\b))/iu, NOT_YET],
+  ['contract_signed', /(?:^|[.!\n]\s*)(?:the )?(?:contract|agreement|paperwork)(?: is| now| all)? signed\b(?=\s*(?:[.!,]|$|and\b|on our\b|from our\b))/i, NOT_YET],
   ['product_shipped', /\b(?:it'?s|it is|it was|it got|parcel|package|box|order) (?:been |now )?picked up (?:now|today|this morning|yesterday|by (?:ups|dhl|fedex|usps|the courier))|\bsame tracking (?:number|no\b|#)/i, NOT_YET],
   ['product_shipped', /\bsent (?:it|them)\b[^.\n]{0,12}\u{1F4E6}/iu],
   // "sent the candles!!", "shipped your serum today": the product named by what it is
@@ -222,6 +223,11 @@ function readDetails(text: string): Details {
     // "petal & pine llc / dana wu / dana@petalpine.com": company, person, address on one line
     const tri = new RegExp(`^\\s*[^/|\\n]{2,60}\\b${LEGAL_SUFFIX}\\s*[/|]\\s*([A-Za-zÀ-ÿ'-]+ [A-Za-zÀ-ÿ'-]+)\\s*[/|]\\s*[\\w.+-]+@[\\w.-]+\\s*$`, 'im').exec(text)
     if (tri && !/\b(?:the|my|our|your|legal|finance|team|dept|department)\b/i.test(tri[1]!)) signerName = cap(tri[1]!)
+  }
+  if (!signerName && !d.legalName) {
+    // "Brightline Travel Goods Ltd. Leo Marsh. leo@brightline.example.": company, person, address, each as its own sentence
+    const dots = new RegExp(`(?:^|[.!\\n]\\s*)${LEGAL_VALUE.source}[.,]?\\s+([A-Z][a-zÀ-ÿ'-]+ [A-Z][a-zÀ-ÿ'-]+)[.,]?\\s+([\\w.+-]+@[\\w-]+(?:\\.[\\w-]+)+)`, 'm').exec(text)
+    if (dots && !/^(?:Hi|Hey|Hello|Thanks|Dear|Regards|Best|Cheers)\b/.test(dots[1]!)) { d.legalName = dots[1]!.replace(/\s+/g, ' ').trim(); signerName = dots[2]!; if (!d.signerEmail) d.signerEmail = dots[3]! }
   }
   if (!signerName && !d.legalName) {
     // "its just me lol. Firebird Sauce Co, Tomas Reyes, tomas@firebirdsauce.com": company, person, address
