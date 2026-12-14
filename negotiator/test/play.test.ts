@@ -3815,3 +3815,49 @@ describe('round thirty-three: a place is not a yes, and a plain yes is', () => {
     expect(t.email).toMatch(/everything I need/)
   })
 })
+
+describe('round thirty-four: after the deal is signed', () => {
+  const agreed = (id: string, details: string): Turn => {
+    let t = say(newDeal(id), 'Hi Maya, Nora from Petal Skincare. 3 videos, $1,950 total.')
+    t = say(t.deal, 'Confirmed!')
+    return say(t.deal, details)
+  }
+  it('reads "Petal Skincare GmbH, Nora Weiss signs, <email>" in one go', () => {
+    const t = agreed('r34a', 'Petal Skincare GmbH, Nora Weiss signs, nora@petal.example')
+    expect(t.deal.details.legalName).toBe('Petal Skincare GmbH')
+    expect(t.deal.details.signerName).toBe('Nora Weiss')
+    expect(t.email).toMatch(/everything I need/)
+  })
+  it('reads "Moss & Fern LLC. Signer: Lena Ortiz, <email>"', () => {
+    const t = agreed('r34b', 'Moss & Fern LLC. Signer: Lena Ortiz, lena@mossfern.example')
+    expect(t.deal.details.legalName).toBe('Moss & Fern LLC')
+    expect(t.email).toMatch(/everything I need/)
+  })
+  it('a named successor is greeted, and their request for the contract and the terms is met', () => {
+    let t = agreed('r34c', 'Petal Skincare GmbH, Nora Weiss signs, nora@petal.example')
+    t = say(t.deal, "I signed. I'm leaving Petal next week - my colleague Jonas (jonas@petal.example) takes over.")
+    expect(t.email).toMatch(/new point of contact/)
+    t = say(t.deal, "Hi Maya, Jonas here. I can't find the contract Nora signed. Can you resend? Also what did you two agree on?")
+    expect(t.email).toMatch(/send a copy over again/)
+    expect(t.email).toMatch(/3 videos: \$1,950/)
+    expect(t.escalations.join(' ')).toMatch(/agreement again/)
+  })
+  it('"paused until further notice" is a hold, and "we\'re back" lifts it', () => {
+    let t = agreed('r34d', 'Petal Skincare GmbH, Nora Weiss signs, nora@petal.example')
+    t = say(t.deal, "Bad news: the campaign is paused until further notice. We'll be in touch.")
+    expect(t.deal.status).toBe('agreed')
+    expect(t.decision.notes).toContain('paused')
+    t = say(t.deal, "We're back! Campaign is on again. Can we pick up where we left off?")
+    expect(t.decision.notes).toContain('resumed')
+    expect(t.email).toMatch(/back on/)
+    expect(t.deal.agreed!.terms.totalFee).toBe(1950)
+    // said twice, it is not announced twice
+    t = say(t.deal, 'As I said, we are back on. Product ships Monday.')
+    expect(t.decision.notes).not.toContain('resumed')
+  })
+  it('"we\'re back" with no hold before it changes nothing', () => {
+    let t = agreed('r34e', 'Petal Skincare GmbH, Nora Weiss signs, nora@petal.example')
+    t = say(t.deal, "We're back from the trade show. Product ships Monday.")
+    expect(t.decision.notes).not.toContain('resumed')
+  })
+})

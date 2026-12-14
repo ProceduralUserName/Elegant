@@ -98,9 +98,12 @@ export function answerQuestions(questions: Question[], creator: Creator, ratesCo
   return questions.map((question) => {
     {
       const ql = question.text.toLowerCase()
+      // "I can't find the contract. Can you resend?"
+      if (agreed && question.category === 'contract' && /\b(?:re-?send|send the agreement again|another copy|copy of)\b/.test(ql) && /\b(?:contract|agreement|paperwork|signed copy)\b/.test(ql))
+        return { question, text: 'On the agreement: I will send a copy over again.', tell: true }
       // "is tax included? do you charge GST?": the quote does not answer that, and how tax applies is the creator's to say
       if (/\b(?:is|are|does|do|will|would|plus|incl\w*|charg\w+|add\w*|on top)\b[^?]{0,40}\b(?:tax(?:es)?|vat|gst|hst)\b|\b(?:tax(?:es)?|vat|gst|hst)\b[^?]{0,30}\b(?:includ\w+|on top|extra|added|charged)\b/.test(ql) && !/\b(?:w-?9|w-?8|tax form|tax id|vat (?:number|id)|invoice)\b/.test(ql))
-        return { question, text: 'On tax: the figures are the fee itself. I will confirm how tax applies and come back to you on that.', tell: 'The brand asked whether tax (VAT, GST or similar) is included or charged on top. Please confirm how tax applies to this deal.' }
+        return { question, text: 'On tax: the figures are the fee itself. I will confirm how tax applies and come back to you on that.', tell: true }
       if (/\bwhy\b[^?]{0,50}\b(?:legal name|company name|signer|signatory|who (?:signs|is signing)|sign\w* (?:details|info\w*)|(?:their|the|an?) e-?mail)\b/.test(ql))
         return { question, text: 'On why I ask: the agreement names the company as the contracting party and is sent to the person signing by email, so I need the legal name, the name of the signer and their email address to prepare it.' }
       if (/\bwhy\b[^?]{0,60}\b(?:charg\w+|pay|cost|extra|fee|free)\b[^?]{0,60}\busage\b|\bwhy\b[^?]{0,30}\busage\b[^?]{0,40}\b(?:extra|cost|charg\w+|separate|not (?:included|free))/.test(ql))

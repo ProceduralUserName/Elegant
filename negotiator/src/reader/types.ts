@@ -172,6 +172,8 @@ export interface Reading {
   mayCancel?: boolean
   /** The brand takes back a cancellation: "we are NOT cancelling, the deal is on". */
   retractsCancel?: boolean
+  /** says a campaign that was put on hold is back on */
+  resumes?: boolean
   /** The brand pauses an agreed deal and says it is not cancelled. */
   onHold?: boolean
   /** The brand wants the videos posted over this many days in all, rather than together. */

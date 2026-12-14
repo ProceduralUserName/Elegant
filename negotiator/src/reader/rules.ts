@@ -525,7 +525,7 @@ const NEGOTIATION_Q = /is (?:it|that|this) ok(?:ay)? (?:for|with)|lowest you can
 /** A payment promised for later: "deposit goes out Monday". */
 export const MEET_MIDDLE = /\b(?:is|was) \$\s?[\d,]+ (?:really )?(?:your|the) (?:best|lowest|final) (?:price|rate|offer|number|figure)\b|\bsplit the difference\b|\bmeet (?:me |us |you )?(?:in the middle|half-?way)\b|\b(?:any )?(?:wiggle|wriggle) room\b|\bcome down (?:a (?:bit|little)|some|at all)\b/i
 /** "can you resend the terms so I have them in one place?", "what did we agree again?" */
-export const RECAP_Q = /\b(?:re-?send|recap|summari[sz]e|restate|repeat|remind me of|send (?:me |us )?(?:over )?(?:again )?|confirm|share)\s*(?:me |us )?(?:the |our |all the )?(?:agreed |final |full |deal )*(?:terms|deal terms|details of the deal|what we agreed)\b[^.?!\n]{0,50}(?:\bin one place\b|\bagain\b|\bin (?:one|a single) (?:e-?mail|message)\b|\bfor (?:my|our) records\b|\?)|\bwhat (?:did|have) we agreed?\b|\bwhat (?:are|were) the (?:agreed |final )?terms\b|\bterms\b[^.?!\n]{0,30}\bin one place\b/i
+export const RECAP_Q = /\b(?:re-?send|recap|summari[sz]e|restate|repeat|remind me of|send (?:me |us )?(?:over )?(?:again )?|confirm|share)\s*(?:me |us )?(?:the |our |all the )?(?:agreed |final |full |deal )*(?:terms|deal terms|details of the deal|what we agreed)\b[^.?!\n]{0,50}(?:\bin one place\b|\bagain\b|\bin (?:one|a single) (?:e-?mail|message)\b|\bfor (?:my|our) records\b|\?)|\bwhat (?:did|have) (?:we|you (?:two|both|guys)?|you and \w+|she and you|they) (?:two )?agreed?(?: (?:on|to|upon))?\b|\bwhat (?:are|were) the (?:agreed |final )?terms\b|\bterms\b[^.?!\n]{0,30}\bin one place\b/i
 export const PAY_PROMISE = /\b(?:deposit|payment|upfront(?: payment)?|balance|invoice|wire|transfer|funds|money|first half|second half|the rest)\b[^.?!\n]{0,30}\b(?:goes|go|going|will go|will be going) out\b|\b(?:deposit|payment|upfront(?: payment)?|balance|invoice|wire|transfer|funds|first half|second half)\b[^.?!\n]{0,30}\b(?:will be|is being|gets|is (?:scheduled|set|due) to be|should be) (?:sent|paid|processed|released|wired|transferred|issued)\b|\b(?:we(?:'ll| will)|i(?:'ll| will)|finance will|accounts will|ap will) (?:send|pay|process|release|wire|transfer|settle)\b[^.?!\n]{0,30}\b(?:deposit|payment|upfront|balance|invoice|first half|second half|the rest)\b/i
 export const SHIP_DELAY = /\b(?:products?|parcel|package|shipment|samples?|units?|stock|inventory|order)\b[^.?!]{0,50}\b(?:won'?t|will not|can'?t|cannot|isn'?t going to|not going to|unable to) (?:ship|arrive|go out|be (?:ready|sent|shipped|dispatched|with you|in stock))\b|\bship(?:ping|ment)?\b[^.?!]{0,40}\b(?:is |has been |got |will be )?(?:delayed|late|pushed(?: back)?|held up|slipp\w+)\b|\b(?:products?|parcel|package|shipment|samples?|units?|order)\b[^.?!]{0,40}\b(?:ship|arrive|go out|be (?:sent|shipped|dispatched|with you))\b[^.?!]{0,30}\b(?:later than|late\b|(?:days?|weeks?) (?:later|late|behind))|\b(?:delay|hold-?up)\b[^.?!]{0,30}\b(?:shipping|shipment|product|parcel|package|customs|stock)\b/i
 /** "we can add a $200 bonus if a video passes 100k views": money on top that is not part of the fee. */
@@ -656,9 +656,9 @@ export function readWithRules(raw: string, ctx: ReadContext): Reading {
     ?? lowerOpener(prepared.body)
   // who the brand's contact is from now on, when the email says so
   {
-    const to = /\bhand(?:ing|ed)? (?:this |it |things |you |everything )?(?:over|off) to (?:my colleague |my coworker |my co-worker |our |my boss |my manager )?(\p{Lu}\p{Ll}{1,14})\b|\b(\p{Lu}\p{Ll}{1,14}) (?:will|is going to|'ll) (?:be )?(?:tak(?:e|ing) (?:this |it |things )?over|handl(?:e|ing) (?:this|it|things|the contract|the rest)|(?:be )?your (?:new |main )?(?:point of )?contact)\b/u.exec(prepared.body)
+    const to = /\bhand(?:ing|ed)? (?:this |it |things |you |everything )?(?:over|off) to (?:my colleague |my coworker |my co-worker |our |my boss |my manager )?(\p{Lu}\p{Ll}{1,14})\b|\b(\p{Lu}\p{Ll}{1,14}) (?:will|is going to|'ll) (?:be )?(?:tak(?:e|ing) (?:this |it |things )?over|handl(?:e|ing) (?:this|it|things|the contract|the rest)|(?:be )?your (?:new |main )?(?:point of )?contact)\b|\b(\p{Lu}\p{Ll}{1,14})(?: \([^)\n]{0,60}\))? (?:takes|is taking|will take|will be taking) (?:this |it |things |everything )?over\b/u.exec(prepared.body)
     const me = /\b(?:taking|took|i(?:'ll| will) (?:be )?tak(?:e|ing)) (?:this |it |things )?over (?:from|for)\b|\bi(?:'ll| will|'m| am) (?:be )?(?:your (?:new |main )?(?:point of )?contact|handling (?:this|it|things|the contract|the rest))\b/i.test(prepared.body)
-    const name = to?.[1] ?? to?.[2] ?? (me ? reading.contactName : null)
+    const name = to?.[1] ?? to?.[2] ?? to?.[3] ?? (me ? reading.contactName : null)
     if (name && !/^(?:Finance|Legal|Accounts|Marketing|Procurement|Support|She|He|They|Who|Someone|It|This|That)$/.test(name)) reading.newContact = name
   }
   reading.scam = prepared.scam
@@ -1387,7 +1387,7 @@ export function readWithRules(raw: string, ctx: ReadContext): Reading {
   }
   if (ctx.phase === 'agreed') {
     // "the campaign is on hold for a week. To be clear: on hold, NOT cancelled"
-    if (/\bon hold\b[^.!?\n]{0,40}\bnot cancel+ed\b|\bnot cancel+ed\b[^.!?\n]{0,40}\b(?:on hold|paused|delayed|postponed)\b|\b(?:campaign|project|launch|everything|this|things) (?:is|are|has been|will be) (?:on hold|paused|postponed|delayed|pushed back)\b[^.!?\n]{0,30}\b(?:for|by|until|till) (?:a|an|one|two|three|\d+|next|the|we|i|stock)\b/i.test(body) && !/\b(?:cancel+ing|we(?:'re| are) cancel+ing|have to cancel|need to cancel|call(?:ing)? it off)\b/i.test(body)) {
+    if (/\bon hold\b[^.!?\n]{0,40}\bnot cancel+ed\b|\bnot cancel+ed\b[^.!?\n]{0,40}\b(?:on hold|paused|delayed|postponed)\b|\b(?:campaign|project|launch|everything|this|things) (?:is|are|has been|will be) (?:on hold|paused|postponed|delayed|pushed back)\b[^.!?\n]{0,30}\b(?:for|by|until|till) (?:a|an|one|two|three|\d+|next|the|we|i|stock|further|now)\b/i.test(body) && !/\b(?:cancel+ing|we(?:'re| are) cancel+ing|have to cancel|need to cancel|call(?:ing)? it off)\b/i.test(body)) {
       reading.onHold = true
       reading.questions = reading.questions.map(q => q.category === 'availability' ? { ...q, category: 'other' as const } : q)
       reading.signals = reading.signals.filter(s => s !== 'cancel' && s !== 'stall')
@@ -1673,6 +1673,15 @@ export function readWithRules(raw: string, ctx: ReadContext): Reading {
   }
   // "can you resend the terms so I have them in one place?"
   if (ctx.phase === 'agreed' && RECAP_Q.test(body)) reading.asksRecap = true
+  // "I can't find the contract Nora signed. Can you resend?": a copy of the agreement is asked for
+  if (ctx.phase === 'agreed' && !reading.questions.some(q => q.category === 'contract')
+    && /\b(?:re-?send|send (?:me |us )?(?:over )?(?:another|a(?:nother)? copy of|a fresh)|forward (?:me |us )?(?:a copy of )?)\s*(?:me |us )?(?:the |a |our |that )?(?:signed |final |countersigned )?(?:contract|agreement|paperwork|signed copy)\b|\b(?:can'?t|cannot|couldn'?t|unable to) (?:find|locate|see|open)\b[^.?!\n]{0,30}\b(?:contract|agreement|signed copy)\b[^?!\n]{0,60}\b(?:re-?send|send (?:it|a copy|another)|copy)\b/i.test(body))
+    reading.questions.push({ text: 'Can you send the agreement again?', category: 'contract' })
+  // "We're back! Campaign is on again. Can we pick up where we left off?": a pause is lifted
+  if (ctx.phase === 'agreed' && /\b(?:campaign|project|launch|everything|collab|deal)(?:'s| is| has)? (?:back on|on again|back|live again|resum\w+|unpaused|been unpaused|been approved again)\b|\bwe(?:'re| are) back\b(?! (?:to|in|at|from|on (?:mon|tues|wednes|thurs|fri)))|\bpick (?:this |things |it )?(?:back )?up where we left off\b|\b(?:ready|like|want|good) to resume\b|\bresum(?:e|ing) the (?:campaign|project|collab)\b|\bpause (?:is|has been) lifted\b|\bno longer (?:on hold|paused)\b/i.test(body) && !/\bnot (?:back|resum)|\bwhen (?:we(?:'re| are) back|the campaign (?:is|resumes))|\bonce (?:we|the campaign)\b|\bif (?:we|the campaign)\b/i.test(body)) {
+    reading.resumes = true
+    reading.questions = reading.questions.filter(q => !/\bpick (?:this |things |it )?(?:back )?up\b|\bleft off\b|\bresume\b|\bcarry on\b|\bcontinue\b/i.test(q.text))
+  }
   // "I'm leaving Pebble Pet on Friday. Not sure who's picking this up": a goodbye, with no one to greet yet
   if (!reading.newContact && /\b(?:i'?m|i am|i will be|i'll be) (?:leaving|moving on from|departing|finishing (?:up )?at)\b|\bmy last day\b|\bis my last (?:day|week)\b/i.test(body)) reading.leaving = true
   if (ctx.phase === 'agreed') {

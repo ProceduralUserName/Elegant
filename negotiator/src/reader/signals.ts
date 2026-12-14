@@ -191,7 +191,7 @@ function readDetails(text: string): Details {
   }
   if (!d.legalName && /\bsign(?:s|er|ing|atory)?\b|\blegal\b/i.test(text)) {
     // a company name standing as a sentence of its own next to the signer: "Copperline Cookware Inc. Kat Brandt signs."
-    const own = new RegExp(`(?:^|[\\n.:]\\s*)${LEGAL_VALUE.source}(?=\\s*(?:$|\\n|[A-Z]|,\\s*I\\b|,\\s*(?:the |our )?sign(?:er|atory|ed by|ing)\\b))`, 'm').exec(text)
+    const own = new RegExp(`(?:^|[\\n.:]\\s*)${LEGAL_VALUE.source}(?=\\.?\\s*(?:$|\\n|[A-Z]|,\\s*I\\b|,\\s*(?:the |our )?sign(?:er|atory|ed by|ing)\\b|,\\s*[A-Z][a-zÀ-ÿ'-]+ [A-Z][a-zÀ-ÿ'-]+ (?:signs|will sign|is signing|is the signer)\\b))`, 'm').exec(text)
     if (own && own[1]!.split(/\s+/).length >= 2 && !/^(?:The|Our|We|Is|It|With|To|For|And|Please|Thanks|Hi|Hello)\b/.test(own[1]!)) d.legalName = own[1]!.replace(/\s+/g, ' ').trim()
     if (!d.legalName) {
       // "the signatory is Dana Whitfield (Managing Director), Lumen Agency Ltd."

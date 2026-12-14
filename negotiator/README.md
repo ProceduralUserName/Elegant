@@ -768,6 +768,17 @@ Six new threads were replayed: a brand dangling future work for a discount, a co
 
 Tests 538/538.
 
+### Round thirty-four: after the deal is signed
+
+Three threads that keep going after the yes: raw footage, a re-shoot, a second platform, a W-9, a late deposit, a backordered product, a campaign paused and resumed, and a contact who leaves and hands over.
+
+- **"Moss & Fern LLC. Signer: Lena Ortiz, lena@..."** and **"Petal Skincare GmbH, Nora Weiss signs, nora@..."** were each followed by a request for the legal name. Both shapes are now read in one go.
+- **"The campaign is paused until further notice"** was treated as a cancellation, and the later **"We're back! Campaign is on again"** got no reply at all. A pause with no end date is now a hold like any other (deal stays in place, creator told not to start), and a message lifting it is acknowledged once, with the terms unchanged.
+- **"My colleague Jonas (jonas@...) takes over"** got "whoever picks this up can reply here" although the successor was named. The name is now read.
+- **"I can't find the contract Nora signed. Can you resend? Also what did you two agree on?"** got only "I need to check on your question". The terms are now restated and the request for another copy of the agreement is acknowledged and passed to the creator.
+
+Tests 543/543.
+
 ## Not built yet
 
 - Electronic signature. The agreement is a text draft for the creator to review and send.

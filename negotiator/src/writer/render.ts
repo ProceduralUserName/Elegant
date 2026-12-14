@@ -103,6 +103,7 @@ function noteLine(note: Note, who: string, pay?: Decision['money'], live = false
     case 'next_enquiry': return `On a further campaign: yes, I would be glad to look at it${v(`, and I have let ${who} know it may be coming`, '')}. The fee depends on the final scope, so send me the deliverables and dates once it is approved on your side and I will quote it then. Nothing is booked or agreed until we have both confirmed terms.`
     case 'nothing_booked': return 'Understood, and apologies for running ahead. Nothing new is agreed and no agreement will go out for it. When you want to pick the idea up again, just write to me here.'
     case 'yes_check': return 'Thanks. Just so I do not assume: is that a yes to the terms in my last email? A one-word yes is all I need, and I will get the agreement ready.'
+    case 'resumed': return 'Good to hear the campaign is back on. We carry on from where we left off, and the terms we agreed are unchanged.'
     case 'paused': return `Understood: on hold, not cancelled. ${v(`I have let ${who} know not to start anything`, 'I will not start anything')} until you confirm the campaign is back on, and nothing in our agreement changes in the meantime.`
     case 'limit_stands': return ''
     case 'what_if': return `For reference only, and without changing anything we have agreed, that would be:\n${WHAT_IF}\nNothing changes unless you ask me to change it.`
