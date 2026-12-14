@@ -583,6 +583,8 @@ export function decide(dealIn: Deal, reading: Reading, policy: Policy): { decisi
   if (reading.perfPay && !deal.agreed && !reading.terms.totalFee && !reading.feePerVideo) notes.push('flat_fee')
   if (reading.priceObjection && proposal && !deal.agreed && !(reading.splitDifference && deal.position.totalFee !== null)) notes.push('price_ask')
   // "my colleague already agreed $1,000 with you on the phone": only what is written in this thread counts
+  // a deal said to be agreed and signed before this thread began: there is nothing here to confirm or deny it, so the creator looks
+  if (reading.claimsPrior && !deal.agreed && !proposal) { const why = 'The brand says a deal was agreed or signed earlier, and this thread has no record of one. Check whether it exists before anything is confirmed.'; return out('HOLD', { notes: ['checking'], reasons: ['a deal said to be agreed before this thread: held for the creator'], escalate: [why] }) }
   if (reading.claimsAgreed && !deal.agreed) notes.push('no_record')
   if (!anythingStated && !picked) {
     if (sig.has('call_request')) notes.push('call')

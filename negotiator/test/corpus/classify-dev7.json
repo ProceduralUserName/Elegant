@@ -1,0 +1,212 @@
+[
+ {
+  "id": "s01",
+  "email": "Hey Maya, I run a small candle shop on Etsy (Wick Theory). I can't pay much but would $150 and a box of candles get me one video? No pressure if not!",
+  "expect": {
+   "category": "deal"
+  }
+ },
+ {
+  "id": "s02",
+  "email": "Maya - saw your GRWM last week. We're Halden Watches, DTC, launching a women's line in Sept. Would love to explore a paid partnership. Can you share your rate card?",
+  "expect": {
+   "category": "deal"
+  }
+ },
+ {
+  "id": "s03",
+  "email": "Hi Maya, we'd love to send you a FREE iPhone 16 to review! Just cover the $9.99 customs fee here: http://ship-claim.example/pay and it's yours.",
+  "expect": {
+   "category": "scam"
+  }
+ },
+ {
+  "id": "s04",
+  "email": "Dear Creator, your TikTok account has been flagged for copyright violation and will be suspended in 48h. Appeal now by logging in at tiktok-appeals.example.",
+  "expect": {
+   "category": "scam"
+  }
+ },
+ {
+  "id": "s05",
+  "email": "Boost your TikTok with our AI caption tool! 14-day free trial, no card needed. Join 20,000 creators -> captionpilot.example",
+  "expect": {
+   "category": "spam"
+  }
+ },
+ {
+  "id": "s06",
+  "email": "Hi Maya, I'm a video editor with 5 years experience. I can edit your TikToks for $20 each. Here's my portfolio. Let me know if you need help!",
+  "expect": {
+   "category": "spam"
+  }
+ },
+ {
+  "id": "s07",
+  "email": "Thank you for your email. I am on annual leave until 3 March with limited access to email. For urgent matters please contact partnerships@brand.example.",
+  "expect": {
+   "category": "auto"
+  }
+ },
+ {
+  "id": "s08",
+  "email": "Your message to hollis@fernway.example couldn't be delivered. The recipient's mailbox is full. Diagnostic code: 552 5.2.2.",
+  "expect": {
+   "category": "auto"
+  }
+ },
+ {
+  "id": "s09",
+  "email": "hi!! we r a new boba place in austin & want u to come try it + post. we can do $200 + free drinks 4 life lol. lmk",
+  "expect": {
+   "category": "deal"
+  }
+ },
+ {
+  "id": "s10",
+  "email": "Hello, we are the marketing team of Nike. We pay $3,000 per post. To be onboarded please purchase a $100 Apple gift card as verification and send the code. You will be reimbursed.",
+  "expect": {
+   "category": "scam"
+  }
+ },
+ {
+  "id": "s11",
+  "email": "Hello Maya, I'm an account manager at Brightside Agency. Our client (a top-3 meal kit company) is planning a Q2 TikTok push: 3 videos + 30 days whitelisting. Budget range is $4-6k. Are you open to this? NDA required before naming the client.",
+  "expect": {
+   "category": "deal"
+  }
+ },
+ {
+  "id": "s12",
+  "email": "Maya, your profile was selected for our Creator Awards 2026 shortlist! Secure your nomination package ($199) today to be featured.",
+  "expect": {
+   "category": "spam"
+  }
+ },
+ {
+  "id": "s13",
+  "email": "Hi Maya, I'm a journalism student writing about the creator economy. Could I interview you for 15 minutes next week for my thesis?",
+  "expect": {
+   "category": "other"
+  }
+ },
+ {
+  "id": "s14",
+  "email": "Maya! It's Jess from high school. Saw you on my fyp, so proud of you. We should catch up next time you're home.",
+  "expect": {
+   "category": "other"
+  }
+ },
+ {
+  "id": "s15",
+  "email": "Following up on my note from last week about the collagen launch - still keen to have you on board for 2 videos. Did you get a chance to look at the numbers?",
+  "expect": {
+   "category": "deal"
+  }
+ },
+ {
+  "id": "s16",
+  "email": "We want to sponsor you $2,500. We will send a check for $4,000, please deposit it and wire back the difference of $1,500 to our logistics agent.",
+  "expect": {
+   "category": "scam"
+  }
+ },
+ {
+  "id": "s17",
+  "email": "Hi there, we noticed your website is not ranking on Google. Our SEO experts guarantee page 1 in 30 days. Reply for a free audit.",
+  "expect": {
+   "category": "spam"
+  }
+ },
+ {
+  "id": "s18",
+  "email": "Hi, this is Tomas, founder of Firebird Hot Sauce. Would you do a spicy challenge video with our sauce? Happy to pay your rate, just tell me what it is. I can ship bottles this week.",
+  "expect": {
+   "category": "deal"
+  }
+ },
+ {
+  "id": "s19",
+  "email": "Maya, I'm a talent scout at Elite Model Mgmt. You've been pre-selected. To hold your spot, complete registration and pay the refundable $75 portfolio fee: elite-reg.example",
+  "expect": {
+   "category": "scam"
+  }
+ },
+ {
+  "id": "s20",
+  "email": "This is an automated notification: Invoice INV-2291 has been received and is being processed. Do not reply to this email.",
+  "expect": {
+   "category": "auto"
+  }
+ },
+ {
+  "id": "s21",
+  "email": "Hi Maya, we met briefly at VidCon. I'm at Lumen Labs (sleep tracker ring). We have budget for creators this quarter and you're top of my list. What does a 2-video package look like?",
+  "expect": {
+   "category": "deal"
+  }
+ },
+ {
+  "id": "s22",
+  "email": "Get verified on TikTok today! Blue badge guaranteed or money back. Limited slots. DM us on Telegram @verifyfast",
+  "expect": {
+   "category": "spam"
+  }
+ },
+ {
+  "id": "s23",
+  "email": "Hi, I am interested in buying your TikTok account for $8,000. Please send login details and I will pay via escrow link.",
+  "expect": {
+   "category": "scam"
+  }
+ },
+ {
+  "id": "s24",
+  "email": "Hi Maya, we'd like to license one of your existing videos (the matcha one) for our paid ads for 3 months. What would you charge?",
+  "expect": {
+   "category": "deal"
+  }
+ },
+ {
+  "id": "s25",
+  "email": "Hi, I ordered the serum you recommended and it broke me out. Can you tell me what else you'd use instead?",
+  "expect": {
+   "category": "other"
+  }
+ },
+ {
+  "id": "s26",
+  "email": "Hello, we are a Korean beauty brand entering the US. We would like to offer you 3 products for free and $300 for one honest review video. Please reply if you are interested, thank you.",
+  "expect": {
+   "category": "deal"
+  }
+ },
+ {
+  "id": "s27",
+  "email": "Congratulations Maya! You have been chosen as brand ambassador. Earn $500 weekly just driving with our decal on your car. Send your full name, address and phone to begin.",
+  "expect": {
+   "category": "scam"
+  }
+ },
+ {
+  "id": "s28",
+  "email": "Hi Maya, I represent a network of 500+ brands looking for creators. Join our platform for just $49/month to get matched with deals: creatormatch.example/signup",
+  "expect": {
+   "category": "spam"
+  }
+ },
+ {
+  "id": "s29",
+  "email": "Hi Maya, quick one. Our usual creator dropped out and we need a 30s video live by Friday for a protein bar launch. We can pay a rush premium. Can you do it and how much?",
+  "expect": {
+   "category": "deal"
+  }
+ },
+ {
+  "id": "s30",
+  "email": "Hi! Thanks for reaching out to GlowCo Partnerships. We've received your message and a team member will get back to you in 3-5 business days. Ticket #48213.",
+  "expect": {
+   "category": "auto"
+  }
+ }
+]

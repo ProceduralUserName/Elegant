@@ -656,6 +656,8 @@ export function readWithRules(raw: string, ctx: ReadContext): Reading {
   const body = despell(prepared.body)
     // "twenty-six hundred" is 2,600, not six hundred
     .replace(/\b(ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)(?:[- ](one|two|three|four|five|six|seven|eight|nine))? hundred(?: and (ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)(?:[- ](one|two|three|four|five|six|seven|eight|nine))?)?\b/gi, (_, a: string, b?: string, c?: string, d?: string) => String((TENS[a.toLowerCase()]! + (b ? UNITS[b.toLowerCase()]! : 0)) * 100 + (c ? TENS[c.toLowerCase()]! + (d ? UNITS[d.toLowerCase()]! : 0) : 0)))
+    // "can't do without exclusivity": a right they insist on, the opposite of dropping it
+    .replace(/\b(?:can'?t|cannot|can not|couldn'?t|won'?t|wouldn'?t|unable to|not able to|no way (?:we|i) can) (?:do|go|proceed|move forward|go ahead|sign|work|live|make (?:it|this) work|approve(?: it| this)?|get (?:it|this) (?:approved|signed off|through)) without\b/gi, 'must have')
     // "3 videos / 60 days usage / 30 days Spark Ads / 90 days exclusivity": a list, each item on its own
     .split('\n').map(l => (l.match(/ \/ /g) ?? []).length >= 2 ? l.replace(/ \/ /g, ', ') : l).join('\n')
     .replace(/\b(\d{1,3}) ?d\b(?= (?:of )?(?:spark|ads|usage|exclusiv|net\b))/gi, '$1 days').replace(new RegExp(`\\b(\\d{1,3})\\s*\\((?:${W})\\)`, 'gi'), '$1').replace(new RegExp(`\\b(?:${W})\\s*\\((\\d{1,3})\\)`, 'gi'), '$1')
@@ -1878,6 +1880,15 @@ export function readWithRules(raw: string, ctx: ReadContext): Reading {
   // "can you resend the terms so I have them in one place?"
   if (ctx.phase === 'agreed' && RECAP_Q.test(body)) reading.asksRecap = true
   // "I've sent our standard agreement instead of yours. Key points: net 90, we own all content, no phone accessory brands for 2 years"
+  // "We agreed last month on 2 videos for $1,300 - the contract is signed. I'm taking over from Leah": a deal this thread has never seen
+  if (ctx.phase !== 'agreed' && !ctx.lastProposal?.length && reading.category === 'deal'
+    && /\bwe (?:already |had |have already )?agreed (?:(?:on |to )?(?:this |it |terms |everything )?)?(?:last (?:week|month|year|quarter)|(?:a few|some|two|three|several|a couple of) (?:weeks|months) ago|earlier this (?:month|year)|previously|back in \w+|in (?:january|february|march|april|may|june|july|august|september|october|november|december))\b|\b(?:contract|agreement) (?:is|was|has been|has already been|is already|was already) (?:fully |already )?(?:signed|executed|countersigned)\b/i.test(body)
+    && !/\b(?:once|when|after|as soon as|until|if) (?:the |our |your )?(?:contract|agreement) (?:is|was|has been)\b|\?\s*$/i.test(body.split(/(?<=[.!?])\s+/).find(x => /\b(?:agreed|signed|executed)\b/i.test(x)) ?? '')) {
+    reading.claimsAgreed = true
+    reading.claimsPrior = true
+    reading.affirms = false
+    reading.acceptedOption = null
+  }
   if (ctx.phase === 'agreed' && (reading.signals.includes('contract_sent') || /\b(?:our|the brand'?s|legal'?s) (?:own |standard |usual )?(?:influencer |creator |talent )?(?:agreement|contract|template|paperwork|terms|msa)\b/i.test(body))) {
     const beyond: string[] = []
     if (/\b(?:we|the brand|the company|client) (?:will )?(?:own|owns|retain|retains|keep|keeps)\b[^.!?\n]{0,30}\b(?:content|videos?|footage|rights|ip|intellectual property)\b|\bownership\b|\bwork[- ]for[- ]hire\b|\bbuy-?out\b|\bperpetu\w+|\bin perpetuity\b|\bassign(?:s|ment of)? (?:all |the )?(?:rights|ip|copyright)\b|\broyalty[- ]free\b|\bunlimited usage\b|\bworldwide,? (?:irrevocable|perpetual)\b|\birrevocable\b/i.test(body)) beyond.push('ownership of the content or open-ended usage')

@@ -889,6 +889,15 @@ Tests 591/591.
 
 Tests 597/597.
 
+### Round forty-five: a right they insist on, answers typed under our lines, and a deal this thread never saw
+
+- **"Can't do without exclusivity I'm afraid. What's the max you can do?"** was read as dropping exclusivity. The next quote left it out, and the brand's "OK 90 days works" then closed a deal with no exclusivity in it: an agreement on terms the brand did not mean. "Can't do without" is now a right they insist on, the offer keeps it, and the question is answered with the limit ("the longest I can offer is 90 days").
+- **"> Posting within 14 days of receiving the product." / "We need 7 days."**, an answer typed under a quoted line of ours, lost the 7 days because the quoted line is stripped before reading. A bare duration under a quoted line about one term is read as that term.
+- **"We agreed last month on 2 videos for $1,300 - the contract is signed. I'm taking over from Leah."**, sent into a thread with no deal in it, was confirmed back as if it were a fresh offer. It is held with a short "let me check" and the creator is asked whether that deal exists.
+- A new classification set of 30 messages (`classify-dev7.json`): 28 right, no deal dropped, no junk or scam answered. The two misses are sales pitches filed as scams, which are dropped either way.
+
+Tests 601/601.
+
 ## Not built yet
 
 - Electronic signature. The agreement is a text draft for the creator to review and send.

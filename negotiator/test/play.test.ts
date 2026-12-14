@@ -4290,3 +4290,36 @@ describe('round forty-four: halting English, a payment reported early, and a par
     expect(t.email).not.toContain('with tracking details once it ships')
   })
 })
+
+describe('round forty-five: a right they insist on, answers typed under our lines, and a deal this thread never saw', () => {
+  it('"Can\'t do without exclusivity" keeps the exclusivity in the offer, and "what\'s the max you can do?" gets the limit', () => {
+    let t = say(newDeal('r45a'), 'Hi Maya, Imogen at Pellow Sleep. We would like 2 videos. What would you charge?')
+    t = say(t.deal, 'One thing: our legal team needs 12 months exclusivity in the sleep category. Standard for us.')
+    expect(t.decision.options[0]!.terms.exclusivityDays).toBe(90)
+    const fee = t.decision.options[0]!.terms.totalFee
+    t = say(t.deal, "Can't do without exclusivity I'm afraid. What's the max you can do?")
+    expect(t.deal.lastProposal![0]!.terms.exclusivityDays).toBe(90)
+    expect(t.deal.lastProposal![0]!.terms.totalFee).toBe(fee)
+    expect(t.email).toContain('the longest I can offer is 90 days')
+    t = say(t.deal, 'OK 90 days works. Send the contract to Imogen Farr, Pellow Sleep Ltd, imogen@pellow.example')
+    expect(t.decision.action).toBe('ACCEPT')
+    expect(t.deal.agreed!.terms).toMatchObject({ exclusivityDays: 90, totalFee: fee })
+  })
+  it('"We need 7 days." typed under our quoted posting line is a posting time of 7 days', () => {
+    let t = say(newDeal('r45b'), 'Hi Maya! What is your rate for 1 video? Thanks, Bea @ Mossy Oak Soap')
+    t = say(t.deal, 'Thanks Maya. Answers inline:\n\n> 1 video: $650\nCan you do $600?\n\n> Posting within 14 days of receiving the product.\nWe need 7 days.\n\n> 1 round of revisions included.\nFine.')
+    expect(t.reading.terms.turnaroundDays?.value).toBe(7)
+    expect(t.decision.options[0]!.terms.turnaroundDays).toBe(7)
+  })
+  it('"We agreed last month … the contract is signed" in a thread with no deal is held for the creator, not confirmed', () => {
+    const t = say(newDeal('r45c'), "Hi Maya, Hugo from Trailmix Bars here. We agreed last month on 2 videos for $1,300 - the contract is signed. I'm taking over from Leah. Can you remind me where we are?")
+    expect(t.decision.action).toBe('HOLD')
+    expect(t.escalations.length).toBe(1)
+    expect(t.email ?? '').not.toContain('$1,300')
+    expect(t.deal.agreed).toBeNull()
+  })
+  it('"once the contract is signed we will ship" is not a claim of an earlier deal', () => {
+    const t = say(newDeal('r45d'), 'Hi Maya, we would like 2 videos for $1,300. Once the contract is signed we will ship the product.')
+    expect(t.decision.action).not.toBe('HOLD')
+  })
+})

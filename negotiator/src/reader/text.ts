@@ -43,6 +43,20 @@ export function cleanBody(raw: string): Cleaned {
       lines = lines.slice(cut + 1).filter(l => !HEADER_LINE.test(l) && !/\bwrote:\s*$/i.test(l)).map(l => l.replace(/^\s*>+\s?/, ''))
     }
   }
+  // An answer typed under a quoted line of ours ("> Posting within 14 days of receiving the product." / "We need 7 days."):
+  // the bare duration belongs to the term the quoted line is about
+  for (let i = 0; i < lines.length - 1; i++) {
+    if (!/^\s*>/.test(lines[i]!)) continue
+    let j = i + 1
+    while (j < lines.length && !lines[j]!.trim()) j++
+    const reply = lines[j]
+    if (reply === undefined || /^\s*>/.test(reply) || reply.length > 120) continue
+    const d = /\b(\d{1,3}) ?(days?|weeks?|months?)\b/i.exec(reply)
+    if (!d || /usage|exclusiv|spark|\bads?\b|whitelist|post|live\b|turn ?around|\bnet\b|pay|deliver|revis|rights|licen/i.test(reply)) continue
+    const q = lines[i]!
+    const topics = ([['posting within', /\b(?:posting|post|live|turn ?around)\b[^.]{0,20}\b\d{1,3} days\b/i], ['usage rights for', /\busage rights? for \d{1,3} days\b/i], ['Spark Ads access for', /\bspark ads(?: access)? for \d{1,3} days\b/i], ['exclusivity for', /\bexclusivity for \d{1,3} days\b/i]] as const).filter(t => t[1].test(q))
+    if (topics.length === 1) lines[j] = `${reply.replace(/[.\s]+$/, '')} (${topics[0]![0]} ${d[1]} ${d[2]}).`
+  }
   lines = lines.filter(l => !/^\s*>/.test(l) && !/^\s*sent from my /i.test(l) && !/^\s*get outlook for /i.test(l))
 
   let signer: string | null = null

@@ -92,6 +92,8 @@ export interface Reading {
   whatIf?: { videos?: number, turnaroundDays?: number }
   /** Product offered in place of a fee, with no cash on the table. */
   productOnly?: boolean
+  /** the brand says a deal was agreed or signed before this thread began */
+  claimsPrior?: boolean
   /** an agency stated the fee net of its own cut */
   agencyNet?: boolean
   /** equity or shares offered in place of (part of) the fee */

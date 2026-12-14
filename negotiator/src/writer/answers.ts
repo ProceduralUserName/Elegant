@@ -123,6 +123,15 @@ export function answerQuestions(questions: Question[], creator: Creator, ratesCo
         answeredOwn = true
         return { question, text: `${me ? 'I keep' : creator.handle + ' keeps'} ownership of the content throughout. Usage rights are a licence for the agreed period; when it ends, the content is no longer used in new ads or posts unless the licence is extended.` }
       }
+      // "Can't do without exclusivity. What's the max you can do?": the limit on the right in question
+      if (!agreed && /\b(?:max(?:imum)?|longest|most)\b[^?]{0,25}\b(?:you|u)(?:'d| would| can| could)?\b[^?]{0,12}\b(?:do|offer|go|give|allow|agree to)\b|\bhow long (?:can|could|will|would) (?:you|u) (?:do|offer|go|give|allow)\b/.test(ql) && !/\b(?:price|fee|budget|discount|rate|videos?|revisions?|rounds?)\b|\$/.test(ql)) {
+        const L = creator.policy.limits
+        const inTerms = terms ? ([['exclusivity', terms.exclusivityDays], ['usage', terms.usageRightsDays], ['spark', terms.sparkAdsDays]] as const).filter(x => x[1] > 0).map(x => x[0]) : []
+        const which = /exclusiv/.test(ql) ? 'exclusivity' : /usage|rights|licen/.test(ql) ? 'usage' : /spark|whitelist|\bads\b/.test(ql) ? 'spark' : inTerms.length === 1 ? inTerms[0]! : null
+        if (which === 'exclusivity') return { question, text: `On exclusivity: the longest I can offer is ${L.maxExclusivityDays} days.` }
+        if (which === 'usage') return { question, text: `On usage rights: the longest I can offer is ${L.maxUsageDays} days.` }
+        if (which === 'spark') return { question, text: `On Spark Ads access: the longest I can offer is ${L.maxSparkDays} days.` }
+      }
       // "Can we get a receipt?": the creator's own standing answer if there is one, otherwise a plain yes
       if (/\b(?:receipt|proof of payment|payment confirmation|paid invoice)\b/.test(ql) && !/\bw-?9\b|tax form|vendor form/.test(ql)) {
         const f = faq(question.text)
