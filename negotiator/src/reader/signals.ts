@@ -142,6 +142,12 @@ function readDetails(text: string): Details {
     const m = /(?:^|\n|[.!;][ \t]+)[ \t]*(?:[Cc]ompany name|[Ll]egal name|[Ll]egal entity|[Bb]usiness name|[Cc]ompany|[Ee]ntity)[ \t]*:[ \t]*([A-Z0-9][\w&'’.-]*(?:[ \t]+(?:[A-Z0-9&][\w&'’.-]*|and|of|the)){0,5}?)[ \t]*(?=[,;\n]|\.(?:\s|$)|$)/.exec(text)
     if (m && !/^(?:The|Our|We|Is|It|TBC|TBD|Same|See|As|N\/A|Pending|Unknown)$/i.test(m[1]!.trim())) d.legalName = m[1]!.replace(/\s+/g, ' ').trim()
   }
+  // "Tom Baker, sole trader, trading as Wick & Wax": a person in business under their own name
+  let sole: string | null = null
+  if (!d.legalName) {
+    const m = /\b([A-Z][a-z'’-]+ [A-Z][a-z'’-]+),? \(?(?:a |as a )?(?:sole (?:trader|proprietor(?:ship)?)|self[- ]employed|freelancer)\)?(?:,? (?:trading as|t\/a|d\/?b\/?a|doing business as) ([A-Z0-9][\w&'’ -]{1,40}?))?(?=[.,;\n]|$)/.exec(text)
+    if (m) { sole = m[1]!; d.legalName = m[2] ? m[0].trim() : m[1]! }
+  }
   // "Larkspur Tea Co Ltd I think, let me check" is not yet a name to put on an agreement
   if (d.legalName) {
     const at = text.indexOf(d.legalName)
@@ -168,6 +174,7 @@ function readDetails(text: string): Details {
   const signer = (cued ? [cued, cued] : null)
     ?? new RegExp(`${NAME}(?:,? (?:our|my|the) [\\w ]{2,30})?,? (?:will|would|can|is going to|is the one (?:who will|to)|signs?|will be the one) (?:be )?(?:sign(?:ing)?|countersign(?:ing)?|the signer|the signatory|execute|executing)`).exec(text)
   let signerName = signer?.[1]!.replace(/^(?:LLC|Inc\.?|Ltd\.?|GmbH|Corp\.?|Limited|Co\.?)\s+/, '').split(/\.\s/)[0]!.replace(/[.,]+$/, '').trim()
+  if (!signerName && sole) signerName = sole
   // written from a phone, with no capitals and no labels: "scorch mama llc, jess okafor. jess@scorchmama.co"
   const cap = (x: string) => x.replace(/\b[a-z]/g, c => c.toUpperCase()).replace(/\b(Llc|Gmbh|Plc)\b/g, m => m.toUpperCase())
   const plain = /\b((?:[a-z0-9&'-]+ ){1,3}(?:llc|inc|ltd|gmbh|corp|plc))\b\.?(?:,\s*([a-z][a-z'-]+ [a-z][a-z'-]+)\s*(?=[.,\n]|$))?/m.exec(text.replace(/[^\x00-\x7F]/g, ' ').toLowerCase())
@@ -255,7 +262,7 @@ function readDetails(text: string): Details {
   if (!d.signerEmail && !d.billingEmail && emails.length === 1 && text.length < 300 && /\btypo\b|\bmisspel\w*|\bmistyped\b|\bwrong (?:address|e-?mail)\b|\bcorrect (?:address|e-?mail)\b/i.test(text)) d.signerEmail = emails[0]![0]
   if ((d.legalName || signerName) && !d.signerEmail && emails.length === 1 && emails[0]![0] !== d.billingEmail) d.signerEmail = emails[0]![0]
   // "must be signed by Ferrand Cookware France SARL": the company signs there, not a person of that name
-  if (signerName && d.legalName && d.legalName.startsWith(signerName.split(' ')[0]!)) signerName = undefined
+  if (signerName && d.legalName && !sole && d.legalName.startsWith(signerName.split(' ')[0]!)) signerName = undefined
   if (signerName && /\b(?:deliver\w+|dhl|ups|fedex|courier|parcel|package|tracking)\b[^.?!\n]{0,80}\bsigned (?:for )?by\b/i.test(text) && !/\b(?:agreement|contract|signer|signatory)\b[^.?!\n]{0,60}\bsigned by\b/i.test(text)) signerName = undefined
   if (signerName && new RegExp(`${signerName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}[ \\t]+(?:[A-Z][\\w&'-]*[ \\t]+){0,3}(?:${LEGAL_SUFFIX})\\b`).test(text)) signerName = undefined
   if (signerName && !/^(?:The|Our|My|We|I|It|Please|You|Your|This|That|Legal|Finance|Contract|Agreement|Docusign|DocuSign|I'll|I'm|I've|I'd|We'll|We're|We've|Not|No|Still|TBC|TBD|Unknown|Whoever|Someone|Details)$/.test(signerName.split(' ')[0]!)) d.signerName = signerName

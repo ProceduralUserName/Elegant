@@ -4037,3 +4037,65 @@ describe('round thirty-nine: disputes once the deal is agreed', () => {
     expect(t.deal.agreed).toBeNull()
   })
 })
+
+describe('round forty: split payments, a yes to their own request, and small shops', () => {
+  it('"$300 now and $300 in 60 days" is one fee of $600 with its own payment terms', () => {
+    let t = say(newDeal('r40a'), "Hello, I'm Tom, I run a small candle shop. 1 video for $150?")
+    t = say(t.deal, 'Ok what if I pay $300 now and $300 in 60 days')
+    expect(t.reading.terms.totalFee?.value).toBe(600)
+    expect(t.reading.terms.netDays?.value).toBe(60)
+    for (const o of t.decision.options) expect(o.terms.totalFee + (o.terms.commissionPct ? 100 : 0)).toBeGreaterThanOrEqual(600)
+  })
+  it('"what\'s the lowest you could do?" is a price question, not a question about package size', () => {
+    let t = say(newDeal('r40b'), "Hello, I'm Tom, I run a small candle shop. 1 video for $150?")
+    t = say(t.deal, "I understand. What's the lowest you could do? I'm a one man shop.")
+    expect(t.decision.notes).toContain('price_ask')
+    expect(t.email).not.toMatch(/smallest package/)
+  })
+  it('a sole trader\'s details are read, and close the one offer on the table', () => {
+    let t = say(newDeal('r40c'), 'Hi Maya, Tom from Wick & Wax. 1 video, what is your rate?')
+    t = say(t.deal, 'Tom Baker, sole trader, trading as Wick & Wax. tom@wickwax.example')
+    expect(t.decision.action).toBe('ACCEPT')
+    expect(t.deal.details.signerName).toBe('Tom Baker')
+    expect(t.deal.details.legalName).toMatch(/Tom Baker/)
+  })
+  it('"Deal. Let\'s go with that." after their own what-if picks the option they asked for', () => {
+    let t = say(newDeal('r40d'), 'Hey Maya! Priya here from Lumen Skincare. Budget is around $500-700 per creator for one TikTok. Is that in your range?')
+    t = say(t.deal, 'Ok. What would it be with 60 days of paid ads usage?')
+    t = say(t.deal, "Hmm that's more than I expected. What if we do 30 days of ads?")
+    expect(t.decision.options.length).toBe(2)
+    expect(t.decision.options[0]!.terms.sparkAdsDays).toBe(30)
+    t = say(t.deal, "Deal. Let's go with that.")
+    expect(t.decision.action).toBe('ACCEPT')
+    expect(t.deal.agreed!.terms.sparkAdsDays).toBe(30)
+  })
+  it('a bare yes to two options we put forward ourselves still asks which', () => {
+    let t = say(newDeal('r40e'), 'Hi Maya, Jo from Peak. Budget is $900, what can we get?')
+    if (t.decision.options.length > 1) {
+      t = say(t.deal, 'Deal.')
+      expect(t.deal.agreed).toBeNull()
+    }
+  })
+  it('"would you be open to us reposting on our Instagram?" is answered', () => {
+    let t = say(newDeal('r40f'), 'Hey Maya! Priya here from Lumen Skincare. One TikTok, what is your rate?')
+    t = say(t.deal, 'Great. And would you be open to us reposting on our Instagram?')
+    expect(t.email).toMatch(/needs usage rights/)
+  })
+  it('"is that in your range?" is answered by the quote itself', () => {
+    const t = say(newDeal('r40g'), 'Hey Maya! Priya here from Lumen Skincare. Budget is around $500-700 per creator for one TikTok. Is that in your range?')
+    expect(t.email).not.toMatch(/check on your question/)
+    expect(t.decision.options.length).toBeGreaterThan(0)
+  })
+  it('a posting schedule longer than the limit is not dropped in silence', () => {
+    const t = say(newDeal('r40h'), "Hi Maya, Dana at Northwind Agency for Solara Sunscreen. We'd like 4 videos over 4 months (one per month), 90 days usage on each. Client budget is $6,000 all in. Thoughts?")
+    expect(t.email).toMatch(/On the schedule: posting spread over about 4 months/)
+    expect(t.escalations.join(' ')).toMatch(/posted over about 4 months/)
+  })
+  it('"who owns the content after the usage period ends?" is answered once', () => {
+    let t = say(newDeal('r40i'), 'Hi Maya, Jo from Peak. 2 videos + 30 days usage for $1,700?')
+    t = say(t.deal, 'Confirmed')
+    t = say(t.deal, 'Also who owns the content after the usage period ends?')
+    expect(t.email).toMatch(/I keep ownership of the content throughout/)
+    expect(t.email).not.toMatch(/contract points/)
+  })
+})

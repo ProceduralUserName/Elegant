@@ -97,6 +97,7 @@ export function answerQuestions(questions: Question[], creator: Creator, ratesCo
     for (const f of creator.faq ?? []) if (f.about.some(p => new RegExp(`(?<![a-z])${p.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![a-z])`).test(l))) return f.text
     return null
   }
+  let answeredOwn = false
   const seenFaq = new Set<string>()
   return questions.map((question) => {
     {
@@ -113,6 +114,12 @@ export function answerQuestions(questions: Question[], creator: Creator, ratesCo
       // "is tax included? do you charge GST?": the quote does not answer that, and how tax applies is the creator's to say
       if (/\b(?:is|are|does|do|will|would|plus|incl\w*|charg\w+|add\w*|on top)\b[^?]{0,40}\b(?:tax(?:es)?|vat|gst|hst)\b|\b(?:tax(?:es)?|vat|gst|hst)\b[^?]{0,30}\b(?:includ\w+|on top|extra|added|charged)\b/.test(ql) && !/\b(?:w-?9|w-?8|tax form|tax id|vat (?:number|id)|invoice)\b/.test(ql))
         return { question, text: 'On tax: the figures are the fee itself. I will confirm how tax applies and come back to you on that.', tell: true }
+      // "who owns the content after the usage period ends?"
+      if (/\bwho (?:owns|will own|keeps|holds|has)\b[^?]{0,40}\b(?:content|videos?|footage|rights|copyright|ip)\b|\bownership of the (?:content|videos?|footage)\b|\bwhat happens (?:to the (?:content|videos?) )?(?:after|when|once) the (?:usage|licen[cs]e)\b/.test(ql) && !/\b(?:we|brand) (?:own|owns|will own|would own|to own|get ownership|take ownership)\b|buy ?out|transfer|assign|work[- ]for[- ]hire/.test(ql)) {
+        if (answeredOwn) return { question, text: '' }
+        answeredOwn = true
+        return { question, text: `${me ? 'I keep' : creator.handle + ' keeps'} ownership of the content throughout. Usage rights are a licence for the agreed period; when it ends, the content is no longer used in new ads or posts unless the licence is extended.` }
+      }
       // "Can we get a receipt?": the creator's own standing answer if there is one, otherwise a plain yes
       if (/\b(?:receipt|proof of payment|payment confirmation|paid invoice)\b/.test(ql) && !/\bw-?9\b|tax form|vendor form/.test(ql)) {
         const f = faq(question.text)

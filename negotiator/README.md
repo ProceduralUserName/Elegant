@@ -832,6 +832,18 @@ Tests 560/560.
 
 Tests 565/565.
 
+### Round forty: split payments, a yes to their own request, and small shops
+
+- **"What if I pay $300 now and $300 in 60 days"** was read as an offer of $300, and the counter came back at $575, under the $600 on offer. Two instalments are now one fee with its own payment terms: $600, half upfront, net 60 (which is then held to the 30-day limit). "$200 now and $200 after it does well" is left alone: the second half is tied to results.
+- **"What's the lowest you could do?"** was answered "The smallest package is a single video." It is a question about price.
+- **"Tom Baker, sole trader, trading as Wick & Wax. tom@wickwax.example"** gave no legal name, so the details did not close the one offer on the table. A person in business under their own name is read as the contracting party and the signer.
+- **"What if we do 30 days of ads?"**, priced as option A next to a cheaper option of ours, then **"Deal. Let's go with that."** was asked "which option?". The yes is to what they asked for. A bare yes to two options we put forward ourselves is still asked about.
+- **"Would you be open to us reposting on our Instagram?"** was dropped without an answer. **"Is that in your range?"** next to a budget raised a task though the quote answers it.
+- **"4 videos over 4 months (one per month)"** is longer than the posting schedule the creator allows; it was left out and the reply said nothing. The reply now says the schedule is not in the terms yet, and the creator is asked.
+- **"Who owns the content after the usage period ends?"** got the line about when the periods start, and a task. It is answered: the creator keeps ownership, and the licence ends with the period.
+
+Tests 574/574.
+
 ## Not built yet
 
 - Electronic signature. The agreement is a text draft for the creator to review and send.

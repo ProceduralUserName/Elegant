@@ -68,7 +68,7 @@ export interface Decision {
   /** Payments reported so far against the fee, for replies that state them. */
   money?: { paid: number, fee: number, due: number, dep: number, netDays: number }
   /** What this email said that the reply should acknowledge: a budget, a currency other than dollars, content already live. */
-  heard?: { language?: 'de' | 'es' | 'fr' | 'it' | 'pt' | 'nl', annoyed?: 'repeat' | 'correction', offer?: number, dates?: string[], datesNew?: boolean, fx?: { amount: number, usd: number }, budget?: number, currency?: string, live?: boolean, spread?: number, spreadNew?: boolean }
+  heard?: { language?: 'de' | 'es' | 'fr' | 'it' | 'pt' | 'nl', annoyed?: 'repeat' | 'correction', offer?: number, dates?: string[], datesNew?: boolean, fx?: { amount: number, usd: number }, budget?: number, currency?: string, live?: boolean, spread?: number, spreadNew?: boolean, spreadOver?: number }
   /** Our own last figure, when the brand's yes quotes one that looks like a slip of it (two digits swapped). */
   slip?: number
   /** The fee the brand's yes named, when it is higher than the one we offered and agreed. */
@@ -366,6 +366,8 @@ export function decide(dealIn: Deal, reading: Reading, policy: Policy): { decisi
   let picked: Option | null = null
   if (reading.acceptedOption && proposal) {
     picked = proposal.find(o => o.label === reading.acceptedOption) ?? (proposal.length === 1 ? proposal[0]! : null)
+    // "What if we do 30 days of ads?" - priced as option A next to a cheaper one of ours - "Deal. Let's go with that.": the yes is to what they asked for
+    if (!picked && reading.acceptedOption === 'ANY' && proposal.length > 1 && !!deal.askedFor && deal.askedFor === packageKey(proposal[0]!.terms) && !reading.questions.length && !clarify.length) picked = proposal[0]!
     if (!picked && !clarify.some(u => u.key === 'option')) clarify.push({ key: 'option', kind: 'ambiguous', candidates: [], evidence: '' })
   }
 
@@ -779,6 +781,7 @@ export function decide(dealIn: Deal, reading: Reading, policy: Policy): { decisi
   deal.lastAsk = ask
   deal.lastProposal = options
   deal.finalSent = final
+  deal.askedFor = options.length > 1 && options[0]!.kind === 'full' && changes.length === 0 && !amending && TERM_KEYS.some(k => k !== 'totalFee' && stated[k] !== undefined) ? packageKey(options[0]!.terms) : null
   if (cashOffered) deal.lastBrandRatio = r
   // the change asked for runs into a limit and nothing else moves: the answer is no, and the agreement stands
   if (amending && deal.agreed && changes.length && options.length === 1 && TERM_KEYS.every(k => options[0]!.terms[k] === deal.agreed!.terms[k])) {

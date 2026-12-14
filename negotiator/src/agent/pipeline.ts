@@ -158,6 +158,13 @@ export function handleInbound(deal: Deal, emailText: string, creator: Creator, s
       next.spreadDays = sp
     }
     if (next.spreadDays && live && vids >= 2 && (decision.options.length || next.agreed)) heard.spread = next.spreadDays
+    // a schedule longer than the creator allows is never dropped in silence: the reply says so and the creator decides
+    const maxSpread = creator.policy.limits.maxSpreadDays ?? 90
+    if (sp && live && vids >= 2 && sp > maxSpread && !next.agreed && decision.options.length && !next.log.includes(`posting schedule over limit: ${sp}`)) {
+      next.log.push(`posting schedule over limit: ${sp}`)
+      heard.spreadOver = sp
+      decision = { ...decision, escalate: [...decision.escalate, `The brand asks for the videos to be posted over about ${Math.round(sp / 30)} months, longer than the ${maxSpread} days you allow. I quoted without that schedule and said I would confirm it. Decide whether it works.`] }
+    }
   }
   {
     // fixed posting dates the brand names go into the terms as asked, tied to the product arriving in time

@@ -94,6 +94,8 @@ export interface Deal {
   infoCount?: number
   /** Identifies the options we last put forward as our own suggestion, so a loose reply to them is not met with a question. */
   suggestedKey?: string
+  /** the package the brand itself spelled out, when our reply priced it as option A next to an alternative of ours */
+  askedFor?: string | null
   /** Times we have restated the brand's offer and asked for a yes. */
   confirmCount: number
   agreed: Option | null
