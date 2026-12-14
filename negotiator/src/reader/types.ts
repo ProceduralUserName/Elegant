@@ -255,6 +255,12 @@ export interface ReadContext {
   /** how many videos the agreed deal has */
   /** our last reply priced a change to the agreed terms for reference only */
   pendingWhatIf?: boolean
+  /** a change to the agreed terms has been priced and is waiting for the brand's answer */
+  amending?: boolean
+  /** after agreement: the contract is signed, or product, brief or a draft has moved. Before that there is no content to approve. */
+  workStarted?: boolean
+  /** the one term counted in days that the priced change alters, when there is exactly one */
+  amendDaysKey?: 'usageRightsDays' | 'sparkAdsDays' | 'exclusivityDays' | 'netDays' | 'turnaroundDays'
   agreedVideos?: number
   agreedLives?: number
   /** The agreed deal is delivered and paid: a request for more videos is a new booking. */

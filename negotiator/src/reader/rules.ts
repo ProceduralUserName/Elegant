@@ -1653,13 +1653,42 @@ export function readWithRules(raw: string, ctx: ReadContext): Reading {
   }
   // "yes to 2 videos, no to that price", "love it, but the price is too high": the price is refused and no figure is named.
   // That is never a yes, and the reply asks what they have in mind.
-  if (ctx.phase !== 'agreed' && ctx.lastProposal?.length && reading.category === 'deal' && reading.intent !== 'reject' && !reading.terms.totalFee && !reading.feePerVideo && !reading.budgetMax && !reading.unresolved.some(u => u.key === 'totalFee' || u.key === 'feeBasis')) {
+  // "Fine, go ahead." before anything is signed, shipped or briefed approves no video: there is none yet
+  if (ctx.phase === 'agreed' && ctx.workStarted === false && !ctx.amending && reading.signals.includes('content_approved')
+    && !/\b(?:video|draft|content|cut|edit|clip|footage|post(?:ing)?|live|publish\w*|watch\w*|approv\w*|sign(?:ed)?[- ]off)\b/i.test(body)) {
+    reading.signals = reading.signals.filter(x => x !== 'content_approved')
+    if (!reading.signals.length && !reading.questions.length) reading.signals.push('thanks')
+  }
+  // answers to a priced change. "Can we do 60 days instead?" after a price for 90 days of usage is about the usage rights;
+  // "no problem, go ahead" is a yes to the change, not an approval of a video nobody mentioned.
+  if (ctx.amending && reading.category === 'deal') {
+    const dayTerms = ['usageRightsDays', 'sparkAdsDays', 'exclusivityDays', 'netDays', 'turnaroundDays'] as const
+    const days = [...body.matchAll(/\b(\d{1,3})[ -]?days?\b/gi)].map(m => Number(m[1]))
+    const months = [...body.matchAll(/\b(\d{1,2})[ -]?months?\b/gi)].map(m => Number(m[1]) * 30)
+    const stated = [...new Set([...days, ...months])]
+    if (ctx.amendDaysKey && !dayTerms.some(k => reading.terms[k]) && !reading.unresolved.some(u => (dayTerms as readonly string[]).includes(u.key)) && (stated.length === 1 || (stated.length === 2 && /\binstead of\b|\brather than\b|\bnot\b/i.test(body)))
+      && !/\b(?:within|in|after|for the next|every|ago|by)\s+\d{1,3}[ -]?(?:days?|months?)\b/i.test(body) && /\binstead\b|\brather\b|\bwhat about\b|\bhow about\b|\bmake it\b|\b(?:can|could) (?:we|you) do\b|\blet'?s (?:do|say|go with)\b|\bwould \d/i.test(body)) {
+      const first = /\b(\d{1,3})[ -]?(days?|months?)\b/i.exec(body)!
+      reading.terms[ctx.amendDaysKey] = { value: Number(first[1]) * (/^month/i.test(first[2]!) ? 30 : 1), evidence: body.trim().slice(0, 160), basis: 'inferred' }
+      reading.signals = reading.signals.filter(x => x !== 'change_terms')
+      reading.questions = reading.questions.filter(q => !/\b\d{1,3}[ -]?(?:days?|months?)\b/i.test(q.text))
+      if (reading.intent === 'accept' || reading.intent === 'other' || reading.intent === 'question') reading.intent = 'counter'
+      reading.acceptedOption = null
+      reading.affirms = false
+    }
+    if (reading.signals.includes('content_approved') && !/\b(?:video|draft|content|cut|edit|clip|footage|post(?:ing)?|live|publish\w*|looks?|love|watch\w*|approv\w*|sign(?:ed)?[- ]off)\b/i.test(body)) {
+      reading.signals = reading.signals.filter(x => x !== 'content_approved')
+      if (reading.intent === 'other') reading.intent = 'accept'
+    }
+  }
+  if ((ctx.phase !== 'agreed' || ctx.amending) && ctx.lastProposal?.length && reading.category === 'deal' && reading.intent !== 'reject' && !reading.terms.totalFee && !reading.feePerVideo && !reading.budgetMax && !reading.unresolved.some(u => u.key === 'totalFee' || u.key === 'feeBasis')) {
     const P = String.raw`(?:price|pricing|fee|rate|rates|number|figure|quote|cost|amount|total)`
     const no = new RegExp(String.raw`\bno(?:t)? (?:to|on|at|for) (?:that|the|your|this) ${P}\b|\b${P}\b[^.!?\n]{0,15}\b(?:is|are|was|seems|looks|feels)\b[^.!?\n]{0,12}\b(?:a no\b|no-?go|too (?:high|much|steep|rich|expensive|pricey)|way (?:too|over|above)|out of (?:our |my )?(?:budget|range|reach)|over (?:our |my )?budget|not (?:workable|doable|going to work|possible)|a (?:bit|little|lot|tad) (?:high|much|steep|more))|\b${P} (?:doesn'?t|does not|won'?t|will not) work\b|\b(?:can'?t|cant|cannot|won'?t|unable to|not able to) (?:do|pay|afford|meet|approve|swing|stretch to|go (?:for|with)|make) (?:that|the|your|this) ${P}\b|\b(?:need|needs|want|looking for|hoping for) (?:a |an )?(?:better|lower|smaller|more reasonable) ${P}\b|\b(?:that(?:'s| is)|it(?:'s| is)|this is) (?:way |just |a (?:bit|little|lot|tad) |far |much |simply )?(?:too (?:expensive|much|high|steep|pricey)|more than we (?:can|planned|wanted|expected|budgeted|have))\b|\b(?:can|could) (?:you|u) do (?:any |a (?:bit|little) )?better\b|\b(?:any|some) (?:wiggle|wriggle) room\b`, 'i')
     const steep = /\b(?:that(?:'s| is)|this is|it(?:'s| is)|seems|looks|feels|sounds)\s+(?:(?:a (?:bit|little|tad|lot)|quite|pretty|way|really|very|too|kinda|kind of|rather|still|more)\s+)*(?:steep|pricey|expensive|too much|too high|high|a lot)\b(?! (?:quality|end|energy|standard|praise|of (?:work|effort|fun)))/i.test(body)
     // "That won't work for us", "we can't agree to that", "I don't think we can do $650": a no to the offer as it stands, with nothing put in its place
     const ourFee = ctx.lastProposal.some(o => new RegExp(String.raw`\$\s?${String(o.fee).replace(/\B(?=(\d{3})+(?!\d))/g, ',?')}\b`).test(body))
     if (/\b(?:won'?t|wont|doesn'?t|doesnt|does not|will not|isn'?t going to|is not going to|not going to|not gonna|ain'?t gonna) (?:really |quite )?work\b|\b(?:can'?t|cannot|can not|won'?t|unable to|not able to) (?:agree|accept|sign off on|approve|do that|make that work)\b|\bnot (?:acceptable|workable|doable)\b|\bno deal\b|\b(?:can'?t|cannot|won'?t|unable to|not able to) (?:go ahead|proceed|move forward|go|run) with (?:that|this|it|those|these)\b(?! (?:campaign|project|partnership|collab\w*|launch|year|quarter|month))|\b(?:neither|none|nothing)\b[^.!?\n]{0,30}\bworks?\b|\b(?:nobody|no one|none of us)\b[^.!?\n]{0,20}\bagreed\b|\bnot (?:happy|ok(?:ay)?|fine|good|comfortable|on board|sold) (?:with|on) (?:that|this|it|those|these)\b|(?:^|[.!?\n]\s*)yeah,? no\b|\bin theory,? but no\b|\bbut (?:we |i )?(?:can'?t|cannot|won'?t) do (?:it|that|this)\b|\b(?:not sure|unsure|doubt|don'?t think|do not think) (?:that|this|it) (?:works|will work|is going to work|can work)\b/i.test(body)
+      || (ctx.amending && !/\b(?:that|this|it) works\b|\bgo ahead\b|\bno (?:thanks|thank you) (?:needed|necessary|required)\b/i.test(body) && /\bno,? (?:thanks|thank you|thx)\b|^\W*(?:no|nope|nah)\W*$|\b(?:we(?:'ll| will)|i(?:'ll| will)|let'?s|gonna|going to) (?:pass|skip (?:it|that|this)|leave it)\b|\bnot worth it\b/im.test(body))
       || (ourFee && /n't\b|\bcant\b|\bwont\b|\bno way\b|\bdoubt\b|\bnot (?:going|gonna|paying|happening|happen|feasible|realistic|workable|possible|doable)\b|\bnever\b|\bunable\b|\bimpossible\b|\bcannot\b/i.test(body))) {
       // "A won't work but B works great" names the one they take: that is a choice, not a refusal of everything
       const chose = reading.acceptedOption !== null && reading.acceptedOption !== 'ANY'
@@ -1672,7 +1701,7 @@ export function readWithRules(raw: string, ctx: ReadContext): Reading {
         if (reading.intent === 'accept') reading.intent = 'counter'
       }
     }
-    if (steep || no.test(body.replace(/\btoo much (?:trouble|work|effort|hassle|to ask|bother|of a (?:pain|hassle|bother|problem))\b/gi, ' ')) || MEET_MIDDLE.test(body) || /\b(?:way|a lot|much|far|lots|quite a bit|well) (?:more|higher|above|over) (?:than )?(?:what )?(?:we|i)(?:'ve| have)? (?:paid|pay|budgeted|expected|had in mind|planned|thought|usually pay|normally pay|can (?:afford|do|pay|spend))\b|\bmore than (?:we|i) can (?:afford|pay|spend|do)\b/i.test(body)) {
+    if (ctx.phase !== 'agreed' && (steep || no.test(body.replace(/\btoo much (?:trouble|work|effort|hassle|to ask|bother|of a (?:pain|hassle|bother|problem))\b/gi, ' ')) || MEET_MIDDLE.test(body) || /\b(?:way|a lot|much|far|lots|quite a bit|well) (?:more|higher|above|over) (?:than )?(?:what )?(?:we|i)(?:'ve| have)? (?:paid|pay|budgeted|expected|had in mind|planned|thought|usually pay|normally pay|can (?:afford|do|pay|spend))\b|\bmore than (?:we|i) can (?:afford|pay|spend|do)\b/i.test(body))) {
       reading.priceObjection = true
       reading.acceptedOption = null
       reading.affirms = false

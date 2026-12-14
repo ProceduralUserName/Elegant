@@ -4438,3 +4438,59 @@ describe('round forty-seven: things the brand says have NOT happened are not rec
     expect(t.deal.closing!.contentApproved).toBe(true)
   })
 })
+
+describe('round forty-eight: answers to a priced change of agreed terms', () => {
+  const pending = (id: string) => {
+    let t = say(newDeal(id), 'Hi Maya, Jo at Kettle Co. We would love 1 TikTok video. What is your rate?')
+    t = say(t.deal, 'Deal, lets go with that. Contract goes to Jo Park, Kettle Co Ltd, jo@kettle.example')
+    t = say(t.deal, 'We would like to change the agreement to extend the usage rights to 90 days.')
+    expect(t.decision.action).toBe('COUNTER')
+    expect(t.deal.amendFloor).not.toBeNull()
+    return t.deal
+  }
+  for (const no of ["We can't go ahead with that.", "That won't work for us.", 'yeah, no.', "Hmm, that's a lot. No thanks.", 'No.', "We'll pass on the extension."]) {
+    it(`"${no}" drops the change and keeps the deal as agreed`, () => {
+      const t = say(pending('r48no' + no.length), no)
+      expect(t.deal.status).toBe('agreed')
+      expect(t.deal.amendFloor).toBeNull()
+      expect(t.deal.agreed!.terms.usageRightsDays).toBe(0)
+      expect(t.decision.notes).toContain('original_stands')
+      expect(t.escalations.length).toBe(0)
+    })
+  }
+  for (const q of ['That is too expensive.', 'Is that the best you can do?', 'Hmm. Can you do it for $50 less?', 'Any wiggle room on that?']) {
+    it(`"${q}" is answered: the price for the change stands and the original terms remain available`, () => {
+      const t = say(pending('r48q' + q.length), q)
+      expect(t.decision.action).toBe('REPLY')
+      expect(t.email).toContain('the price below is the best I can do')
+      expect(t.deal.status).toBe('agreed')
+      expect(t.deal.agreed!.terms.usageRightsDays).toBe(0)
+    })
+  }
+  it('"Can we do 60 days instead?" re-prices the change for 60 days of usage', () => {
+    const t = say(pending('r48d'), 'Can we do 60 days instead?')
+    expect(t.decision.action).toBe('COUNTER')
+    expect(t.decision.options[0]!.terms.usageRightsDays).toBe(60)
+  })
+  it('"No problem, go ahead." and "No thanks needed, that works!" agree the change; neither approves a video', () => {
+    for (const yes of ['No problem, go ahead.', 'No thanks needed, that works!']) {
+      const t = say(pending('r48y' + yes.length), yes)
+      expect(t.decision.action).toBe('ACCEPT')
+      expect(t.deal.agreed!.terms.usageRightsDays).toBe(90)
+      expect(t.deal.closing!.contentApproved).toBe(false)
+    }
+  })
+  it('"let\'s cancel the whole thing" is a cancellation, not a refusal of the change', () => {
+    const t = say(pending('r48c'), "We can't do that, let's cancel the whole thing.")
+    expect(t.reading.signals).toContain('cancel')
+    expect(t.decision.notes).not.toContain('original_stands')
+  })
+  it('"Fine, go ahead." after a refused change, before anything is signed, approves no content', () => {
+    let t = say(newDeal('r48g'), 'Hi Maya, Jo at Kettle Co. We would love 1 TikTok video. What is your rate?')
+    t = say(t.deal, 'Deal, lets go with that. Contract goes to Jo Park, Kettle Co Ltd, jo@kettle.example')
+    t = say(t.deal, 'We need to amend the agreement: can you do net 60 instead of net 30?')
+    t = say(t.deal, 'Fine, go ahead.')
+    expect(t.deal.closing!.contentApproved).toBe(false)
+    expect(t.reading.signals).not.toContain('content_approved')
+  })
+})

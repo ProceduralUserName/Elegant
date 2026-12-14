@@ -139,6 +139,7 @@ function noteLine(note: Note, who: string, pay?: Decision['money'], live = false
     case 'good_news': return `That is great to hear, thank you for sharing it.${v(` I will make sure ${who} sees it.`, '')}`
     case 'reminder': return 'Just checking in on this, in case my last note got buried.'
     case 'deposit': return 'Thanks for sending the upfront payment. I will confirm once it has landed; the balance follows on the agreed terms.'
+    case 'amend_firm': return 'On the change you asked about, the price below is the best I can do for it. If you would rather leave things as they are, just say so and the terms we originally agreed stay in place.'
     case 'final_stands': return 'Thank you for coming back to me. I have gone as far as I can on this one, so the terms below are where I have to stay. They remain open if you would like to go ahead.'
     case 'parked': return 'Understood, and apologies for running ahead. Nothing new is agreed and no agreement will go out for it. When you want to pick the idea up again, just write to me here.'
     case 'not_agreed': return 'Apologies, I read your last note as a yes. Nothing is agreed until you confirm, and no agreement will go out before then. For when you are ready, the offer on the table is:'
@@ -351,7 +352,7 @@ export function render(decision: Decision, deal: Deal, creator: Creator, answers
     case 'REPLY': {
       noteBlock()
       const opts = decision.options
-      const lead = opts.length > 0 && decision.notes.some(n => n === 'final_stands' || n === 'not_agreed')
+      const lead = opts.length > 0 && decision.notes.some(n => n === 'final_stands' || n === 'not_agreed' || n === 'amend_firm')
       // a note that ends in a colon introduces the offer: nothing goes between the two
       if (!lead) answerBlock()
       if (lead) {

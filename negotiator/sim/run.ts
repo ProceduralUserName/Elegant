@@ -408,6 +408,15 @@ function playDeal(seed: number, secondP: number | null, life = false): Outcome {
             // our counter was the terms already agreed, and the brand said yes to them: nothing changed, and the reply says so
           } else problems.push(`AMEND yes not closed (${yes.decision.action})`)
         } else {
+          if (chance(r, 0.5)) {
+            // a no to the priced change with nothing put in its place: the deal is neither cancelled nor left unanswered
+            const m = sideMessage(r, b.who, 'pushback')
+            const was = deal.status
+            const no = deliver(m, 'amend:pushback')
+            if (deal.status !== was || !no.email) problems.push(`brand rejected a priced change and ${no.email ? `the deal moved to ${deal.status}` : 'got no answer'} (${no.decision.action})`)
+            else if (no.escalations.length) problems.push(`AMEND pushback passed to the creator (${no.decision.action})`)
+            return
+          }
           const noText = write(r, b.who, { kind: 'reject', terms: {} })
           const no = deliver({ text: noText, category: 'deal', signals: [], provides: {}, reply: true, questions: 0 }, 'amend:no', { text: noText, say: { kind: 'reject', terms: {} }, intent: 'reject' })
           if (no.decision.action !== 'FOLLOWUP') problems.push(`AMEND no not handled (${no.decision.action})`)

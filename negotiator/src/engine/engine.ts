@@ -33,7 +33,7 @@ export type Note =
   | 'date_check' | 'no_record' | 'leaving' | 'extension_go' | 'checking' | 'original_stands' | 'contract_received' | 'contract_signed' | 'shipped' | 'paid'
   | 'brief' | 'revision' | 'revision_extra' | 'approved' | 'status' | 'details_thanks' | 'details_done' | 'reminder'
   | 'agreed_ack' | 'deposit' | 'final_stands' | 'not_agreed' | 'parked' | 'passed_on' | 'signed' | 'refinal' | 'contract_differs' | 'misaddressed' | 'product_problem'
-  | 'not_approved' | 'wait_approval' | 'wait_payment' | 'wait_brief' | 'wait_contract' | 'wait_product' | 'paused' | 'limit_stands' | 'yes_check' | 'next_enquiry' | 'nothing_booked' | 'cancel_check' | 'reinstated' | 'resumed' | 'frustrated' | 'no_worries' | 'pending' | 'delivered' | 'payment_check' | 'what_if' | 'no_change' | 'part_product' | 'what_change' | 'no_equity' | 'equity_only' | 'flat_fee' | 'option_noted' | 'pay_stands' | 'pay_noted' | 'not_yet_agreed' | 'again_later' | 'price_ask' | 'usd_only' | 'farewell' | 'misquote' | 'our_price' | 'next_campaign' | 'terms_stand' | 'payment_terms' | 'part_paid' | 'not_shipped' | 'deposit_due' | 'good_news' | 'approved_part' | 'signed_unseen' | 'net_stands' | 'product_only' | 'condition' | 'fee_stands' | 'refund_ask' | 'fallback_kept'
+  | 'amend_firm' | 'not_approved' | 'wait_approval' | 'wait_payment' | 'wait_brief' | 'wait_contract' | 'wait_product' | 'paused' | 'limit_stands' | 'yes_check' | 'next_enquiry' | 'nothing_booked' | 'cancel_check' | 'reinstated' | 'resumed' | 'frustrated' | 'no_worries' | 'pending' | 'delivered' | 'payment_check' | 'what_if' | 'no_change' | 'part_product' | 'what_change' | 'no_equity' | 'equity_only' | 'flat_fee' | 'option_noted' | 'pay_stands' | 'pay_noted' | 'not_yet_agreed' | 'again_later' | 'price_ask' | 'usd_only' | 'farewell' | 'misquote' | 'our_price' | 'next_campaign' | 'terms_stand' | 'payment_terms' | 'part_paid' | 'not_shipped' | 'deposit_due' | 'good_news' | 'approved_part' | 'signed_unseen' | 'net_stands' | 'product_only' | 'condition' | 'fee_stands' | 'refund_ask' | 'fallback_kept'
 
 /** What we need from the brand to write the agreement. */
 export const REQUIRED_DETAILS: (keyof Details)[] = ['legalName', 'signerName', 'signerEmail']
@@ -259,6 +259,16 @@ export function decide(dealIn: Deal, reading: Reading, policy: Policy): { decisi
       deal.lastProposal = [deal.agreed]
       deal.log.push('pending change lapsed, original terms stand')
     }
+  }
+  // "That won't work for us" to a priced change, with nothing put in its place: the change is off and the agreement
+  // stands as it was. It is not a cancellation of the deal, and it is not left unanswered.
+  if (running && deal.amendFloor !== null && deal.agreed && !sig.has('change_terms') && (reading.pushback || reading.priceObjection) && !sig.has('cancel')
+    && Object.keys(reading.terms).length === 0 && reading.feePerVideo === null && reading.budgetMax === null && !reading.unresolved.length && !reading.questions.length) {
+    deal.position = { ...deal.agreed.terms }
+    deal.amendFloor = null
+    deal.lastProposal = [deal.agreed]
+    deal.finalSent = false
+    return out('FOLLOWUP', { notes: ['original_stands'], options: [deal.agreed] })
   }
   if (running) {
     // while a change to agreed terms is being priced, only messages about terms go to the pricing logic
@@ -1223,7 +1233,10 @@ function after(
     return out('FOLLOWUP', { notes: ['extension_go'], escalate: [`The brand said yes to the extension I priced (${what}). Confirm it and send the addendum.`] })
   }
   if (!notes.length && !reading.questions.length) {
-    if (reading.gratitude || sig.has('stall') || sig.has('thanks') || reading.intent === 'accept' || reading.acceptedOption || deal.amendFloor !== null) return out('WAIT', { reasons: ['nothing to answer'] })
+    if (reading.gratitude || sig.has('stall') || sig.has('thanks') || reading.intent === 'accept' || reading.acceptedOption) return out('WAIT', { reasons: ['nothing to answer'] })
+    // a priced change is waiting for an answer and this is neither a yes, a no nor a figure ("is that the best you
+    // can do?", "that is a lot"): the price for the change is repeated, and so is the way back to the original terms
+    if (deal.amendFloor !== null && deal.lastProposal?.length) return out('REPLY', { options: deal.lastProposal, notes: ['amend_firm'], reasons: ['change still priced as quoted'] })
     // We cannot tell what this is. The creator gets it; the brand gets a line saying so, never silence, and
     // nothing in that line commits to anything. A third such message in a row is held without a reply.
     if (reading.goodNews) return out('FOLLOWUP', { notes: ['good_news'] })

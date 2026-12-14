@@ -933,6 +933,26 @@ signature, payment, shipping, the brief. 53 negated statements were tried; 4 sti
 
 Checks after this round: 621 tests pass; reading corpora, thread sets and classification sets are unchanged.
 
+## Round forty-eight: answers to a priced change
+
+After agreement a brand can ask to change the terms and gets a price for the change. What it says next was thinly
+covered: a yes or a clear "keep it as agreed" worked, most other answers did not.
+
+- "We can't go ahead with that." was treated as cancelling the whole deal. "That won't work for us.", "No.", "yeah, no."
+  and "No thanks." got no reply at all. All of them now drop the change and restate the terms originally agreed.
+- "That is too expensive.", "Is that the best you can do?", "Can you do it for $50 less?" got no reply. They now get the
+  price for the change again, with the way back to the original terms. Nothing sent while a change is pending is left
+  unanswered any more unless it is a thank-you or a "let me check".
+- "Can we do 60 days instead?" after a price for 90 days of usage was answered with "which term do you mean?". The number
+  now attaches to the one term the change is about, and the change is re-priced.
+- "No problem, go ahead." was logged as the brand approving a video. It is a yes to the change. And "Fine, go ahead."
+  before any contract is signed no longer approves content at all: there is none yet.
+- "Let's cancel the whole thing", "please cancel the campaign", "we'd like to call it off" were not read as cancelling.
+- The simulator now answers half of its declined changes with one of the 21 figure-less refusals. A deal that changes
+  status or gets no reply on one counts under "rejections not recognised": 0 over 3,000 deals.
+
+Checks after this round: 635 tests pass; reading corpora, thread sets and classification sets are unchanged.
+
 ## Not built yet
 
 - Electronic signature. The agreement is a text draft for the creator to review and send.
