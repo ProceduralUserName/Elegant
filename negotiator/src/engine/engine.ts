@@ -61,6 +61,8 @@ export interface Decision {
   escalate: string[]
   /** This turn is about changing terms that were already agreed. */
   amendment: boolean
+  /** An amendment that adds to the agreed deal: what it costs on top of the agreed fee. */
+  addOn?: { extra: number, agreed: number }
   /** a change priced for information only; nothing agreed moves */
   whatIf?: Option
   /** Payments reported so far against the fee, for replies that state them. */
@@ -108,6 +110,9 @@ export function decide(dealIn: Deal, reading: Reading, policy: Policy): { decisi
         decision.notes = ['original_stands']
         decision.options = [deal.agreed]
       }
+    }
+    if (decision.amendment && action === 'COUNTER' && decision.options.length === 1 && deal.agreed && decision.options[0]!.terms.totalFee > deal.agreed.terms.totalFee) {
+      decision.addOn = { extra: decision.options[0]!.terms.totalFee - deal.agreed.terms.totalFee, agreed: deal.agreed.terms.totalFee }
     }
     if (action === 'ACCEPT' && deal.agreed) {
       const amended = deal.amendFloor !== null
@@ -435,7 +440,8 @@ export function decide(dealIn: Deal, reading: Reading, policy: Policy): { decisi
   }
 
   // "What would 2 videos cost, and 4?": they want both priced, so both are priced, side by side.
-  if (clarify.length && clarify.length <= 2 && reading.wantsOptions && !picked && !feeStated && !reading.budgetMax && deal.status === 'open' && deal.amendFloor === null
+  const eitherOr = clarify.length === 1 && clarify[0]!.key === 'videos' && /\beither\b[^.!?\n]{0,80}\bor\b/i.test(clarify[0]!.evidence)
+  if (clarify.length && clarify.length <= 2 && reading.wantsOptions && !picked && (!feeStated || eitherOr) && !reading.budgetMax && deal.status === 'open' && deal.amendFloor === null
     && clarify.every(u => (u.key === 'videos' || u.key === 'usageRightsDays') && (u.kind !== 'range' || u.key === 'videos') && u.candidates.length === 2) && new Set(clarify.map(u => u.key)).size === clarify.length) {
     const v = clarify.find(u => u.key === 'videos')?.candidates
     const u2 = clarify.find(u => u.key === 'usageRightsDays')?.candidates
@@ -490,6 +496,27 @@ export function decide(dealIn: Deal, reading: Reading, policy: Policy): { decisi
   if (!picked && proposal?.length === 1 && !clarify.length && TERM_KEYS.every(k => stated[k] === undefined || stated[k] === proposal[0]!.terms[k]) && (!feeStated || (reading.feePerVideo === null && stated.totalFee === proposal[0]!.terms.totalFee && !/\?/.test(reading.terms.totalFee?.evidence ?? ''))) && !reading.budgetMax
     && reading.provides.legalName && reading.provides.signerName && !reading.pending && !reading.notAgreed
     && reading.intent !== 'reject' && !sig.has('stall')) picked = proposal[0]!
+
+  // "Leave exclusivity out then. We're agreed on the rest.": a yes to our offer minus an add-on, when we have
+  // already put a price in writing for exactly that smaller package. That price is the deal.
+  const trimmed = picked ?? (proposal?.length === 1 ? proposal[0]! : null)
+  if (trimmed && !clarify.length && reading.affirms && !feeStated && deal.amendFloor === null && !deliverablesChanged
+    && !reading.pending && !reading.notAgreed && reading.intent !== 'reject' && !sig.has('stall') && !reading.hypothetical) {
+    const base = trimmed.terms
+    const addOns = ['usageRightsDays', 'sparkAdsDays', 'exclusivityDays'] as const
+    // only an unmistakable removal closes a deal: "leave X out", "take X off", "drop X", "we do not need X"
+    const REMOVAL = /(?<!\b(?:don'?t|do not|not|never|rather not|wouldn'?t|won'?t|can'?t|cannot)\s)\b(?:leav(?:e|ing)\b[^.!?]{0,40}\bout|tak(?:e|ing)\b[^.!?]{0,40}\b(?:off|out)|drop(?:ping)?|remov\w+|skip(?:ping)?|do(?:ing)? without|(?:don'?t|do not|won'?t|will not) need|no need for|not needed|scrap|forget (?:about )?the)\b/i
+    const dropped = addOns.filter(k => stated[k] === 0 && base[k] > 0 && REMOVAL.test(reading.terms[k]?.evidence ?? ''))
+    const others = TERM_KEYS.filter(k => stated[k] !== undefined && stated[k] !== base[k] && !dropped.includes(k as typeof addOns[number]))
+    if (dropped.length && !others.length) {
+      const terms = { ...base, ...Object.fromEntries(dropped.map(k => [k, 0])) } as typeof base
+      const was = deal.quoted?.[packageKey(terms)]
+      if (was !== undefined && was < base.totalFee) {
+        terms.totalFee = was
+        picked = { ...trimmed, terms, cost: cost(terms, policy), ratio: ratio(terms, policy, deal.category) }
+      }
+    }
+  }
 
   // ── a clean yes to one of our options ──
   if (picked && !deliverablesChanged && TERM_KEYS.every(k => stated[k] === undefined || stated[k] === picked!.terms[k])
@@ -833,6 +860,16 @@ function after(
   const unclear = reading.unresolved.length > 0
   // A colleague's notes, or a faulty memory, put different figures on the agreement. We say what was agreed;
   // we do not reopen it. Only a request to change the terms does that.
+  // "Deal at $1,150?", "ok $1,200. done." after $1,300 was agreed: a yes that carries a lower fee is not a yes to
+  // the agreement. The agreed figure is put in front of them again, and the creator hears of it.
+  {
+    const fee = reading.terms.totalFee?.value, dep0 = Math.round(agreed.terms.totalFee * agreed.terms.upfrontPct / 100)
+    if (fee !== undefined && fee < agreed.terms.totalFee && fee !== dep0 && fee !== agreed.terms.totalFee - dep0 && fee >= agreed.terms.totalFee * 0.4 && (reading.affirms || reading.intent === 'accept')
+      && !reading.feePerVideo && !sig.has('payment_sent') && !sig.has('change_terms') && !reading.hypothetical && !deal.closing?.contractSigned && deal.amendFloor === null && deal.status === 'agreed') {
+      if (!differing.includes('totalFee')) differing.push('totalFee')
+      reading.disputesFigure = true
+    }
+  }
   if ((reading.disputesFigure || (differing.length && (reading.notAgreed || reading.checksTerms))) && deal.amendFloor === null && !sig.has('change_terms') && deal.status === 'agreed') {
     if (sig.has('handoff')) deal.contactName = reading.contactName ?? null
     return out('FOLLOWUP', { notes: sig.has('handoff') ? ['handoff', 'terms_stand'] : ['terms_stand'], options: [agreed], escalate: [`The brand restated the agreed terms differently${differing.length ? ` (${differing.map(k => TERM_LABEL[k]).join(', ')})` : ''}. I replied with the terms as agreed.`] })

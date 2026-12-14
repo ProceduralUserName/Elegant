@@ -68,6 +68,8 @@ export interface Say {
   /** Our last options, quoted back under the reply and sometimes echoed in the text. */
   ourOptions?: { label: string, fee: number, videos: number }[]
   oldFee?: number | null
+  /** A yes to our option with one add-on taken out of it. */
+  drops?: 'usageRightsDays' | 'sparkAdsDays' | 'exclusivityDays'
   /** How many deliverables the deal is about, when this email does not restate them. */
   packageSize?: number
 }
@@ -194,6 +196,10 @@ export function write(r: Rng, s: Sender, say: Say): string {
       } else {
         const body = termSentences(r, say)
         lines.push(body.join(' '))
+      }
+      if (say.drops) {
+        const what = say.drops === 'usageRightsDays' ? 'the usage rights' : say.drops === 'sparkAdsDays' ? 'the Spark Ads' : 'the exclusivity'
+        lines.push(pick(r, [`Leave ${what} out. We are agreed on the rest.`, `Please take ${what} off, everything else is fine.`, `We can do without ${what}. The rest is agreed.`, `Drop ${what}, we will not need it after all.`, `No need for ${what} this time.`]))
       }
       lines.push(pick(r, ['Would that work?', 'Let us know.', 'Hope we can make this work.', 'Can you do that?']))
       break

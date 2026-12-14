@@ -47,6 +47,9 @@ const MORE: Rule[] = [
   ['payment_sent', /\b(?:deposit|payment|balance|remainder|rest|second half|first half|instal+ment) of \$\s?[\d,.]+ (?:was|has been|is now|got) (?:\w+ )?(?:paid|sent|wired|settled|transferred|released|processed)\b/i, NOT_YET],
   ['payment_sent', /\b(?:deposit|payment|balance|transfer|funds|remaining|rest|final|last)\b(?: of \$?\s?[\d,.]+| (?:usd |eur )?\$?\s?[\d,.]+)?\s(?:\w+\s){0,2}?(?:went out|has gone out|have gone out|has been released|was released|has cleared|has left)\b/i, NOT_YET],
   ['payment_sent', /\b(?:final|remaining|second|last|first|upfront|other) (?:usd |eur |\$)?\s?[\d,.]+ (?:\w+ )?(?:was|has been|were|is|got) (?:\w+ )?(?:paid|sent|wired|transferred|remitted)\b/i, NOT_YET],
+  ['content_approved', /(?<!\b(?:once|after|when|if|until|unless|are|were|is) )\ball (?:three|four|five|six|\d|of them|of the (?:videos?|drafts?|cuts?)) (?:(?:are|is|have been|were) )?(?:now |finally )?approved\b(?!\s*\?)/i],
+  ['payment_sent', /\b(?:sent|paid|wired|transferred) (?:you |over |u )?(?:the |what'?s )(?:rest|remainder|balance) (?:of (?:the|your) (?:money|payment|fee|invoice|amount|total)|left)\b/i, NOT_YET],
+  ['brief_sent', /\b(?:things|points|bits|details) (?:i|we)(?:'?d| would) (?:love|like|want) (?:you|u) to (?:mention|say|cover|include|hit|talk about)\b[^?\n]{0,10}:/i],
   ['payment_sent', /\b(?:sent|paid|wired|zelled|venmoed|transferred) (?:you |over |u )?the (?:other|second|last|remaining) (?:half|part|bit|payment|instal+ment|\d+ ?%)|\bpaid (?:you |u )?(?:the|what'?s) (?:rest|remainder|remaining|left)\b|\b(?:remainder|rest|balance|second half|final payment|money|funds|payment)\b (?:has |have )?(?:now )?left (?:our|the|my) (?:account|bank)\b/i, NOT_YET],
   ['contract_signed', /\bsigned it\b(?! yet)[^.?!\n]{0,25}\b(?:n|and|&|then) (?:sent|mailed|emailed|returned) (?:it )?back\b|\bsigned it on my (?:phone|laptop|ipad|tablet)\b/i, NOT_YET],
   ['revision_request', /\b(?:drafts?|vid|video|cut|edit|first one|second one)\b[^\n]{0,120}\b(?:can|could) (?:it|she|maya) (?:be|make it|get) (?:a bit |a little |a touch )?(?:more|less|shorter|punchier|faster|brighter|louder|quieter)\b|\b(?:beginning|intro|opening|start|ending) (?:kinda |really )?(?:drags|is too slow|is too long|feels slow)\b/i],
@@ -233,6 +236,11 @@ function readDetails(text: string): Details {
     const own = new RegExp(`\\b(?:I'm|I am|This is|My name is) ([A-Z][a-zÀ-ÿ'-]+ [A-Z][a-zÀ-ÿ'-]+),? (?:the )?(?:owner|founder|co-?founder|CEO|director|president|managing director|proprietor) (?:of|at) ((?:[A-Z][\\w&'-]*[ \\t]+){1,5}${LEGAL_SUFFIX})`).exec(text)
     if (own && emails.length === 1) { signerName = own[1]!; if (!d.legalName) d.legalName = own[2]!.replace(/[.,]+$/, '') }
   }
+  if (!signerName) {
+    // "It's just me - Nora Lindqvist, Petal & Pine (we're not an LLC, is that a problem?), nora@petalandpine.example"
+    const justMe = /\b(?:[Ii]t'?s|[Ii]ts|[Tt]hat'?s|[Tt]hat would be|[Ii]t is) (?:just |only )?me\s*[-\u2013\u2014:,]\s*([A-Z][a-zÀ-ÿ'-]+ [A-Z][a-zÀ-ÿ'-]+),\s*([A-Z][\w&'-]*(?: [A-Z&][\w&'.-]*){0,4}),\s*([\w.+-]+@[\w-]+(?:\.[\w-]+)+)/.exec(text.replace(/\s*\([^)\n]{0,80}\?\)/g, ''))
+    if (justMe) { signerName = justMe[1]!; if (!d.legalName) d.legalName = justMe[2]!; if (!d.signerEmail) d.signerEmail = justMe[3]! }
+  }
   if (!signerName && signerCue.test(text)) {
     // "thats Kofi Mensah-Lindqvist btw. email for signing is ...": the writer names themselves as the signer
     const self = /\b(?:that'?s|[iI]'?m|im|[iI] am|[iI]t'?s now|(?:is|will be) now|my (?:full )?name(?: is|'?s)|name'?s) ([A-Z][a-zA-ZÀ-ÿ'-]+ [A-Z][a-zA-ZÀ-ÿ'-]+)\b(?! (?:Ltd|LLC|Inc|GmbH|Limited|Foods|Co)\b)/.exec(text)
@@ -264,6 +272,11 @@ function readDetails(text: string): Details {
   if (moved) d.postDate = (moved[1] ?? moved[2] ?? moved[3])!
   else if (post && !past) d.postDate = (post[1] ?? post[2])!
   else if (dayDate && !post) d.postDate = dayDate[1]!
+  // "both posted in the same week, March 10-14", "live between March 10 and 14": a window named for posting
+  if (!d.postDate) {
+    const range = new RegExp(`\\b(?:post(?:s|ed|ing)?|(?:go(?:es|ing)? )?live|publish(?:ed|ing)?|up|out)\\b[^.!?\\n:]{0,45}?\\b((?:the week of )?${MONTH}\\.?\\s+\\d{1,2}(?:st|nd|rd|th)?\\s?(?:-|\u2013|to|and|through|thru)\\s?(?:${MONTH}\\.?\\s+)?\\d{1,2}(?:st|nd|rd|th)?)`, 'i').exec(text)
+    if (range && !/\b(?:went|was|were|been|got|already)\b/i.test(text.slice(Math.max(0, range.index - 14), range.index))) d.postDate = range[1]!
+  }
   // "can it be up by the 20th?"
   if (!d.postDate) {
     const nth = /\b(?:live|up|posted|out|published|online)\s(?:by|before|on)\s(the\s\d{1,2}(?:st|nd|rd|th))\b/i.exec(text)

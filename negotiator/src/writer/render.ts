@@ -292,6 +292,7 @@ export function render(decision: Decision, deal: Deal, creator: Creator, answers
         else if (!fits.length) lines.push(`I know that is above the ${shown} you mentioned. If that figure is fixed, tell me and I will look at what I can fit to it.`, '')
       }
       if (decision.heard?.offer !== undefined && !decision.amendment) lines.push(`I have your ${money(decision.heard.offer)} in mind. For this scope I cannot get all the way there${opts.length > 1 ? ', which is why there is a second option' : ''}; the above is the closest I can offer right now.`, '')
+      if (decision.addOn) lines.push(`That is ${money(decision.addOn.extra)} on top of the ${money(decision.addOn.agreed)} we agreed.`, '')
       currencyLine()
       answerBlock()
       lines.push(decision.suggested ? (opts.length > 1 ? 'Let me know which option works, or tell me what you would change, and I will take it from there.' : 'If that works, reply to confirm; if you had something different in mind, tell me and I will re-quote.') : opts.length > 1 ? 'Let me know which option works and I will send the agreement over.' : 'If that works, reply to confirm and I will send the agreement over.')

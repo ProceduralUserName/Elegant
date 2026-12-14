@@ -3266,3 +3266,193 @@ describe('round twenty-six: an agency with legal redlines', () => {
     expect(t.escalations.length).toBe(1)
   })
 })
+
+describe('round twenty-seven: a yes that carries something else', () => {
+  it('does not take "Deal at $1,150?" or "ok $1,200. done." as a yes to $1,300 once that is agreed', () => {
+    const agreed = () => say(say(newDeal('r27a'), 'Need 2 TikTok videos. Rate?').deal, 'Fine, 2 regular videos then.')
+    expect(agreed().deal.agreed?.terms.totalFee).toBe(1300)
+    let t = say(agreed().deal, "Deal at $1,150? That's what I've got approved.")
+    expect(t.email).toMatch(/Those are not quite the figures we agreed/)
+    expect(t.email).toMatch(/2 videos: \$1,300/)
+    expect(t.escalations.join(' ')).toMatch(/restated the agreed terms differently \(fee\)/)
+    t = say(agreed().deal, "ok $1,200. done. PeakFuel Nutrition Inc. I'll be signing - Tom Reilly, tom@peakfuel.example")
+    expect(t.email).toMatch(/Those are not quite the figures we agreed/)
+    expect(t.deal.agreed?.terms.totalFee).toBe(1300)
+    expect(t.deal.details).toMatchObject({ signerName: 'Tom Reilly', signerEmail: 'tom@peakfuel.example' })
+    // the deposit named after agreement is not a dispute
+    t = say(agreed().deal, 'Ok, so $650 upfront then. Deal.')
+    expect(t.email).not.toMatch(/not quite the figures/)
+  })
+
+  it('takes a yes that hangs only on a posting date as a yes, and puts the date to the creator', () => {
+    for (const b of ['Ok deal, but both have to go live the week of March 10.', 'Fine, 2 videos then. But we need them both posted in the same week, March 10-14.']) {
+      const t = say(say(newDeal('r27d'), 'Need 2 TikTok videos. Rate?').deal, b)
+      expect(t.decision.action, b).toBe('ACCEPT')
+      expect(t.email, b).toMatch(/Noted on the timing/)
+      expect(t.escalations.join(' '), b).toMatch(/wants the content live/)
+    }
+    let t = say(say(newDeal('r27d2'), 'Need 2 TikTok videos. Rate?').deal, 'Ok deal, but we can only do $900 if they go live March 10.')
+    expect(t.decision.action).toBe('COUNTER')
+    t = say(say(newDeal('r27d3'), 'Need 2 TikTok videos. Rate?').deal, 'Sounds good, but I need to check with my boss before March 10.')
+    expect(t.decision.action).toBe('WAIT')
+  })
+
+  it('prices "either 1 video or 3", then "And 2?", and passes a duet request to the creator', () => {
+    let t = say(newDeal('r27e'), 'Hey Maya, Tom from PeakFuel. Still interested in a collab?')
+    t = say(t.deal, "We're thinking either 1 video at around $600, or 3 videos if you can do a package deal. What would 3 cost?")
+    expect(t.decision.options.map(o => o.terms.videos)).toEqual([1, 3])
+    t = say(t.deal, 'Hmm. And 2?')
+    expect(t.decision.options.map(o => o.terms.videos)).toEqual([2])
+    t = say(t.deal, "Can one of them be a duet with our athlete's video instead of a regular video?")
+    expect(t.escalations.length).toBe(1)
+    expect(t.decision.action).not.toBe('ACCEPT')
+  })
+})
+
+describe('round twenty-seven: a first-time founder', () => {
+  const thread = [
+    "Hi! I'm Nora, founder of Petal & Pine (handmade soap). I saw your video about morning routines and loved it. I don't really know how this works - do you do paid posts? What do you charge?",
+    "Oh wow ok. I was thinking more like $150 and I send you a gift box worth $80. I'm tiny, just me and my sister.",
+    'Could I pay $200 now and $200 after it does well?',
+    "OK. I talked to my sister. We can do $450 for one video, that's our absolute max. If that doesn't work I totally understand.",
+    "Alright, we'll stretch to it. One video. What happens now?",
+    "It's just me - Nora Lindqvist, Petal & Pine (we're not an LLC or anything, is that a problem?), nora@petalandpine.example",
+  ]
+  const closed = (): Turn => {
+    let t = say(newDeal('r27n'), thread[0]!)
+    for (const m of thread.slice(1)) t = say(t.deal, m)
+    return t
+  }
+  it('takes her own name, trading name and address as the yes to the one offer standing', () => {
+    const t = closed()
+    expect(t.decision.action).toBe('ACCEPT')
+    expect(t.deal.agreed?.terms.videos).toBe(1)
+    expect(t.deal.details).toMatchObject({ signerName: 'Nora Lindqvist', legalName: 'Petal & Pine', signerEmail: 'nora@petalandpine.example' })
+  })
+  it('answers who writes the script, takes talking points as the brief and "the rest of the money" as payment', () => {
+    let t = say(closed().deal, 'Sent the deposit! And the box goes out tomorrow. Do you want me to tell you what to say or do you come up with it?')
+    expect(t.email).toMatch(/I write and film it myself/)
+    expect(t.escalations).toHaveLength(0)
+    t = say(t.deal, "Here's a few things I'd love you to mention: handmade in Vermont, palm oil free, the lavender one is our bestseller. Is that ok?")
+    expect(t.deal.closing?.briefReceived).toBe(true)
+    expect(t.email).toMatch(/Thanks for the brief/)
+    t = say(t.deal, "Just saw the draft!!! I love it so much I'm crying. Only thing - you said 'Petal and Pine soap' but can you say 'Petal and Pine handmade soap'? If it's too much trouble don't worry.")
+    expect(t.email).toMatch(/Thanks for the feedback/)
+    t = say(t.deal, 'Perfect. Post it!')
+    expect(t.deal.closing?.contentApproved).toBe(true)
+    t = say(t.deal, "It's live!! We already got 12 orders!! Thank you thank you. I sent the rest of the money. Can I put the video on my website?")
+    expect(t.deal.closing?.paid).toBe(true)
+    expect(t.email).toMatch(/needs usage rights, which are not part of what we agreed/)
+  })
+  it('prices a late add-on as what it costs on top of the agreed fee', () => {
+    const base = closed()
+    const fee = base.deal.agreed!.terms.totalFee
+    const t = say(base.deal, 'How much for a year on the website?')
+    expect(t.decision.options[0]?.terms.usageRightsDays).toBe(365)
+    expect(t.decision.addOn).toEqual({ extra: t.decision.options[0]!.terms.totalFee - fee, agreed: fee })
+    expect(t.email).toMatch(/on top of the \S+ we agreed/)
+    expect(t.deal.agreed?.terms.totalFee).toBe(fee)
+  })
+})
+
+describe('round twenty-seven: an agency that trims the package and books again', () => {
+  const opening = [
+    "Hello Maya, I'm Priyanka from Kettle & Co's influencer team. We're planning our spring campaign and want 3 TikTok videos plus one TikTok LIVE in April. Budget is flexible but we need 60 days of paid usage and whitelisting. Can you share a quote?",
+    "Thanks. That's a bit higher than we planned. If we drop the live, what does it look like? Also, is the usage 60 days per video or from the first post?",
+    'OK. My manager says we can do $2,400 all in for the 3 videos with 60 days usage and spark ads. Can you meet us there?',
+    'Understood. What if we commit to a second campaign in June - would that get us to $2,400?',
+    "Fine, let's go with your last number. Before I send for signature: can you confirm you haven't worked with any other kettle or tea brands in the last 3 months? And can you add 30 days exclusivity for tea/kettles?",
+  ]
+  const play = (msgs: string[]): Turn[] => {
+    const turns: Turn[] = []
+    let deal = newDeal('r27k')
+    for (const m of msgs) { const t = say(deal, m); turns.push(t); deal = t.deal }
+    return turns
+  }
+  it('answers the questions asked along the way and gives nothing for a promise of later work', () => {
+    const t = play(opening)
+    expect(t[1]!.email).toMatch(/usage period runs once, from the first post/)
+    expect(t[1]!.escalations).toHaveLength(0)
+    expect(t[2]!.reading.questions).toHaveLength(0)
+    expect(t[3]!.email).toMatch(/I price each campaign when it is booked/)
+    // whether she has worked with a competitor is hers to say
+    expect(t[4]!.email).not.toMatch(/Recent partners/)
+    expect(t[4]!.escalations.length).toBeGreaterThan(0)
+    expect(t[4]!.decision.options[0]?.terms.exclusivityDays).toBe(30)
+  })
+  it('closes without the add-on, at the price already quoted without it, when the brand drops it in its yes', () => {
+    const t = play(opening)
+    const before = t[3]!.decision.options[0]!.terms
+    const withExcl = t[4]!.decision.options[0]!.terms
+    expect(withExcl.totalFee).toBeGreaterThan(before.totalFee)
+    const yes = say(t[4]!.deal, "Hmm, that's more than I expected for exclusivity. Leave exclusivity out then. We're agreed on the rest.")
+    expect(yes.decision.action).toBe('ACCEPT')
+    expect(yes.deal.agreed?.terms.exclusivityDays).toBe(0)
+    expect(yes.deal.agreed?.terms.totalFee).toBe(before.totalFee)
+    expect(yes.deal.agreed?.terms.usageRightsDays).toBe(60)
+  })
+  it('answers invoicing, the script and a referral, hears "all three approved", and rebooks the same package', () => {
+    let t = say(play(opening)[4]!.deal, "Hmm, that's more than I expected for exclusivity. Leave exclusivity out then. We're agreed on the rest.")
+    const fee = t.deal.agreed!.terms.totalFee
+    t = say(t.deal, 'Legal entity: Kettle & Co Ltd. Signatory: James Okafor, Head of Marketing, james.okafor@kettleandco.example. Please send the contract to him and cc me.')
+    t = say(t.deal, 'James signed this morning. Finance asks: can you invoice us in two parts, and do you need a PO number on it? PO is KC-20417.')
+    expect(t.email).toMatch(/invoicing is in two parts/)
+    expect(t.email).toMatch(/do not need a purchase order number/)
+    t = say(t.deal, "Products shipped via DPD, tracking 15501234567890. Brief attached - note the hook must mention 'boils in 45 seconds'.")
+    t = say(t.deal, 'Quick one - our CEO wants to see the script before you film. Is that possible? Not a blocker.')
+    expect(t.email).toMatch(/script or outline before filming/)
+    t = say(t.deal, 'Deposit was paid yesterday, ref KC-20417-A.')
+    t = say(t.deal, 'Unrelated: our sister brand Mugsy wants to work with you too. Who should they contact?')
+    expect(t.email).toMatch(/They can write to me directly at this address/)
+    t = say(t.deal, 'All three approved now.')
+    expect(t.deal.closing?.contentApproved).toBe(true)
+    t = say(t.deal, 'Balance paid today, thanks for everything.')
+    expect(t.deal.status).toBe('complete')
+    t = say(t.deal, "We'd like to book the same again for June. Same terms?")
+    expect(t.decision.options[0]?.terms).toMatchObject({ videos: 3, usageRightsDays: 60, sparkAdsDays: 60, exclusivityDays: 0, totalFee: fee })
+    t = say(t.deal, 'Yes, go ahead.')
+    expect(t.decision.action).toBe('ACCEPT')
+    expect(t.deal.agreed?.terms.totalFee).toBe(fee)
+  })
+  it('a rebooking in the same email as the last payment books nothing yet', () => {
+    let t = say(play(opening)[4]!.deal, "Leave exclusivity out then. We're agreed on the rest.")
+    t = say(t.deal, 'Legal entity: Kettle & Co Ltd. Signatory: James Okafor, james.okafor@kettleandco.example.')
+    t = say(t.deal, 'Deposit was paid yesterday.')
+    t = say(t.deal, "Balance paid today. It's been a pleasure - we'd like to book the same again for June. Same terms?")
+    expect(t.email).toMatch(/On working together again: yes/)
+    expect(t.deal.status).not.toBe('open')
+  })
+})
+
+describe('round twenty-seven: an add-on that is mentioned is not an add-on removed', () => {
+  const offer = (): Turn => say(newDeal('r27x'), 'We want 2 videos with 60 days of usage rights and 30 days of exclusivity. Please send a quote.')
+  it('keeps the add-on when the brand says it has no changes to it, or tells us not to drop it', () => {
+    for (const yes of [
+      'That works. No changes to the usage rights.',
+      "Agreed. Don't leave the exclusivity out, we need it.",
+      'Sounds good. Not sure about exclusivity yet, leave it in for now.',
+    ]) {
+      const base = offer()
+      const o = base.decision.options[0]!.terms
+      const t = say(base.deal, yes)
+      expect(t.reading.terms.usageRightsDays?.value ?? o.usageRightsDays, yes).toBe(60)
+      expect(t.reading.terms.exclusivityDays?.value ?? o.exclusivityDays, yes).toBe(30)
+      if (t.deal.agreed) expect(t.deal.agreed.terms, yes).toMatchObject({ usageRightsDays: 60, exclusivityDays: 30, totalFee: o.totalFee })
+    }
+  })
+  it('never closes with an add-on the brand took out, and re-quotes when the smaller package has no price yet', () => {
+    for (const yes of [
+      'That works. Leave the exclusivity out, we are agreed on the rest.',
+      'Please take the exclusivity off, everything else is fine.',
+      'We can do without the exclusivity. The rest is agreed.',
+      'Agreed, but drop the exclusivity, we will not need it after all.',
+    ]) {
+      const base = offer()
+      const t = say(base.deal, yes)
+      expect(t.reading.terms.exclusivityDays?.value, yes).toBe(0)
+      expect(t.deal.agreed, yes).toBeNull()
+      expect(t.decision.options[0]?.terms.exclusivityDays, yes).toBe(0)
+      expect(t.decision.options[0]!.terms.totalFee, yes).toBeLessThan(base.decision.options[0]!.terms.totalFee)
+    }
+  })
+})

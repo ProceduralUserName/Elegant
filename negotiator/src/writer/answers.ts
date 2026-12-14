@@ -110,8 +110,38 @@ export function answerQuestions(questions: Question[], creator: Creator, ratesCo
       // contract points from the brand's legal side: the creator settles each one
       if (question.category === 'contract' && /\bredlin\w+|\bkill fee\b|\bclause\b|\bprovision\b|\bowns? the\b|\b(?:legal|counsel|lawyers?)\b/.test(ql))
         return { question, text: `On the contract points: I will go through each of them and come back to you.${agreed ? ' Until then the terms we agreed stay as they are.' : ''}`, tell: true }
+      // "can you confirm you haven't worked with any other tea brands in the last 3 months?": only the creator can vouch for that
+      if (/\b(?:haven'?t|have not|has not|hasn'?t|not|never) (?:\w+ )?(?:worked|partnered|collaborated|posted|done (?:anything|work|content))\b[^?]{0,60}\b(?:other|another|competing|competitors?|rival|similar)\b|\bconflicts? of interest\b|\b(?:worked|working|partnered|partnering|deals?) with (?:any )?(?:of )?(?:our |a |direct )?(?:competitors?|competing brands?|rivals?)\b|\bcompetitors?\b[^?]{0,40}\b(?:recently|in the (?:last|past)|currently|right now|at the moment)\b/.test(ql))
+        return { question, text: null }
+      // "is the usage 60 days per video or from the first post?"
+      if (/\busage\b|\brights\b|\bwhitelist|\bspark\b/.test(ql) && /\bper (?:video|post)\b|\beach (?:video|post)\b|\bfrom (?:the )?(?:first|each|last|date|day|when|posting|go-?live)\b|\bwhen do(?:es)? (?:it|the|they)\b[^?]{0,20}\b(?:start|begin|run from)\b|\bstarts? (?:from|on|when|counting)\b/.test(ql) && !/\$\s?\d/.test(ql))
+        return { question, text: 'The usage period runs once, from the first post, and covers every video in the deal; it is not counted separately for each video.' }
+      // "can you invoice us in two parts?"
+      if (/\binvoic\w+ (?:us |me |it |this )?(?:in|as|into) (?:two|2) (?:parts|halves|invoices|stages|instal+ments)\b|\b(?:two|2|separate) invoices\b/.test(ql)) {
+        const up = terms?.upfrontPct ?? d.upfrontPct
+        if (up > 0 && up < 100) return { question, text: `Yes: invoicing is in two parts, one for the ${up}% upfront and one for the balance.` }
+      }
+      // "do you need a PO number on it?"
+      if (/\b(?:po|p\.o\.|purchase order)\b/.test(ql) && /\b(?:need|require|want|necessary|needed|required|should (?:we|i)|do (?:we|i))\b/.test(ql) && !/\b(?:what|which|where)\b[^?]{0,20}\b(?:po|purchase order)\b/.test(ql))
+        return { question, text: `${me ? 'I do not need a purchase order number on my side' : 'No purchase order number is needed on our side'}; if you use one, send it and it goes on the invoice.` }
+      // "our sister brand wants to work with you too. Who should they contact?"
+      if (/\bwho (?:should|can|do|would) (?:they|he|she|our \w+(?: \w+)?|the \w+ team) (?:contact|reach out to|e-?mail|write to|speak (?:to|with)|talk to|get in touch with)\b|\bbest (?:contact|person|e-?mail)\b[^?]{0,30}\bfor (?:them|that|her|him)\b/.test(ql))
+        return { question, text: `They can write to ${me ? 'me' : 'us'} directly at this address.`, tell: true }
+      // "we're not an LLC or anything, is that a problem?"
+      if (/\bnot (?:an? )?(?:llc|ltd|inc|corporation|incorporated|registered (?:company|business)|(?:real|proper|registered) company)\b|\bsole (?:trader|proprietor)\b|\bno (?:company|business) name\b/.test(ql))
+        return { question, text: 'That is no problem: the agreement can be made out to you in your own name, or to the name you trade under.' }
+      // "do I tell you what to say, or do you come up with it?"
+      if (/\b(?:tell|give|send) (?:you|u) (?:what to say|a script|the script|the wording)\b|\bdo (?:you|u) (?:come up with|write|make up|decide) (?:it|the script|what to say|the content|the idea|your own script)\b|\bwho (?:writes|comes up with) (?:the script|it|the content)\b/.test(ql))
+        return { question, text: `${me ? 'I write and film it myself, in my own voice' : creator.handle + ' writes and films it in their own voice'}. Send me the points you want covered and anything that must or must not be said, and ${me ? 'I will work them in' : 'they will be worked in'}; you see a draft before anything is posted.` }
+      // "do you do paid posts?": the rate in the reply is the answer
+      if (!agreed && /\bdo (?:you|u) (?:do|take|accept|offer|work on) (?:paid|sponsored|brand(?:ed)?) (?:posts?|videos?|content|collab\w*|partnerships?|deals?|work)\b/.test(ql) && ql.length <= 120) return { question, text: '' }
       // "is there a version of this package that fits?": the options in the reply are the answer
       if (!agreed && ratesCovered && /\bis there (?:a|any|some) (?:version|option|package|way|variant)\b[^?]{0,50}\b(?:fits?|works?|within|under|for (?:that|this|our budget))\b/.test(ql) && ql.length <= 140) return { question, text: '' }
+      // "if we drop the live, what does it look like?": the re-quote is the answer
+      if (!agreed && ratesCovered && /\bwhat (?:does|would|will|do) (?:it|that|this|things|the (?:price|quote|total|numbers?|package)) (?:then )?(?:look like|come (?:out )?(?:to|at)|be)\b/.test(ql) && ql.length <= 140) return { question, text: '' }
+      // "what if we commit to a second campaign in June, would that get us to $2,400?": each campaign is priced when it is booked
+      if (/\b(?:commit\w*|sign(?:ing)? up|guarantee\w*|promis\w+) (?:to |you )?(?:a |an |another |more |\d |two |three )?(?:second |2nd |more |further |future |follow-?up |repeat )?(?:campaigns?|videos?|deals?|collab\w*|work|bookings?)\b|\b(?:long[- ]term|ongoing|repeat|future|more) (?:work|business|campaigns?|deals?|partnership|collab\w*)\b/.test(ql) && /\b(?:would|could|does|can|will) (?:that|it|this|you|we)\b|\bdiscount|\bbetter (?:rate|price)\b|\bget us\b/.test(ql))
+        return { question, text: `On a second campaign: I would be glad to do one, and I price each campaign when it is booked rather than discounting this one against it.` }
       // "can we get the performance stats after 7 days?": the figures for this campaign, not the account's averages
       if (/\b(?:stats?|statistics|analytics|insights|metrics|numbers|results|performance|report\w*|screenshots?)\b/.test(ql) && /\b(?:after (?:\d+|a|one|two|the|it|they|posting|launch|the campaign)|\d+[- ]days?|once (?:it|they|the \w+) (?:is|are|go|goes|has|have) (?:been )?live|post-?campaign|when the campaign (?:ends|is over)|at the end)\b/.test(ql) && !/\b(?:media kit|recent|average|typical|usual)\b/.test(ql))
         return { question, text: 'Yes, I can share the numbers for the content once it has been live for a while; I will confirm exactly what I can send and when.', tell: true }
@@ -437,7 +467,7 @@ export function answerQuestions(questions: Question[], creator: Creator, ratesCo
     // "can you repost it at a better time?" asks the creator to post again: hers to decide
     if (/\b(?:can|could|would|will) (?:you|u|maya|she)\b[^?]{0,30}\b(?:re-?post|re-?upload|post (?:it|them|this|that|the (?:video|videos|content)) again|take (?:it|them) down and)\b/.test(q)) return { question, text: null }
     // reposting is what usage rights are for: answered from the terms on the table
-    if (terms && /\brepost|re-?share|repurpos|(?:use|post|share|put) (?:the |these |those |it |them |maya'?s? )?(?:videos? |vids? |content |clips? )?(?:organically )?on our (?:own )?(?:channels?|page|account|instagram|insta|ig|facebook|fb|youtube|feed|profile|tiktok|site|website|socials?)|include any usage/.test(q) && !/paid|ads?\b|spark|whitelist/.test(q)) {
+    if (terms && /\brepost|re-?share|repurpos|(?:use|post|share|put) (?:the |these |those |it |them |maya'?s? )?(?:videos? |vids? |content |clips? )?(?:organically )?on (?:our|my) (?:own )?(?:channels?|page|account|instagram|insta|ig|facebook|fb|youtube|feed|profile|tiktok|site|website|socials?)|include any usage/.test(q) && !/paid|ads?\b|spark|whitelist/.test(q)) {
       return { question, text: terms.usageRightsDays
         ? `Yes. The ${agreed ? 'agreement' : 'offer'} includes usage rights for ${days(terms.usageRightsDays)}, which covers reposting the content on your own channels in that period.`
         : `You may reshare the original post organically with credit. Posting the video itself on your own channels or site needs usage rights, which are not part of ${agreed ? 'what we agreed' : 'the current offer'}. They are available and priced by duration, so tell me how long you would need and I will quote it.` }

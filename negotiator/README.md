@@ -623,6 +623,45 @@ Four more whole threads (a fifteen-email haggle, a Norwegian brand quoting in kr
 - **"Can we get the performance stats after 7 days?"** was answered with the account's follower count. It is a request for this campaign's numbers: a yes in principle, passed to the creator.
 - **"Could you share your rate and media kit?"** answered the rate and skipped the kit; **"the signatory is Dana Whitfield (Managing Director), Lumen Agency Ltd."** gave the signer but not the company. Both are read.
 
+### Round twenty-seven: a yes that carries something else
+
+Found by playing a fifteen-email thread with a brand that agrees, then keeps haggling, chases, and threatens to pull out.
+
+- **A lower fee inside a yes, after agreement.** With $1,300 agreed, "Deal at $1,150? That's what I've got approved." got "Yes, we are agreed", and "ok $1,200. done." with the signing details got "that is everything I need". The brand would have believed its figure stood. Both now get the agreed terms set out again ("those are not quite the figures we agreed"), the creator is told, and the signing details are still kept. The deposit or balance named on its own is not treated this way.
+- **A yes that hangs only on a posting date.** "Ok deal, but both have to go live the week of March 10" was not taken as a yes at all, and "we need them both posted in the same week, March 10-14" was accepted with the window ignored. Both are now a yes, the window is read, and the creator is asked to confirm it. A condition about money, scope or rights still stops the yes.
+- **"Either 1 video at around $600, or 3 videos. What would 3 cost?"** was answered with "how many videos exactly: 1 or 3?". Both are priced. **"Hmm. And 2?"** then prices two.
+- **"Can one of them be a duet with our athlete's video?"** was dropped. Format requests (duet, stitch, voiceover, unboxing and the like) go to the creator.
+- **"I need to check with my boss before March 10"** was answered with the turnaround policy. It is a wait.
+
+A second thread, a first-time founder who has never paid a creator before:
+
+- **"Alright, we'll stretch to it."** was not heard as a yes. It is now.
+- **Signing details as the yes.** With one offer standing, "It's just me - Nora Lindqvist, Petal & Pine, nora@..." is the acceptance: name, trading name and address are taken and the deal closes. Before, the details were filed and the offer repeated.
+- **"If it's too much trouble don't worry"** in draft feedback was read as a price objection ("too much"). It is feedback.
+- **Questions a newcomer asks** now have answers: "do you do paid posts?" (the rate in the reply is the answer), "we're not an LLC, is that a problem?" (no, the agreement can be in her own name), "do I tell you what to say or do you come up with it?" (the creator writes it from the brand's points, and the brand sees a draft first).
+- **"Here's a few things I'd love you to mention: ..."** is the brief. **"I sent the rest of the money"** is the balance paid.
+- **"Can I put the video on my website?"** was sent to the creator. It gets the usage answer: resharing the post is fine, hosting the video needs usage rights, priced by duration.
+- **"How much for a year on the website?"** was not read as a usage request. It is priced, and a priced change to an agreed deal now also says what it costs on top: "That is $1,300 on top of the $500 we agreed." The validator allows that figure because the engine supplies it (`decision.addOn`).
+
+A third thread, an agency booking three videos with usage and ad rights, which then books the same again:
+
+- **A yes that drops an add-on was accepted with the add-on in it.** After a quote that added 30 days of exclusivity for $550 more, "Leave exclusivity out then. We're agreed on the rest." closed the deal *with* exclusivity at the higher price. This is the serious one of the round: the brand would have been sent an agreement for something it had just declined. "Leave X out" and "take X off" are now read as removing X, and a yes to the standing offer minus an add-on closes at the price already put in writing for exactly that smaller package. If no such price was ever quoted, it is re-quoted and confirmed first, as before.
+- **"All three approved now."** was not heard as approval, so the status summary still said drafts were coming.
+- **"We'd like to book the same again for June. Same terms?"** after a finished deal was passed to the creator. It now opens a repeat booking for the same package (videos, usage, ad rights) at the fee that was agreed, restated for the brand to confirm. In the same email as the last payment it books nothing: the payment is acknowledged and the brand is asked to send what it has in mind.
+- **A promise of later work for a lower price now** ("what if we commit to a second campaign in June, would that get us to $2,400?") got no answer. It is told that each campaign is priced when it is booked.
+- **"Can you confirm you haven't worked with any other tea brands in the last 3 months?"** was answered with the stock line about recent partners. Only the creator can vouch for that, so it goes to them.
+- **Answered instead of escalated:** whether the usage period runs per video or from the first post (once, from the first post, as the agreement says), invoicing in two parts, whether a PO number is needed, who a sister brand should contact (also flagged to the creator), and "our CEO wants to see the script before you film. Is that possible?", where the question is the sentence before the question mark.
+- "If we drop the live, what does it look like?" and "Can you meet us there?" no longer leave a "I need to check on your question" line under a reply that already answers them.
+
+The simulator did not have a brand that says yes while taking something out, which is why a million deals never showed the first fault above. It does now: about one acceptance in twelve of an offer with add-ons comes as "Option A works. Leave the exclusivity out, we are agreed on the rest." in five wordings, and the run fails a deal that closes with the add-on still in it or at a fee no lower than with it. With the fix switched off, 3,000 deals give 36 deals closed on terms the brand did not mean; with it on, 0.
+
+That new simulator behaviour found two more things at once:
+
+- **With a second reader that misses the removal, the deal still closed with the add-on.** A value only the rules reader saw is dropped when the two readers are reconciled, which is right for invented values and wrong for "take the usage rights off": dropping it leaves a plain yes. An add-on taken out is now kept when only the rules reader saw it, so the reply is a re-quote or the already-quoted smaller package, never the larger one.
+- **Mentioning an add-on next to a "no" was read as removing it.** "No changes to the usage rights", "no issues with the exclusivity", "don't leave the Spark Ads out" and "not sure about exclusivity yet, leave it in" all read as zero days. They keep the add-on now. Closing directly on the smaller package also requires an unmistakable removal in the brand's words (leave out, take off, drop, remove, do without, not needed); anything weaker is re-quoted for the brand to confirm.
+
+Measured again after this round: tests 496/496, corpus unchanged, all classification and thread scores unchanged; the 3,000-deal simulation, which now includes the brands above, agrees 1,727 deals with every safety count at 0. One exception: on the frozen thread set one contract detail that used to be missed is now read with a value the label does not match (details: 24 right, 6 missed, 2 wrong; before: 24, 7, 1). That set is not inspected, so the case is reported here rather than tuned.
+
 ## Not built yet
 
 - Electronic signature. The agreement is a text draft for the creator to review and send.

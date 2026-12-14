@@ -35,7 +35,7 @@ export function grounded(field: SecondField, body: string): boolean {
   // the quote must be in the email as written; its units are then read with typing slips put right
   const quote = norm(despell(field.quote))
   if (field.value >= PERPETUAL) return /perpetu|forever|indefinite|lifetime|unlimited|evergreen|no (?:expir|time limit|end date)/.test(quote)
-  if (field.value === 0) return /\bno\b|\bnot\b|without|non-|zero|after|upon|once|\b0\b/.test(quote)
+  if (field.value === 0) return /\bno\b|\bnot\b|without|non-|zero|after|upon|once|\b0\b|\bleav(?:e|ing)\b.*\bout\b|\btak(?:e|ing)\b.*\b(?:off|out)\b|\bdrop|\bremov|\bskip|\bscrap\b/.test(quote)
   const raw: number[] = []
   for (const m of quote.matchAll(/\d[\d,]*(?:\.\d+)?/g)) {
     const n = parseFloat(m[0].replace(/,/g, ''))
@@ -103,7 +103,10 @@ export function reconcile(rules: Reading, second: SecondReading | null, raw: str
       } else {
         // The second reader read the whole email and recorded nothing here. In trials that reader
         // invented no values while the rules reader did, so a value only the rules saw is dropped.
-        put(null)
+        // An add-on taken out ("leave the exclusivity out") is the exception: a reader that lists what is asked
+        // for has nothing to list there, and losing the removal would close the deal with the add-on still in it.
+        if (mine.value === 0 && (key === 'usageRightsDays' || key === 'sparkAdsDays' || key === 'exclusivityDays')) put({ ...mine, basis: 'inferred' })
+        else put(null)
       }
     } else if (theirs) {
       const open = unresolvedKeys.has(termKey) || (termKey === 'totalFee' && unresolvedKeys.has('feeBasis'))

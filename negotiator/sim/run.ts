@@ -308,6 +308,7 @@ function playDeal(seed: number, secondP: number | null, life = false): Outcome {
   let sent = firstEmail(r, b)
   let emails = 0
   let changed = false
+  let dropped = false
   const feasibleFee = creator.policy.strategy.floorRatio
   let agreedAt: number | null = null
   let firstAgreed: Option | null = null
@@ -481,6 +482,14 @@ function playDeal(seed: number, secondP: number | null, life = false): Outcome {
       if (sent.say.kind === 'accept' || (sent.say.kind === 'clarify' && sent.say.acceptLabel)) {
         const meant = sent.say.acceptLabel
         if (meant && agreed.label !== meant) problems.push(`BAD COMMITMENT: brand accepted option ${meant}, we closed on ${agreed.label}`)
+      } else if (sent.say.drops) {
+        // a yes minus an add-on: everything else as offered, the add-on gone, and the fee lower than with it
+        for (const k of STATED) {
+          if (k === 'totalFee' || b.claim[k] === null) continue
+          if (agreed.terms[k] !== b.claim[k]) problems.push(`BAD COMMITMENT on ${k}: brand said ${b.claim[k]}, we agreed ${agreed.terms[k]}`)
+        }
+        const was = sent.say.ourOptions?.find(o => o.label === sent.say.acceptLabel)?.fee
+        if (was === undefined || agreed.terms.totalFee >= was) problems.push(`BAD COMMITMENT: ${sent.say.drops} dropped, fee not lower (${agreed.terms.totalFee})`)
       } else {
         // we accepted the brand's own offer: it must be exactly what the brand has claimed
         for (const k of STATED) {
@@ -547,6 +556,18 @@ function playDeal(seed: number, secondP: number | null, life = false): Outcome {
     const scored = options.map(o => ({ o, surplus: maxCash(b, o.terms) - o.terms.totalFee })).sort((x, y) => y.surplus - x.surplus)
     const best = scored[0]!
     if (best.surplus >= 0) {
+      // "Option A works. Leave the exclusivity out, we are agreed on the rest.": a yes with an add-on taken out
+      const addOns = (['usageRightsDays', 'sparkAdsDays', 'exclusivityDays'] as const).filter(k => best.o.terms[k] > 0)
+      if (!dropped && !changed && addOns.length && chance(r, 0.08)) {
+        dropped = true
+        const key = pick(r, addOns)
+        b.want = { ...best.o.terms, [key]: 0 }
+        b.offer = best.o.terms.totalFee
+        b.claim = { ...b.want, totalFee: null }
+        const say: Say = { kind: 'counter', terms: { [key]: 0 }, acceptLabel: best.o.label, ourOptions: ours, drops: key }
+        sent = { text: write(r, b.who, say), say, intent: 'counter' }
+        continue
+      }
       if (b.persona === 'changer' && !changed && chance(r, 0.6)) {
         // "Option A works, but ..." : an acceptance with a changed term is a counter, not a yes
         changed = true
