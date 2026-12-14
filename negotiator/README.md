@@ -757,6 +757,17 @@ Ten unusual opening emails were replayed: an app founder with no budget set, an 
 
 Tests 533/533.
 
+### Round thirty-three: curveballs in the middle of a negotiation
+
+Six new threads were replayed: a brand dangling future work for a discount, a counter with strings attached, a Canadian brand asking about currency and tax, a brand correcting its own budget, a commission offer, and a brand adding and then withdrawing a third video.
+
+- **"Is that price in USD? We're in Canada and pay in CAD."** closed the deal. "We're in" was a yes wherever it stood. It is now a yes only when nothing follows it but a condition ("we're in for the 2 videos"), not a place or a state ("in Canada", "in the middle of planning").
+- **"And is tax included? Do you charge GST?"** got no answer and raised nothing: it was filed as a price question that the quote already covers. Tax questions now get a plain line (the figures are the fee; tax to be confirmed) and go to the creator.
+- **"Ok let's just do the 2 for now at your price"** was answered with both options again, and a later "send the agreement" with "which option?". "Let's just do" is now read as the yes it is, and the count picks the option.
+- **"Pawprint Pet Co, signer Elise Martin, elise@..."** was followed by a request for the company's legal name. A name ending in "Co" before the signer is now taken as the company.
+
+Tests 538/538.
+
 ## Not built yet
 
 - Electronic signature. The agreement is a text draft for the creator to review and send.

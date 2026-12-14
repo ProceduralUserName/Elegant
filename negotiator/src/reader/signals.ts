@@ -102,7 +102,7 @@ export function isNonEnglish(body: string): boolean {
 const THANKS_ONLY = /^(?:\W|\b(?:hi|hey|hello|dear|there|team|good (?:morning|afternoon|evening)|morning|alex|maya|ok|okay|okey|k|great|perfect|awesome|amazing|wonderful|fantastic|lovely|brilliant|cool|nice|super|excellent|sweet|fab|fabulous|thanks?|thank you|thx|ty|cheers|much appreciated|appreciate(?:d)? (?:it|that|this|you|the (?:quick )?(?:reply|response|update|info))?|so much|a lot|a ton|a bunch|again|got it|noted|understood|received|sounds? (?:good|great|perfect)|will do|all good|no worries|no problem|talk soon|speak soon|chat soon|looking forward(?: to (?:it|this|working (?:together|with you)|the (?:video|videos|content|collab))?)?|have a (?:great|good|nice|lovely) (?:day|weekend|week|one|evening)|you too|very|really|that'?s|this is|is|it|for|the|and|so|we|i|are|am|excited|to|get|started|working|together|with|you|on|this|well|received|confirming receipt|confirmed|yes|yep|yup|sure|of course|absolutely|happy|glad|all|set|here|in|touch|best|kind|regards|warm|warmly|sincerely|stay)\b)*$/i
 
 const EMAIL = /\b[\w.+-]+@[\w-]+(?:\.[\w-]+)+\b/g
-const LEGAL_SUFFIX = '(?:[Ss]p\\. z o\\.o\\.|Unipessoal,? Lda\\.?|Lda\\.?|Ltda\\.?|S\\.p\\.A\\.|SpA|S\\.?R\\.?L\\.?|Pte\\.? Ltd\\.?|Sdn\\.? Bhd\\.?|K\\.K\\.|OÜ|S\\.r\\.l\\.|s\\.r\\.o\\.|d\\.o\\.o\\.|SARL|S\\.A\\.S\\.|ApS|A\\/S|ASA|AS|AB|Oyj|Oy|N\\.V\\.|Kft\\.|LLC|L\\.L\\.C\\.|Inc\\.?|Incorporated|Corp\\.?|Corporation|Ltd\\.?|Limited|GmbH|LLP|L\\.P\\.|PLC|Pty\\.? Ltd\\.?|Co\\.|Company|S\\.A\\.|S\\.L\\.|SAS|B\\.V\\.|AG|PBC)'
+const LEGAL_SUFFIX = '(?:[Ss]p\\. z o\\.o\\.|Unipessoal,? Lda\\.?|Lda\\.?|Ltda\\.?|S\\.p\\.A\\.|SpA|S\\.?R\\.?L\\.?|Pte\\.? Ltd\\.?|Sdn\\.? Bhd\\.?|K\\.K\\.|OÜ|S\\.r\\.l\\.|s\\.r\\.o\\.|d\\.o\\.o\\.|SARL|S\\.A\\.S\\.|ApS|A\\/S|ASA|AS|AB|Oyj|Oy|N\\.V\\.|Kft\\.|LLC|L\\.L\\.C\\.|Inc\\.?|Incorporated|Corp\\.?|Corporation|Ltd\\.?|Limited|GmbH|LLP|L\\.P\\.|PLC|Pty\\.? Ltd\\.?|Co\\.|Co(?=,|$|\\n)|Company|S\\.A\\.|S\\.L\\.|SAS|B\\.V\\.|AG|PBC)'
 const LEGAL_NAME = new RegExp(`((?:[A-Z0-9À-Ý][\\wÀ-ÿ&'.-]*,?\\s){1,6}${LEGAL_SUFFIX})(?![\\w])`)
 const UP = 'A-ZÀ-ÝŁŚŻŹĆŃŠŽČŘĐŐŰĞİŞ'
 const LET = 'a-zA-ZÀ-ÿĀ-ſ'
@@ -191,7 +191,7 @@ function readDetails(text: string): Details {
   }
   if (!d.legalName && /\bsign(?:s|er|ing|atory)?\b|\blegal\b/i.test(text)) {
     // a company name standing as a sentence of its own next to the signer: "Copperline Cookware Inc. Kat Brandt signs."
-    const own = new RegExp(`(?:^|[\\n.:]\\s*)${LEGAL_VALUE.source}(?=\\s*(?:$|\\n|[A-Z]|,\\s*I\\b))`, 'm').exec(text)
+    const own = new RegExp(`(?:^|[\\n.:]\\s*)${LEGAL_VALUE.source}(?=\\s*(?:$|\\n|[A-Z]|,\\s*I\\b|,\\s*(?:the |our )?sign(?:er|atory|ed by|ing)\\b))`, 'm').exec(text)
     if (own && own[1]!.split(/\s+/).length >= 2 && !/^(?:The|Our|We|Is|It|With|To|For|And|Please|Thanks|Hi|Hello)\b/.test(own[1]!)) d.legalName = own[1]!.replace(/\s+/g, ' ').trim()
     if (!d.legalName) {
       // "the signatory is Dana Whitfield (Managing Director), Lumen Agency Ltd."

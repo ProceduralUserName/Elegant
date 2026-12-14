@@ -3781,3 +3781,37 @@ describe('round thirty-two: first emails that are not a plain booking', () => {
     expect(t.email).toMatch(/\$\d/)
   })
 })
+
+describe('round thirty-three: a place is not a yes, and a plain yes is', () => {
+  const quote = (id: string): Turn => say(newDeal(id), "Hi Maya! Ravi from KettleFit. We want 3 videos with 30 days usage. What's your rate?")
+  it('"We\'re in Canada and pay in CAD" does not close the deal', () => {
+    const t = say(quote('r33a').deal, "Is that price in USD? We're in Canada and pay in CAD.")
+    expect(t.decision.action).not.toBe('ACCEPT')
+    expect(t.deal.agreed).toBeNull()
+    expect(t.email).toMatch(/US dollars/)
+  })
+  it('"we\'re in!" still does', () => {
+    const t = say(quote('r33b').deal, "Great, we're in!")
+    expect(t.deal.agreed).not.toBeNull()
+  })
+  it('a tax question is answered as the creator\'s to confirm, not dropped', () => {
+    const t = say(quote('r33c').deal, 'And is tax included? Do you charge GST?')
+    expect(t.deal.agreed).toBeNull()
+    expect(t.email).toMatch(/On tax/)
+    expect(t.escalations.join(' ')).toMatch(/tax|GST/i)
+  })
+  it('"let\'s just do the 2 at your price" picks the two-video option', () => {
+    let t = say(newDeal('r33d'), "Hi Maya, this is Tom at Brightleaf Tea. We'd love 2 TikTok videos. Budget is $900 total.")
+    expect(t.decision.options.length).toBe(2)
+    t = say(t.deal, "Ok let's just do the 2 for now at your price. But can the first one go live before Dec 20?")
+    expect(t.decision.action).toBe('ACCEPT')
+    expect(t.deal.agreed!.terms.videos).toBe(2)
+  })
+  it('"Pawprint Pet Co, signer Elise Martin, <email>" is everything the agreement needs', () => {
+    let t = say(newDeal('r33e'), 'Hi Maya, Elise at Pawprint (pet food). 2 TikTok videos for $1,300?')
+    t = say(t.deal, 'Yes that works for us!')
+    t = say(t.deal, 'Pawprint Pet Co, signer Elise Martin, elise@pawprint.example')
+    expect(t.deal.details.legalName).toBe('Pawprint Pet Co')
+    expect(t.email).toMatch(/everything I need/)
+  })
+})

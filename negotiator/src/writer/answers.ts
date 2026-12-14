@@ -98,6 +98,9 @@ export function answerQuestions(questions: Question[], creator: Creator, ratesCo
   return questions.map((question) => {
     {
       const ql = question.text.toLowerCase()
+      // "is tax included? do you charge GST?": the quote does not answer that, and how tax applies is the creator's to say
+      if (/\b(?:is|are|does|do|will|would|plus|incl\w*|charg\w+|add\w*|on top)\b[^?]{0,40}\b(?:tax(?:es)?|vat|gst|hst)\b|\b(?:tax(?:es)?|vat|gst|hst)\b[^?]{0,30}\b(?:includ\w+|on top|extra|added|charged)\b/.test(ql) && !/\b(?:w-?9|w-?8|tax form|tax id|vat (?:number|id)|invoice)\b/.test(ql))
+        return { question, text: 'On tax: the figures are the fee itself. I will confirm how tax applies and come back to you on that.', tell: 'The brand asked whether tax (VAT, GST or similar) is included or charged on top. Please confirm how tax applies to this deal.' }
       if (/\bwhy\b[^?]{0,50}\b(?:legal name|company name|signer|signatory|who (?:signs|is signing)|sign\w* (?:details|info\w*)|(?:their|the|an?) e-?mail)\b/.test(ql))
         return { question, text: 'On why I ask: the agreement names the company as the contracting party and is sent to the person signing by email, so I need the legal name, the name of the signer and their email address to prepare it.' }
       if (/\bwhy\b[^?]{0,60}\b(?:charg\w+|pay|cost|extra|fee|free)\b[^?]{0,60}\busage\b|\bwhy\b[^?]{0,30}\busage\b[^?]{0,40}\b(?:extra|cost|charg\w+|separate|not (?:included|free))/.test(ql))
@@ -435,7 +438,7 @@ export function answerQuestions(questions: Question[], creator: Creator, ratesCo
       return { question, text: `The upfront payment is ${usd(up)}, which is ${terms.upfrontPct}% of the ${usd(terms.totalFee)} fee, and the balance is ${usd(terms.totalFee - up)}.` }
     }
     // invoices, tax and how the money travels are the creator's to answer
-    if (/\binvoices?\b|\bvat\b|\btax\b|\bw-?9\b|\bnip\b|netto|swift|iban|bank (?:details|transfer)/.test(q) && !/still owe|how much|when (?:is|does|will|must|do|should)|due\b|deadline|days\b/.test(q)) return { question, text: null }
+    if (/\binvoices?\b|\bvat\b|\bgst\b|\bhst\b|\btax\b|\bw-?9\b|\bnip\b|netto|swift|iban|bank (?:details|transfer)/.test(q) && !/still owe|how much|when (?:is|does|will|must|do|should)|due\b|deadline|days\b/.test(q)) return { question, text: null }
     if (terms && agreed && /(?:till|until|by) when|when (?:must|do|should) we pay|payment deadline|days (?:from|after) (?:the )?invoice|balance (?:is |was )?due|when(?:'?s| is| will) the (?:balance|rest|final payment|second half|payment) (?:be )?due/.test(q)) return { question, text: `The balance is due net ${terms.netDays} from invoice: ${terms.netDays} days from the date on the invoice for the balance, which goes out once the last video is live.` }
     if (agreed && progress.detailsComplete && ((/\b(?:contract|agreement)\b/.test(q) && /when|receive|get|send|sent|did you (?:get|receive)|have (?:you|them)|on file|missing/.test(q)) || /what (?:exactly |else )?is (?:still )?missing|(?:signing )?details already|what (?:else )?do you (?:still )?need/.test(q))) {
       return { question, text: progress.status ?? (progress.contractSigned ? 'The agreement is signed, and nothing more is needed on the paperwork.' : `I have the signing details, thank you, and nothing is missing. ${me ? 'I am giving the agreement a final review' : creator.handle + ' is reviewing the agreement'} and it will go to the signer by email.`) }
