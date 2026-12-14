@@ -421,6 +421,8 @@ function playDeal(seed: number, secondP: number | null, life = false): Outcome {
           const no = deliver({ text: noText, category: 'deal', signals: [], provides: {}, reply: true, questions: 0 }, 'amend:no', { text: noText, say: { kind: 'reject', terms: {} }, intent: 'reject' })
           if (no.decision.action !== 'FOLLOWUP') problems.push(`AMEND no not handled (${no.decision.action})`)
         }
+      } else if (a === 'FOLLOWUP' && turn.decision.notes.includes('limit_stands')) {
+        // the change is past a limit the creator set (payment later than the longest term allowed): saying so, with the agreement unchanged, is the right answer
       } else problems.push(`AMEND not priced (${a})`)
       if (deal.status !== 'agreed' && deal.status !== 'complete') problems.push(`AMEND left the deal ${deal.status}`)
     }

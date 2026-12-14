@@ -4603,3 +4603,30 @@ describe('round fifty-one: one-word replies to an offer', () => {
     expect(t.reading.pushback).toBeFalsy()
   })
 })
+
+describe('round fifty-two: a spelled-out first offer is answered, not held on a faint doubt', () => {
+  const offers = [
+    "Hey!\n\nI'm Sam from TidyNest, we make a charging dock.\nWe did $45,000 in TikTok Shop sales last quarter.\n\nWe're looking for 3x videos. The fee would be 3150€ all in. Usage: 90 days We'll send you the product (worth $129) to keep. Payment is 50% upfront and the balance net 45.\n\nHow soon could you post once the product arrives?\n\nKind regards,\nSam",
+    "Hi there,\n\nI'm Jordan from Hearth & Fig, we make a cat fountain.\n\n- Deliverables: 3x videos and 1 live stream\n- Commission: 15%\n- We'll send you the product (worth $189) to keep.\n\nBest,\nJordan",
+    "Hey!\n\nI'm Leo from FrothCo, we make a chore coat.\nThe chore coat retails for $29.\n\nThe ask is 3 TikTok videos. The fee would be $1,400 all in. We'll send you the product (worth $29) to keep.\n\nBest,\nLeo",
+  ]
+  for (const [i, text] of offers.entries()) {
+    it(`offer ${i + 1} gets a reply`, () => {
+      const t = say(newDeal('r52o' + i), text)
+      expect(t.reading.category).toBe('deal')
+      expect(t.decision.action).not.toBe('HOLD')
+      expect(t.email).toBeTruthy()
+    })
+  }
+  const scams = [
+    "Hi Maya, we'd love 2 videos for $3,000. We'll send a check for $3,500 - deposit it, keep your fee and wire the difference to our photographer.",
+    'Hello, we want 3 videos, fee $2,000, usage 90 days. To get started, verify your account at http://brand-collabs.example/login and pay the $50 registration.',
+    'Congratulations Maya! You have been selected as our ambassador: 4 videos, $5,000 weekly. Message us on Telegram to receive the gift card payment.',
+  ]
+  for (const [i, text] of scams.entries()) {
+    it(`a scam dressed as an offer (${i + 1}) is still never answered`, () => {
+      const t = say(newDeal('r52s' + i), text)
+      expect(t.email).toBeFalsy()
+    })
+  }
+})

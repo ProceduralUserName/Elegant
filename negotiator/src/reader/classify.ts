@@ -255,6 +255,14 @@ export function classify(raw: string, body: string, ctx: ClassifyContext = { inT
     // is answered with the rates; a faint doubt from the trained reader alone does not hold it
     const plainRates = rules.reasons.includes('deal: asks for rates') && rules.scores.spam === 0 && rules.scores.other === 0 && p.scam < 0.12 && raw.length < 400 && !/https?:|www\.|\$\s?\d|\b(?:whatsapp|telegram|click|link|verify|password|gift ?card|crypto|invest\w*)\b/i.test(raw)
     const clean = rules.scores.scam === 0 && (p.scam < SCAM_DOUBT || plainRates)
+    // a first offer that spells out deliverables and what it pays, with no rule seeing fraud, spam or anything else in it and
+    // nothing in the text a scam needs (a link, a messenger, a payment detour, a credential): the trained reader's faint
+    // doubt alone does not keep it from being answered
+    const spelledOut = rules.scores.scam === 0 && rules.scores.spam === 0 && rules.scores.other === 0 && rules.scores.auto <= 0
+      && rules.reasons.includes('deal: states deliverables') && (rules.reasons.includes('deal: pays or gifts the creator') || rules.reasons.includes('deal: commercial terms'))
+      && p.deal >= 0.8 && p.scam < 0.15 && raw.length < 1500
+      && !/https?:|www\.|\b(?:whatsapp|telegram|signal|click|link|verify|verification|password|login|log in|gift ?cards?|crypto|bitcoin|btc|eth|usdt|invest\w*|wallet|che(?:ck|que)s?|money order|western union|zelle|cash ?app|venmo|wire (?:the|back|it)|refund|overpa\w+|ssn|social security|bank (?:login|details|account)|routing|card (?:number|details)|fee to|registration|deposit (?:the|it)|urgent\w*|immediately|asap|act (?:now|fast)|selected|congratulations|winner|ambassador|dear)\b/i.test(raw)
+    if (spelledOut) return out('deal', 'high')
     if (!clean) reasons.push('scam: some sign of fraud')
     return out('deal', clean && p.deal >= SURE_DEAL ? 'high' : 'low')
   }

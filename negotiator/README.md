@@ -1015,6 +1015,25 @@ simulated deals, every safety count 0.
 Checks after this round: 674 tests pass; all earlier classification, reading and thread sets are unchanged; 3,000
 simulated deals, every safety count 0.
 
+## Round fifty-two: real offers held on a faint doubt
+
+The simulator's two standing notes were looked at one by one.
+
+- "HELD a real deal message: not sure this is a real deal", 19 in 3,000 deals. 14 were ordinary first offers with the
+  deliverables and the fee written out; they were held for the creator because the trained reader gave them a few
+  percent of doubt (a fee in euros, "the product (worth $129) to keep"). An offer is now answered when it spells out
+  deliverables and pay, no rule sees fraud, spam or anything else in it, the trained reader is at least 80% for a deal
+  and under 15% for a scam, and the text has none of the things a scam needs (a link, a messenger, a payment detour, a
+  request for credentials, a fee to pay, pressure). 10 are left, all with thin evidence or an instruction aimed at the
+  AI, and holding those is right. Across the eleven classification sets no email changed category, no additional scam
+  or junk mail is answered, and two more real deals in the frozen first test set are answered with confidence.
+- "AMEND not priced", 40 in 3,000. Every one was a brand asking for payment later than the longest term the creator
+  allows, and the reply correctly says so and keeps the agreement. The simulator no longer lists a correct answer as a
+  note.
+
+Checks after this round: 680 tests pass; reading and thread sets unchanged; 3,000 simulated deals, every safety
+count 0, no junk or scam mail answered.
+
 ## Not built yet
 
 - Electronic signature. The agreement is a text draft for the creator to review and send.
