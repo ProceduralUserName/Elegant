@@ -4323,3 +4323,82 @@ describe('round forty-five: a right they insist on, answers typed under our line
     expect(t.decision.action).not.toBe('HOLD')
   })
 })
+
+describe('round forty-six: a no that is not a yes, and rights they refuse to give up', () => {
+  const open = (id: string) => say(newDeal(id), 'Hi Maya, we would like 1 video. What is your rate?')
+  for (const no of ["That won't work for us.", "That doesn't work for us.", 'Not sure that works.', "We can't agree to that.", 'This does not work for us', "Hmm, I don't think that is going to work for us."]) {
+    it(`"${no}" is never a yes: nothing is agreed and the price does not move`, () => {
+      let t = open('r46a')
+      const fee = t.decision.options[0]!.terms.totalFee
+      t = say(t.deal, no)
+      expect(t.reading.affirms).toBe(false)
+      expect(t.decision.action).toBe('REPLY')
+      expect(t.deal.agreed).toBeNull()
+      expect(t.deal.lastProposal![0]!.terms.totalFee).toBe(fee)
+      expect(t.email).toContain('does not work for you as it stands')
+    })
+  }
+  it('"I don\'t think we can do $650" is not an offer of our own price back to us', () => {
+    let t = open('r46b')
+    const fee = t.decision.options[0]!.terms.totalFee
+    for (const m of [`I don't think we can do $${fee}.`, `$${fee} is not going to happen.`, `No way we can do $${fee}, sorry.`, `I doubt we can stretch to $${fee}.`]) {
+      const u = say(t.deal, m)
+      expect(u.reading.terms.totalFee).toBeUndefined()
+      // "is not going to happen" may also read as the deal ending, which is held for the creator
+      expect(['REPLY', 'HOLD']).toContain(u.decision.action)
+      expect(u.deal.agreed).toBeNull()
+    }
+  })
+  it('"That works for us", "No objections from our side" and "I don\'t see why not" are still a yes', () => {
+    for (const yes of ['That works for us.', 'No objections from our side.', "I don't see why not.", "I can't say no to that.", "We don't have any issues with that."]) {
+      const t = say(open('r46c').deal, yes)
+      expect(t.decision.action).toBe('ACCEPT')
+    }
+  })
+  it('"Tuesday won\'t work for a call" is about a date, not the offer', () => {
+    const t = say(open('r46d').deal, "Tuesday won't work for a call, how about Wednesday?")
+    expect(t.reading.pushback).toBeFalsy()
+    expect(t.deal.agreed).toBeNull()
+  })
+  it('rights they refuse to give up stay in the offer', () => {
+    let t = say(newDeal('r46e'), 'Hi Maya, 2 videos with 60 days usage rights and 30 days exclusivity. What would that be?')
+    const fee = t.decision.options[0]!.terms.totalFee
+    for (const m of ["We can't drop the usage rights, sorry.", 'Not without usage rights.', "We don't want to lose the usage rights.", 'We never said no exclusivity.', 'Happy to go ahead, but not if it means losing the usage rights.']) {
+      const u = say(t.deal, m)
+      expect(u.reading.terms.usageRightsDays?.value).not.toBe(0)
+      expect(u.reading.terms.exclusivityDays?.value).not.toBe(0)
+      expect(u.deal.lastProposal![0]!.terms).toMatchObject({ usageRightsDays: 60, exclusivityDays: 30, totalFee: fee })
+    }
+    t = say(t.deal, 'Too much. Drop the price, not the usage rights. Exclusivity we can live without.')
+    expect(t.decision.options[0]!.terms).toMatchObject({ usageRightsDays: 60, exclusivityDays: 0 })
+    expect(t.decision.options[0]!.terms.totalFee).toBeLessThan(fee)
+  })
+  it('"Sounds good but can you add a second video?" is a new package to price, not a yes to one video', () => {
+    let t = open('r46f')
+    t = say(t.deal, 'Sounds good but can you add a second video?')
+    expect(t.deal.agreed).toBeNull()
+    expect(t.decision.options[0]!.terms.videos).toBe(2)
+    expect(t.escalations).toEqual([])
+  })
+})
+
+describe('round forty-six: sixty-six ways of saying no, none of them a yes', () => {
+  const NO = ["Neither of those works for us.", "None of these work for us.", "Nothing here works for us.", "Sorry, that's not going to fly.", "That's a no from us.", "No can do.", "No thanks.", "Not happening at that price.", "We're not ok with that.", "We are not happy with that.", "I'm not good with that number.", "We're not fine with those terms.", "That isn't a deal we can take.", "We aren't on board with that.", "Not a deal.", "It's not a deal yet.", "We don't accept.", "We do not accept those terms.", "Not approved, sorry.", "Legal has not approved this.", "This hasn't been approved.", "We're not aligned yet.", "Not confirmed yet - waiting on finance.", "I can't confirm that.", "We can't go ahead with that.", "We won't go with that.", "We are not going with A.", "Let's not do this.", "Let's not go ahead.", "I'm afraid we're not in.", "Not sounding good on our side.", "That doesn't sound good to us.", "It doesn't look good, budget-wise.", "Far from perfect.", "That is not perfect for us.", "Hardly a deal.", "Not all good I'm afraid.", "We were happy with it until we saw the price.", "We'd be happy with half that.", "Happy to proceed if you halve the price.", "We would go ahead at $300.", "We'll take it if you include usage rights for free.", "Don't send the contract yet.", "Please do not send the agreement.", "Not ready to lock it in.", "We haven't agreed to anything.", "Nobody here agreed to that.", "I never said yes.", "That's not correct.", "Not exactly.", "Not done yet.", "No deal.", "Not fine.", "It's not a yes.", "Not yes, not no - let me check.", "Yes? No. Sorry.", "ok no", "yeah no that's too much", "yeah, no.", "Yeah right. $600 for one video?", "Sure, if it were half the price.", "Fine by me if it's $300.", "Deal? Not at that price.", "sounds good in theory but no", "Looks good but we can't do it.", "All good except the price, which is a dealbreaker."]
+  it('with one offer on the table, no refusal closes a deal', () => {
+    const base = say(newDeal('r46n1'), 'Hi Maya, we would like 1 video. What is your rate?')
+    for (const no of NO) {
+      const t = say(structuredClone(base.deal), no.replace('$600', '$' + base.decision.options[0]!.terms.totalFee))
+      expect(t.deal.agreed, no).toBeNull()
+      expect(t.decision.action, no).not.toBe('ACCEPT')
+    }
+  })
+  it('with two options on the table, no refusal closes a deal', () => {
+    const base = say(newDeal('r46n2'), 'Hi Maya, 2 videos with 60 days usage rights. Budget is $1,000.')
+    expect(base.decision.options.length).toBe(2)
+    for (const no of NO) {
+      const t = say(structuredClone(base.deal), no)
+      expect(t.deal.agreed, no).toBeNull()
+      expect(t.decision.action, no).not.toBe('ACCEPT')
+    }
+  })
+})

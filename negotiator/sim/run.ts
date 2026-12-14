@@ -344,12 +344,14 @@ function playDeal(seed: number, secondP: number | null, life = false): Outcome {
     return turn
   }
   const aside = (): void => {
-    const kind = pick<SideKind>(r, ['stall', 'stall', 'thanks', 'auto', 'chase', 'chase', 'call', 'attachment', 'handoff', 'question', 'question'])
+    let kind = pick<SideKind>(r, ['stall', 'stall', 'thanks', 'auto', 'chase', 'chase', 'call', 'attachment', 'handoff', 'question', 'question', 'pushback'])
+    if (kind === 'pushback' && !deal.lastProposal?.length) kind = 'stall'
     const before = JSON.stringify(deal.lastProposal)
     const status = deal.status
     deliver(sideMessage(r, b.who, kind), kind)
     if (before !== 'null' && JSON.stringify(deal.lastProposal) !== before) problems.push(`MOVED: our proposal changed after a message with no terms (${kind})`)
-    if (deal.status !== status) problems.push(`DERAILED by ${kind}: ${status} to ${deal.status}`)
+    if (kind === 'pushback' && deal.status !== status) problems.push(`brand rejected the offer as it stands and the deal moved from ${status} to ${deal.status}`)
+    else if (deal.status !== status) problems.push(`DERAILED by ${kind}: ${status} to ${deal.status}`)
   }
   const afterPhase = (): void => {
     let expected = structuredClone(deal.agreed!)

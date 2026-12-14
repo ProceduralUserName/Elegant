@@ -499,14 +499,34 @@ function gap(aS: number, aE: number, bS: number, bE: number, t: string): number 
 // ───────────────────────── main ─────────────────────────
 
 const OPTION_INDEX: Record<string, number> = { 'a': 0, 'b': 1, 'c': 2, 'd': 3, '1': 0, '2': 1, '3': 2, '4': 3, 'one': 0, 'two': 1, 'three': 2, 'four': 3, 'first': 0, 'second': 1, 'third': 2, 'fourth': 3, '1st': 0, '2nd': 1, '3rd': 2, '4th': 3 }
-const ACCEPT_CUE = /\b(?!go(?:ing)? with (?:another|someone|a different|other))(?:works? (?:for us|for me|great|perfectly|well|on our end)|that works|this works|sounds (?:good|great|perfect|fair|like a plan)|(?:like|love|happy|glad|ready|excited) to (?:go|move|proceed) (?:with|forward|ahead)|let's (?:just )?(?:go|do|move|proceed|lock|make it happen|get started|roll)|go(?:ing)? (?:ahead )?with|we(?:'ll| will) (?:take|go with|do)|i(?:'ll| will) (?:take|go with)|(?:we|i)(?:'ll| will| can) (?:stretch|make) (?:to )?(?:it|that)(?: work)?\b(?! (?:if|with|for|at)\b)|we accept|i accept|accepted|my acceptance|our acceptance|as (?:you )?quoted|approved|we(?:'re| are) (?:good|happy|fine|in\b(?! (?!for\b|at\b|with\b|on\b|then\b|so\b|and\b|if\b|as\b|too\b)\w)|on board|aligned|all set)|i(?:'m| am) (?:good|happy|fine|in\b(?! (?!for\b|at\b|with\b|on\b|then\b|so\b|and\b|if\b|as\b|too\b)\w)|on board)|happy with|it's a deal|we have a deal|agreed|send (?:over |us |me |through )?(?:the |a |an )?(?:contract|agreement|paperwork|invoice)|(?<!(?:please|kindly|can you|could you|will you|would you|you|to|and|then) )confirm(?:ing)?\b(?! (?:when|if|whether|once|receipt|you\b|that you|your|the address|delivery|arrival|it (?:has|arrived)))|confirmed\b|locked? (?:it |this )?in|green ?light|good to go|is perfect|looks (?:good|great|perfect)|all good|count us in|sign us up|you've got a deal|(?:we(?:'re| are)|i(?:'m| am)) back in\b|same terms as before|(?:please|kindly|you may|you can) (?:proceed|go ahead)\b(?! (?:to |and )?(?:post|publish|ship|send|share|with (?:the )?(?:post|draft|shoot|film)))|we (?:will|would like to|wish to|are happy to|are pleased to) proceed\b(?! (?:at|if|provided|once|when|only|with (?:another|a different|someone))))/
+const ACCEPT_CUE = /\b(?!go(?:ing)? with (?:another|someone|a different|other))(?:(?<!(?:n['’]t|\b(?:not|never|neither|none|nothing|nor|nobody|no one|doubt\w*|doubtful|unsure|unlikely|hardly|barely|if|whether|unless|cant|wont|dont|doesnt|didnt|cannot|no way|unconvinced|wish|hoped?|hoping))\b(?:(?!\b(?:so|and|but|then|therefore|though|however|while|whereas|because|since|hence|thus|which means)\b)[^.!?\n,;:—–]){0,60})works? (?:for us|for me|great|perfectly|well|on our end)|(?<!(?:n['’]t|\b(?:not|never|neither|none|nothing|nor|nobody|no one|doubt\w*|doubtful|unsure|unlikely|hardly|barely|if|whether|unless|cant|wont|dont|doesnt|didnt|cannot|no way|unconvinced|wish|hoped?|hoping))\b(?:(?!\b(?:so|and|but|then|therefore|though|however|while|whereas|because|since|hence|thus|which means)\b)[^.!?\n,;:—–]){0,60})(?:that|this) works|sounds (?:good|great|perfect|fair|like a plan)|(?:like|love|happy|glad|ready|excited) to (?:go|move|proceed) (?:with|forward|ahead)|let's (?:just )?(?:go|do|move|proceed|lock|make it happen|get started|roll)|go(?:ing)? (?:ahead )?with|we(?:'ll| will) (?:take|go with|do)|i(?:'ll| will) (?:take|go with)|(?:we|i)(?:'ll| will| can) (?:stretch|make) (?:to )?(?:it|that)(?: work)?\b(?! (?:if|with|for|at)\b)|we accept|i accept|accepted|my acceptance|our acceptance|as (?:you )?quoted|approved|we(?:'re| are) (?:good|happy|fine|in\b(?! (?!for\b|at\b|with\b|on\b|then\b|so\b|and\b|if\b|as\b|too\b)\w)|on board|aligned|all set)|i(?:'m| am) (?:good|happy|fine|in\b(?! (?!for\b|at\b|with\b|on\b|then\b|so\b|and\b|if\b|as\b|too\b)\w)|on board)|happy with|it's a deal|we have a deal|agreed|send (?:over |us |me |through )?(?:the |a |an )?(?:contract|agreement|paperwork|invoice)|(?<!(?:please|kindly|can you|could you|will you|would you|you|to|and|then) )confirm(?:ing)?\b(?! (?:when|if|whether|once|receipt|you\b|that you|your|the address|delivery|arrival|it (?:has|arrived)))|confirmed\b|locked? (?:it |this )?in|green ?light|good to go|is perfect|looks (?:good|great|perfect)|all good|count us in|sign us up|you've got a deal|(?:we(?:'re| are)|i(?:'m| am)) back in\b|same terms as before|(?:please|kindly|you may|you can) (?:proceed|go ahead)\b(?! (?:to |and )?(?:post|publish|ship|send|share|with (?:the )?(?:post|draft|shoot|film)))|we (?:will|would like to|wish to|are happy to|are pleased to) proceed\b(?! (?:at|if|provided|once|when|only|with (?:another|a different|someone))))/
 /** A yes that hangs on a condition: "deal, as long as you can start next week". */
 /** A yes with something carved out, or something assumed to be included. */
 export const YES_EXCEPT = /\b(?:yes|yep|yeah|ok(?:ay)?|confirm(?:ed)?|agreed?|deal|fine|works?|good|everything|all (?:good|fine))\b[^.!?\n]{0,30}\b(?:except|excluding|apart from|other than|minus|aside from|but not|just not)\b|\b(?:assuming|provided|as long as|so long as|given|if)\b[^.!?\n]{0,50}\b(?:is|are|be|being|comes?) (?:all |also )?included\b|\b(?:incl(?:uding|usive of|udes?)|with) (?:the |all |full |unlimited |perpetual )?(?:usage|rights|whitelist\w*|spark ads?|paid ads|exclusiv\w*|raw (?:footage|files)|all taxes|taxes)\b[^.!?\n]{0,20}\b(?:included|right|yes|correct)?\s*[.!?]?\s*$/
 export const HANGS = /\b(?:works?(?: for (?:us|me))?|deal|agreed?|accept(?:ed)?|yes|yep|yeah|ok(?:ay)?|fine|sounds good|we(?:'re| are) in|go ahead|happy to (?:go ahead|proceed|sign))\b[,!]?\s+(?:\w+\s){0,3}?(?:if|as long as|so long as|provided(?: that)?|assuming|on (?:the )?condition(?: that)?|only if|but only if)\s+(?:you|u|she|maya|we|it|they|the|that|this|there)\b/i
 /** A plain yes at the start of a sentence. */
-const AFFIRM = /(?:^|[.!?\n]\s*)(?:(?:ok(?:ay)?|oh|great|perfect|hi \w+)[,! ]+)?(?:yes|yep|yeah|yup|correct|exactly|deal|done|fine)\b(?!\s*,?\s*(?:but|if|though|however|\?|print|by me if|with (?:me|us) if))|\b(?:we|i) agree\b|(?:^|[.!?\n]\s*)(?:ok(?:ay)?[,! ]+)?agreed?\s*(?:[.!]|$)|agree to (?:all|the|these|those|everything|it)|(?:take|accept|taking|accepting) (?:your|the|that|this) (?:offer|quote|terms|deal|price|figure)|prepared to accept|(?:as|is) our acceptance|that(?:'s| is) (?:right|correct)|all correct|looks (?:right|correct)|(?:said|saying|says) (?:yes|ok(?:ay)?|go|it'?s a go)\b|(?:^|[.!,;\n]\s*)(?:so |please |pls |yes,? )?go ahead\b|\bdeal\s*[!\u{1F389}]/u
+const AFFIRM = /(?:^|[.!?\n]\s*)(?:(?:ok(?:ay)?|oh|great|perfect|hi \w+)[,! ]+)?(?:yes|yep|yeah|yup|correct|exactly|deal|done|fine)\b(?!\s*,?\s*(?:but|if|though|however|\?|print|by me if|with (?:me|us) if))|\b(?:we|i) agree\b|(?:^|[.!?\n]\s*)(?:ok(?:ay)?[,! ]+)?agreed?\s*(?:[.!]|$)|\bno objections?\b(?! (?:if|as long|provided|unless))|\bcan'?t say no to (?:that|this|it)\b|\bcan'?t complain\b|\bdon'?t see why not\b|\b(?:no|don'?t have any|do not have any|have no|haven'?t got any) (?:issues?|problems?|concerns?|complaints?) (?:with (?:that|this|it|any of (?:that|it|this))|here|from (?:us|me|our (?:side|end)))\b|\bcouldn'?t be happier\b|\b(?:happy|glad|ready|pleased|delighted|keen) to proceed\b(?! (?:if|once|when|provided|only|at \$?\d|with (?:another|a different|someone)))|agree to (?:all|the|these|those|everything|it)|(?:take|accept|taking|accepting) (?:your|the|that|this) (?:offer|quote|terms|deal|price|figure)|prepared to accept|(?:as|is) our acceptance|that(?:'s| is) (?:right|correct)|all correct|looks (?:right|correct)|(?:said|saying|says) (?:yes|ok(?:ay)?|go|it'?s a go)\b|(?:^|[.!,;\n]\s*)(?:so |please |pls |yes,? )?go ahead\b|\bdeal\s*[!\u{1F389}]/u
 /** They have not said yes yet: someone else still has to approve. */
+/**
+ * A yes only counts when nothing in its own clause turns it round. "We are not happy with that", "I can't confirm that",
+ * "this hasn't been approved", "yeah, no.", "sounds good in theory but no": each holds a word that would read as a yes on its own.
+ */
+const YES_NEG_BEFORE = /(?:n['’]t|\b(?:not|never|neither|none|nothing|nor|nobody|no one|doubt\w*|doubtful|unsure|unlikely|hardly|barely|if|whether|unless|cant|wont|dont|doesnt|didnt|isnt|arent|wasnt|havent|hasnt|cannot|no way|unconvinced|wish|hoped?|hoping|far from))\b(?:(?!\b(?:so|and|but|then|therefore|though|however|while|whereas|because|since|hence|thus|which means)\b)[^.!?\n,;:—–]){0,60}$/
+const YES_VOID_AFTER = /^[^.!?\n]{0,40}?(?:\bbut\b[^.!?\n]{0,60}(?:\b(?:no|not|cannot|unable|dealbreaker|deal-breaker|pass|decline)\b|n['’]t\b|\bcant\b|\bwont\b)|\buntil (?:we|i) (?:saw|heard|read|got|looked)\b|\bin theory\b)|^\s*,?\s*(?:no|nope|nah)\b(?! (?:problem|problems|worries|issue|issues|objection|objections|complaints?|questions?|need|rush|changes?|notes|concerns?))|^,?\s*right[.!]+\s*[^.!?\n]*\?/
+function yesIn(text: string): boolean {
+  // "we'd be happy with half that": a yes to something other than the offer
+  const t = text.replace(/\b(?:happy|good|fine|ok(?:ay)?|comfortable) (?:with|at) (?:half|less|a (?:lower|smaller|reduced|different)|something (?:lower|less|closer))\b/g, ' ')
+  for (const re of [ACCEPT_CUE, AFFIRM]) {
+    const g = new RegExp(re.source, re.flags.includes('g') ? re.flags : re.flags + 'g')
+    for (let m = g.exec(t); m; m = g.exec(t)) {
+      if (m[0].length === 0) { g.lastIndex++; continue }
+      // an anchored cue takes the sentence break with it: the words of the cue start after it
+      const lead = /^[.!?\n\s]*/.exec(m[0])![0].length
+      if (!YES_NEG_BEFORE.test(t.slice(Math.max(0, m.index + lead - 90), m.index + lead)) && !YES_VOID_AFTER.test(t.slice(m.index + m[0].length, m.index + m[0].length + 140))) return true
+    }
+  }
+  return false
+}
 const PENDING = /\blet me think|\b(?:while|until|till|once|when|as soon as) (?:i|we) (?:get|have|receive|secure) (?:the |internal |final |budget |my |our )?(?:sign[- ]?off|approval|the green ?light|the ok(?:ay)?|the go[- ]ahead)\b|\bhold (?:the |that |this |your )?(?:price|quote|rate|offer)\b[^.!?\n]{0,30}\b(?:until|till|for|while)\b|\blet me (?:just |quickly |first )?(?:confirm|check|verify|double[- ]check|look into|sort out|clear|see about|get)\b[^.!?\n]{0,40}\bfirst\b|\bactually,? no\b|\bon second thought\b|\blet me (?:just |quickly |first )?(?:confirm|check|verify|clear|discuss|talk|speak|run|double[- ]check|ask)\b[^.!?\n]{0,40}\b(?:with|by|past)\s+(?:my|our|the|him|her|them|legal|finance)|\blet me (?:just |quickly |first )?(?:ask|check with) (?:my|our|the) (?:boss|manager|director|team|client|founder|partner|legal|finance)|\b(?:i|we)(?:'ll| will) (?:confirm|let you know|come back to you|revert|circle back|get back)\b[^.!?\n]{0,30}\b(?:tomorrow|monday|tuesday|wednesday|thursday|friday|next week|later|soon|shortly|once|after|when|by (?:end of|eod|eow))\b|not (?:quite |really |exactly )?a yes\b|not yet a yes|once (?:that|this|it)(?:'s| is) (?:right|fixed|changed|sorted|done|corrected|updated),? (?:i|we)(?:'ll| will) confirm|not ready to (?:commit|agree|sign|confirm|decide|say yes)|(?:only|just) an idea\b|(?:don't|do not|dont) send (?:an?|the|any) (?:agreement|contract)(?! (?:until|before|unless|without))|(?:no|don't have (?:the |a |any )?) ?budget (?:until|yet|before|till)|interested in principle|need to think|think (?:about it|it over|on it)|sleep on it|(?:get|come) back to you|run (?:it|this|that) (?:by|past)|not sure yet|give me (?:a |some )?(?:day|few|sec|minute|time)|before (?:i|we) (?:can )?(?:formally |officially )?(?:confirm|commit|sign|agree|say yes|accept|approve)|(?:need|needs|have|has|must|got) (?:to )?(?:first )?(?:check|run|clear|confirm|discuss|take|get|talk|speak)\b[^.!?\n]{0,60}\b(?:boss|director|manager|client|team|founder|cofounder|co-founder|partner|legal|finance|approval|sign[- ]?off|him|her|them)|subject to (?:\w+ )?(?:approval|sign[- ]?off)|pending (?:\w+ )?(?:approval|sign[- ]?off)|\bnot (?:yet )?(?:approved|confirmed|agreed|decided|signed off)|haven'?t (?:yet )?(?:decided|agreed|confirmed|approved)|(?:did not|didn't|not|wasn't|never) (?:say|saying|said) yes|can(?:'t|not) (?:confirm|commit|agree) (?:yet|until|before|anything)/
 /** After we recorded an agreement: the brand says it never agreed. */
 const NOT_AGREED = /not what (?:i|we) (?:offered|said|agreed|proposed|asked)|(?:i|we) said \$?\d[\d,.]*k?,? not \$?\d|(?:did not|didn't|never|not|wasn't|was not) (?:say|saying|said) yes|(?:did not|didn't|have not|haven't|wasn't|was not|never) (?:yet )?(?:agree|agreed|agreeing|confirm|confirmed|confirming|accept|accepted|accepting)\b|\b(?:i am|i'm|we are|we're) not (?:yet )?approved|(?:don't|do not) send (?:the |any |an )?(?:agreement|contract)(?: yet)?(?! (?:until|before|unless|without))|wasn't (?:a|my|our) (?:yes|confirmation|acceptance)|not (?:a|my|our) (?:yes|confirmation|acceptance) yet/
@@ -658,6 +678,15 @@ export function readWithRules(raw: string, ctx: ReadContext): Reading {
     .replace(/\b(ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)(?:[- ](one|two|three|four|five|six|seven|eight|nine))? hundred(?: and (ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)(?:[- ](one|two|three|four|five|six|seven|eight|nine))?)?\b/gi, (_, a: string, b?: string, c?: string, d?: string) => String((TENS[a.toLowerCase()]! + (b ? UNITS[b.toLowerCase()]! : 0)) * 100 + (c ? TENS[c.toLowerCase()]! + (d ? UNITS[d.toLowerCase()]! : 0) : 0)))
     // "can't do without exclusivity": a right they insist on, the opposite of dropping it
     .replace(/\b(?:can'?t|cannot|can not|couldn'?t|won'?t|wouldn'?t|unable to|not able to|no way (?:we|i) can) (?:do|go|proceed|move forward|go ahead|sign|work|live|make (?:it|this) work|approve(?: it| this)?|get (?:it|this) (?:approved|signed off|through)) without\b/gi, 'must have')
+    // "Exclusivity we can live without": the right named first, then given up
+    .replace(/\b(?:the )?(exclusivity|usage rights|usage|spark ads|whitelisting|paid ads)(?: part| bit)?,? (we|i) (can|could) (live|do|go|manage|cope) without\b/gi, '$2 $3 $4 without the $1')
+    // "we can't drop the usage rights", "not without exclusivity", "drop the price, not the usage rights": a right they are keeping
+    .replace(/\b(?:can'?t|cannot|can not|couldn'?t|won'?t|wouldn'?t|(?:don'?t|do not|didn'?t|did not) (?:want|wish|intend|plan|mean) to|not (?:willing|able|going|prepared|looking|planning) to|unable to|no way (?:we|i)(?: can| could| will|'ll)?|never (?:going to|gonna)|(?:would |'d )?rather not|refuse to) (?:drop|lose|skip|remove|ditch|cut|give up|forgo|forego|scrap|strip|nix|leave out|take out|go without|do without|live without|part with)(?= (?:the |our |any |on |that )?(?:\w+ )?(?:usage|rights|exclusiv\w*|spark|(?:paid )?ads\b|whitelist\w*|licen\w+))/gi, 'must have')
+    .replace(/\bnot without(?= (?:the |our |any |some )?(?:\w+ )?(?:usage|rights|exclusiv\w*|spark|(?:paid )?ads\b|whitelist\w*|licen\w+))/gi, 'must have')
+    .replace(/\bnot if (?:it|that) means (?:losing|dropping|skipping|removing|giving up|going without|cutting)(?= (?:the |our |any )?(?:\w+ )?(?:usage|rights|exclusiv\w*|spark|(?:paid )?ads\b|whitelist\w*|licen\w+))/gi, 'and must have')
+    .replace(/(\b(?:drop|cut|lower|reduce|trim|shave|remove|lose|change|adjust|move on|come down on|flex on)\b[^.!?\n,;]{0,40}[,;]?\s(?:but |and )?)not(?= (?:the |our )(?:\w+ )?(?:usage|rights|exclusiv\w*|spark|(?:paid )?ads\b|whitelist\w*|licen\w+))/gi, '$1keeping')
+    .replace(/\b(?:never|didn'?t|did not|don'?t|do not) (?:say|said|mean|meant|ask(?:ed)? for|want(?:ed)?) no(?= (?:\w+ )?(?:usage|rights|exclusiv\w*|spark|(?:paid )?ads\b|whitelist\w*|licen\w+))/gi, 'must have')
+    .replace(/\bnot that (?:we|i) (?:don'?t|do not) (?:need|want)(?= (?:the |our |any )?(?:\w+ )?(?:usage|rights|exclusiv\w*|spark|(?:paid )?ads\b|whitelist\w*|licen\w+))/gi, 'must have')
     // "3 videos / 60 days usage / 30 days Spark Ads / 90 days exclusivity": a list, each item on its own
     .split('\n').map(l => (l.match(/ \/ /g) ?? []).length >= 2 ? l.replace(/ \/ /g, ', ') : l).join('\n')
     .replace(/\b(\d{1,3}) ?d\b(?= (?:of )?(?:spark|ads|usage|exclusiv|net\b))/gi, '$1 days').replace(new RegExp(`\\b(\\d{1,3})\\s*\\((?:${W})\\)`, 'gi'), '$1').replace(new RegExp(`\\b(?:${W})\\s*\\((\\d{1,3})\\)`, 'gi'), '$1')
@@ -1618,6 +1647,21 @@ export function readWithRules(raw: string, ctx: ReadContext): Reading {
     const P = String.raw`(?:price|pricing|fee|rate|rates|number|figure|quote|cost|amount|total)`
     const no = new RegExp(String.raw`\bno(?:t)? (?:to|on|at|for) (?:that|the|your|this) ${P}\b|\b${P}\b[^.!?\n]{0,15}\b(?:is|are|was|seems|looks|feels)\b[^.!?\n]{0,12}\b(?:a no\b|no-?go|too (?:high|much|steep|rich|expensive|pricey)|way (?:too|over|above)|out of (?:our |my )?(?:budget|range|reach)|over (?:our |my )?budget|not (?:workable|doable|going to work|possible)|a (?:bit|little|lot|tad) (?:high|much|steep|more))|\b${P} (?:doesn'?t|does not|won'?t|will not) work\b|\b(?:can'?t|cant|cannot|won'?t|unable to|not able to) (?:do|pay|afford|meet|approve|swing|stretch to|go (?:for|with)|make) (?:that|the|your|this) ${P}\b|\b(?:need|needs|want|looking for|hoping for) (?:a |an )?(?:better|lower|smaller|more reasonable) ${P}\b|\b(?:that(?:'s| is)|it(?:'s| is)|this is) (?:way |just |a (?:bit|little|lot|tad) |far |much |simply )?(?:too (?:expensive|much|high|steep|pricey)|more than we (?:can|planned|wanted|expected|budgeted|have))\b|\b(?:can|could) (?:you|u) do (?:any |a (?:bit|little) )?better\b|\b(?:any|some) (?:wiggle|wriggle) room\b`, 'i')
     const steep = /\b(?:that(?:'s| is)|this is|it(?:'s| is)|seems|looks|feels|sounds)\s+(?:(?:a (?:bit|little|tad|lot)|quite|pretty|way|really|very|too|kinda|kind of|rather|still|more)\s+)*(?:steep|pricey|expensive|too much|too high|high|a lot)\b(?! (?:quality|end|energy|standard|praise|of (?:work|effort|fun)))/i.test(body)
+    // "That won't work for us", "we can't agree to that", "I don't think we can do $650": a no to the offer as it stands, with nothing put in its place
+    const ourFee = ctx.lastProposal.some(o => new RegExp(String.raw`\$\s?${String(o.fee).replace(/\B(?=(\d{3})+(?!\d))/g, ',?')}\b`).test(body))
+    if (/\b(?:won'?t|wont|doesn'?t|doesnt|does not|will not|isn'?t going to|is not going to|not going to|not gonna|ain'?t gonna) (?:really |quite )?work\b|\b(?:can'?t|cannot|can not|won'?t|unable to|not able to) (?:agree|accept|sign off on|approve|do that|make that work)\b|\bnot (?:acceptable|workable|doable)\b|\bno deal\b|\b(?:can'?t|cannot|won'?t|unable to|not able to) (?:go ahead|proceed|move forward|go|run) with (?:that|this|it|those|these)\b(?! (?:campaign|project|partnership|collab\w*|launch|year|quarter|month))|\b(?:neither|none|nothing)\b[^.!?\n]{0,30}\bworks?\b|\b(?:nobody|no one|none of us)\b[^.!?\n]{0,20}\bagreed\b|\bnot (?:happy|ok(?:ay)?|fine|good|comfortable|on board|sold) (?:with|on) (?:that|this|it|those|these)\b|(?:^|[.!?\n]\s*)yeah,? no\b|\bin theory,? but no\b|\bbut (?:we |i )?(?:can'?t|cannot|won'?t) do (?:it|that|this)\b|\b(?:not sure|unsure|doubt|don'?t think|do not think) (?:that|this|it) (?:works|will work|is going to work|can work)\b/i.test(body)
+      || (ourFee && /n't\b|\bcant\b|\bwont\b|\bno way\b|\bdoubt\b|\bnot (?:going|gonna|paying|happening|happen|feasible|realistic|workable|possible|doable)\b|\bnever\b|\bunable\b|\bimpossible\b|\bcannot\b/i.test(body))) {
+      // "A won't work but B works great" names the one they take: that is a choice, not a refusal of everything
+      const chose = reading.acceptedOption !== null && reading.acceptedOption !== 'ANY'
+      if (!chose && (!/\b(?:date|dates|timing|timeline|deadline|schedule|day|week|month|friday|monday|tuesday|wednesday|thursday|saturday|sunday|call|time|slot|address|link|file|attachment|login|code)\b/i.test(body) || ourFee)) {
+        reading.pushback = true
+        // the offer is refused, not the deal: nothing here says they are walking away
+        if (!/\b(?:cancel\w*|withdraw\w*|pass\b|moving on|another (?:creator|direction|route)|call(?:ing)? it off|pull(?:ing)? (?:out|the plug)|walk(?:ing)? away|no longer|not (?:interested|a fit))\b/i.test(body)) { reading.signals = reading.signals.filter(x => x !== 'cancel'); reading.contested = reading.contested.filter(x => x !== 'cancel') }
+        reading.acceptedOption = null
+        reading.affirms = false
+        if (reading.intent === 'accept') reading.intent = 'counter'
+      }
+    }
     if (steep || no.test(body.replace(/\btoo much (?:trouble|work|effort|hassle|to ask|bother|of a (?:pain|hassle|bother|problem))\b/gi, ' ')) || MEET_MIDDLE.test(body) || /\b(?:way|a lot|much|far|lots|quite a bit|well) (?:more|higher|above|over) (?:than )?(?:what )?(?:we|i)(?:'ve| have)? (?:paid|pay|budgeted|expected|had in mind|planned|thought|usually pay|normally pay|can (?:afford|do|pay|spend))\b|\bmore than (?:we|i) can (?:afford|pay|spend|do)\b/i.test(body)) {
       reading.priceObjection = true
       reading.acceptedOption = null
@@ -1639,6 +1683,23 @@ export function readWithRules(raw: string, ctx: ReadContext): Reading {
       reading.budgetMax = null
       reading.unexplainedMoney = []
       reading.unresolved = reading.unresolved.filter(u => u.key !== 'totalFee' && u.key !== 'feeBasis' && u.key !== 'upfrontPct')
+    }
+  }
+  // "Sounds good but can you add a second video?": the count goes up, so it is a new package to price, not a yes
+  if (ctx.phase !== 'agreed' && ctx.lastProposal?.length && reading.category === 'deal' && !reading.terms.videos && !reading.terms.totalFee && !reading.unresolved.some(u => u.key === 'videos')) {
+    const m = /\b(?:add|include|get|do|have|make it|bump (?:it )?(?:up )?to|go (?:up )?to|squeeze in|fit in)\b[^.!?\n]{0,20}?\b(?:a |the |one )?(second|third|fourth|2nd|3rd|4th|another|one more|an extra|an additional|extra)\s+(?:video|vid|tiktok|post|clip)\b(?![^.!?\n]{0,40}\b(?:for free|free of charge|at no (?:extra )?(?:cost|charge)|for the same (?:price|fee|rate)|on the house|no extra|as a bonus|later|next (?:month|time|quarter)|down the line|in future|in the future))/i.exec(body)
+    const known = ctx.knownVideos ?? Math.max(0, ...ctx.lastProposal.map(o => o.videos))
+    if (m && known >= 1 && !/\bwhat (?:would|does|will)\b|\bhow much\b|\bcost\b|\bprice (?:of|for)\b/i.test(body)) {
+      const w = m[1]!.toLowerCase()
+      const n = /second|2nd/.test(w) ? 2 : /third|3rd/.test(w) ? 3 : /fourth|4th/.test(w) ? 4 : known + 1
+      if (n === known + 1) {
+        reading.terms.videos = { value: n, evidence: m[0].trim(), basis: 'explicit' }
+        reading.affirms = false
+        reading.acceptedOption = null
+        if (reading.intent === 'accept' || reading.intent === 'question' || reading.intent === 'other') reading.intent = 'counter'
+        reading.questions = reading.questions.filter(q => !q.text.includes(m[0].trim()))
+        reading.signals = reading.signals.filter(x => x !== 'revision_request')
+      }
     }
   }
   // "cofounder says yes to your price for 1 video": a yes to what we quoted, with the count repeated, is not a new proposal
@@ -2227,7 +2288,7 @@ function readMoney(sentences: Sentence[], reading: Reading, ctx: ReadContext, gi
   }
   if (ctx.lastProposal) {
     const ours = new Set(ctx.lastProposal.map(p => p.fee))
-    fees = fees.filter(m => !(ours.has(m.value) && /more than|beyond|too (?:high|much|steep|expensive)|can't|cannot|won't|over (?:our|the|what)|above|out of|not (?:able|possible|doable|in)|unfortunately|is over\b/.test(m.sent.text)))
+    fees = fees.filter(m => !(ours.has(m.value) && /more than|beyond|too (?:high|much|steep|expensive)|can't|cannot|won't|over (?:our|the|what)|above|out of|not (?:able|possible|doable|in|going|gonna|paying|happening|happen|feasible|realistic|workable)|unfortunately|is over\b|n't\b|\bcant\b|\bwont\b|\bno way\b|\bdoubt\b|\bnever\b|\bunable\b|\bimpossible\b/.test(m.sent.text)))
   }
   echoes.push(...mentions.filter(m => m.role === 'echo').map(m => m.value))
   reading.misquote = ourFees.size > 0 && mentions.some(m => m.role === 'echo' && !ourFees.has(m.value) && /\byou (?:quoted|said|offered|proposed)\b|\byour (?:quote|price|offer|proposal) (?:of|was|is)\b/.test(m.sent.text))
@@ -2604,15 +2665,15 @@ function readIntent(body: string, reading: Reading, ctx: ReadContext, echoes: nu
       for (const token of [...named, ...bare]) {
         const label = labels[OPTION_INDEX[token]!]
         if (!label) continue
-        if (NEGATIVE_CLAUSE.test(clause) && !ACCEPT_CUE.test(clause)) refused.add(label)
+        if (NEGATIVE_CLAUSE.test(clause) && !yesIn(clause)) refused.add(label)
         // naming an option is a choice only when something says so: a yes somewhere, a choosing verb, or a bare "Option B please"
-        else if (bare.includes(token) || ACCEPT_CUE.test(lower) || AFFIRM.test(lower) || PICK_VERB.test(clause) || clause.trim().split(/\s+/).length <= 5) picked.add(label)
+        else if (bare.includes(token) || yesIn(lower) || PICK_VERB.test(clause) || clause.trim().split(/\s+/).length <= 5) picked.add(label)
       }
     }
     for (const r of refused) picked.delete(r)
     if (picked.size === 1) reading.acceptedOption = [...picked][0]!
     else if (picked.size > 1) reading.unresolved.push({ key: 'option', kind: 'ambiguous', candidates: [], evidence: '' })
-    else if (!refused.size && (ACCEPT_CUE.test(yesText) || AFFIRM.test(yesText)) && !REJECT_CUE.test(lower) && !/\bbut\b[^.]{0,80}(?:\$|\d)|too (?:high|much|expensive)|over (?:our )?budget|can't do|cannot do/.test(yesText)) {
+    else if (!refused.size && yesIn(yesText) && !REJECT_CUE.test(lower) && !/\bbut\b[^.]{0,80}(?:\$|\d)|too (?:high|much|expensive)|over (?:our )?budget|can't do|cannot do/.test(yesText)) {
       reading.acceptedOption = 'ANY'
     }
     // "that looks right, but I must check with my director before I can confirm" is not a yes
@@ -2630,7 +2691,7 @@ function readIntent(body: string, reading: Reading, ctx: ReadContext, echoes: nu
         .map(h => toNum(h.m[1]!)).filter(v => !ours.has(v) && !(v >= 2020 && v <= 2035))
       if (stray.length && !hasFee) reading.acceptedOption = null
     }
-    reading.affirms = !refused.size && (yesAfter || !PENDING.test(lower)) && !REJECT_CUE.test(lower) && (ACCEPT_CUE.test(yesText) || AFFIRM.test(yesText))
+    reading.affirms = !refused.size && (yesAfter || !PENDING.test(lower)) && !REJECT_CUE.test(lower) && yesIn(yesText)
     {
       // "works for us if you throw in a third video for free", "yes, and you'll also do a giveaway": the yes hangs on
       // something that is not in the offer. It is not a yes to the offer as it stands.

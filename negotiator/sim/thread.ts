@@ -70,12 +70,15 @@ export const QUESTIONS: [string, string][] = [
 
 const side = (text: string, signals: Signal[], reply: boolean, extra: Partial<Side> = {}): Side => ({ text, category: 'deal', signals, provides: {}, reply, questions: 0, ...extra })
 
-export type SideKind = 'stall' | 'thanks' | 'auto' | 'chase' | 'call' | 'attachment' | 'handoff' | 'question'
+export type SideKind = 'stall' | 'thanks' | 'auto' | 'chase' | 'call' | 'attachment' | 'handoff' | 'question' | 'pushback'
+/** A no to the offer as it stands, with no figure and no change named: never a yes, and never a reason to move the price. */
+const PUSHBACK = ["That won't work for us.", "That doesn't work for us, I'm afraid.", 'Not sure that works on our side.', "We can't agree to that as it stands.", "Hmm, I don't think that is going to work for us.", 'That does not work for us.', "Honestly that won't work for us.", "We can't accept that as it is.", 'We are not happy with that.', "I can't confirm that.", "We can't go ahead with that.", "We won't go with that.", "Not all good, I'm afraid.", 'Nobody here agreed to that.', 'yeah, no.', 'Sounds good in theory but no.', "Looks good but we can't do it.", 'Neither of those works for us.', "This hasn't been approved.", "We're not aligned yet.", 'Not approved, sorry.']
 
 /** A message during the negotiation that carries no terms. */
 export function sideMessage(r: Rng, s: Sender, kind: SideKind, agreed = false): Side {
   switch (kind) {
     case 'stall': return side(wrap(r, s, pick(r, STALL)(r)), ['stall'], false)
+    case 'pushback': return side(wrap(r, s, pick(r, PUSHBACK)), [], true)
     case 'thanks': return side(chance(r, 0.5) ? pick(r, THANKS) : wrap(r, s, pick(r, THANKS), false), ['thanks'], false)
     case 'auto': return side(pick(r, AUTO)(r), [], false, { category: 'auto' })
     case 'chase': return side(wrap(r, s, pick(r, agreed ? CHASE_AFTER : CHASE)), ['chase'], true)

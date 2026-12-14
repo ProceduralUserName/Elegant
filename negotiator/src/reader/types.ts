@@ -94,6 +94,8 @@ export interface Reading {
   productOnly?: boolean
   /** the brand says a deal was agreed or signed before this thread began */
   claimsPrior?: boolean
+  /** the offer as it stands is refused, with no figure or change named */
+  pushback?: boolean
   /** an agency stated the fee net of its own cut */
   agencyNet?: boolean
   /** equity or shares offered in place of (part of) the fee */

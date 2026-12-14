@@ -898,6 +898,22 @@ Tests 597/597.
 
 Tests 601/601.
 
+### Round forty-six: a no that was read as a yes
+
+This round found the most serious fault since the early rounds, and it had been there through every full run so far.
+
+- **"That won't work for us."**, **"That doesn't work for us."** and **"Not sure that works."** were read as a yes, and the deal was closed on them. The words "work for us" and "that works" counted as acceptance whatever stood in front of them. The simulator never caught it because its brands never said no in those words: with these refusals added to the simulator, the old reader closed 274 deals in 3,000 on a refusal. It is now 0.
+- A sweep of 66 differently worded refusals found 13 more of the same kind: **"We are not happy with that."**, **"I can't confirm that."**, **"This hasn't been approved."**, **"We can't go ahead with that."**, **"Nobody here agreed to that."**, **"yeah, no."**, **"Sounds good in theory but no."**, **"Neither of those works for us."** Every yes-cue now goes through one check: a negation earlier in the same clause, or a "but no" after it, cancels it. All 66 are a permanent test, with one offer and with two options on the table.
+- **"I don't think we can do $650."**, with our own price in it, was read as an offer of $650 and confirmed back as agreed in principle. Our figure in a negative sentence is not an offer.
+- A refusal with nothing put in its place is now answered with "this does not work for you as it stands; tell me what you would need to change, or the budget you are working with". "We can't go ahead with that" no longer closes the thread as if the brand had walked away.
+- The same reading error in the other direction: **"We can't drop the usage rights"**, **"Not without usage rights"**, **"We don't want to lose the usage rights"**, **"We never said no exclusivity"** and **"Drop the price, not the usage rights"** were all read as dropping the right. They keep it.
+- **"Sounds good but can you add a second video?"** was accepted as a yes to one video. It is a new package of two to price.
+- Still a yes: "That works for us", "No objections from our side", "I don't see why not", "I can't say no to that", "We'd be happy to proceed", "We don't need the exclusivity so option B works for us".
+
+The simulator now sends these refusals during negotiation, and counts any that close or end a deal under "rejections not recognised".
+
+Tests 614/614.
+
 ## Not built yet
 
 - Electronic signature. The agreement is a text draft for the creator to review and send.

@@ -33,7 +33,7 @@ export type Note =
   | 'date_check' | 'no_record' | 'leaving' | 'extension_go' | 'checking' | 'original_stands' | 'contract_received' | 'contract_signed' | 'shipped' | 'paid'
   | 'brief' | 'revision' | 'revision_extra' | 'approved' | 'status' | 'details_thanks' | 'details_done' | 'reminder'
   | 'agreed_ack' | 'deposit' | 'final_stands' | 'not_agreed' | 'parked' | 'passed_on' | 'signed' | 'refinal' | 'contract_differs' | 'misaddressed' | 'product_problem'
-  | 'not_approved' | 'paused' | 'limit_stands' | 'yes_check' | 'next_enquiry' | 'nothing_booked' | 'cancel_check' | 'reinstated' | 'resumed' | 'frustrated' | 'no_worries' | 'pending' | 'delivered' | 'payment_check' | 'what_if' | 'no_change' | 'part_product' | 'no_equity' | 'equity_only' | 'flat_fee' | 'option_noted' | 'pay_stands' | 'pay_noted' | 'not_yet_agreed' | 'again_later' | 'price_ask' | 'usd_only' | 'farewell' | 'misquote' | 'our_price' | 'next_campaign' | 'terms_stand' | 'payment_terms' | 'part_paid' | 'not_shipped' | 'deposit_due' | 'good_news' | 'approved_part' | 'signed_unseen' | 'net_stands' | 'product_only' | 'condition' | 'fee_stands' | 'refund_ask' | 'fallback_kept'
+  | 'not_approved' | 'paused' | 'limit_stands' | 'yes_check' | 'next_enquiry' | 'nothing_booked' | 'cancel_check' | 'reinstated' | 'resumed' | 'frustrated' | 'no_worries' | 'pending' | 'delivered' | 'payment_check' | 'what_if' | 'no_change' | 'part_product' | 'what_change' | 'no_equity' | 'equity_only' | 'flat_fee' | 'option_noted' | 'pay_stands' | 'pay_noted' | 'not_yet_agreed' | 'again_later' | 'price_ask' | 'usd_only' | 'farewell' | 'misquote' | 'our_price' | 'next_campaign' | 'terms_stand' | 'payment_terms' | 'part_paid' | 'not_shipped' | 'deposit_due' | 'good_news' | 'approved_part' | 'signed_unseen' | 'net_stands' | 'product_only' | 'condition' | 'fee_stands' | 'refund_ask' | 'fallback_kept'
 
 /** What we need from the brand to write the agreement. */
 export const REQUIRED_DETAILS: (keyof Details)[] = ['legalName', 'signerName', 'signerEmail']
@@ -582,6 +582,7 @@ export function decide(dealIn: Deal, reading: Reading, policy: Policy): { decisi
   if (reading.equity && !deal.agreed && !reading.productOnly) notes.push('no_equity')
   if (reading.perfPay && !deal.agreed && !reading.terms.totalFee && !reading.feePerVideo) notes.push('flat_fee')
   if (reading.priceObjection && proposal && !deal.agreed && !(reading.splitDifference && deal.position.totalFee !== null)) notes.push('price_ask')
+  else if (reading.pushback && proposal && !deal.agreed) notes.push('what_change')
   // "my colleague already agreed $1,000 with you on the phone": only what is written in this thread counts
   // a deal said to be agreed and signed before this thread began: there is nothing here to confirm or deny it, so the creator looks
   if (reading.claimsPrior && !deal.agreed && !proposal) { const why = 'The brand says a deal was agreed or signed earlier, and this thread has no record of one. Check whether it exists before anything is confirmed.'; return out('HOLD', { notes: ['checking'], reasons: ['a deal said to be agreed before this thread: held for the creator'], escalate: [why] }) }
