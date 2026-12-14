@@ -246,6 +246,11 @@ function readDetails(text: string): Details {
     const self = /\b(?:that'?s|[iI]'?m|im|[iI] am|[iI]t'?s now|(?:is|will be) now|my (?:full )?name(?: is|'?s)|name'?s) ([A-Z][a-zA-ZÀ-ÿ'-]+ [A-Z][a-zA-ZÀ-ÿ'-]+)\b(?! (?:Ltd|LLC|Inc|GmbH|Limited|Foods|Co)\b)/.exec(text)
     if (self) signerName = self[1]!
   }
+  // "Our legal name is Pebble Pet Ltd, I'll sign, rhea@pebblepet.example. Rhea Okafor.": the name stands alone at the end
+  if (!signerName && /\b(?:i'?ll|i will|i'?m|i am|i can|i'd)\s(?:be\s)?(?:sign|signing|the signer|the one signing)\b/i.test(text)) {
+    const tail = /(?:^|[.!?\n]\s*)([A-Z][a-zÀ-ÿ'-]+ [A-Z][a-zÀ-ÿ'-]+)\.?\s*$/.exec(text.trim())
+    if (tail && !/^(?:Kind|Best|Warm|Many|Thank|Thanks|Looking|Speak|Talk|Kindest|All|Take|Much)\b/.test(tail[1]!)) signerName = tail[1]!
+  }
   // "typo sorry, its kofi@emberandash.example not ahs": a corrected address, and the only one in the email
   if (!d.signerEmail && !d.billingEmail && emails.length === 1 && text.length < 300 && /\btypo\b|\bmisspel\w*|\bmistyped\b|\bwrong (?:address|e-?mail)\b|\bcorrect (?:address|e-?mail)\b/i.test(text)) d.signerEmail = emails[0]![0]
   if ((d.legalName || signerName) && !d.signerEmail && emails.length === 1 && emails[0]![0] !== d.billingEmail) d.signerEmail = emails[0]![0]
@@ -404,7 +409,7 @@ function applyQualifiers(signals: Set<Signal>, body: string): void {
   // a courier's proof of delivery ("signed by M. COOK") names no signer for the agreement
   if (signals.has('hostile') && /\b(?:sorry|apologies|ignore (?:that|the) last|meant to (?:fwd|forward|send))\b/i.test(body) && /\b(?:some|a|that was a|it'?s a|its a|looks like a|phishing) scam\b|\bscam (?:thing|email|message|text)\b|\bphishing\b/i.test(body) && !/\byou(?:'re| are| guys| people)?\b[^.?!\n]{0,20}\b(?:scam|fraud)/i.test(body)) signals.delete('hostile')
   // a phone number for the courier is a shipping detail, not a wish to talk
-  if (signals.has('call_request') && /\b(?:phone|contact|mobile|telephone|tel\.?) (?:number|no\.?)\b[^.?!\n]{0,30}\b(?:courier|driver|delivery|carrier|dhl|ups|fedex|shipment|shipping|customs|parcel)\b|\b(?:courier|carrier|dhl|ups|fedex)\b[^.?!\n]{0,30}\b(?:phone|contact) (?:number|no\.?)\b/i.test(body) && !/\b(?:call|zoom|teams|meet(?:ing)?|video chat|hop on)\b/i.test(body)) signals.delete('call_request')
+  if (signals.has('call_request') && /\b(?:phone|contact|mobile|telephone|tel\.?) (?:number|no\.?)\b[^.?!\n]{0,30}\b(?:courier|driver|delivery|carrier|dhl|ups|fedex|shipment|shipping|customs|parcel)\b|\b(?:courier|carrier|dhl|ups|fedex|customs|ems|delivery|shipping|driver)\b[^.?!\n]{0,40}\b(?:phone|contact|mobile|telephone) (?:number|no\.?)\b/i.test(body) && !/\b(?:call|zoom|teams|meet(?:ing)?|video chat|hop on)\b/i.test(body)) signals.delete('call_request')
   // "forget the caption, leave it as is": a change asked for and then dropped is not a revision request
   if (signals.has('revision_request') && /\b(?:forget|never ?mind|nvm|scrap|drop|ignore|skip) (?:the|that|my|about the) (?:\w+ ){0,3}(?:caption|change|edit|revision|request|tweak|note|thing)\b|\b(?:leave|keep) it as (?:it )?is\b|\bnot a (?:whole )?(?:new )?revision\b[^.!?\n]{0,40}\b(?:forget|fine|leave)|\bnot a revision request\b/i.test(body)) signals.delete('revision_request')
   // "will Maya sign our agreement template (attached again)?": the attachment is their contract, not a brief

@@ -78,6 +78,7 @@ function noteLine(note: Note, who: string, pay?: Decision['money'], live = false
     case 'attachment': return 'I am not able to open attachments or links from this inbox. Could you paste the key points into your reply: the deliverables, the fee, and any usage rights, Spark Ads access or exclusivity you need?'
     case 'chase': return 'Thanks for following up.'
     case 'nudge': return 'Thanks for the note.'
+    case 'leaving': return 'Thank you for letting me know, and all the best with what comes next. Whoever picks this up can reply on this thread and I will carry on from here.'
     case 'handoff': return 'Thanks for the introduction, and good to meet the new point of contact.'
     case 'balance': return pay ? `On the money: the fee is ${money(pay.fee)}; ${pay.paid > 0 ? `${money(pay.paid)} has been reported paid, which leaves ${money(pay.due)}` : `nothing has been reported paid yet, so ${money(pay.due)} is still to come`}.` : 'Nothing has changed on the payments since my last note.'
     case 'english': return 'Thanks for your message. I work in English, so could you send the key points in English? I do not want to misread anything.'

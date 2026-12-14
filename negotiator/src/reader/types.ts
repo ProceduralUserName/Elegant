@@ -76,6 +76,8 @@ export interface Reading {
   claimsAgreed?: boolean
   /** The brand asks for the agreed terms to be sent again. */
   asksRecap?: boolean
+  /** the writer is leaving and names nobody to take over */
+  leaving?: boolean
   /** The person who takes the thread over, when a handover names them or they introduce themselves. */
   newContact?: string
   /** A total the brand says was agreed that differs from the agreement. */

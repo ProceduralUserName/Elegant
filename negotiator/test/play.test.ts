@@ -3615,3 +3615,71 @@ describe('round twenty-eight: more odd replies to a quote', () => {
     expect(u.decision.action).toBe('WAIT')
   })
 })
+
+describe('round twenty-nine: odd replies after a deal is agreed', () => {
+  const agreed = (): Turn => {
+    const t = say(newDeal('r29a'), "Hi Maya, this is Rhea from Pebble Pet. We'd like 2 TikTok videos for our new harness. What would that cost?")
+    return say(t.deal, 'That works, confirmed.')
+  }
+  it('takes a signer name that stands alone at the end', () => {
+    const t = say(agreed().deal, "Our legal name is Pebble Pet Ltd, I'll sign, rhea@pebblepet.example. Rhea Okafor.")
+    expect(t.deal.details.signerName).toBe('Rhea Okafor')
+    expect(t.email).toMatch(/everything I need for the agreement/)
+  })
+  it('a contact who is leaving with no replacement is not greeted as a new contact', () => {
+    const t = say(agreed().deal, "I'm leaving Pebble Pet on Friday. Not sure who's picking this up, sorry!")
+    expect(t.decision.notes).toContain('leaving')
+    expect(t.decision.notes).not.toContain('handoff')
+    expect(t.deal.contactName).toBe('Rhea')
+    expect(t.email).not.toMatch(/good to meet the new point of contact/)
+    expect(t.escalations.join(' ')).toMatch(/leaving/)
+  })
+  it('a parcel that came back is a parcel problem, not a bounced email', () => {
+    const t = say(agreed().deal, 'The parcel came back to us, address not found. Can you confirm your address?')
+    expect(t.decision.action).toBe('FOLLOWUP')
+    expect(t.escalations.length).toBeGreaterThan(0)
+    // a real bounce is still held
+    const u = say(agreed().deal, 'Delivery Status Notification (Failure): address not found. The email account that you tried to reach does not exist.')
+    expect(u.decision.action).toBe('HOLD')
+  })
+  it('stopping partway goes to the creator instead of a status summary', () => {
+    const t = say(agreed().deal, "Honestly the first video was not what we expected. We don't want the second one. What do we owe you?")
+    expect(t.email).toMatch(/On stopping partway/)
+    expect(t.email).not.toMatch(/Here is where things stand/)
+    expect(t.escalations.length).toBeGreaterThan(0)
+  })
+  it('a renamed product is noted and passed on', () => {
+    const t = say(agreed().deal, 'Harness shipped today, tracking 1Z999AA10123456784. Also we changed the name of the product to TrailFit, please use that.')
+    expect(t.email).toMatch(/I will use it in the content/)
+    expect(t.escalations.join(' ')).toMatch(/TrailFit/)
+  })
+})
+
+describe('round twenty-nine: a contact writing in a second language', () => {
+  const start = (): Turn => {
+    let t = say(newDeal('r29b'), 'hello maya. i am Jun from Morii tea, japan. we want make cooperation with you for tiktok. 3 video about our matcha set. how much is price? thank you')
+    expect(t.decision.options[0]!.terms.videos).toBe(3)
+    t = say(t.deal, 'thank you for fast answer. price is little high for us. our budget is 1500 dollar for 3 video. is possible?')
+    t = say(t.deal, 'i understand. how about 1700 and we send you matcha set (value 120 dollar) for free also?')
+    expect(t.decision.action).toBe('CONFIRM')
+    return t
+  }
+  it('keeps a question that has no question word', () => {
+    const t = say(start().deal, 'thank you!! we are happy. one question, video is english or japanese subtitle possible?')
+    expect(t.decision.action).toBe('ACCEPT')
+    expect(t.reading.questions.length).toBe(1)
+    expect(t.escalations.length).toBeGreaterThan(0)
+  })
+  it('a phone number for customs is not a request for a call, and "tell me when arrive" needs no second answer', () => {
+    let t = say(start().deal, 'thank you!! we are happy.')
+    t = say(t.deal, 'company name is Morii Tea Co., Ltd. signer is me, Jun Tanaka. email jun@moriitea.example')
+    expect(t.deal.details.signerName).toBe('Jun Tanaka')
+    t = say(t.deal, 'i signed contract. when do you need product? we ship from osaka, take maybe 10 days. customs maybe need your phone number')
+    expect(t.decision.notes).not.toContain('call')
+    expect(t.email).toMatch(/On the product: there is no fixed date/)
+    expect(t.escalations.length).toBeGreaterThan(0)
+    t = say(t.deal, 'shipped today. EMS tracking EJ123456789JP. please tell me when arrive')
+    expect(t.email).toMatch(/I will confirm once it has arrived/)
+    expect(t.email).not.toMatch(/check on your question/)
+  })
+})

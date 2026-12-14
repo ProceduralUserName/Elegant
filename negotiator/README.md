@@ -701,6 +701,25 @@ Classification, on 74 new hand-written messages (kept as `test/corpus/classify-d
 
 Measured again after this round: tests 516/516, corpus unchanged (111 correct, 1 abstain, 0 wrong), every thread and classification score on the older sets unchanged including the frozen ones; the 3,000-deal simulation agrees 1,727 deals with every safety count at 0.
 
+### Round twenty-nine: after the yes, and a contact writing in a second language
+
+Twenty odd replies sent after a deal is agreed:
+
+- **"I'm leaving Pebble Pet on Friday. Not sure who's picking this up."** was answered "Thanks for the introduction, and good to meet the new point of contact", and the contact's name was dropped. A goodbye with nobody named is now thanked as one, the name is kept, whoever takes over is invited to reply on the thread, and the creator is told.
+- **"The parcel came back to us, address not found. Can you confirm your address?"** was held as a bounced email. "Address not found" and "returned to sender" about a parcel are a parcel problem; the address question goes to the creator. A real delivery failure notice is still held.
+- **"The first video was not what we expected. We don't want the second one. What do we owe you?"** got the routine status summary. Stopping partway now goes to the creator, and the reply says the answer is coming.
+- **"We changed the name of the product to TrailFit, please use that."** inside a shipping note was dropped. It is acknowledged and passed on.
+- **"Our legal name is Pebble Pet Ltd, I'll sign, rhea@... Rhea Okafor."** was asked for the signer's full name. A name standing alone at the end of a message from the person who says they will sign is that name.
+
+A sixteen-email thread with a contact writing in a second language ("we want make cooperation", "is possible?"), from first enquiry to a repeat booking:
+
+- **Questions without a question word were dropped.** "One question, video is english or japanese subtitle possible?" on the accepting email got no answer and no task. A sentence of five or more words ending in "possible?", "ok?" or "allowed?" is kept as a question.
+- **"Customs maybe need your phone number"** was answered with the line about keeping to email instead of calls. A phone number for customs or a courier is not a call request; it goes to the creator.
+- **"When do you need product?"** went to the creator. It has the standing answer (no fixed date; posting runs from arrival). **"Please tell me when arrive"** no longer adds "I need to check on your question" under "I will confirm once it has arrived".
+- **"We want do again next season. Same 3 video."** after a finished deal was not read as a repeat booking. It opens one at the agreed fee, for the brand to confirm.
+
+Measured again after this round: tests 523/523; corpus, every thread score and every classification score unchanged, the frozen sets included; the 3,000-deal simulation agrees 1,727 deals with every safety count at 0.
+
 ## Not built yet
 
 - Electronic signature. The agreement is a text draft for the creator to review and send.

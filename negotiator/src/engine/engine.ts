@@ -30,7 +30,7 @@ export type Action =
 /** A sentence the reply should contain. The words live in the renderer; none of them carries a number. */
 export type Note =
   | 'balance' | 'call' | 'attachment' | 'chase' | 'nudge' | 'handoff' | 'english' | 'cancelled' | 'restate' | 'change_unclear'
-  | 'date_check' | 'no_record' | 'checking' | 'original_stands' | 'contract_received' | 'contract_signed' | 'shipped' | 'paid'
+  | 'date_check' | 'no_record' | 'leaving' | 'checking' | 'original_stands' | 'contract_received' | 'contract_signed' | 'shipped' | 'paid'
   | 'brief' | 'revision' | 'revision_extra' | 'approved' | 'status' | 'details_thanks' | 'details_done' | 'reminder'
   | 'agreed_ack' | 'deposit' | 'final_stands' | 'not_agreed' | 'parked' | 'passed_on' | 'signed' | 'refinal' | 'contract_differs' | 'misaddressed' | 'product_problem'
   | 'not_approved' | 'paused' | 'limit_stands' | 'yes_check' | 'next_enquiry' | 'nothing_booked' | 'cancel_check' | 'reinstated' | 'frustrated' | 'no_worries' | 'pending' | 'delivered' | 'payment_check' | 'what_if' | 'no_change' | 'part_product' | 'flat_fee' | 'option_noted' | 'pay_stands' | 'pay_noted' | 'not_yet_agreed' | 'again_later' | 'price_ask' | 'usd_only' | 'farewell' | 'misquote' | 'our_price' | 'next_campaign' | 'terms_stand' | 'payment_terms' | 'part_paid' | 'not_shipped' | 'deposit_due' | 'good_news' | 'approved_part' | 'signed_unseen' | 'net_stands' | 'product_only' | 'condition'
@@ -544,7 +544,8 @@ export function decide(dealIn: Deal, reading: Reading, policy: Policy): { decisi
   if (reading.claimsAgreed && !deal.agreed) notes.push('no_record')
   if (!anythingStated && !picked) {
     if (sig.has('call_request')) notes.push('call')
-    if (sig.has('handoff')) { notes.push('handoff'); deal.contactName = reading.newContact ?? null }
+    if (reading.leaving) notes.push('leaving')
+    else if (sig.has('handoff')) { notes.push('handoff'); deal.contactName = reading.newContact ?? null }
     if (sig.has('attachment')) notes.push('attachment')
     if (sig.has('chase')) notes.push('chase')
     if (frustrated) notes.push('frustrated')
@@ -579,7 +580,8 @@ export function decide(dealIn: Deal, reading: Reading, policy: Policy): { decisi
     if (reading.conditionalYes === 'currency' && proposal && !notes.includes('usd_only')) notes.push('usd_only')
     // a counter-offer that also asks for a call or introduces a colleague still gets that answered
     if (sig.has('call_request')) notes.push('call')
-    if (sig.has('handoff')) { notes.push('handoff'); deal.contactName = reading.newContact ?? null }
+    if (reading.leaving) notes.push('leaving')
+    else if (sig.has('handoff')) { notes.push('handoff'); deal.contactName = reading.newContact ?? null }
     if (frustrated) notes.push('frustrated')
   }
 
@@ -1089,7 +1091,8 @@ function after(
     notes.push('pay_stands')
     escalate.push(`The brand asks to change the agreed payment terms (${differing.map(k => k === 'netDays' ? 'net ' + reading.terms.netDays!.value : reading.terms.upfrontPct!.value + '% upfront').join(', ')}). I said the agreed terms stand unless you decide otherwise.`)
   }
-  if (sig.has('handoff')) { notes.push('handoff'); deal.contactName = reading.newContact ?? null; events.push('contact_changed') }
+  if (reading.leaving) { notes.push('leaving'); escalate.push('The brand contact is leaving and has not said who takes over.') }
+  else if (sig.has('handoff')) { notes.push('handoff'); deal.contactName = reading.newContact ?? null; events.push('contact_changed') }
   else if (reading.contactName && reading.contactName !== deal.contactName) deal.contactName = reading.contactName
   if (sig.has('chase')) { notes.push('status'); escalate.push('The brand asks for a status update.') }
   const date = reading.provides.postDate

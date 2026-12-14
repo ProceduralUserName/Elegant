@@ -531,6 +531,8 @@ export const SHIP_DELAY = /\b(?:products?|parcel|package|shipment|samples?|units
 /** "we can add a $200 bonus if a video passes 100k views": money on top that is not part of the fee. */
 export const ONLY_IF = /\b(?:only if|as long as|so long as|provided(?: that)?|on (?:the )?condition(?: that)?)\s+(?:you|u|she|maya|we|it|they|the|that|this|there)\b/i
 export const EACH_OR_ALL = /\b(?:each|per (?:video|vid|post|clip))\b[^.?!\n]{0,15}\bor\b[^.?!\n]{0,20}\b(?:both|total|all|altogether|together|the (?:two|three|lot|pair|package|whole))\b|\b(?:both|total|in total|all (?:of them|three|two)?|altogether|the (?:lot|pair|package|whole thing))\b[^.?!\n]{0,15}\bor\b[^.?!\n]{0,12}\b(?:each|per (?:video|vid|post|clip))\b/i
+export const PART_CANCEL = /\b(?:don'?t|do not|no longer|won'?t) (?:want|need|be needing) (?:the |a )?(?:second|2nd|third|3rd|other|remaining|rest|last|next)\b|\bcancel (?:the |video )?(?:second|2nd|third|3rd|other|remaining|rest of|last|next|two|2|three|3)\b|\b(?:skip|drop|scrap) (?:the )?(?:second|2nd|third|3rd|remaining|last) (?:video|one|post)\b/i
+export const CONTENT_NOTE = /\bwe(?:'ve| have)? (?:changed|renamed|rebranded|updated)\b[^.?!\n]{0,60}\b(?:name|product|brand|handle|code|link|tagline|slogan)\b|\b(?:please|pls|kindly) (?:use|call it|refer to it as)\b[^.?!\n]{0,40}\b(?:name|that|instead|from now on|going forward)\b/i
 export const BONUS_OFFER = /^(?![^.?!]*\b(?:no|not|without|instead of|rather than)\b[^.?!]{0,20}\bbonus)(?=[^?]*(?:\$\s?\d|\d\s?%|\bviews\b|\bperform|\bsales\b|\bhits?\b))[^?]*\b(?:performance |view |views |sales )?bonus(?:es)?\b/i
 const DATE_WORD = '(?:the\\s+)?(?:\\d{1,2}(?:st|nd|rd|th)?\\b(?!\\s?(?:%|days?|weeks?|months?|videos?|vids?|k\\b))|(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\\b|christmas|xmas|black friday|cyber monday|thanksgiving|easter|halloween|valentine|mother|father|new year|end of (?:the )?(?:month|week|year)|next (?:week|month)|(?:our|the) launch)'
 /** "we need the video by Dec 20": a date to hit, said rather than asked. */
@@ -1642,6 +1644,23 @@ export function readWithRules(raw: string, ctx: ReadContext): Reading {
   }
   // "can you resend the terms so I have them in one place?"
   if (ctx.phase === 'agreed' && RECAP_Q.test(body)) reading.asksRecap = true
+  // "I'm leaving Pebble Pet on Friday. Not sure who's picking this up": a goodbye, with no one to greet yet
+  if (!reading.newContact && /\b(?:i'?m|i am|i will be|i'll be) (?:leaving|moving on from|departing|finishing (?:up )?at)\b|\bmy last day\b|\bis my last (?:day|week)\b/i.test(body)) reading.leaving = true
+  if (ctx.phase === 'agreed') {
+    const sentences = body.split(/(?<=[.!?\n])\s+/)
+    // "we don't want the second one. What do we owe you?": stopping partway is the creator's to settle
+    const stop = sentences.find(x => PART_CANCEL.test(x))
+    if (stop) {
+      reading.questions = reading.questions.filter(q => !/\bowe\b/i.test(q.text) && !q.text.includes(stop.trim()))
+      reading.questions.push({ text: stop.trim().slice(0, 200), category: 'contract' })
+    }
+    // "customs maybe need your phone number": a detail only the creator can give
+    const phone = sentences.find(x => /\b(?:customs|courier|carrier|dhl|ups|fedex|ems|delivery|shipping|driver)\b[^.?!\n]{0,40}\b(?:phone|contact|mobile|telephone) (?:number|no\.?)\b|\b(?:phone|contact|mobile|telephone) (?:number|no\.?)\b[^.?!\n]{0,40}\b(?:customs|courier|carrier|dhl|ups|fedex|ems|delivery|shipping|driver)\b/i.test(x))
+    if (phone && !reading.questions.some(q => /\b(?:phone|mobile|telephone|contact number)\b/i.test(q.text))) reading.questions.push({ text: phone.trim().slice(0, 200), category: 'shipping' })
+    // "we changed the name of the product to TrailFit, please use that": an instruction for the content
+    const told = sentences.find(x => !/\?/.test(x) && CONTENT_NOTE.test(x))
+    if (told && !reading.questions.some(q => q.text.includes(told.trim()))) reading.questions.push({ text: told.trim().slice(0, 200), category: 'content_process' })
+  }
   if (ctx.phase !== 'agreed') {
     const sentences = body.split(/(?<=[.!?\n])\s+/)
     const last = ctx.lastProposal ?? []
@@ -2182,7 +2201,9 @@ function readQuestions(sentences: Sentence[], reading: Reading, agreed = false):
     // "wait, does that include tax?", "is that per video??": short, and "that" is our quote
     const aboutQuote = /\b(?:that|it|this|the (?:price|fee|quote|rate|total|number))\b/.test(t) && /\b(?:tax(?:es)?|vat|gst|per (?:video|vid|post|tiktok)|each|in total|total|for (?:both|all|everything|the (?:two|pair|lot)))\b/.test(t)
       || /\b(?:does|do|is|are|will|would)\b[^?]{0,12}\b(?:that|it|this|the (?:price|fee|quote|rate|total|number|offer|package))\b[^?]{0,10}\b(?:includ\w+|cover\w*|come with)\b/.test(t)
-    if (category === 'other' && !BOT_Q.test(t) && !aboutQuote && !whatFor && ((!INTERROGATIVE.test(t) && !(startsAsQuestion && words.length >= 4 && !pointsElsewhere) && !charge) || words.length <= 3 || (words.length <= 4 && pointsElsewhere))) continue
+    // "video is english or japanese subtitle possible?": a question in a second language often has no question word
+    const softAsk = /\b(?:possible|ok(?:ay)?|allowed|alright|available)\s*\?+\s*$/.test(t) && words.length >= 5 && !/\$\s?\d|\b\d{3,}\b/.test(t) && !/\b(?:maybe|perhaps|possibly)\b/.test(t)
+    if (category === 'other' && !BOT_Q.test(t) && !aboutQuote && !whatFor && !softAsk && ((!INTERROGATIVE.test(t) && !(startsAsQuestion && words.length >= 4 && !pointsElsewhere) && !charge) || words.length <= 3 || (words.length <= 4 && pointsElsewhere))) continue
     // a date to go live by is taken up as a date, not as an open question
     if ((category === 'other' || category === 'availability') && /\b(?:live|posted|up|out|published|online)\b[^?]{0,30}\b(?:by|before|on)\b[^?]{0,25}(?:\d|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|monday|tuesday|wednesday|thursday|friday|end of)/.test(t) && category === 'other') continue
     const topical = /\b(?:mention|include|say|plug|promote|call out)\b[^?]{0,40}\b(?:discount|promo|coupon|sale|launch offer)\b[^?]{0,40}\b(?:in|on|during) (?:the |your |each )?(?:video|videos|caption|content|post)|\bfor the price of\b|\bstor(?:y|ies) (?:mention|shout-?out|feature|tag|post|set)s?\b|\b(?:buy|get) (?:one|two|\d) get (?:one|\d)\b|\b(?:throw|add) in (?:a|an|one|another|an extra)\b[^?]{0,30}\b(?:free|no (?:extra )?(?:cost|charge))\b|\braw (?:footage|files|clips)\b|\bunedited (?:footage|files|clips)\b|\b(?:bundle|bulk|volume|package|multi-?video) (?:discount|deal|rate|pricing|price)\b|\bdiscount\b[^?]{0,40}\b(?:if|for|when) (?:we |i )?(?:commit\w*|book\w*|do|did|take|took|order\w*|sign\w*|go with|went with)\b|\bugc\b[^?]{0,40}\b(?:only|not posted|without posting)\b|\b(?:discount|promo|coupon|affiliate) code\b|\bthe code [a-z]*\d+\b|\bcompetitors?\b|\bcompeting (?:brands?|products?)\b|\bright (?:e-?mail|e-?mail address|address|contact|person|place|inbox)\b|\b(?:absolute|bare|very) minimum\b|\bminimum (?:you|u|she|maya)(?:'d| would| could| can)?\b|\brock[- ]bottom\b|\blowest (?:you|u|she|maya)\b|\bwhat(?:'s| is) the lowest\b/.test(t)
@@ -2259,8 +2280,8 @@ function readIntent(body: string, reading: Reading, ctx: ReadContext, echoes: nu
   }
   if (ctx.complete && !reading.newWork && /\bsame (?:\w+ ){0,3}as (?:before|last time)\b|\breturning[- ]customer\b|\breuse the (?:earlier|previous|old|last|same|first) (?:agreement|contract)\b|\b(?:second|new|next) campaign\b/.test(lower) && (reading.terms.videos || reading.unresolved.some(u => u.key === 'videos'))) reading.newWork = true
   // "we'd like to book the same again for June. Same terms?"
-  if ((ctx.phase === 'agreed' || ctx.complete) && !reading.terms.videos && !reading.terms.totalFee && !reading.feePerVideo && !reading.signals.includes('change_terms') && !reading.signals.includes('revision_request')
-    && /\b(?:book|do|run|repeat|order|have|take) (?:all )?(?:the same|that|this|it all)(?: (?:thing|package|deal|campaign|set-?up))?(?: all over)? again\b|\b(?:the )?same again\b(?!\s*(?:error|problem|issue|mistake))/i.test(body)) {
+  if ((ctx.phase === 'agreed' || ctx.complete) && (!reading.terms.videos || reading.terms.videos.value === ctx.agreedVideos) && !reading.terms.totalFee && !reading.feePerVideo && !reading.signals.includes('change_terms') && !reading.signals.includes('revision_request')
+    && /\b(?:book|do|run|repeat|order|have|take) (?:all )?(?:the same|that|this|it all)(?: (?:thing|package|deal|campaign|set-?up))?(?: all over)? again\b|\b(?:the )?same again\b(?!\s*(?:error|problem|issue|mistake))|\b(?:want|like|love|keen|happy|hope|hoping|wish|plan|planning) (?:to )?(?:do|work|collaborate|partner|book|cooperate)(?: (?:it|this|that|together|with you|with maya))? again\b/i.test(body)) {
     if (ctx.complete && ctx.agreedVideos) {
       reading.newWork = true
       reading.sameAsBefore = true

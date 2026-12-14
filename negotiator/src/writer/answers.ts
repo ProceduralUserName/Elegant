@@ -2,7 +2,7 @@ import type { Creator } from '../domain/creator.ts'
 import type { Deal } from '../domain/deal.ts'
 import { days, type FullTerms } from '../domain/terms.ts'
 import type { Question, QuestionCategory } from '../reader/types.ts'
-import { BOT_Q, BONUS_OFFER, DEADLINE_STATED, EACH_OR_ALL, HANGS, ONLY_IF, MEET_MIDDLE, PAY_PROMISE, RECAP_Q, SHIP_DELAY, YES_EXCEPT, offPlatform } from '../reader/rules.ts'
+import { BOT_Q, BONUS_OFFER, CONTENT_NOTE, DEADLINE_STATED, EACH_OR_ALL, HANGS, ONLY_IF, PART_CANCEL, MEET_MIDDLE, PAY_PROMISE, RECAP_Q, SHIP_DELAY, YES_EXCEPT, offPlatform } from '../reader/rules.ts'
 
 const usd = (n: number) => '$' + n.toLocaleString('en-US', { minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2 })
 
@@ -278,7 +278,7 @@ export function answerQuestions(questions: Question[], creator: Creator, ratesCo
       if (/\b(?:work|deal|go|negotiate|book|contract|sign|speak|talk|liaise)\w*\b[^?]{0,30}\b(?:with|through|via) (?:a |an |your |her |the )?(?:manager|agent|agency|management|rep(?:resentative)?|talent (?:manager|agency))\b[^?]{0,20}\bor\b[^?]{0,15}\b(?:direct(?:ly)?|with (?:you|her)|yourself|herself)\b|\bdirect(?:ly)?\b[^?]{0,20}\bor\b[^?]{0,30}\b(?:manager|agent|agency|management)\b|\b(?:do you|does she|are you|is she)\b[^?]{0,15}\b(?:have|use|with|represented by|signed (?:with|to))\b[^?]{0,10}\b(?:a |an )?(?:manager|agent|agency|management|talent (?:manager|agency))\b/.test(q))
         return { question, text: me ? 'I handle partnerships directly, so this thread is the right place for everything.' : `Partnerships for ${creator.handle} are handled here, so this thread is the right place for everything.` }
       // "when do you need the product by?"
-      if (/\bwhen\b[^?]{0,25}\b(?:need|want|require|expect)\b[^?]{0,20}\b(?:products?|samples?|parcel|package|shipment|it|them)\b[^?]{0,12}\b(?:by|shipped|to (?:arrive|ship|be (?:there|shipped|sent|with you))|sent|delivered)\b|\b(?:by when|what date|how soon|latest)\b[^?]{0,30}\b(?:ship|send|deliver|products?|samples?)\b|\bdeadline\b[^?]{0,25}\b(?:ship\w*|send\w*|products?|samples?)\b/.test(q) && !/\b(?:draft|script|invoice|contract|payment|brief)\b/.test(q)) {
+      if (/\bwhen (?:do|does|did|would|will|should) (?:you|u|she|maya|we) (?:need|want|require|expect) (?:the |our |your )?(?:products?|samples?|parcel|package|shipment)\b|\bwhen\b[^?]{0,25}\b(?:need|want|require|expect)\b[^?]{0,20}\b(?:products?|samples?|parcel|package|shipment|it|them)\b[^?]{0,12}\b(?:by|shipped|to (?:arrive|ship|be (?:there|shipped|sent|with you))|sent|delivered)\b|\b(?:by when|what date|how soon|latest)\b[^?]{0,30}\b(?:ship|send|deliver|products?|samples?)\b|\bdeadline\b[^?]{0,25}\b(?:ship\w*|send\w*|products?|samples?)\b/.test(q) && !/\b(?:draft|script|invoice|contract|payment|brief)\b/.test(q)) {
         const t = terms?.turnaroundDays ?? 14
         const pd = progress.postDates
         return { question, text: pd?.length
@@ -306,6 +306,12 @@ export function answerQuestions(questions: Question[], creator: Creator, ratesCo
       if (n && /\b(?:can|could|may) (?:we|i|you)\b|\b(?:add|get|need|want|like)\b/.test(q)
         && (/spark|whitelist/.test(q) ? terms.sparkAdsDays === n : /exclusiv/.test(q) ? terms.exclusivityDays === n : /usage|rights|licen[cs]/.test(q) && terms.usageRightsDays === n)) return { question, text: '' }
     }
+    // "please tell me when arrive": the reply already says the arrival will be confirmed
+    if (agreed && /\b(?:tell|let|inform|notify|update) (?:me|us) (?:know )?(?:when|once) (?:it |they |the \w+ |product |parcel )?(?:arrives?|lands?|gets there|is delivered|delivered|received|you (?:get|receive|have) it)\b/.test(q)) return { question, text: '' }
+    if (agreed && PART_CANCEL.test(question.text))
+      return { question, text: 'On stopping partway: I need to look at what has been delivered against what we agreed before I answer that, and I will come back to you on it.', tell: true }
+    if (agreed && !/\?/.test(question.text) && CONTENT_NOTE.test(question.text))
+      return { question, text: 'Noted on that, thank you. I will use it in the content.', tell: true }
     // "can we pay in three instalments?": the schedule on offer is two payments
     if (!agreed && /\b(?:two|three|four|five|six|\d) (?:equal |monthly |separate )?(?:instal?ments|payments|parts|tranches|chunks)\b/.test(q))
       return { question, text: `On paying in instalments: payment is ${d.upfrontPct}% upfront with the balance due net ${d.netDays} from invoice, so two payments rather than more.` }
