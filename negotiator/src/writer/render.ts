@@ -240,7 +240,8 @@ export function render(decision: Decision, deal: Deal, creator: Creator, answers
   if (decision.heard?.annoyed && deal.agreed && decision.reasons.includes('the brand corrected or repeated something')) lines.push('So that we are reading from the same page, the terms I have on record are: ' + optionLine(deal.agreed, creator, false), '')
 
   // one answer can cover several questions; it is said once
-  const answered = answers.filter(a => a.text).filter((a, i, xs) => xs.findIndex(b => b.text === a.text) === i)
+  // the note already asks for their budget: the stock answer on price would say it a second time
+  const answered = answers.filter(a => a.text).filter(a => !(decision.notes.includes('price_ask') && a.text!.startsWith('On price: the quote here is for exactly this package'))).filter((a, i, xs) => xs.findIndex(b => b.text === a.text) === i)
   const pending = answers.filter(a => a.text === null)
   const answerBlock = () => {
     for (const a of answered) lines.push(a.text!, '')

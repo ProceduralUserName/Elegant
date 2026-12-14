@@ -953,6 +953,29 @@ covered: a yes or a clear "keep it as agreed" worked, most other answers did not
 
 Checks after this round: 635 tests pass; reading corpora, thread sets and classification sets are unchanged.
 
+## Round forty-nine: three sweeps over single statements
+
+Three lists of single statements were run through the reader with the expected reading written next to each: 38
+durations, 36 sums of money, 25 ways of saying yes with a string attached.
+
+- Money. "A $500 deposit works." set the total fee to $500. "Late fee of $50 seems harsh." set it to $50, "Kill fee of
+  $200 is ok." to $200, and "We paid $700 for 2 videos last time." was taken as an offer of $700. None of these is a fee
+  on offer, and none is read as one now.
+- A yes that is not final. "Yes in principle." and "I think we can make that work, just need to double check the
+  numbers." closed the deal. They are now treated like "subject to legal approval": answered, not agreed.
+  "Let's do it - but invoice in EUR please." closed the deal in dollars without a word on currency. The reply now says
+  the offer is in US dollars and asks for a confirmation.
+- Durations. "We have 30 days usage in mind." was read as a 30-day posting deadline; it is usage rights. "Could you
+  turn it around faster? 10 days." and "We'd need a rush. One week." were passed to the creator as a question; the
+  bare time after a request for speed is now the posting time, and the offer is re-priced with it.
+- "Can you do anything on price?", "Any discount for a first collab?", "Could you sharpen your pencil?" got the offer
+  repeated with no answer, or a task for the creator. They now get the same answer as "any flexibility?": tell me your
+  budget. That answer also used to be given twice in one email in two wordings; it is given once.
+- 21 of the 25 conditional yeses were already handled (the condition is priced or asked about, nothing is agreed).
+
+Checks after this round: 648 tests pass; reading corpora, thread sets and classification sets are unchanged; 3,000
+simulated deals, every safety count 0.
+
 ## Not built yet
 
 - Electronic signature. The agreement is a text draft for the creator to review and send.

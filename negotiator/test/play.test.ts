@@ -917,7 +917,9 @@ describe('replies that react to what the brand said', () => {
 
   it('answers best-price, volume-discount and product-only questions itself', () => {
     let t = say(first().deal, 'Is that your best price?')
-    expect(t.email).toMatch(/On price: the quote here is for exactly this package/)
+    // answered once: either the stock line on price, or the note that asks for their budget (round 49 dropped the repeat)
+    expect(t.email).toMatch(/On price: the quote here is for exactly this package|Tell me the budget you are working with/)
+    expect(t.escalations.length).toBe(0)
     t = say(first().deal, 'Do you offer a discount for a bundle of several videos?')
     expect(t.email).toMatch(/no fixed volume discount/)
     t = say(first().deal, 'Would Maya do it in exchange for product only?')
@@ -4493,4 +4495,45 @@ describe('round forty-eight: answers to a priced change of agreed terms', () => 
     expect(t.deal.closing!.contentApproved).toBe(false)
     expect(t.reading.signals).not.toContain('content_approved')
   })
+})
+
+describe('round forty-nine: money that is not the fee, a yes that is not final, and a bare time after "faster"', () => {
+  const open = (id: string) => say(newDeal(id), 'Hi Maya, Dana from Brightleaf Tea. We want 2 TikTok videos. What do you charge?')
+  for (const text of ['A $500 deposit works.', 'Late fee of $50 seems harsh.', 'Kill fee of $200 is ok.', 'We paid $700 for 2 videos last time.']) {
+    it(`"${text}" offers no fee`, () => {
+      const t = say(open('r49m' + text.length).deal, text)
+      expect(t.reading.terms.totalFee).toBeUndefined()
+      expect(t.deal.status).toBe('open')
+    })
+  }
+  for (const text of ['Yes in principle.', 'I think we can make that work, just need to double check the numbers.', "Let's do it - but invoice in EUR please."]) {
+    it(`"${text}" is not yet an agreement`, () => {
+      const t = say(open('r49y' + text.length).deal, text)
+      expect(t.decision.action).not.toBe('ACCEPT')
+      expect(t.deal.status).toBe('open')
+    })
+  }
+  it('the EUR request is answered with the currency the offer is in', () => {
+    const t = say(open('r49eur').deal, "Let's do it - but invoice in EUR please.")
+    expect(t.email).toContain('US dollars')
+  })
+  it('"Could you turn it around faster? 10 days." puts 10 days of posting time in the offer', () => {
+    const t = say(open('r49t').deal, 'Could you turn it around faster? 10 days.')
+    expect(t.reading.terms.turnaroundDays?.value).toBe(10)
+    expect(t.decision.options[0]!.terms.turnaroundDays).toBe(10)
+    expect(t.escalations.length).toBe(0)
+  })
+  it('"We have 30 days usage in mind." is usage rights, not a posting deadline', () => {
+    const t = say(open('r49u').deal, 'We have 30 days usage in mind.')
+    expect(t.reading.terms.usageRightsDays?.value).toBe(30)
+    expect(t.reading.terms.turnaroundDays).toBeUndefined()
+  })
+  for (const text of ['Can you do anything on price?', 'Any discount for a first collab?', 'Could you sharpen your pencil on this?']) {
+    it(`"${text}" is answered by asking for their budget, once`, () => {
+      const t = say(open('r49p' + text.length).deal, text)
+      expect(t.email).toContain('Tell me the budget you are working with')
+      expect(t.email).not.toContain('On price: the quote here is for exactly this package')
+      expect(t.escalations.length).toBe(0)
+    })
+  }
 })
