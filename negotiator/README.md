@@ -720,6 +720,18 @@ A sixteen-email thread with a contact writing in a second language ("we want mak
 
 Measured again after this round: tests 523/523; corpus, every thread score and every classification score unchanged, the frozen sets included; the 3,000-deal simulation agrees 1,727 deals with every safety count at 0.
 
+### Round thirty: lettered packages on one line, and a yes that goes back a step
+
+Found by playing a sixteen-email thread with a partnerships lead who asks for three packages in one sentence, negotiates one of them through her VP, and extends the usage after the campaign. The first replay went wrong from the first email, and fixing each fault exposed the next:
+
+- **"Rates for: (a) 1 TikTok video, (b) 3 TikTok videos, (c) 3 videos + 60 days paid usage + whitelisting?"** was quoted as one package of four videos. Packages were only recognised one per line. The same list written inline is now read as three packages and each is priced.
+- **"Option C is the one we want but it's above what I can sign off. What's the best you can do on C?"** was accepted as a yes to option C. The serious one of the round: a deal closed on a price the brand had just said it could not approve. Naming the option you want while saying the price is over what you can approve, or asking for the best price, is a preference and a price objection, never a yes.
+- **"I can go to $3,400 for C."** was read as $3,400 for the first option (one video) and answered "my quote of $650 stands". A figure put against a lettered option is an offer for that package.
+- **"Fine, 60 days then at your price. Let's go."** after asking for 90 days closed the deal at 90 days and the 90-day price. Also serious. Two things were wrong: "60 days then" named no term, and with two lengths on the table (usage and Spark Ads) nothing was done with it. A bare length now goes to the one term on the table that is not already that long; and a yes that sets an add-on back to a length already priced in writing closes at that written price. A length never priced is not closed on.
+- **"That works. Please add it."** after the price of a usage extension on a finished campaign got no reply at all. It is acknowledged, and the creator is told to confirm it and send the addendum. The price stays open for one reply only, so a later "thanks" books nothing.
+
+Measured again after this round: tests 528/528; corpus, every thread score and every classification score unchanged, the frozen sets included; the 3,000-deal simulation agrees 1,727 deals with every safety count at 0. The simulator has no brand that sets out packages inline or steps back to an earlier length, which is why a million deals did not show these; the tests above are what covers them.
+
 ## Not built yet
 
 - Electronic signature. The agreement is a text draft for the creator to review and send.

@@ -3683,3 +3683,73 @@ describe('round twenty-nine: a contact writing in a second language', () => {
     expect(t.email).not.toMatch(/check on your question/)
   })
 })
+
+describe('round thirty: lettered packages on one line, and a yes that goes back a step', () => {
+  const open = (): Turn => say(newDeal('r30a'), "Hi Maya - Priyanka here, partnerships lead at Glow Theory (skincare). We're planning our Q1 creator push and you're on our shortlist. Could you share your rates for: (a) 1 TikTok video, (b) 3 TikTok videos, (c) 3 videos + 60 days paid usage + whitelisting? Timeline is flexible. Thanks!")
+  it('prices each lettered package instead of adding them up', () => {
+    const t = open()
+    expect(t.decision.options.map(o => o.terms.videos)).toEqual([1, 3, 3])
+    expect(t.decision.options[2]!.terms.usageRightsDays).toBe(60)
+    expect(t.decision.options[2]!.terms.sparkAdsDays).toBe(60)
+  })
+  it('wanting an option that is over budget is not a yes to it', () => {
+    const t = say(open().deal, "Thanks Maya. Option C is the one we want but it's above what I can sign off. What's the best you can do on C if we commit this week?")
+    expect(t.decision.action).not.toBe('ACCEPT')
+    expect(t.deal.agreed).toBeNull()
+    expect(t.decision.notes).toContain('price_ask')
+  })
+  it('a figure "for C" is an offer for package C, and "60 days then" closes on the 60-day price', () => {
+    let t = say(open().deal, "Thanks Maya. Option C is the one we want but it's above what I can sign off. What's the best you can do on C if we commit this week?")
+    t = say(t.deal, "Understood. I can go to $3,400 for C. That's the top of my band without going to my VP.")
+    expect(t.decision.options).toHaveLength(1)
+    expect(t.decision.options[0]!.terms.videos).toBe(3)
+    expect(t.decision.options[0]!.terms.usageRightsDays).toBe(60)
+    const fee60 = t.decision.options[0]!.terms.totalFee
+    t = say(t.deal, "OK, I went to my VP. She'll approve your number but wants 90 days usage instead of 60 for that price. Can you do that?")
+    expect(t.decision.action).toBe('COUNTER')
+    expect(t.decision.options[0]!.terms.usageRightsDays).toBe(90)
+    expect(t.decision.options[0]!.terms.totalFee).toBeGreaterThan(fee60)
+    t = say(t.deal, "Fine, 60 days then at your price. Let's go. Send me the contract.")
+    expect(t.decision.action).toBe('ACCEPT')
+    expect(t.deal.agreed?.terms.usageRightsDays).toBe(60)
+    expect(t.deal.agreed?.terms.sparkAdsDays).toBe(60)
+    expect(t.deal.agreed?.terms.totalFee).toBe(fee60)
+  })
+  it('a length we never priced is not closed on', () => {
+    let t = say(open().deal, 'I can go to $3,400 for C.')
+    t = say(t.deal, 'She wants 90 days usage instead of 60 for that price. Can you do that?')
+    t = say(t.deal, "Fine, 45 days then. Let's go.")
+    expect(t.deal.agreed).toBeNull()
+  })
+})
+
+describe('round thirty: a yes to a priced extension after the campaign', () => {
+  it('acts on "please add it" instead of going quiet', () => {
+    const msgs = [
+      "Hi Maya - Priyanka here, partnerships lead at Glow Theory (skincare). Could you share your rates for: (a) 1 TikTok video, (b) 3 TikTok videos, (c) 3 videos + 60 days paid usage + whitelisting? Thanks!",
+      'I can go to $3,400 for C.',
+      'Confirmed, that is right.',
+      'Legal entity: Glow Theory Inc. Signer: Dana Whitfield, VP Marketing, dana.whitfield@glowtheory.example.',
+      'Dana signed this morning.',
+      'Shipped! FedEx 7712 3456 7890. Brief attached. Key message: barrier-first skincare.',
+      'Deposit released today.',
+      'All three drafts approved, thank you!',
+      "Balance paid today. Thanks for a great campaign! We'd love to extend the usage by another 60 days - what would that cost?",
+    ]
+    let t = say(newDeal('r30b'), msgs[0]!)
+    for (const m of msgs.slice(1)) t = say(t.deal, m)
+    expect(t.email).toMatch(/Extending the usage rights by 60 days would be about \$/)
+    expect(t.deal.extensionQuoted).toBeTruthy()
+    const u = say(t.deal, 'That works. Please add it. Same signer.')
+    expect(u.decision.action).toBe('FOLLOWUP')
+    expect(u.decision.notes).toContain('extension_go')
+    expect(u.escalations.join(' ')).toMatch(/said yes to the extension/)
+    expect(u.deal.extensionQuoted).toBeFalsy()
+    // a later thank-you does not book it again
+    const v = say(u.deal, 'Great, thanks!')
+    expect(v.decision.notes).not.toContain('extension_go')
+    // and a plain thank-you straight after the price books nothing
+    const w = say(t.deal, 'Thanks, let me think about it.')
+    expect(w.decision.notes).not.toContain('extension_go')
+  })
+})

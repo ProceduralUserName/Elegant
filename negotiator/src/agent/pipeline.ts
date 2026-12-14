@@ -229,6 +229,8 @@ export function handleInbound(deal: Deal, emailText: string, creator: Creator, s
   }
   // "what would it cost to extend usage on both videos by another 30 days?" once the campaign is done: the price of
   // the extra days on the videos already made, at the level the deal was agreed at. Nothing is booked by asking.
+  // a price for an extension is open for one reply: a yes to it is acted on, anything else lets it lapse
+  if (next.extensionQuoted) next.extensionQuoted = null
   if (reading.extendsBy && next.agreed && decision.options.length === 0 && !['IGNORE', 'WAIT', 'CLOSE', 'DECLINE', 'HOLD'].includes(decision.action)) {
     const a0 = next.agreed
     const usd = (n: number) => '$' + n.toLocaleString('en-US')
@@ -241,6 +243,7 @@ export function handleInbound(deal: Deal, emailText: string, creator: Creator, s
       if (cost > 0) parts.push(`${label} by ${add} days would be about ${usd(cost)}`)
     }
     if (parts.length) {
+      next.extensionQuoted = parts.join(', and ')
       const text = `Extending ${parts.join(', and ')}, for the ${a0.terms.videos === 1 ? 'video' : `${a0.terms.videos} videos`} already made. Nothing changes unless you ask me to go ahead; if you do, I will confirm it and send a short addendum.`
       const mine = answers.filter(a => /\bextend/i.test(a.question.text))
       if (mine.length) { mine[0]!.text = text; for (const m of mine.slice(1)) answers.splice(answers.indexOf(m), 1) }

@@ -106,6 +106,8 @@ export interface Deal {
   amendments: number
   /** Set while a change to agreed terms is being priced: the value ratio the change must keep. */
   amendFloor: number | null
+  /** a price given for extending rights on a finished campaign, in the last reply only */
+  extensionQuoted?: string | null
   /** Messages in a row we could not act on. */
   unknownCount: number
   /** First sentence of our last reply, so the next one does not open with the same words. */

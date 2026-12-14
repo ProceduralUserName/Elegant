@@ -30,7 +30,7 @@ export type Action =
 /** A sentence the reply should contain. The words live in the renderer; none of them carries a number. */
 export type Note =
   | 'balance' | 'call' | 'attachment' | 'chase' | 'nudge' | 'handoff' | 'english' | 'cancelled' | 'restate' | 'change_unclear'
-  | 'date_check' | 'no_record' | 'leaving' | 'checking' | 'original_stands' | 'contract_received' | 'contract_signed' | 'shipped' | 'paid'
+  | 'date_check' | 'no_record' | 'leaving' | 'extension_go' | 'checking' | 'original_stands' | 'contract_received' | 'contract_signed' | 'shipped' | 'paid'
   | 'brief' | 'revision' | 'revision_extra' | 'approved' | 'status' | 'details_thanks' | 'details_done' | 'reminder'
   | 'agreed_ack' | 'deposit' | 'final_stands' | 'not_agreed' | 'parked' | 'passed_on' | 'signed' | 'refinal' | 'contract_differs' | 'misaddressed' | 'product_problem'
   | 'not_approved' | 'paused' | 'limit_stands' | 'yes_check' | 'next_enquiry' | 'nothing_booked' | 'cancel_check' | 'reinstated' | 'frustrated' | 'no_worries' | 'pending' | 'delivered' | 'payment_check' | 'what_if' | 'no_change' | 'part_product' | 'flat_fee' | 'option_noted' | 'pay_stands' | 'pay_noted' | 'not_yet_agreed' | 'again_later' | 'price_ask' | 'usd_only' | 'farewell' | 'misquote' | 'our_price' | 'next_campaign' | 'terms_stand' | 'payment_terms' | 'part_paid' | 'not_shipped' | 'deposit_due' | 'good_news' | 'approved_part' | 'signed_unseen' | 'net_stands' | 'product_only' | 'condition'
@@ -292,13 +292,21 @@ export function decide(dealIn: Deal, reading: Reading, policy: Policy): { decisi
   for (const k of TERM_KEYS) if (reading.terms[k]) stated[k] = reading.terms[k]!.value
   // "ok 90 days is fine" names no term: when exactly one length is under discussion, it is that one
   if (reading.bareDuration && deal.lastProposal && !deal.agreed) {
-    const lengths = (['usageRightsDays', 'sparkAdsDays', 'exclusivityDays'] as const).filter(k => stated[k] === undefined && deal.lastProposal!.some(o => o.terms[k] > 0))
-    if (lengths.length === 1 && !deal.lastProposal.some(o => o.terms[lengths[0]!] === reading.bareDuration)) {
+    const onTable = (['usageRightsDays', 'sparkAdsDays', 'exclusivityDays'] as const).filter(k => stated[k] === undefined && deal.lastProposal!.some(o => o.terms[k] > 0))
+    // with two lengths on the table, the one that is not already that long is the one meant; two such is not a yes
+    const lengths = onTable.filter(k => !deal.lastProposal!.some(o => o.terms[k] === reading.bareDuration))
+    if (lengths.length > 1) { reading.acceptedOption = null; reading.affirms = false }
+    if (lengths.length === 1) {
       stated[lengths[0]!] = reading.bareDuration
       if (reading.acceptedOption === 'ANY') reading.acceptedOption = null
     }
   }
   const proposal = deal.lastProposal
+  // "I can go to $3,400 for C": a figure put against one of our options is an offer for that package
+  if (reading.prefersOption && proposal && proposal.length > 1 && stated.totalFee !== undefined && !reading.acceptedOption && !deal.agreed) {
+    const o = proposal.find(p => p.label === reading.prefersOption)
+    if (o) for (const k of ['videos', 'liveStreams', 'usageRightsDays', 'sparkAdsDays', 'exclusivityDays'] as const) if (stated[k] === undefined) stated[k] = o.terms[k]
+  }
   const clarify = reading.unresolved.filter(u => MATERIAL.has(u.key))
     // "2 videos + whitelisting at 2,000": an add-on named again without its length keeps the length already on the table
     .filter(u => !(u.kind === 'missing' && !deal.agreed && (u.key === 'usageRightsDays' || u.key === 'sparkAdsDays' || u.key === 'exclusivityDays')
@@ -517,6 +525,27 @@ export function decide(dealIn: Deal, reading: Reading, policy: Policy): { decisi
         terms.totalFee = was
         picked = { ...trimmed, terms, cost: cost(terms, policy), ratio: ratio(terms, policy, deal.category) }
       }
+    }
+  }
+
+  // "Fine, 60 days then at your price": a yes to an offer with an add-on set back to a length we have already priced
+  // in writing. That price is the deal.
+  if (!picked && proposal && !clarify.length && reading.affirms && !feeStated && deal.amendFloor === null && !deliverablesChanged && !deal.agreed
+    && !reading.pending && !reading.notAgreed && reading.intent !== 'reject' && !sig.has('stall') && !reading.hypothetical && !reading.conditionalYes) {
+    const addOns = ['usageRightsDays', 'sparkAdsDays', 'exclusivityDays'] as const
+    const named = addOns.filter(k => stated[k] !== undefined && stated[k]! > 0)
+    const rest = TERM_KEYS.filter(k => stated[k] !== undefined && !(named as readonly string[]).includes(k))
+    if (named.length) {
+      const hits: Option[] = []
+      for (const o of proposal) {
+        if (!named.every(k => o.terms[k] > 0) || !named.some(k => o.terms[k] !== stated[k]) || rest.some(k => stated[k] !== o.terms[k])) continue
+        const terms = { ...o.terms, ...Object.fromEntries(named.map(k => [k, stated[k]])) } as typeof o.terms
+        const was = deal.quoted?.[packageKey(terms)]
+        if (was === undefined) continue
+        terms.totalFee = was
+        hits.push({ ...o, terms, cost: cost(terms, policy), ratio: ratio(terms, policy, deal.category) })
+      }
+      if (hits.length === 1) picked = hits[0]!
     }
   }
 
@@ -1131,6 +1160,12 @@ function after(
   }
   if (!notes.length && !reading.questions.length && reading.payPromise) return out('FOLLOWUP', { notes: ['pay_noted'] })
   if (reading.payPromise && notes.length && !notes.includes('pay_noted') && !notes.includes('paid') && !notes.includes('deposit') && !notes.includes('balance') && !sig.has('chase')) notes.push('pay_noted')
+  // "That works. Please add it." after a price for extending the rights: the creator confirms it and sends the addendum
+  if (deal.extensionQuoted && !notes.length && !reading.questions.length && (reading.affirms || reading.acceptedOption || reading.intent === 'accept') && !reading.pending && !reading.hypothetical && !sig.has('stall')) {
+    const what = deal.extensionQuoted
+    deal.extensionQuoted = null
+    return out('FOLLOWUP', { notes: ['extension_go'], escalate: [`The brand said yes to the extension I priced (${what}). Confirm it and send the addendum.`] })
+  }
   if (!notes.length && !reading.questions.length) {
     if (reading.gratitude || sig.has('stall') || sig.has('thanks') || reading.intent === 'accept' || reading.acceptedOption || deal.amendFloor !== null) return out('WAIT', { reasons: ['nothing to answer'] })
     // We cannot tell what this is. The creator gets it; the brand gets a line saying so, never silence, and

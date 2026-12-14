@@ -1220,6 +1220,11 @@ export function readWithRules(raw: string, ctx: ReadContext): Reading {
     const sentence = m ? lower.slice(lower.lastIndexOf('.', m.index + 1) + 1, m.index + m[0].length) : ''
     if (m && ctx.phase !== 'agreed' && !/usage|exclusiv|\bads?\b|spark|rights|licen|whitelist|\bnet\b|pay|turn ?around|deliver|post|ship|draft|revis/.test(sentence))
       reading.bareDuration = spanDays(Number(m[1]), m[2]!)
+    // "Fine, 60 days then at your price", "let's stick with 60 days": back to a length, with no term named
+    const back = /(?:^|[.!?,;\n]\s*)(?:(?:ok|okay|k|fine|sure|yes|yeah|yep|alright|well)[,.]?\s+)?(?:(?:let'?s |we(?:'ll| will| can)? |i(?:'ll| will| can)? )?(?:stick (?:with|to)|keep(?: it)?(?: at| to)?|go (?:back to|with)|stay (?:at|with)|settle (?:on|for)|leave it at)\s+)?(\d{1,3})\s?(days?|weeks?|months?)\s*(?:then|it is|after all|instead|is fine then)?\b/.exec(lower)
+    if (!reading.bareDuration && back && ctx.phase !== 'agreed' && /\bthen\b|\bit is\b|\bafter all\b|\bstick (?:with|to)\b|\bkeep(?: it)?(?: at| to)?\b|\bgo back to\b|\bstay (?:at|with)\b|\bsettle (?:on|for)\b|\bleave it at\b/.test(back[0])
+      && Object.keys(reading.terms).every(k => k === 'totalFee') && !/usage|exclusiv|\bads?\b|spark|rights|licen|whitelist|\bnet\b|pay|turn ?around|deliver|post|ship|draft|revis/.test(lower.slice(lower.lastIndexOf('.', back.index + 1) + 1, back.index + back[0].length)))
+      reading.bareDuration = spanDays(Number(back[1]), back[2]!)
   }
   // "would you do a video for free product? we don't have much budget": product in place of a fee
   if (!reading.terms.totalFee && !reading.feePerVideo && !reading.budgetMax && ctx.phase !== 'agreed'
@@ -1303,9 +1308,14 @@ export function readWithRules(raw: string, ctx: ReadContext): Reading {
   if (ctx.phase === 'agreed' && /\b(?:asking|ask) you to (?:change|amend|update|extend)\b|\bplease (?:change|amend|update|extend) (?:it|the (?:terms|agreement|contract|deal))\b/i.test(body)) { reading.contested = reading.contested.filter(k => k !== 'change_terms'); if (!reading.signals.includes('change_terms')) reading.signals.push('change_terms') }
   if (ctx.phase === 'agreed' && !!reading.terms.totalFee && !!ctx.lastProposal?.some(p => p.fee === reading.terms.totalFee!.value) && /\b(?:we|i) accept\b|\bconfirmed\b|\baccepted\b|\bwe said yes\b/i.test(body)) reading.contested = reading.contested.filter(k => k !== 'change_terms')
   // "A: 2 videos with 60 days usage rights. B: 3 videos with 30 days usage and 30 days exclusivity": each is read on its own
-  if (ctx.phase !== 'agreed' && !reading.budgetMax && /\b(?:quote|price|pricing|cost|compare|packages?|options?|how much|ways we could|which (?:one )?(?:works|would work|is best))\b|=\s*\?/i.test(raw)) {
+  // "rates for: (a) 1 video, (b) 3 videos, (c) 3 videos + 60 days usage?": the same list written on one line
+  const inlineMarks = [...raw.matchAll(/(?:^|[\s,;:])\(([a-dA-D])\)\s+(?=\S)/g)]
+  const listedRaw = inlineMarks.length >= 2
+    ? raw.replace(/[,;]?\s*(?:and\s+|or\s+)?\(([a-dA-D])\)\s+(?=\S)/g, (_m, l: string) => `\n${l.toUpperCase()}: `).split('\n').map((ln, i) => i === 0 ? ln : ln.replace(/(?:[?!]|\.(?=\s|$)).*$/, '').replace(/[,;]\s*$/, '')).join('\n')
+    : raw
+  if (ctx.phase !== 'agreed' && !reading.budgetMax && (/\b(?:quote|price|pricing|cost|compare|packages?|options?|how much|ways we could|which (?:one )?(?:works|would work|is best))\b|=\s*\?/i.test(raw) || (inlineMarks.length >= 2 && /\brates?\b|\bcharge\b|\bfees?\b/i.test(raw)))) {
     // a line may end in its price or in a blank to fill ("= $1,400", "= ?"), and may build on an earlier one ("B: A + Spark Ads for 30 days")
-    const lines = [...raw.matchAll(/^[ \t]*(?:(?:package|option|bundle|scenario)[ \t]+)?([A-D]|[1-4])[ \t]*[:.)\-][ \t]*(.{8,240})$/gmi)]
+    const lines = [...listedRaw.matchAll(/^[ \t]*(?:(?:package|option|bundle|scenario)[ \t]+)?([A-D]|[1-4])[ \t]*[:.)\-][ \t]*(.{8,240})$/gmi)]
       .map(m => ({ label: m[1]!.toUpperCase(), text: m[2]!.replace(/\s*(?:=|:|-|–)\s*(?:\?+|tbc|tbd|[$€£]\s?[\d,.]+k?)\s*$/i, '').replace(/(?<=\b(?:videos?|vids?|reels?|tiktoks?|posts?))\s+(?:for\s+)?(?:\d(?:\.\d)?k|\d{3,5}|\d{1,2},\d{3}|(?:\w+ )?hundred)(?:\s+(?:flat|total|all[- ]in))?\s*$/i, '').trim() }))
       // "actually scrap c": an option the brand withdrew in the same email
       .filter(m => !new RegExp('\\b(?:scrap|forget|ignore|drop|skip|strike|never ?mind)\\s+(?:option\\s+)?' + m.label + '\\b', 'i').test(raw))
@@ -1548,6 +1558,21 @@ export function readWithRules(raw: string, ctx: ReadContext): Reading {
       reading.affirms = false
       if (reading.intent === 'accept') reading.intent = 'counter'
     }
+  }
+  // "I can go to $3,400 for C": a figure put against one of our lettered options
+  if (ctx.phase !== 'agreed' && (ctx.lastProposal?.length ?? 0) > 1 && !reading.prefersOption && (reading.terms.totalFee || reading.feePerVideo || reading.budgetMax)) {
+    const m = /\b(?:for|on|with|at|take|do|want|prefer|choose|pick) (?:option |package |bundle )?([A-D])\b(?![-'\u2019]|\s(?:lot|few|bit|while|couple|little|video|month|week|year|day)\b)/.exec(body)
+    if (m && ctx.lastProposal!.some(p => p.label === m[1])) reading.prefersOption = m[1]!
+  }
+  // "Option C is the one we want but it's above what I can sign off. What's the best you can do on C?": the option is
+  // preferred, the price is not accepted
+  if (ctx.phase !== 'agreed' && ctx.lastProposal?.length && reading.category === 'deal' && reading.intent !== 'reject' && !reading.terms.totalFee && !reading.feePerVideo && !reading.budgetMax
+    && /\b(?:above|over|beyond|more than|past|outside|higher than) (?:what |the (?:most |max(?:imum)? )?(?:that )?)?(?:we|i|my \w+|our \w+)(?:'m| am| are|'re)? ?(?:can|could|able to|allowed to|authori[sz]ed to|have authority to) (?:sign off(?: on)?|approve|get approved|spend|justify|get sign-?off|get through|commit)\b|\b(?:what(?:'s| is)|is that) (?:the |your )?(?:best|lowest) (?:you|u) can do\b|\b(?:what(?:'s| is)|is that|is this) your (?:best|lowest|final) (?:price|rate|offer|number|figure)\b|\b(?:any|some|is there) (?:flex|flexibility|wiggle room|room to move|movement) (?:on|in) (?:the |that |your )?(?:price|rate|fee|number|c\b|a\b|b\b)/i.test(body)) {
+    if (reading.acceptedOption && reading.acceptedOption !== 'ANY') reading.prefersOption = reading.acceptedOption
+    reading.priceObjection = true
+    reading.acceptedOption = null
+    reading.affirms = false
+    if (reading.intent === 'accept') reading.intent = 'counter'
   }
   // "what about just a story mention for 150?": an ask for another platform or format always gets its answer
   if (ctx.phase !== 'agreed' && reading.category === 'deal' && !reading.questions.some(q => offPlatform(q.text.toLowerCase()))) {
