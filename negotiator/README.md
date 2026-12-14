@@ -747,6 +747,16 @@ Forty new hand-written messages on the boundaries: small real offers that read l
 
 After: 37 of 40, no deal dropped, nothing that is not a deal answered; the three misses are junk filed as another kind of junk. The older sets are unchanged, and the larger frozen set moved from 467 to 468 of 500 with one fewer junk message answered (measured, not tuned on). Tests 528/528.
 
+### Round thirty-two: first emails that are not a plain booking
+
+Ten unusual opening emails were replayed: an app founder with no budget set, an agency casting five creators, a brand wanting to license a video already posted, an affiliate-only offer, and others.
+
+- **"We don't have a set budget yet - what would a single video run us?"** was answered "Thank you for the offer of product. I do not take on product-only collaborations". Any mention of having no budget counted as product in place of a fee. A budget that is not set yet is now read as a brand that has not decided, and gets a quote.
+- **"We'd like to license one of your existing videos for our paid ads for 3 months"** was asked "How long would you need usage rights for?" and would then have been priced as a new video. There is no new work here, and what a finished video is worth is not in the rate card. It now goes to the creator with a holding reply and no figure.
+- **"Can you send your rates and recent stats?"** got the rates and no stats. A rates question that also names stats, analytics or a media kit now gets both.
+
+Tests 533/533.
+
 ## Not built yet
 
 - Electronic signature. The agreement is a text draft for the creator to review and send.

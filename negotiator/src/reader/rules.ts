@@ -1227,7 +1227,9 @@ export function readWithRules(raw: string, ctx: ReadContext): Reading {
       reading.bareDuration = spanDays(Number(back[1]), back[2]!)
   }
   // "would you do a video for free product? we don't have much budget": product in place of a fee
+  // ("we don't have a set budget yet" is a brand that has not decided, not one without money)
   if (!reading.terms.totalFee && !reading.feePerVideo && !reading.budgetMax && ctx.phase !== 'agreed'
+    && !/\b(?:set|fixed|firm|final|defined|exact|specific|approved|confirmed) budget\b|\bbudget (?:yet|set|in mind|figure|number)\b/.test(lower)
     && /\b(?:for|in exchange for|in return for) (?:a |some |the |our )?(?:free |gifted |complimentary )(?:products?|samples?|bars|box|stuff|goodies|merch)|product[- ]only|gifted (?:collab\w*|campaign|partnership|basis)|\b(?:no|zero|don'?t have (?:a|any|much)|do not have (?:a|any|much)|without (?:a|any)) (?:\w+ )?budget\b|\bunpaid\b|\bcan(?:'t|not) pay\b/.test(lower)) reading.productOnly = true
   // "would u be down to try some and post about it? we can send a box": product offered, no money named anywhere
   if (!reading.productOnly && ctx.phase !== 'agreed' && !ctx.lastProposal?.length && !reading.terms.totalFee && !reading.feePerVideo && !reading.budgetMax
@@ -1559,6 +1561,8 @@ export function readWithRules(raw: string, ctx: ReadContext): Reading {
       if (reading.intent === 'accept') reading.intent = 'counter'
     }
   }
+  // "we'd like to license one of your existing videos for our paid ads": no new work to price
+  if (ctx.phase !== 'agreed' && /\b(?:licen[cs]e|licen[cs]ing|use|run|boost|whitelist|buy (?:the )?rights to|rights to)\b[^.?!\n]{0,40}\b(?:one of your |your |an? |the |that )(?:existing|old|older|previous|earlier|current|already[- ]posted|past|viral) (?:videos?|tiktoks?|posts?|content|clips?)\b|\b(?:the |that |your )?(?:video|tiktok|post|clip) (?:you|she|maya) (?:already |just |recently )?(?:made|posted|did|put up)\b[^.?!\n]{0,80}\b(?:licen[cs]\w+|\bads?\b|usage|rights|whitelist\w*|boost\w*)/i.test(body)) reading.existingContent = true
   // "I can go to $3,400 for C": a figure put against one of our lettered options
   if (ctx.phase !== 'agreed' && (ctx.lastProposal?.length ?? 0) > 1 && !reading.prefersOption && (reading.terms.totalFee || reading.feePerVideo || reading.budgetMax)) {
     const m = /\b(?:for|on|with|at|take|do|want|prefer|choose|pick) (?:option |package |bundle )?([A-D])\b(?![-'\u2019]|\s(?:lot|few|bit|while|couple|little|video|month|week|year|day)\b)/.exec(body)
@@ -2243,6 +2247,8 @@ function readQuestions(sentences: Sentence[], reading: Reading, agreed = false):
     seen.add(category)
     const q: Question = { text: s.orig.replace(/^\s*(?:[-*•·]|\d+[.)])\s+/, ''), category }
     reading.questions.push(q)
+    // "can you send your rates and recent stats?" asks two things
+    if (category === 'rates' && !seen.has('stats') && /\b(?:stats|statistics|analytics|insights|engagement|average views|avg views|media ?kit|demographics|numbers)\b/.test(t)) { seen.add('stats'); reading.questions.push({ text: s.orig, category: 'stats' }) }
     // "average views and a rough audience breakdown?" asks two things
     if (category === 'stats' && !seen.has('audience') && /audience|demograph|\bage\b|gender|countr|located/.test(t)) { seen.add('audience'); reading.questions.push({ text: s.orig, category: 'audience' }) }
   }

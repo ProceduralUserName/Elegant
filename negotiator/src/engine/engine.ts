@@ -302,6 +302,12 @@ export function decide(dealIn: Deal, reading: Reading, policy: Policy): { decisi
     }
   }
   const proposal = deal.lastProposal
+  // "we'd like to license one of your existing videos for our ads": there is no new work to price, and what a
+  // finished video is worth to license is the creator's to say
+  if (reading.existingContent && !deal.agreed && !proposal) {
+    deal.status = 'escalated'
+    return out('ESCALATE', { reasons: ['a licence is asked for content that already exists'], escalate: ['The brand wants to license a video that already exists rather than book a new one. That price is yours to set.'] })
+  }
   // "I can go to $3,400 for C": a figure put against one of our options is an offer for that package
   if (reading.prefersOption && proposal && proposal.length > 1 && stated.totalFee !== undefined && !reading.acceptedOption && !deal.agreed) {
     const o = proposal.find(p => p.label === reading.prefersOption)

@@ -3753,3 +3753,31 @@ describe('round thirty: a yes to a priced extension after the campaign', () => {
     expect(w.decision.notes).not.toContain('extension_go')
   })
 })
+
+describe('round thirty-two: first emails that are not a plain booking', () => {
+  it('"we don\'t have a set budget yet" is not an offer of product', () => {
+    const t = say(newDeal('r32a'), "Hi Maya, I'm the founder of an app called Stashly (budgeting for couples). We don't have a set budget yet - could you tell me what a single video would run us? Also do you do app demos?")
+    expect(t.reading.productOnly).toBeFalsy()
+    expect(t.decision.action).toBe('COUNTER')
+    expect(t.email).not.toMatch(/product-only/)
+  })
+  it('"we don\'t have budget, would you do it for free product?" still is', () => {
+    const t = say(newDeal('r32b'), "Hi Maya, we love your videos! We don't have much budget right now, but would you do a video in exchange for free product?")
+    expect(t.reading.productOnly).toBe(true)
+  })
+  it('a licence for a video that already exists goes to the creator, with no price given', () => {
+    const t = say(newDeal('r32c'), "Hi Maya, I'm from Pinecone Kids. We'd like to license one of your existing videos (the lunchbox one) for our paid ads for 3 months. What would you charge?")
+    expect(t.decision.action).toBe('ESCALATE')
+    expect(t.escalations.join(' ')).toMatch(/already exists/)
+    expect(t.email).not.toMatch(/\$\d/)
+  })
+  it('a new video with usage rights is still priced', () => {
+    const t = say(newDeal('r32d'), "Hi Maya, we'd like 1 TikTok video with 90 days of paid usage for our ads. What would you charge?")
+    expect(t.decision.action).toBe('COUNTER')
+  })
+  it('"rates and recent stats" gets both', () => {
+    const t = say(newDeal('r32e'), "Hi Maya, we're an agency (Parallel Social) working with a DTC mattress brand. They're looking for 5 creators for a January campaign: 2 TikToks each, $1,500-$2,500 depending on reach, 60 days paid usage. Can you send your rates and recent stats?")
+    expect(t.email).toMatch(/followers/)
+    expect(t.email).toMatch(/\$\d/)
+  })
+})

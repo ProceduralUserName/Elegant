@@ -76,6 +76,8 @@ export interface Reading {
   claimsAgreed?: boolean
   /** The brand asks for the agreed terms to be sent again. */
   asksRecap?: boolean
+  /** asks to license content that already exists, not to book new work */
+  existingContent?: boolean
   /** the writer is leaving and names nobody to take over */
   leaving?: boolean
   /** The person who takes the thread over, when a handover names them or they introduce themselves. */
