@@ -1075,6 +1075,19 @@ A second long thread, written as an agency account manager, was read turn by tur
 
 695 tests. Extraction corpora and classification sets unchanged.
 
+## Running it
+
+Needs Node 22 or later. Settings are in `.env.example`.
+
+- **Chat with it as a brand, in a terminal:** `npm run chat`. Each line you type is one email from the brand; the
+  reply is printed. `/state` shows the deal as the engine sees it, `/tick` lets five days pass (to trigger a
+  reminder), `/quit` ends. With `ANTHROPIC_API_KEY` set the model reader is used; without it the rules reader runs
+  alone. `npx tsx sim/chat.ts <name> --interactive` keeps the thread under a name so it can be resumed.
+- **As a service:** `API_TOKEN=<16+ random characters> npm start` starts the HTTP API on port 8787.
+- **In Docker:** `docker build -t negotiator .`, then
+  `docker run --rm -p 8787:8787 -v negotiator-data:/data -e API_TOKEN=... -e ANTHROPIC_API_KEY=... negotiator`
+  for the service, or `docker run --rm -it -e ANTHROPIC_API_KEY=... negotiator npm run chat` for the chat.
+
 ## Not built yet
 
 - Electronic signature. The agreement is a text draft for the creator to review and send.

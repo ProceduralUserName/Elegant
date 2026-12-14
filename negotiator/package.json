@@ -15,6 +15,7 @@
     "inbox": "tsx sim/inbox.ts",
     "million": "tsx sim/million.ts",
     "live": "tsx sim/live.ts",
+    "chat": "tsx sim/chat.ts --interactive",
     "train": "tsx sim/train-classifier.ts",
     "train-signals": "tsx sim/train-signals.ts"
   },
