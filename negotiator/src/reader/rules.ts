@@ -1531,6 +1531,15 @@ export function readWithRules(raw: string, ctx: ReadContext): Reading {
   // "is there a discount if we pay everything upfront?" asks about a discount; it does not change the payment terms
   const up = reading.terms.upfrontPct
   if (up && /\?/.test(up.evidence) && /discount|cheaper|money off|better (?:price|rate|deal)|lower (?:price|rate|fee)/i.test(up.evidence)) delete reading.terms.upfrontPct
+  // "100% upfront for 5% off - can you do that?": full payment is offered only in trade for a lower fee
+  {
+    const trade = /\b(?:upfront|up front|up-front|in advance|in full)\b[^.!?\n]{0,30}\b(?:for|in exchange for|in return for|if (?:you|we get)|and you|gets? us|with)\b[^.!?\n]{0,25}\b(?:\d{1,2} ?(?:%|percent) (?:off|less|discount)|(?:a |some )?discount|(?:a )?lower (?:price|fee|rate)|money off)|\b(?:\d{1,2} ?(?:%|percent) (?:off|less|discount)|discount)\b[^.!?\n]{0,40}\b(?:for|if|in exchange for|in return for|when)\b[^.!?\n]{0,30}\b(?:upfront|up front|up-front|in advance|in full)\b/i.exec(body)
+    if (trade && ctx.phase !== 'agreed' && !reading.terms.totalFee && !reading.feePerVideo) {
+      delete reading.terms.upfrontPct
+      if (!reading.questions.some(q => /upfront|up front|in advance|in full/i.test(q.text) && /discount|\boff\b/i.test(q.text))) reading.questions.push({ text: 'Is there a discount for paying in full upfront?', category: 'payment' })
+      if (reading.intent === 'counter' && !Object.keys(reading.terms).length) reading.intent = 'question'
+    }
+  }
   // "We paid $700. Wait, no, $70. Typo.": a payment report that corrects itself is not recorded, and a person checks it
   if (ctx.phase === 'agreed' && reading.category === 'deal' && !reading.signals.includes('payment_sent') && !reading.signals.includes('change_terms')
     && /\b(?:paid|sent|wired|transferred|deposit|payment)\b/i.test(body) && /\b(?:wait|oops|correction|typo|scratch that|i mean|i meant|sorry,? (?:no|i meant))\b/i.test(body)
@@ -2207,7 +2216,7 @@ function readQuestions(sentences: Sentence[], reading: Reading, agreed = false):
     if (/\b(?:deposit|upfront|up front)\b[^?]*\b(?:negotiable|flexible|fixed|firm|required|mandatory|set in stone)\b/.test(t)) { reading.questions.push({ text: s.orig, category: 'payment' }); continue }
     // "Has the $787.50 deposit arrived?" asks whether money came in; only the creator can say
     if (/\b(?:has|have|did|can you confirm|could you confirm)\b[^?]{0,50}\b(?:deposit|payment|transfer|wire|money|funds)\b[^?]{0,30}\b(?:arrived?|landed|come through|came through|been received|received|reached|shown up|show up|cleared|gone through|go through)\b/.test(t)) { reading.questions.push({ text: s.orig, category: 'payment' }); seen.add('payment'); continue }
-    const charge = /\b(?:portion|split|breakdown)\b[^?]{0,60}\$|\byes or no\b|\b(?:being|be|get|getting|been) charged\b|\bcharging (?:me|us)\b|\bis there (?:a|an|any) (?:\w+ )?discount\b/.test(t)
+    const charge = /\b(?:portion|split|breakdown)\b[^?]{0,60}\$|\byes or no\b|\b(?:being|be|get|getting|been) charged\b|\bcharging (?:me|us)\b|\bis there (?:a|an|any) (?:\w+ )?discount\b|\bnegotiable\b|\b(?:offer|give|do|have) (?:a |an |any )?(?:\w+ )?discount\b|\bdiscount (?:for|if)\b/.test(t)
     const whatFor = /\bwhat (?:do|would|will|does) (?:we|i|u|you|that|it|one|the brand) (?:actually |really |even )?(?:get|receive|include|cover)\b|\bwhat(?:'?s| is) (?:actually )?included\b/.test(t)
     if (/\b(?:duet|stitch|green ?screen|voice ?over|unboxing|grwm|get ready with me|tutorial|skit|testimonial|trending (?:sound|audio)|slideshow|photo ?dump|asmr|pov)\b/.test(t) && /^\W*(?:and |also |so |but |actually,? |ok |okay )*(?:can|could|would|will|is it possible)\b/.test(t.trim()) && !/\$\s?\d/.test(t)) { reading.questions.push({ text: s.orig, category: 'content_process' }); continue }
     const audienceOffer = /\b(?:mention|include|say|plug|promote|call out)\b[^?]{0,40}\b(?:discount|promo|coupon|sale|launch offer)\b[^?]{0,40}\b(?:in|on|during) (?:the |your |each )?(?:video|videos|caption|content|post)/.test(t)
@@ -2321,7 +2330,7 @@ function readIntent(body: string, reading: Reading, ctx: ReadContext, echoes: nu
   if (ctx.complete && !reading.newWork && /\bsame (?:\w+ ){0,3}as (?:before|last time)\b|\breturning[- ]customer\b|\breuse the (?:earlier|previous|old|last|same|first) (?:agreement|contract)\b|\b(?:second|new|next) campaign\b/.test(lower) && (reading.terms.videos || reading.unresolved.some(u => u.key === 'videos'))) reading.newWork = true
   // "we'd like to book the same again for June. Same terms?"
   if ((ctx.phase === 'agreed' || ctx.complete) && (!reading.terms.videos || reading.terms.videos.value === ctx.agreedVideos) && !reading.terms.totalFee && !reading.feePerVideo && !reading.signals.includes('change_terms') && !reading.signals.includes('revision_request')
-    && /\b(?:book|do|run|repeat|order|have|take) (?:all )?(?:the same|that|this|it all)(?: (?:thing|package|deal|campaign|set-?up))?(?: all over)? again\b|\b(?:the )?same again\b(?!\s*(?:error|problem|issue|mistake))|\b(?:want|like|love|keen|happy|hope|hoping|wish|plan|planning) (?:to )?(?:do|work|collaborate|partner|book|cooperate)(?: (?:it|this|that|together|with you|with maya))? again\b/i.test(body)) {
+    && /\b(?:book|do|run|repeat|order|have|take) (?:all )?(?:the same|that|this|it all)(?: (?:thing|package|deal|campaign|set-?up))?(?: all over)? again\b|\b(?:the )?same again\b(?!\s*(?:error|problem|issue|mistake))|\b(?:want|like|love|keen|happy|hope|hoping|wish|plan|planning) (?:to )?(?:do|work|collaborate|partner|book|cooperate)(?: (?:it|this|that|together|with you|with maya))? again\b|\b(?:want|like|love|keen|happy|up) (?:to |for )?(?:do(?:ing)? |book(?:ing)? |shoot(?:ing)? |film(?:ing)? )?another (?:one|round|video|campaign|collab)\b[^.!?\n]{0,30}(?:\?|$)/im.test(body) && !/\banother (?:one|video)\b[^.!?\n]{0,20}\b(?:on top|as well|in addition|added)\b/i.test(body)) {
     if (ctx.complete && ctx.agreedVideos) {
       reading.newWork = true
       reading.sameAsBefore = true

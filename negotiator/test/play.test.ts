@@ -3861,3 +3861,46 @@ describe('round thirty-four: after the deal is signed', () => {
     expect(t.decision.notes).not.toContain('resumed')
   })
 })
+
+describe('round thirty-five: a trade asked for is not a term given', () => {
+  const quote = (id: string): Turn => say(newDeal(id), "Hello Maya, Greg at Tundra Coolers. We'd like 2 videos. Our budget is flexible. What do you need from us to give a quote?")
+  it('"100% upfront for 5% off" does not move the deal to full payment upfront at the same fee', () => {
+    let t = say(quote('r35a').deal, 'OK. 100% upfront for 5% off - can you do that?')
+    expect(t.reading.terms.upfrontPct).toBeUndefined()
+    expect(t.email).toMatch(/no discount for paying in full upfront/)
+    t = say(t.deal, 'Understood, standard terms then. We accept.')
+    expect(t.decision.action).toBe('ACCEPT')
+    expect(t.deal.agreed!.terms.upfrontPct).toBe(50)
+    expect(t.deal.agreed!.terms.totalFee).toBe(1300)
+  })
+  it('a plain "we can pay 100% upfront" is still taken', () => {
+    const t = say(quote('r35b').deal, 'We can pay 100% upfront if that helps.')
+    expect(t.reading.terms.upfrontPct?.value).toBe(100)
+  })
+  it('"is the $1,300 negotiable?" and the upfront-discount question are both answered', () => {
+    const t = say(quote('r35c').deal, 'Is the $1,300 negotiable at all? And do you offer a discount for paying 100% upfront?')
+    expect(t.email).toMatch(/On price:/)
+    expect(t.email).toMatch(/no discount for paying in full upfront/)
+    expect(t.deal.agreed).toBeNull()
+  })
+  it('a go-live date stated before agreement gets the timing answer', () => {
+    const t = say(quote('r35d').deal, "No usage rights needed for now, organic only. Timeline: we'd like both live by end of January.")
+    expect(t.reading.provides.postDate).toBe('end of january')
+    expect(t.email).toMatch(/On timing:/)
+  })
+  it('"I want to speak to Maya directly" is answered and passed on', () => {
+    const t = say(quote('r35e').deal, 'Are you a bot? These replies sound automated. I want to speak to Maya directly.')
+    expect(t.email).toMatch(/automated assistant/)
+    expect(t.email).toMatch(/On speaking directly/)
+    expect(t.escalations.join(' ')).toMatch(/speak to Maya directly/)
+  })
+  it('"want to do another one? Same price?" after a finished deal opens the same package again', () => {
+    const msgs = ['Hi Maya, Yuki from Sora Stationery. 1 video for $650?', 'Yes', 'Sora Stationery KK, Yuki Tanaka, yuki@sora.example', 'Signed', 'Shipped', 'Paid deposit', 'Draft looks good', 'Approved', 'Paid']
+    let t = say(newDeal('r35f'), msgs[0]!)
+    for (const m of msgs.slice(1)) t = say(t.deal, m)
+    t = say(t.deal, 'Hey, six months later - want to do another one? Same price?')
+    expect(t.decision.options[0]!.terms.videos).toBe(1)
+    expect(t.decision.options[0]!.terms.totalFee).toBe(650)
+    expect(t.email).toMatch(/1 video: \$650/)
+  })
+})

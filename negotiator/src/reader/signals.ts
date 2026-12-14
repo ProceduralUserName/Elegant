@@ -289,7 +289,7 @@ function readDetails(text: string): Details {
   }
   // "we need both live by Saturday", "up by the end of next week"
   if (!d.postDate) {
-    const day = /\b(?:live|posted|published|online|(?:be|go|goes|get (?:it|them)|videos?|content) (?:up|out))\s(?:by|before|on)\s((?:this |next )?(?:mon|tues|wednes|thurs|fri|satur|sun)day|(?:the )?end of (?:this |next |the )?(?:week|month))\b/i.exec(text)
+    const day = /\b(?:live|posted|published|online|(?:be|go|goes|get (?:it|them)|videos?|content) (?:up|out))\s(?:by|before|on)\s((?:this |next )?(?:mon|tues|wednes|thurs|fri|satur|sun)day|(?:the )?end of (?:this |next |the )?(?:week|month)|(?:the )?(?:end|start|beginning|middle|first week|second week|third week|last week) of (?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)|(?:mid|early|late)[- ](?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?))\b/i.exec(text)
     if (day && !/\b(?:went|was|were|been|got|already)\s+$/i.test(text.slice(Math.max(0, day.index - 10), day.index))) d.postDate = day[1]!.toLowerCase()
   }
   return d

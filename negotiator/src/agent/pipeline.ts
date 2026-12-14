@@ -7,7 +7,7 @@ import { readWithLlm, type LlmReaderConfig } from '../llm/reader.ts'
 import { reconcile, type SecondReading } from '../reader/reconcile.ts'
 import { readWithRules } from '../reader/rules.ts'
 import type { ReadContext, Reading, Signal } from '../reader/types.ts'
-import { answerQuestions, postingDates, statusText, STATUS_Q, topicLabel } from '../writer/answers.ts'
+import { answerQuestions, DIRECT_ASK, postingDates, statusText, STATUS_Q, topicLabel } from '../writer/answers.ts'
 import { render, varyOpening } from '../writer/render.ts'
 import { validateOutbound } from '../writer/validate.ts'
 
@@ -193,6 +193,10 @@ export function handleInbound(deal: Deal, emailText: string, creator: Creator, s
   // a date to hit or a rush asked about in passing: the timing is always worth a straight answer
   const TIMING = /\brush\b|expedit|\b(?:live|posted|up) (?:before|by)\b|in time for|before (?:the |our )?launch/i
   if (!next.agreed && !asked.some(q => TIMING.test(q.text))) { const s = emailText.split(/(?<=[.!?\n])\s+/).find(x => TIMING.test(x) && /\?|\bneed to know\b|\brush (?:fee|option|rate)\b|^\s*(?:is|are|do|does|can|could|will|would) /i.test(x)); if (s) asked = [...asked, { text: s.trim().slice(0, 200), category: 'availability' }] }
+  // "we'd like both live by end of January": said, not asked, before anything is agreed; the timing is still answered
+  if (!next.agreed && reading.provides.postDate && ['COUNTER', 'CONFIRM', 'REPLY'].includes(decision.action) && !asked.some(q => TIMING.test(q.text) || q.category === 'availability')) asked = [...asked, { text: `can the content be live by ${reading.provides.postDate}?`, category: 'availability' }]
+  // "I want to speak to Maya directly": said to the creator's own address, it is answered and the creator is told
+  { const s = emailText.split(/(?<=[.!?\n])\s+/).find(x => DIRECT_ASK.test(x)); if (s && !asked.some(q => DIRECT_ASK.test(q.text))) asked = [...asked, { text: s.trim().slice(0, 200), category: 'other' }] }
   const po = next.agreed ? emailText.split(/(?<=[.!?\n])\s+/).find(s => /(?<![\w-])(?:PO|P\.O\.|purchase order)\b[^?]*$/i.test(s) && /\d/.test(s) && !/\?/.test(s)) : undefined
   const poRef = po ? /\b(?:PO|P\.O\.)[\s#:.-]*(?:number|no\.?|ref(?:erence)?)?[\s#:.-]*(?:is\s+)?([A-Z0-9][A-Z0-9-]{2,})/i.exec(po)?.[1]?.toUpperCase() ?? po.trim().toLowerCase() : null
   if (po && poRef && !next.log.includes(`po reference: ${poRef}`)) { next.log.push(`po reference: ${poRef}`); asked = [...asked, { text: po.trim().slice(0, 200), category: 'payment' }] }
