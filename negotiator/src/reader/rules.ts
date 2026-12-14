@@ -891,18 +891,19 @@ export function readWithRules(raw: string, ctx: ReadContext): Reading {
       reading.questions = reading.questions.filter(q => !m[0].includes(q.text.slice(0, 30)))
     }
   }
-  if (ctx.phase !== 'agreed' && ctx.lastProposal?.length && !reading.terms.videos && !reading.whatIf && !reading.unresolved.some(u => u.key === 'videos')) {
+  if (ctx.phase !== 'agreed' && ctx.lastProposal?.length && !reading.whatIf && !reading.unresolved.some(u => u.key === 'videos')) {
+    const countRead = reading.terms.videos?.value ?? null
     const WORD: Record<string, number> = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, ten: 10 }
     const NUM = String.raw`(\d|1[0-2]|two|three|four|five|six|seven|eight|ten)`
     const END = String.raw`(?=\s*(?:[?.!,;]|$|then\b|instead\b|and\b|paid\b|total\b|in total\b|please\b|if\b|of them\b))(?!\s*,\d)(?!\.\d)`
     const num = (x: string) => WORD[x.toLowerCase()] ?? Number(x)
     // "and what about 4?": the same question as before, for another count
-    const q = new RegExp(String.raw`\b(?:what|how) about ${NUM}${END}[^.!?\n]*\?|\b(?:and |or )?(?:for|with) ${NUM}\s*\?|\bwhat would ${NUM} (?:be|cost|run|come to)\b[^.!?\n]*\?`, 'i').exec(body)
-    const qn = q ? num(q[1] ?? q[2] ?? q[3]!) : 0
+    const q = new RegExp(String.raw`\b(?:what|how) about ${NUM}${END}[^.!?\n]*\?|\b(?:and |or )?(?:for|with) ${NUM}\s*\?|\bwhat would ${NUM} (?:be|cost|run|come to)\b[^.!?\n]*\?|\b(?:what|how much) (?:would|will|do|does|is|are|for) (?:it (?:be|cost) for )?${NUM} (?:videos?|vids?|posts?|tiktoks?)\b[^.!?\n$]*\?|\b(?:bundle|package|pack|discount|deal|price|pricing|rate|quote)\b(?! of\b)[^.!?\n$]{0,25}\b(?:for|on|of|if we (?:book(?:ed)?|do|did|take|took|order(?:ed)?)) ${NUM}(?: (?:videos?|vids?|posts?|tiktoks?))?\s*\?`, 'i').exec(body)
+    const qn = q ? num(q.slice(1).find(x => x !== undefined)!) : 0
     // "ok let's do 4": a count with nothing after it is a number of videos when videos are all we have priced
     const c = new RegExp(String.raw`\b(?:let'?s|lets|we(?:'ll| will| would like to| want to| can)|i(?:'ll| will)|please|can we|could we) (?:just |go ahead and |maybe )?(?:do|go (?:with|for)|take|book|make it|have|get|start with|change (?:it )?to|switch to|bump (?:it )?(?:up )?to|up it to)(?: all)? ${NUM}${END}|\bmake (?:it|that) ${NUM}${END}`, 'i').exec(body)
     const cn = c ? num(c[1] ?? c[2]!) : 0
-    if (cn > 0 && !/\boption\b/i.test(c![0])) {
+    if (cn > 0 && countRead === null && !/\boption\b/i.test(c![0])) {
       const same = ctx.lastProposal.filter(p => p.videos === cn)
       if (same.length === 1 && !reading.terms.totalFee) { reading.acceptedOption = same[0]!.label; reading.affirms = true; reading.intent = 'accept' }
       else if (!same.length) {
@@ -911,8 +912,9 @@ export function readWithRules(raw: string, ctx: ReadContext): Reading {
         reading.affirms = false
         if (reading.intent === 'accept') reading.intent = 'counter'
       }
-    } else if (qn > 0 && !ctx.lastProposal.some(p => p.videos === qn) && !reading.terms.totalFee) {
+    } else if (qn > 0 && (countRead === null || countRead === qn) && !ctx.lastProposal.some(p => p.videos === qn) && !reading.terms.totalFee) {
       reading.whatIf = { videos: qn }
+      delete reading.terms.videos
       reading.questions = reading.questions.filter(x => !q![0].includes(x.text.slice(0, 30)) && !x.text.includes(q![0].slice(0, 30)))
     }
   }
@@ -2591,11 +2593,12 @@ function readQuestions(sentences: Sentence[], reading: Reading, agreed = false):
       || /\b(?:does|do|is|are|will|would)\b[^?]{0,12}\b(?:that|it|this|the (?:price|fee|quote|rate|total|number|offer|package))\b[^?]{0,10}\b(?:includ\w+|cover\w*|come with)\b/.test(t)
     // "video is english or japanese subtitle possible?": a question in a second language often has no question word
     const softAsk = /\b(?:possible|ok(?:ay)?|allowed|alright|available)\s*\?+\s*$/.test(t) && words.length >= 5 && !/\$\s?\d|\b\d{3,}\b/.test(t) && !/\b(?:maybe|perhaps|possibly)\b/.test(t)
-    if (category === 'other' && !BOT_Q.test(t) && !aboutQuote && !whatFor && !softAsk && ((!INTERROGATIVE.test(t) && !(startsAsQuestion && words.length >= 4 && !pointsElsewhere) && !charge) || words.length <= 3 || (words.length <= 4 && pointsElsewhere))) continue
+    const howItWorks = /\bhow (?:does|do|would|will) (?:this|it|that|things|the (?:whole )?(?:process|thing))\b[^?]{0,20}\bwork\b(?! for (?:you|u)\b)|\bwhat(?:'?s| is| are) the (?:process|next steps?)\b|\bwhat happens next\b/.test(t)
+    if (category === 'other' && !BOT_Q.test(t) && !aboutQuote && !whatFor && !softAsk && !howItWorks && ((!INTERROGATIVE.test(t) && !(startsAsQuestion && words.length >= 4 && !pointsElsewhere) && !charge) || words.length <= 3 || (words.length <= 4 && pointsElsewhere))) continue
     // a date to go live by is taken up as a date, not as an open question
     if ((category === 'other' || category === 'availability') && /\b(?:live|posted|up|out|published|online)\b[^?]{0,30}\b(?:by|before|on)\b[^?]{0,25}(?:\d|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|monday|tuesday|wednesday|thursday|friday|end of)/.test(t) && category === 'other') continue
     const topical = /\brepost\w*|\bre-?shar\w+|\b(?:share|post|use|put) (?:it|them|the (?:video|content|clip)s?) (?:\w+ )?on our\b|\b(?:mention|include|say|plug|promote|call out)\b[^?]{0,40}\b(?:discount|promo|coupon|sale|launch offer)\b[^?]{0,40}\b(?:in|on|during) (?:the |your |each )?(?:video|videos|caption|content|post)|\bfor the price of\b|\bstor(?:y|ies) (?:mention|shout-?out|feature|tag|post|set)s?\b|\b(?:buy|get) (?:one|two|\d) get (?:one|\d)\b|\b(?:throw|add) in (?:a|an|one|another|an extra)\b[^?]{0,30}\b(?:free|no (?:extra )?(?:cost|charge))\b|\braw (?:footage|files|clips)\b|\bunedited (?:footage|files|clips)\b|\b(?:bundle|bulk|volume|package|multi-?video) (?:discount|deal|rate|pricing|price)\b|\bdiscount\b[^?]{0,40}\b(?:if|for|when) (?:we |i )?(?:commit\w*|book\w*|do|did|take|took|order\w*|sign\w*|go with|went with)\b|\bugc\b[^?]{0,40}\b(?:only|not posted|without posting)\b|\b(?:discount|promo|coupon|affiliate) code\b|\bthe code [a-z]*\d+\b|\bcompetitors?\b|\bcompeting (?:brands?|products?)\b|\bright (?:e-?mail|e-?mail address|address|contact|person|place|inbox)\b|\b(?:absolute|bare|very) minimum\b|\bminimum (?:you|u|she|maya)(?:'d| would| could| can)?\b|\brock[- ]bottom\b|\blowest (?:you|u|she|maya)\b|\bwhat(?:'s| is) the lowest\b/.test(t)
-    if (!topical && !aboutQuote && !whatFor && NEGOTIATION_Q.test(t) && !reportAsk && (category === 'other' || category === 'usage_rights' || category === 'availability' || category === 'content_process' || category === 'contract')) {
+    if (!topical && !aboutQuote && !whatFor && !howItWorks && NEGOTIATION_Q.test(t) && !reportAsk && (category === 'other' || category === 'usage_rights' || category === 'availability' || category === 'content_process' || category === 'contract')) {
       if (category === 'other' || !/^(?:what|when|how|where|which|who|do you have|can you (?:share|send|tell)|could you (?:share|send|tell))/.test(t.trim())) continue
     }
     // the same topic asked twice in different words is two questions; the same words twice is one

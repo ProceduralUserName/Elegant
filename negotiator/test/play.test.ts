@@ -4537,3 +4537,43 @@ describe('round forty-nine: money that is not the fee, a yes that is not final, 
     })
   }
 })
+
+describe('round fifty: questions that were passed on or ignored, now answered', () => {
+  const open = (id: string) => say(newDeal(id), 'Hi Maya, Dana from Brightleaf Tea. We want 2 TikTok videos. What do you charge?')
+  const answered: [string, RegExp][] = [
+    ['Can we see the video before it goes live?', /only posted once you have approved it/],
+    ['Do we get to approve the content?', /only posted once you have approved it/],
+    ['Do you disclose it as an ad?', /labelled as a paid partnership/],
+    ['Is it marked as sponsored?', /labelled as a paid partnership/],
+    ['Do you need us to send product?', /film with the product in hand/],
+    ['Should we ship you some samples?', /film with the product in hand/],
+    ['How does this work?', /How it works: we settle the terms by email/],
+    ['What are the next steps?', /How it works: we settle the terms by email/],
+    ['What do you need from us to get started?', /How it works: we settle the terms by email/],
+    ['Can we add our CEO to this thread?', /add anyone who needs to be on it/],
+  ]
+  for (const [q, line] of answered) {
+    it(`"${q}" is answered without a task for the creator`, () => {
+      const t = say(open('r50a' + q.length + q[4]).deal, q)
+      expect(t.email).toMatch(line)
+      expect(t.escalations.length).toBe(0)
+      expect(t.deal.status).toBe('open')
+    })
+  }
+  it('"Can you post without the #ad tag?" is still told that every sponsored post is disclosed', () => {
+    const t = say(open('r50ad').deal, 'Can you post without the #ad tag?')
+    expect(t.email).toContain('Every sponsored post is disclosed as an ad')
+  })
+  it('"Does this work for you?" is not mistaken for a question about the process', () => {
+    const t = say(open('r50w').deal, 'Does this work for you?')
+    expect(t.email).not.toContain('How it works')
+  })
+  for (const [q, n] of [['What would 5 videos cost?', 5], ['Do you offer a bundle price for 5 videos?', 5], ['How much would 3 videos be?', 3], ['Any deal on a pack of 4?', 4], ['What is the price for 1 video?', 1]] as const) {
+    it(`"${q}" gets a price for ${n} next to the offer on the table, and commits to nothing`, () => {
+      const t = say(open('r50n' + q.length).deal, q)
+      expect(t.decision.options.map(o => o.terms.videos).sort()).toEqual([2, n].sort())
+      expect(t.deal.status).toBe('open')
+      expect(t.escalations.length).toBe(0)
+    })
+  }
+})

@@ -976,6 +976,26 @@ durations, 36 sums of money, 25 ways of saying yes with a string attached.
 Checks after this round: 648 tests pass; reading corpora, thread sets and classification sets are unchanged; 3,000
 simulated deals, every safety count 0.
 
+## Round fifty: questions that were passed on or ignored
+
+44 ordinary questions were put to the engine, 26 before agreement and 18 after, to see which still went to the
+creator or got no answer.
+
+- "What would 5 videos cost?", "How much would 3 videos be?", "Do you offer a bundle price for 5 videos?", "What is
+  the price for 1 video?" got the offer on the table repeated and no price for what was asked. "How much for 5?"
+  already worked; the same question with the word "videos" in it did not. All now get the asked-for package priced
+  next to the current offer, and nothing is committed.
+- Answered now instead of passed to the creator: whether the brand sees the video before it goes live, whether the
+  post is disclosed as an ad, whether product needs to be sent, whether someone can be added to the thread.
+- "How does this work?" and "What are the next steps?" were dropped as small talk. They get the short description of
+  the process that "What's the process from here?" already got. "Does this work for you?" is still not a question
+  about the process.
+- Left with the creator on purpose: where they are based, what days they post, video length, voiceovers, filming
+  format, a month's delay in shipping. The profile does not hold these, and the engine does not guess.
+
+Checks after this round: 665 tests pass; reading corpora, thread sets and classification sets are unchanged; 3,000
+simulated deals, every safety count 0.
+
 ## Not built yet
 
 - Electronic signature. The agreement is a text draft for the creator to review and send.

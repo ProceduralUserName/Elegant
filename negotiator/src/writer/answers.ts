@@ -175,6 +175,15 @@ export function answerQuestions(questions: Question[], creator: Creator, ratesCo
       // "do I tell you what to say, or do you come up with it?"
       if (/\b(?:tell|give|send) (?:you|u) (?:what to say|a script|the script|the wording)\b|\bdo (?:you|u) (?:come up with|write|make up|decide) (?:it|the script|what to say|the content|the idea|your own script)\b|\bwho (?:writes|comes up with) (?:the script|it|the content)\b/.test(ql))
         return { question, text: `${me ? 'I write and film it myself, in my own voice' : creator.handle + ' writes and films it in their own voice'}. Send me the points you want covered and anything that must or must not be said, and ${me ? 'I will work them in' : 'they will be worked in'}; you see a draft before anything is posted.` }
+      // "can we add our CEO to this thread?"
+      if (/\b(?:can|could|may|should|mind if) (?:we|i)\b[^?]{0,10}\b(?:add|cc|copy|loop|bring|include)\b[^?]{0,40}\b(?:(?:to|on|in|into) (?:this|the) (?:thread|email|chain|conversation)|in on this|in copy|on copy)\b|\b(?:can|could|may) (?:we|i) (?:cc|loop in)\b/.test(ql))
+        return { question, text: 'Yes, of course: add anyone who needs to be on it.' }
+      // "do you disclose it as an ad?", "is it marked as sponsored?"
+      if (/\b(?:disclos\w+|marked|labell?ed|tagged|flagged|declared?)\b[^?]{0,30}\b(?:ad|ads|advert\w*|sponsor\w*|paid|partnership|#ad)\b|\b(?:#ad|#sponsored|paid partnership (?:label|tag|toggle)|ftc|asa)\b|\bdisclos(?:e|ure)\b/.test(ql) && !/\bnot (?:disclos|mark|label|tag)|\bwithout (?:the |a |an |any )?(?:disclos|#ad|label|tag)|\bno (?:#ad|disclosure|label)\b|\b(?:skip|drop|leave out|remove|hide) (?:the )?(?:#ad|disclosure|label|tag)\b/.test(ql))
+        return { question, text: 'Yes: sponsored videos are labelled as a paid partnership, as the platform and the advertising rules require.' }
+      // "do you need us to send product?", "should we ship you some samples?"
+      if (!agreed && /\b(?:do (?:you|u) need|should (?:we|i)|shall (?:we|i)|do (?:we|i) (?:need|have) to|would (?:you|u) (?:need|like|want))\b[^?]{0,25}\b(?:send|ship|mail|post|provide)\b[^?]{0,25}\b(?:product|products|samples?|unit|units|one|some|it|them|items?|box|kit)\b|\bdo (?:you|u) need (?:the |a |any |our )?(?:product|samples?)\b/.test(ql) && !/\b(?:address|where)\b/.test(ql))
+        return { question, text: `Yes please: ${me ? 'I film' : creator.handle + ' films'} with the product in hand, and the posting time counts from the day it arrives.` }
       // "do you do paid posts?": the rate in the reply is the answer
       if (!agreed && /\bdo (?:you|u) (?:do|take|accept|offer|work on) (?:paid|sponsored|brand(?:ed)?) (?:posts?|videos?|content|collab\w*|partnerships?|deals?|work)\b/.test(ql) && ql.length <= 120) return { question, text: '' }
       // "is there a version of this package that fits?": the options in the reply are the answer
@@ -256,7 +265,7 @@ export function answerQuestions(questions: Question[], creator: Creator, ratesCo
           bits.push(own ?? `On the platform: these are TikTok videos, posted on ${me ? 'my' : creator.handle + "'s"} TikTok account. Posting anywhere else is not part of this offer; if you want that as well, tell me where and I will check.`)
         if (!agreed && /\bwhen\b[^?]{0,25}\b(?:would|will|wld|could|can|does|do|might)\b[^?]{0,25}\b(?:post|go (?:up|live|out)|be (?:posted|live|up|out))\b|\bwhen (?:it|they|the (?:video|vid|content|post)s?) (?:would|will|could|can) (?:actually )?(?:post|go (?:up|live|out)|be (?:posted|live|up|out))\b/.test(q) && !progress.postDates?.length)
           bits.push(`On timing: the content goes live within ${terms?.turnaroundDays ?? 14} days of the product arriving, and a draft comes to you for review before anything is posted.`)
-        if (!agreed && /\bhow (?:does|do|would|will) (?:this|it|that|these|things|the (?:whole )?(?:process|thing)|a (?:collab|partnership|deal))\b[^?]{0,20}\bwork\b|\bwhat(?:'?s| is) the process\b|\bhow do(?:es)? (?:we|i) (?:get )?(?:start|started|go about)\b/.test(q))
+        if (!agreed && /\bhow (?:does|do|would|will) (?:this|it|that|these|things|the (?:whole )?(?:process|thing)|a (?:collab|partnership|deal))\b[^?]{0,20}\bwork\b|\bwhat(?:'?s| is| are) the (?:process|next steps?)\b|\bwhat happens next\b|\bhow do(?:es)? (?:we|i) (?:get )?(?:start|started|go about)\b|\bwhat do (?:you|u) need from (?:us|me|our side)\b[^?]{0,25}\b(?:start|started|going|begin|kick\w*|move forward|proceed)\b/.test(q))
           bits.push(`How it works: we settle the terms by email, I send a short agreement for both sides to sign, you ship the product, I send a draft for your review, and the content goes live within ${terms?.turnaroundDays ?? 14} days of the product arriving. Payment is ${terms?.upfrontPct ?? d.upfrontPct}% upfront with the balance due net ${terms?.netDays ?? d.netDays} from invoice.`)
       }
       if (!bits.length && /\bhow (?:do|does|would|will) (?:the )?(?:payments?|billing|invoicing|paying you|getting paid) (?:usually |normally |typically |generally )?(?:work|go|happen)\b|\bhow (?:do|does) (?:it|this|that) work (?:with|for) (?:the )?(?:payments?|money|invoic\w+)\b/.test(q))
@@ -388,7 +397,8 @@ export function answerQuestions(questions: Question[], creator: Creator, ratesCo
       return { question, text: `Of the ${usd(terms.totalFee)}: ${shown.join('; ')}. Shorter durations bring the add-ons down in step.` }
     }
     // drafts are always shown before anything is posted
-    if (/\bdrafts?\b|\bpreview\b|\bsign[- ]?off\b|\bapprov/.test(q) && /\bbefore\b[^?]{0,40}\b(?:live|post|publish|goes? (?:up|out))|\bprior to (?:posting|publishing|going live)/.test(q)) {
+    if ((/\bdrafts?\b|\bpreview\b|\bsign[- ]?off\b|\bapprov|\b(?:see|review|watch|check|look at)\b[^?]{0,25}\b(?:video|videos|content|it|them|cut|post)\b/.test(q) && /\bbefore\b[^?]{0,40}\b(?:live|post|publish|goes? (?:up|out))|\bprior to (?:posting|publishing|going live)/.test(q))
+      || /\bdo (?:we|i) get (?:to )?(?:approve|review|see|sign off)\b[^?]{0,30}\b(?:content|video|videos|draft|drafts|it|them|post)\b/.test(q)) {
       const n = terms?.revisions ?? r.includedRevisions
       return { question, text: `Yes: every video is sent to you as a draft and is only posted once you have approved it, with ${n === 1 ? 'one round' : n + ' rounds'} of revisions included${(terms?.videos ?? 1) > 1 ? ' per video' : ''}.` }
     }
