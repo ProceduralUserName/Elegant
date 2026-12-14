@@ -253,8 +253,19 @@ function readDetails(text: string): Details {
   }
   if (!signerName) {
     // "I'm the owner, Marcus Hale, TrailForge Outdoors LLC, marcus@trailforge.example.": person, company, address
-    const psc = new RegExp(`(?:^|[.!\\n,]\\s*)([A-Z][a-zÀ-ÿ'-]+ [A-Z][a-zÀ-ÿ'-]+),\\s*((?:[A-Z][\\w&'-]*[ \\t]+){1,5}${LEGAL_SUFFIX}),\\s*([\\w.+-]+@[\\w-]+(?:\\.[\\w-]+)+)\\.?\\s*$`, 'm').exec(text)
+    const psc = new RegExp(`(?:^|[.!\\n,]\\s*|\\b(?:goes|go|sent|send it|send (?:the |that )?(?:contract|agreement|paperwork)|addressed|made out) to |\\bsigner(?: is|:| will be) )([A-Z][a-zÀ-ÿ'-]+ [A-Z][a-zÀ-ÿ'-]+),\\s*((?:[A-Z&][\\w&'-]*[ \\t]+){1,5}${LEGAL_SUFFIX}),\\s*([\\w.+-]+@[\\w-]+(?:\\.[\\w-]+)+)\\.?\\s*$`, 'm').exec(text)
     if (psc) { signerName = psc[1]!; if (!d.legalName) d.legalName = psc[2]!; if (!d.signerEmail) d.signerEmail = psc[3]! }
+  }
+  if (!signerName && d.legalName && emails.length === 1) {
+    // "I'm Sam Liu, company is Brightloop Inc, sam@brightloop.example": the writer gives their own name with the company and one address
+    const me = /\b(?:I'm|I am|This is|My name is) ([A-Z][a-zÀ-ÿ'-]+ [A-Z][a-zÀ-ÿ'-]+)[,.]? (?:(?:and )?(?:the |my |our )?(?:company|business|brand|entity|legal name)(?: name)? is|from|at|with|of)\b/.exec(text)
+    if (me && !/\b(?:sign(?:s|er|ing|atory|ed)?|cc'?d?|loop(?:ed|ing)?)\b/i.test(text.replace(me[0], ''))) signerName = me[1]!
+  }
+  if (signerName && !d.legalName) {
+    // "Contract goes to Wren Castillo, Alder & Oak Ltd, wren@alderoak.example": the company sits between the signer and the address
+    const esc = signerName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+    const mid = new RegExp(`${esc},\\s*((?:[A-Z&][\\w&'-]*[ \\t]+){1,5}${LEGAL_SUFFIX}),?\\s*(?:[\\w.+-]+@|$)`, 'm').exec(text)
+    if (mid) d.legalName = mid[1]!
   }
   if (!signerName) {
     // "I'm Marcus Hale, owner of TrailForge Outdoors LLC. marcus@trailforge.example": the owner names themselves and the company

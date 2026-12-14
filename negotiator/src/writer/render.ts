@@ -159,6 +159,8 @@ function noteLine(note: Note, who: string, pay?: Decision['money'], live = false
     case 'next_campaign': return `Thank you, I would be glad to look at more work together. Let us get this campaign finished first, and ${v(`I am raising the next one with ${who} so that it`, 'then the next one')} can be planned properly.`
     case 'farewell': return 'Thank you, it has been a pleasure working together. Whenever you would like to plan the next one, just reply here.'
     case 'misquote': return 'One correction first: the figure you quote back is not the one in my last offer. The numbers below are the current ones.'
+    case 'equity_only': return `Thank you for the offer. ${v(`${who} works for a fee rather than equity`, 'I work for a fee rather than equity')}, so here is what a paid video looks like:`
+    case 'no_equity': return v(`On equity: ${who} works for a fee rather than equity, so the figures here are cash only.`, 'On equity: I work for a fee rather than equity, so the figures here are cash only.')
     case 'product_only': return `Thank you for the offer of product. ${v(`${who} does not take on product-only collaborations`, 'I do not take on product-only collaborations')}, so here is what a paid video looks like:`
     case 'our_price': return 'My quote for this package still stands, so I have kept the fee at that figure.'
     case 'signed': return `Thanks for signing, that is everything ${v('we', 'I')} need on the paperwork.`
@@ -276,7 +278,7 @@ export function render(decision: Decision, deal: Deal, creator: Creator, answers
       const opts = decision.options
       const opening = deal.round <= 1
       noteBlock()
-      if (!decision.notes.includes('refinal') && !decision.notes.includes('product_only')) lines.push(decision.suggested
+      if (!decision.notes.includes('refinal') && !decision.notes.includes('product_only') && !decision.notes.includes('equity_only')) lines.push(decision.suggested
         ? (opts.length > 1 ? 'To make this concrete, here are two ways I would suggest doing it:' : 'To make this concrete, here is what I would suggest:')
         : decision.amendment
         ? 'Thanks for flagging the change. Keeping everything else as we agreed, this is what I can do:'

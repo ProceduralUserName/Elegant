@@ -437,7 +437,7 @@ type DurField = 'usageRightsDays' | 'sparkAdsDays' | 'exclusivityDays' | 'turnar
 
 const DUR_KEYWORDS: [DurField, RegExp][] = [
   ['sparkAdsDays', /spark|\bdays? (?:of )?ads\b|\b(?:with|plus|and|\+) (?:paid )?ads\b(?! (?:team|manager|agency|budget|spend))|\bpaid ads\b|\brun(?:ning)? (?:paid )?ads (?:on|with|behind|using|from) (?:it|them|the|these|those|your|her)\b|\bads thing\b|whitelist\w*|allowlist\w*|ad code|ads? authorization|authorization code|auth code|boost code|partnership ads?|dark post\w*|paid amplification|run (?:it|them|(?:the|a|one) (?:\w+ ){0,3}(?:video|content|reel|clip)s?) as (?:an? )?(?:paid )?ads?|\b(?:us |we |you |them |brand )?running (?:it|them|the (?:videos?|vids?|content)) as (?:paid )?ads\b|\bdays? (?:of )?paid ads\b|as a paid ad\b|paid ad usage(?= \(spark)|ads? access|boost(?:ing)? (?:it|the|your)/],
-  ['exclusivityDays', /exclusiv\w+(?: (?:in|within|for|across) (?:the|our|your|this|that) (?:[\w-]+\s){0,3}(?:category|space|vertical|niche|sector|industry|market))?|non-?compet\w+|competitors?|competing|no (?:other|competing|similar) (?:[\w-]+\s){0,2}(?:brands?|products?|companies)|other (?:[\w-]+\s){0,2}brands|same category|category lock/],
+  ['exclusivityDays', /exclusiv\w+(?: (?:in|within|for|across) (?:the|our|your|this|that) (?:[\w-]+\s){0,3}(?:category|space|vertical|niche|sector|industry|market))?|non-?compet\w+|competitors?|competing|no (?:other|competing|similar) (?:[\w-]+\s){0,2}(?:brands?|products?|companies)|other (?:[\w-]+\s){0,2}brands?\b(?! (?:deals?|partners?|work))|same category|category lock/],
   ['usageRightsDays', /usage|licens\w+|repurpos\w+|repost\w*|content rights|rights? to (?:use|the content|post|share|repost)|rights|use (?:the|your|this|these|it) (?:content|video|footage|clip|asset)?s?|organic (?:use|rights)|paid media|ours to use|to use (?:it|them|the content|in perpetuity)|across (?:our|all) (?:site|channels|platforms|socials)|on (?:our|my) (?:own )?(?:\w+ )?(?:site|website|socials?|social media|channels|pdp|page|emails?|ads|listings?|store|shop)|on the (?:website|web ?site|online store|product pages?)|use (?:it |them )?(?:on|in|for) (?:the |our |an? )?(?:amazon|shopify|etsy|walmart|website|web ?site|site|store|shop|listings?|product pages?|ads)|ownership|own the (?:content|video)s?|copyright|buy-?out|work[- ]for[- ]hire|intellectual property/],
   ['netDays', /\bbalance\b|\bthe rest\b|\bremainder\b|\bpay(?:ment|out)?s?\b|(?<!organic\s?(?:\+|&|and|or|\/|,)\s?)\bpaid\b(?! (?:and|or|media|ads?|usage|social|amplification|partnership|\+|&))|invoice\w*|remit\w*|\bnet\b|processed/],
   ['turnaroundDays', /turn ?around|post(?:ed|ing)? (?:it |them |the \w+ )?(?:within|in)|go(?:es)? live (?:within|in)|live within|deliver\w* (?:within|in)|(?:of|after|from) (?:receiv\w+|getting|sign\w+|product (?:arrival|delivery)|arrival|kick-?off|the brief|delivery)|drafts? (?:within|in|due)|deadline|have \w+ days|content (?:within|in|due)|due (?:within|in)|submit\w* (?:within|in)/],
@@ -1628,6 +1628,64 @@ export function readWithRules(raw: string, ctx: ReadContext): Reading {
       reading.budgetMax = null
       reading.unexplainedMoney = []
       reading.unresolved = reading.unresolved.filter(u => u.key !== 'totalFee' && u.key !== 'feeBasis' && u.key !== 'upfrontPct')
+    }
+  }
+  // "cofounder says yes to your price for 1 video": a yes to what we quoted, with the count repeated, is not a new proposal
+  if (ctx.phase !== 'agreed' && ctx.lastProposal?.length && reading.affirms && reading.terms.videos && Object.keys(reading.terms).length === 1 && reading.acceptedOption === null && !reading.unresolved.length
+    && ctx.lastProposal.every(o => o.videos === reading.terms.videos!.value)
+    && /\b(?:yes|yep|yeah|agree[ds]?|ok(?:ay)?|accept(?:s|ed|ing)?|fine|good|happy|go(?:ing)? ahead|deal) (?:to|on|with|at) (?:your|ur|the|that) (?:price|quote|rate|number|figure|offer|terms|fee)\b/i.test(body) && !/\bbut\b|\bif\b|\?/i.test(reading.terms.videos.evidence)) {
+    delete reading.terms.videos
+    reading.intent = 'accept'
+    reading.acceptedOption = 'ANY'
+    reading.proposes = false
+  }
+  // "we can give you 0.1% equity": shares in place of a fee
+  if (reading.category === 'deal' && /\bequity\b|\bstock options?\b|\bshares? (?:in|of) (?:the|our) (?:company|business|startup)\b|\ba stake in\b/i.test(body) && !/\b(?:forget|drop|skip|scrap|never ?mind|without|no) (?:the |about the |any )?(?:equity|shares|stock)\b|\bbrand equity\b|\bprivate equity\b/i.test(body)) reading.equity = true
+  // "what if we did $300 plus equity?": a figure floated with "did" or "said" is an offer of that figure
+  if (ctx.phase !== 'agreed' && reading.category === 'deal' && reading.intent !== 'reject' && !reading.terms.totalFee && !reading.feePerVideo && !reading.budgetMax && !reading.unresolved.some(u => u.key === 'totalFee' || u.key === 'feeBasis')) {
+    const m = /\bwhat (?:about )?if (?:we|i) (?:did|said|made it|went (?:to|with|up to)|came (?:up )?to|offered)\s+\$\s?(\d{2,3}(?:,\d{3})?|\d{3,5})\b(?!\s?(?:%|k\b|\.\d|,\d| (?:now|upfront|up front|today|more|extra|off)\b))/i.exec(body)
+    if (m && (body.match(/\$\s?\d/g) ?? []).length === 1) {
+      reading.terms.totalFee = { value: Number(m[1]!.replace(/,/g, '')), evidence: m[0].trim(), basis: 'inferred' }
+      if (reading.intent === 'other' || reading.intent === 'question' || reading.intent === 'inquiry') reading.intent = ctx.lastProposal?.length ? 'counter' : 'offer'
+      reading.hypothetical = false
+    }
+  }
+  // "We take 15% so your net would be $2,550": an agency states what reaches the creator, and that is the fee
+  if (ctx.phase !== 'agreed' && reading.category === 'deal') {
+    const m = /\byour (?:net|cut|share|take(?:-home)?|payout|portion|part|fee)(?: after (?:our|the) (?:fee|commission|cut))? (?:would be|will be|is|comes to|works out (?:to|at)|would come to|=)\s*\$\s?(\d[\d,]*)/i.exec(body)
+    if (m && /\b(?:we|the agency|our agency) (?:take|takes|keep|keeps|retain|retains|charge|charges)\b|\bagency (?:fee|commission|cut)\b|\bour (?:fee|commission|cut) (?:is|of)\b/i.test(body)) {
+      const net = Number(m[1]!.replace(/,/g, ''))
+      const gross = reading.terms.totalFee?.value ?? reading.budgetMax?.value
+      if (net > 0 && (gross === undefined || net < gross)) {
+        reading.terms.totalFee = { value: net, evidence: m[0].trim(), basis: 'explicit' }
+        reading.budgetMax = null
+        reading.feePerVideo = null
+        reading.unexplainedMoney = reading.unexplainedMoney.filter(v => v !== net && v !== gross)
+        reading.unresolved = reading.unresolved.filter(u => u.key !== 'totalFee' && u.key !== 'feeBasis')
+        reading.agencyNet = true
+      }
+    }
+  }
+  // "can't go above $3,000. Could you do 2 videos for that instead?": the figure just named is the price of the new count
+  if (ctx.phase !== 'agreed' && reading.category === 'deal' && !reading.terms.totalFee && reading.terms.videos && /\b(?:videos?|vids?|posts?|tiktoks?|clips?) for (?:that|this|the same)(?: (?:amount|price|budget|figure|fee|money))?\b|\bfor (?:that|this|the same) (?:amount|price|budget|figure|fee|money)\b/i.test(body)) {
+    const fb = reading.unresolved.find(u => u.key === 'feeBasis' || u.key === 'totalFee')
+    const figs = [...body.matchAll(/\$\s?(\d[\d,]*)(?!\s?%)/g)].map(x => Number(x[1]!.replace(/,/g, '')))
+    const fig = figs.length === 1 ? figs[0]! : undefined
+    if (fig !== undefined && fig >= 50 && (!fb || fb.candidates.includes(fig))) {
+      reading.terms.totalFee = { value: fig, evidence: body.trim().slice(0, 160), basis: 'explicit' }
+      reading.unresolved = reading.unresolved.filter(u => u.key !== 'feeBasis' && u.key !== 'totalFee')
+      reading.budgetMax = null
+      reading.feePerVideo = null
+      reading.unexplainedMoney = reading.unexplainedMoney.filter(v => v !== fig)
+    }
+  }
+  // "we want to pay 50% on posting and 50% 30 days after": nothing is paid before the work, whatever the split
+  {
+    const m = /\b(\d{1,3})\s?(?:%|percent) (?:on|upon|at|after|once|when) (?:posting|post|delivery|go-?live|going live|completion|publication|publishing|approval|(?:the |each )?(?:video|content|post)s? (?:is|are|goes|go) (?:live|up|posted|approved|delivered))\b[^.!?\n]{0,12}\b(?:and|then|,)\s*(?:the )?(?:other |remaining |last |rest,? )?(\d{1,3})\s?(?:%|percent)\s*(?:within |in |net |after |due )?(\d{1,3})? ?(?:days?)?/i.exec(body)
+    if (m && Number(m[1]) + Number(m[2]) === 100 && !/\b(?:upfront|up front|up-front|deposit|in advance|on signing|at signing|before (?:posting|filming|you start|work))\b/i.test(body)) {
+      reading.terms.upfrontPct = { value: 0, evidence: m[0].trim(), basis: 'explicit' }
+      reading.unresolved = reading.unresolved.filter(u => u.key !== 'upfrontPct')
+      if (m[3] && !reading.terms.netDays) reading.terms.netDays = { value: Number(m[3]), evidence: m[0].trim(), basis: 'explicit' }
     }
   }
   // "bet. 1000 for 2?": a bare figure for a count, typed without a dollar sign

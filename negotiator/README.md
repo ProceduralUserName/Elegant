@@ -865,6 +865,19 @@ Tests 578/578.
 
 Tests 584/584.
 
+### Round forty-three: an agency net fee, equity, and payment on posting
+
+- **"Budget is $3,000 for 3 videos. We take 15% so your net would be $2,550."** was confirmed back at $3,000, a fee the agency never offered the creator. The fee is the figure that reaches the creator.
+- **"The client can't go above $3,000. Could you do 2 videos for that instead?"** was answered with a quote of $2,000, less than was on the table. "For that" takes the figure just named as the price of the new count.
+- **"We can give you 0.1% equity for 4 videos"** was thanked as an "offer of product". It is now declined as equity, and **"What if we did $300 plus equity?"**, which went unread, is an offer of $300 with a line saying the figures are cash only.
+- **"What's the lowest you'd go?"** was answered "The smallest package is a single video." It is answered on price.
+- **"Cofounder says yes to your price for 1 video. Let's do it. I'm Sam Liu, company is Brightloop Inc, sam@…"** was met with the same quote again. It is an acceptance, and the writer is recorded as the signer.
+- **"Agreed at your number. But we want to pay 50% on posting and 50% 30 days after."** was read as 50% upfront and closed with the payment request ignored. It is nothing upfront: the reply says what the least upfront is, and the deal closes only when they come back with "OK standard terms then".
+- **"Contract goes to Wren Castillo, Alder & Oak Ltd, wren@…"** left the company name unread and asked for it again.
+- **"It must not mention any other sunscreen brand for 2 weeks"** is exclusivity for 14 days, and is priced as such.
+
+Tests 591/591.
+
 ## Not built yet
 
 - Electronic signature. The agreement is a text draft for the creator to review and send.

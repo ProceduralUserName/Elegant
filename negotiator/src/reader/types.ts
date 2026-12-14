@@ -92,6 +92,10 @@ export interface Reading {
   whatIf?: { videos?: number, turnaroundDays?: number }
   /** Product offered in place of a fee, with no cash on the table. */
   productOnly?: boolean
+  /** an agency stated the fee net of its own cut */
+  agencyNet?: boolean
+  /** equity or shares offered in place of (part of) the fee */
+  equity?: boolean
   /** "90 days is fine": a length in days with no term named; the engine ties it to the one length under discussion. */
   bareDuration?: number
   /** "Take it or leave it", "the rate is non-negotiable": the brand stands on its last offer without naming it again. */
