@@ -359,7 +359,7 @@ export function readSignalsByRules(body: string, full: string, phase: 'negotiati
   const asserted = body.replace(/[^.!?\n]+[.!?]*/g, sentence => {
     const asks = /\?\s*$/.test(sentence)
     return sentence.replace(/[^,;:]+(?:[,;:]|$)/g, clause => {
-      const denied = /\b(?:did not|didn'?t|have not|haven'?t|has not|hasn'?t|not even|never|nobody|no (?:content|product|contract|payment|videos?|drafts?|parcel|money)|nothing (?:is|was|has been|got)|not (?:yet )?(?:been )?(?:approved?|shipped|sent|signed|paid|received))\b/i.test(clause) && !/\bnot only\b|\bno (?:changes?|notes?|edits?|problems?|worries|issues?|tweaks?)\b|\bnothing (?:to change|further|else|to add)\b/i.test(clause)
+      const denied = /\b(?:did not|didn'?t|have not|haven'?t|has not|hasn'?t|(?:can'?t|cannot|can not|unable to)(?! wait)|not even|never|nobody|no (?:content|product|contract|payment|videos?|drafts?|parcel|money)|nothing (?:is|was|has been|got)|not (?:yet )?(?:been )?(?:approved?|shipped|sent|signed|paid|received))\b/i.test(clause) && !/\bnot only\b|\bno (?:changes?|notes?|edits?|problems?|worries|issues?|tweaks?)\b|\bnothing (?:to change|further|else|to add)\b/i.test(clause)
       const asked = asks && /^\s*(?:\d+[.)]\s*)?(?:and |or |so |but |also )?(?:did|has|have|is|are|was|were|when|where|what|which|who|how|can|could|do|does|will|would|should|from|if|whether|once|after)\b/i.test(clause)
       return denied || asked ? ' '.repeat(clause.length) : clause
     })
@@ -520,6 +520,18 @@ export function readSignals(body: string, full: string, phase: 'negotiating' | '
       && /\b(?:paid|sent|wired|transferred|remitted|settled|processed|released|initiated|went (?:out|through)|gone (?:out|through)|cleared|done|made|pushed|submitted|scheduled|approved|left (?:our|the|my) (?:account|bank)|has left|debited|pagad[oa]s?|pagamos|pagu[eé]|transferencia|transferido|bezahlt|[uü]berwiesen|pay[eé]e?|vir[eé]|pagato|bonifico|betaald|overgemaakt|on (?:its|the) way|in (?:today'?s|this week'?s|the next) (?:run|batch))\b/i.test(x))
     const unpaid = /\b(?:not|n't|no|without|nothing|until|only against)\b[^.?!\n]{0,40}\b(?:invoice|paid|pays?|payment|received|money)\b|\b(?:invoice|payment|money)\b[^.?!\n]{0,30}\b(?:not|n't|never|nothing)\b/i.test(body)
     if (!says && unpaid) signals.delete('payment_sent')
+  }
+  // nor may it report anything as done from a sentence that says it was not
+  const NEG_EVENT: Partial<Record<Signal, RegExp>> = {
+    content_approved: /(?:\bnot\b|n't\b|\b(?:cannot|unable to|never|nobody)\b)[^.?!\n,;]{0,25}\bapprov/i,
+    payment_sent: /(?:\bnot\b|n't\b|\bnever\b)[^.?!\n,;]{0,15}\b(?:sent|paid|wired|transferred|gone (?:out|through)|processed)\b/i,
+    brief_sent: /\bbrief\b[^.?!\n,;]{0,20}(?:\bnot\b|n't\b|\bnever\b)|(?:\bnot\b|n't\b|\bnever\b)[^.?!\n,;]{0,20}\b(?:sent|ready|finished|done)\b[^.?!\n,;]{0,15}\bbrief\b/i,
+    product_shipped: /(?:\bnot\b|n't\b|\bnever\b)[^.?!\n,;]{0,15}\b(?:shipped|sent|dispatched|posted|gone out)\b/i,
+    contract_signed: /(?:\bnot\b|n't\b|\b(?:never|nobody)\b)[^.?!\n,;]{0,15}\b(?:signed|countersigned)\b/i,
+  }
+  const plain = body.replace(/\b(?:can'?t|cannot|couldn'?t) (?:wait|thank you enough|be (?:happier|better))\b|\bnot only\b|\b(?:why|no reason) not\b/gi, ' ')
+  for (const [sig, re] of Object.entries(NEG_EVENT) as [Signal, RegExp][]) {
+    if (signals.has(sig) && !rules.signals.includes(sig) && re.test(plain)) signals.delete(sig)
   }
   // the same consistency rules as the hand-written reader
   if (signals.has('hostile') || signals.has('unsubscribe')) { signals.delete('stall'); signals.delete('handoff'); signals.delete('revision_request') }

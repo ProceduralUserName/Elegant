@@ -173,6 +173,26 @@ function reconcileKind(out: Reading, rules: Reading, second: SecondReading, raw:
     // a plain "no" to an offer is handled as a rejection either way; it is not a disputed cancellation
     out.contested = final.filter(k => mine.has(k) !== theirSignals.has(k) && !(k === 'cancel' && out.intent === 'reject'))
     out.signals = second.signals.filter(k => !out.contested.includes(k))
+    // nothing is recorded as done on the other reader's word alone when the email says in so many words that it has not happened
+    const denied = new Set<Signal>()
+    for (const k of rules.notYet ?? []) denied.add(k === 'approval' ? 'content_approved' : k === 'payment' ? 'payment_sent' : k === 'contract' ? 'contract_signed' : k === 'brief' ? 'brief_sent' : 'product_shipped')
+    if (rules.shipRetracted) denied.add('product_shipped')
+    if (rules.approvalRetracted) denied.add('content_approved')
+    // (nor does a note that one thing has NOT been done report another as done that only one reader can see)
+    if (denied.size) for (const k of ['attachment', 'brief_sent', 'product_shipped', 'payment_sent', 'contract_signed', 'content_approved'] as Signal[]) denied.add(k)
+    out.signals = out.signals.filter(k => !denied.has(k) || mine.has(k))
+    // and an event the other reader reports alone must at least have a word for it in an English email
+    if (!mine.has('non_english') && !theirSignals.has('non_english')) {
+      const WORDS: Partial<Record<Signal, RegExp>> = {
+        product_shipped: /\b(?:ship\w*|sent|send\w*|dispatch\w*|posted|parcel|package|tracking|deliver\w*|on (?:its|the|their) way|courier|mailed|gone out|went out|out the door|arriv\w*|dropped|ups|fedex|dhl|usps)\b/i,
+        contract_signed: /sign|execut|docusign|ink|complet|done|return|back/i,
+        payment_sent: /pa(?:y|id)|sent|send|wire|transfer|deposit|remit|settl|process|invoice|funds|money|[$£€]|bank|releas|clear|done|balance|out/i,
+        brief_sent: /brief|guid|talking points|script|direction|deck|attach|doc|pdf|outline|concept|storyboard|notes|here (?:is|are)|link|file|sent|send/i,
+        attachment: /attach|enclos|pdf|doc|file|here (?:is|are)|see|link|find|sent|send|copy|below|above|png|jpe?g|zip|sheet/i,
+        content_approved: /approv|sign(?:ed)?[- ]off|good|go|green|love|perfect|great|happy|post|publish|ok|fine|no (?:changes|notes|edits)|yes|amazing|brilliant|nice|nail/i,
+      }
+      out.signals = out.signals.filter(k => mine.has(k) || !WORDS[k] || WORDS[k]!.test(raw))
+    }
     // an abusive message is never answered, so either reader's word is enough to hold it
     if (mine.has('hostile') && !out.signals.includes('hostile')) out.signals.push('hostile')
   }

@@ -227,6 +227,8 @@ export interface Reading {
   extraRound?: boolean
   /** the brand says it has not approved any content, correcting the record */
   approvalRetracted?: boolean
+  /** things the brand says have NOT happened yet on their side ('approval' | 'payment' | 'brief' | 'contract' | 'product') */
+  notYet?: ('approval' | 'payment' | 'brief' | 'contract' | 'product')[]
   wantsOptions: boolean
   /** ...and wants each priced with and without usage rights. */
   withAndWithout: boolean

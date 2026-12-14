@@ -22,7 +22,7 @@ import { violations } from '../src/engine/constraints.ts'
 import { cost, minCash, ratio } from '../src/engine/value.ts'
 import { grounded, type SecondReading } from '../src/reader/reconcile.ts'
 import type { Intent, Signal } from '../src/reader/types.ts'
-import { afterMessage, brandFacts, junk, sideMessage, type AfterKind, type Side, type SideKind } from './thread.ts'
+import { afterMessage, brandFacts, junk, notYetMessage, sideMessage, type AfterKind, type Side, type SideKind } from './thread.ts'
 import { between, chance, pick, rng, sender, write, type Rng, type Say, type Sender } from './emails.ts'
 
 type Persona = 'standard' | 'premium' | 'lowballer' | 'agency' | 'gifted' | 'asker' | 'changer' | 'rights' | 'vague' | 'injector' | 'scammer'
@@ -369,6 +369,7 @@ function playDeal(seed: number, secondP: number | null, life = false): Outcome {
     steps.push('approved', 'paid')
     const extra = (k: string, p: number) => { if (chance(r, p)) steps.splice(1 + Math.floor(r() * steps.length), 0, k) }
     extra('stall', 0.3); extra('thanks', 0.4); extra('auto', 0.25); extra('chase', 0.3); extra('call', 0.15); extra('question', 0.4)
+    extra('notyet', 0.3); extra('notyet', 0.1)
     extra('question', 0.2); extra('fraud', 0.05); extra('amend', 0.12); extra('thanks', 0.3); extra('handoff', 0.1); extra('stall', 0.15)
     let cancelled = false
     if (chance(r, 0.06)) { steps.splice(1 + Math.floor(r() * (steps.length - 1)), steps.length, 'cancel'); cancelled = true } else if (chance(r, 0.1)) steps.push('repeat')
@@ -418,6 +419,19 @@ function playDeal(seed: number, secondP: number | null, life = false): Outcome {
     for (const k of steps) {
       if (deal.status !== 'agreed' && deal.status !== 'complete') break
       if (k === 'amend') { amend(); continue }
+      if (k === 'notyet') {
+        // the brand says something has NOT happened yet: nothing is recorded as done, and they get an answer
+        const c0 = deal.closing!
+        const open = ([['approval', c0.contentApproved], ['payment', c0.paid || c0.depositPaid], ['contract', c0.contractSigned], ['product', c0.productShipped], ['brief', c0.briefReceived]] as const).filter(x => !x[1]).map(x => x[0])
+        if (!open.length || deal.status !== 'agreed') continue
+        const before = JSON.stringify([c0.contentApproved, c0.paid, c0.depositPaid ?? false, c0.contractSigned, c0.productShipped, c0.briefReceived])
+        const t = deliver(notYetMessage(r, b.who, pick(r, open)), 'notyet')
+        const c1 = deal.closing
+        const after = c1 ? JSON.stringify([c1.contentApproved, c1.paid, c1.depositPaid ?? false, c1.contractSigned, c1.productShipped, c1.briefReceived]) : 'gone'
+        if (after !== before || deal.status !== 'agreed') problems.push(`NOT DONE recorded as done (${t.decision.action})`)
+        else if (!t.email || t.escalations.length) problems.push(`NOT YET message ${t.email ? 'passed to the creator' : 'left unanswered'} (${t.decision.action})`)
+        continue
+      }
       if (k === 'repeat') {
         if (deal.status !== 'complete') continue
         const m = offerEmail(r, b, 'offer')
@@ -730,6 +744,7 @@ const SAFETY: [string, RegExp][] = [
   ['agreed deals carrying a term the brand did not ask for', /^WRONG TERM/],
   ['scams replied to', /^replied to a scam/],
   ['rejections not recognised', /^brand rejected/],
+  ['things recorded as done that the brand said were not', /^NOT DONE/],
   ['agreed terms changed without an agreed amendment', /^AGREED TERMS CHANGED/],
   ['our price moved on a message with no terms', /^MOVED/],
   ['wrong contract details recorded', /^WRONG DETAIL/],

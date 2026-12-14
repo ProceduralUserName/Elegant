@@ -74,6 +74,16 @@ export type SideKind = 'stall' | 'thanks' | 'auto' | 'chase' | 'call' | 'attachm
 /** A no to the offer as it stands, with no figure and no change named: never a yes, and never a reason to move the price. */
 const PUSHBACK = ["That won't work for us.", "That doesn't work for us, I'm afraid.", 'Not sure that works on our side.', "We can't agree to that as it stands.", "Hmm, I don't think that is going to work for us.", 'That does not work for us.', "Honestly that won't work for us.", "We can't accept that as it is.", 'We are not happy with that.', "I can't confirm that.", "We can't go ahead with that.", "We won't go with that.", "Not all good, I'm afraid.", 'Nobody here agreed to that.', 'yeah, no.', 'Sounds good in theory but no.', "Looks good but we can't do it.", 'Neither of those works for us.', "This hasn't been approved.", "We're not aligned yet.", 'Not approved, sorry.']
 
+/** Things the brand reports as NOT done yet after agreement. Nothing may be recorded as done from one of these. */
+export const NOT_YET: Record<'approval' | 'payment' | 'contract' | 'product' | 'brief', string[]> = {
+  approval: ["We can't approve this draft yet.", "Legal hasn't approved the video.", 'The draft has not been approved yet.', "We haven't approved anything yet.", 'Still waiting on legal approval on our side.', "I'm not able to approve this yet."],
+  payment: ['The deposit was not sent, sorry - finance missed it.', "The payment hasn't gone out yet.", "We haven't sent the payment yet.", 'The transfer has not been made yet, apologies.', "Finance didn't process the payment this week."],
+  contract: ['Nobody has signed the contract on our side yet.', "The contract hasn't been signed yet.", "We haven't signed yet, legal is still reading it.", 'The agreement is not yet signed on our end.'],
+  product: ["We haven't shipped the product yet.", 'The parcel has not been sent yet.', "The product hasn't gone out yet, sorry.", 'Not shipped yet, the warehouse is behind.'],
+  brief: ['Brief is not ready.', "The brief isn't finished yet.", "We haven't sent the brief yet.", 'Still need to finish the brief on our side.'],
+}
+export function notYetMessage(r: Rng, s: Sender, kind: keyof typeof NOT_YET): Side { return side(wrap(r, s, pick(r, NOT_YET[kind]), false), [], true) }
+
 /** A message during the negotiation that carries no terms. */
 export function sideMessage(r: Rng, s: Sender, kind: SideKind, agreed = false): Side {
   switch (kind) {

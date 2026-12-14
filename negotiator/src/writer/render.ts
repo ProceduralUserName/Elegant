@@ -98,6 +98,11 @@ function noteLine(note: Note, who: string, pay?: Decision['money'], live = false
       ? `A quick note on payment: with the agreement signed, the upfront payment of ${money(pay.dep)} is now due. Let me know once it has been sent and I will confirm when it lands.`
       : 'A quick note on payment: with the agreement signed, the upfront payment is now due. Let me know once it has been sent.'
     case 'not_approved': return 'You are right, and I have corrected the record: no content is marked as approved.'
+    case 'wait_approval': return 'Understood, the content is not approved yet. If there is anything you would like changed, send it over and I will get it revised.'
+    case 'wait_payment': return 'Thanks for letting me know the payment has not gone out yet. Let me know once it has been sent.'
+    case 'wait_brief': return 'No problem, send the brief over when it is ready and I will get started from there.'
+    case 'wait_contract': return 'Understood, the agreement is not signed on your side yet. Send the signed copy over when it is done.'
+    case 'wait_product': return 'Understood, the product has not gone out yet. Send the tracking details when it does.'
     case 'not_shipped': return 'Understood, I have noted that the product has not gone out yet. Send the tracking details when it does.'
     case 'payment_terms': return `On payment, the schedule stays as we agreed it, including the upfront part. ${v(`I have put your request to ${who}`, 'I have noted your request')}, and unless I confirm a change in writing the agreed payment terms apply.`
     case 'terms_stand': return 'Those are not quite the figures we agreed. The terms both sides confirmed earlier in this thread, and the ones the agreement is drawn up on, are:'

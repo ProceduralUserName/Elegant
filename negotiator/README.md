@@ -914,6 +914,25 @@ The simulator now sends these refusals during negotiation, and counts any that c
 
 Tests 614/614.
 
+## Round forty-seven: things that have not happened
+
+The same negation sweep that found "a no read as a yes" was run over what the brand reports after agreement: approval,
+signature, payment, shipping, the brief. 53 negated statements were tried; 4 still recorded something as done.
+
+- "We can't approve this draft yet." and "Legal hasn't approved the video." were read as approval. "The deposit was not
+  sent, sorry - finance missed it." was read as a payment. "Brief is not ready." was read as a brief. None are now.
+- "The payment hasn't gone out yet" was read as the *product* not having gone out, and un-set shipping. It is about money.
+- These messages used to get "let me look into it" and a task for the creator. They now get a plain answer that says what
+  is being waited for ("send the brief over when it is ready"), with no task.
+- With a second (model) reader switched on, an event it reports alone is dropped when the email says in so many words
+  that something has not happened, or when an English email has no word for that event at all.
+- The simulator now sends these messages after agreement (23 phrasings, only about things that really are not done),
+  and counts any that gets something recorded as done under a new safety line, "things recorded as done that the brand
+  said were not". It is 0 over 3,000 deals with the rules reader and 0 with a second reader that is wrong 5% and 10% of
+  the time (three seeds).
+
+Checks after this round: 621 tests pass; reading corpora, thread sets and classification sets are unchanged.
+
 ## Not built yet
 
 - Electronic signature. The agreement is a text draft for the creator to review and send.

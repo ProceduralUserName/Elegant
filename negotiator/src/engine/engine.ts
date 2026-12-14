@@ -33,7 +33,7 @@ export type Note =
   | 'date_check' | 'no_record' | 'leaving' | 'extension_go' | 'checking' | 'original_stands' | 'contract_received' | 'contract_signed' | 'shipped' | 'paid'
   | 'brief' | 'revision' | 'revision_extra' | 'approved' | 'status' | 'details_thanks' | 'details_done' | 'reminder'
   | 'agreed_ack' | 'deposit' | 'final_stands' | 'not_agreed' | 'parked' | 'passed_on' | 'signed' | 'refinal' | 'contract_differs' | 'misaddressed' | 'product_problem'
-  | 'not_approved' | 'paused' | 'limit_stands' | 'yes_check' | 'next_enquiry' | 'nothing_booked' | 'cancel_check' | 'reinstated' | 'resumed' | 'frustrated' | 'no_worries' | 'pending' | 'delivered' | 'payment_check' | 'what_if' | 'no_change' | 'part_product' | 'what_change' | 'no_equity' | 'equity_only' | 'flat_fee' | 'option_noted' | 'pay_stands' | 'pay_noted' | 'not_yet_agreed' | 'again_later' | 'price_ask' | 'usd_only' | 'farewell' | 'misquote' | 'our_price' | 'next_campaign' | 'terms_stand' | 'payment_terms' | 'part_paid' | 'not_shipped' | 'deposit_due' | 'good_news' | 'approved_part' | 'signed_unseen' | 'net_stands' | 'product_only' | 'condition' | 'fee_stands' | 'refund_ask' | 'fallback_kept'
+  | 'not_approved' | 'wait_approval' | 'wait_payment' | 'wait_brief' | 'wait_contract' | 'wait_product' | 'paused' | 'limit_stands' | 'yes_check' | 'next_enquiry' | 'nothing_booked' | 'cancel_check' | 'reinstated' | 'resumed' | 'frustrated' | 'no_worries' | 'pending' | 'delivered' | 'payment_check' | 'what_if' | 'no_change' | 'part_product' | 'what_change' | 'no_equity' | 'equity_only' | 'flat_fee' | 'option_noted' | 'pay_stands' | 'pay_noted' | 'not_yet_agreed' | 'again_later' | 'price_ask' | 'usd_only' | 'farewell' | 'misquote' | 'our_price' | 'next_campaign' | 'terms_stand' | 'payment_terms' | 'part_paid' | 'not_shipped' | 'deposit_due' | 'good_news' | 'approved_part' | 'signed_unseen' | 'net_stands' | 'product_only' | 'condition' | 'fee_stands' | 'refund_ask' | 'fallback_kept'
 
 /** What we need from the brand to write the agreement. */
 export const REQUIRED_DETAILS: (keyof Details)[] = ['legalName', 'signerName', 'signerEmail']
@@ -1200,6 +1200,19 @@ function after(
     deal.lastProposal = [deal.agreed]
     deal.finalSent = false
     return out('FOLLOWUP', { notes: ['original_stands'], options: [deal.agreed] })
+  }
+  // "the deposit was not sent", "legal hasn't approved it", "brief is not ready": nothing has happened, and the
+  // reply says what the creator is now waiting for instead of a holding line
+  {
+    const waits: Note[] = []
+    const ny = new Set(reading.notYet ?? [])
+    if (reading.shipRetracted && !notes.includes('not_shipped') && !sig.has('product_shipped')) ny.add('product')
+    if (ny.has('approval') && !sig.has('content_approved') && !sig.has('revision_request') && !notes.includes('not_approved')) waits.push('wait_approval')
+    if (ny.has('payment') && !sig.has('payment_sent') && !reading.payPromise) waits.push('wait_payment')
+    if (ny.has('brief') && !sig.has('brief_sent')) waits.push('wait_brief')
+    if (ny.has('contract') && !sig.has('contract_signed') && !c.contractSigned) waits.push('wait_contract')
+    if (ny.has('product') && !c.productShipped) waits.push('wait_product')
+    if (waits.length && !notes.some(n => n !== 'status' && n !== 'chase')) notes.push(...waits)
   }
   if (!notes.length && !reading.questions.length && reading.payPromise) return out('FOLLOWUP', { notes: ['pay_noted'] })
   if (reading.payPromise && notes.length && !notes.includes('pay_noted') && !notes.includes('paid') && !notes.includes('deposit') && !notes.includes('balance') && !sig.has('chase')) notes.push('pay_noted')

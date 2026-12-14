@@ -4402,3 +4402,39 @@ describe('round forty-six: sixty-six ways of saying no, none of them a yes', () 
     }
   })
 })
+
+describe('round forty-seven: things the brand says have NOT happened are not recorded as done', () => {
+  const agreed = (id: string) => {
+    let t = say(newDeal(id), 'Hi Maya, Jo at Kettle Co. We would love 1 TikTok video. What is your rate?')
+    t = say(t.deal, 'Deal, lets go with that. Contract goes to Jo Park, Kettle Co Ltd, jo@kettle.example')
+    expect(t.decision.action).toBe('ACCEPT')
+    return t.deal
+  }
+  const cases: [string, keyof NonNullable<Deal['closing']>, RegExp][] = [
+    ["We can't approve this draft yet.", 'contentApproved', /not approved yet/],
+    ["Legal hasn't approved the video.", 'contentApproved', /not approved yet/],
+    ['The deposit was not sent, sorry - finance missed it.', 'depositPaid', /payment has not gone out/],
+    ['Nobody has signed the contract on our side yet.', 'contractSigned', /not signed on your side/],
+    ['We have not shipped the product yet.', 'productShipped', /has not gone out yet/],
+  ]
+  for (const [text, flag, line] of cases) {
+    it(`"${text}" leaves ${flag} unset and says what is being waited for`, () => {
+      const t = say(agreed('r47' + flag + text.length), text)
+      expect(t.deal.closing![flag]).toBeFalsy()
+      expect(t.decision.action).toBe('FOLLOWUP')
+      expect(t.escalations.length).toBe(0)
+      expect(t.email).toMatch(line)
+    })
+  }
+  it('"Brief is not ready." is not a brief, and the reply asks for it when it is', () => {
+    const t = say(agreed('r47brief'), 'Brief is not ready.')
+    expect(t.reading.signals).not.toContain('brief_sent')
+    expect(t.email).toContain('send the brief over when it is ready')
+  })
+  it('the positive statements still count', () => {
+    let t = say(agreed('r47pos'), "We can't wait - contract signed and attached, deposit sent today.")
+    expect(t.deal.closing!.contractSigned).toBe(true)
+    t = say(t.deal, 'Not only approved, we love it. Go live!')
+    expect(t.deal.closing!.contentApproved).toBe(true)
+  })
+})
