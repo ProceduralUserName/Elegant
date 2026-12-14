@@ -517,6 +517,13 @@ function playDeal(seed: number, secondP: number | null, life = false): Outcome {
 
     // ── the brand's next move ──
     if (d.action === 'INFO') { sent = offerEmail(r, b, 'offer'); continue }
+    if (d.action === 'CLARIFY' && sent.say.back?.bare) {
+      // asked what it meant, a brand that gave a bare length says it again with the term named
+      const back = { ...sent.say.back, bare: false }
+      const say: Say = { kind: 'counter', terms: { [back.key]: back.days }, back, ourOptions: sent.say.ourOptions }
+      sent = { text: write(r, b.who, say), say, intent: 'accept' }
+      continue
+    }
     if (d.action === 'CLARIFY') {
       const t: Partial<Terms> = {}
       let label: string | null = null
