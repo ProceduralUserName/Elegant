@@ -30,7 +30,7 @@ export type Action =
 /** A sentence the reply should contain. The words live in the renderer; none of them carries a number. */
 export type Note =
   | 'balance' | 'call' | 'attachment' | 'chase' | 'nudge' | 'handoff' | 'english' | 'cancelled' | 'restate' | 'change_unclear'
-  | 'date_check' | 'checking' | 'original_stands' | 'contract_received' | 'contract_signed' | 'shipped' | 'paid'
+  | 'date_check' | 'no_record' | 'checking' | 'original_stands' | 'contract_received' | 'contract_signed' | 'shipped' | 'paid'
   | 'brief' | 'revision' | 'revision_extra' | 'approved' | 'status' | 'details_thanks' | 'details_done' | 'reminder'
   | 'agreed_ack' | 'deposit' | 'final_stands' | 'not_agreed' | 'parked' | 'passed_on' | 'signed' | 'refinal' | 'contract_differs' | 'misaddressed' | 'product_problem'
   | 'not_approved' | 'paused' | 'limit_stands' | 'yes_check' | 'next_enquiry' | 'nothing_booked' | 'cancel_check' | 'reinstated' | 'frustrated' | 'no_worries' | 'pending' | 'delivered' | 'payment_check' | 'what_if' | 'no_change' | 'part_product' | 'flat_fee' | 'option_noted' | 'pay_stands' | 'pay_noted' | 'not_yet_agreed' | 'again_later' | 'price_ask' | 'usd_only' | 'farewell' | 'misquote' | 'our_price' | 'next_campaign' | 'terms_stand' | 'payment_terms' | 'part_paid' | 'not_shipped' | 'deposit_due' | 'good_news' | 'approved_part' | 'signed_unseen' | 'net_stands' | 'product_only' | 'condition'
@@ -362,8 +362,10 @@ export function decide(dealIn: Deal, reading: Reading, policy: Policy): { decisi
   }
 
   // a yes to terms we have just restated, quoting a higher figure than ours: the yes stands, at our figure
-  if (!picked && reading.affirms && proposal?.length === 1 && proposal[0]!.kind === 'confirm' && !reading.budgetMax && !clarify.length && !reading.feePerVideo
+  // the same holds for our final offer when their figure is a little above it: it is not turned away as too low ("let's lock it in. $1,200 for the two right?" against $1,100)
+  if (!picked && reading.affirms && proposal?.length === 1 && !reading.budgetMax && !clarify.length && !reading.feePerVideo
     && stated.totalFee != null && stated.totalFee > proposal[0]!.terms.totalFee
+    && (proposal[0]!.kind === 'confirm' || (deal.finalSent && stated.totalFee <= proposal[0]!.terms.totalFee * 1.25 && !reading.pending && !reading.notAgreed && !reading.hypothetical && reading.intent !== 'reject'))
     && TERM_KEYS.every(k => k === 'totalFee' || stated[k] === undefined || stated[k] === proposal[0]!.terms[k])) {
     // unless they are correcting a slip back to the figure we offered: then that figure is the deal
     const fee = stated.totalFee === deal.confirmOver ? deal.confirmOver! : proposal[0]!.terms.totalFee
@@ -538,9 +540,11 @@ export function decide(dealIn: Deal, reading: Reading, policy: Policy): { decisi
   if (reading.partProduct && !deal.agreed && !reading.productOnly) notes.push('part_product')
   if (reading.perfPay && !deal.agreed && !reading.terms.totalFee && !reading.feePerVideo) notes.push('flat_fee')
   if (reading.priceObjection && proposal && !deal.agreed && !(reading.splitDifference && deal.position.totalFee !== null)) notes.push('price_ask')
+  // "my colleague already agreed $1,000 with you on the phone": only what is written in this thread counts
+  if (reading.claimsAgreed && !deal.agreed) notes.push('no_record')
   if (!anythingStated && !picked) {
     if (sig.has('call_request')) notes.push('call')
-    if (sig.has('handoff')) { notes.push('handoff'); deal.contactName = null }
+    if (sig.has('handoff')) { notes.push('handoff'); deal.contactName = reading.newContact ?? null }
     if (sig.has('attachment')) notes.push('attachment')
     if (sig.has('chase')) notes.push('chase')
     if (frustrated) notes.push('frustrated')
@@ -575,7 +579,7 @@ export function decide(dealIn: Deal, reading: Reading, policy: Policy): { decisi
     if (reading.conditionalYes === 'currency' && proposal && !notes.includes('usd_only')) notes.push('usd_only')
     // a counter-offer that also asks for a call or introduces a colleague still gets that answered
     if (sig.has('call_request')) notes.push('call')
-    if (sig.has('handoff')) { notes.push('handoff'); deal.contactName = null }
+    if (sig.has('handoff')) { notes.push('handoff'); deal.contactName = reading.newContact ?? null }
     if (frustrated) notes.push('frustrated')
   }
 
@@ -871,7 +875,7 @@ function after(
     }
   }
   if ((reading.disputesFigure || (differing.length && (reading.notAgreed || reading.checksTerms))) && deal.amendFloor === null && !sig.has('change_terms') && deal.status === 'agreed') {
-    if (sig.has('handoff')) deal.contactName = reading.contactName ?? null
+    if (sig.has('handoff')) deal.contactName = reading.newContact ?? reading.contactName ?? null
     return out('FOLLOWUP', { notes: sig.has('handoff') ? ['handoff', 'terms_stand'] : ['terms_stand'], options: [agreed], escalate: [`The brand restated the agreed terms differently${differing.length ? ` (${differing.map(k => TERM_LABEL[k]).join(', ')})` : ''}. I replied with the terms as agreed.`] })
   }
 
@@ -1085,7 +1089,7 @@ function after(
     notes.push('pay_stands')
     escalate.push(`The brand asks to change the agreed payment terms (${differing.map(k => k === 'netDays' ? 'net ' + reading.terms.netDays!.value : reading.terms.upfrontPct!.value + '% upfront').join(', ')}). I said the agreed terms stand unless you decide otherwise.`)
   }
-  if (sig.has('handoff')) { notes.push('handoff'); deal.contactName = null; events.push('contact_changed') }
+  if (sig.has('handoff')) { notes.push('handoff'); deal.contactName = reading.newContact ?? null; events.push('contact_changed') }
   else if (reading.contactName && reading.contactName !== deal.contactName) deal.contactName = reading.contactName
   if (sig.has('chase')) { notes.push('status'); escalate.push('The brand asks for a status update.') }
   const date = reading.provides.postDate
@@ -1101,7 +1105,7 @@ function after(
     escalate.push('The brand asks whether you would work together again. Nothing is booked.')
   }
   const figureAsked = reading.questions.length > 0 && !!reading.terms.totalFee && /\?\s*$/.test(reading.terms.totalFee.evidence.trim()) && differing.every(k => k === 'totalFee')
-  const restate = (differing.length > 0 || unclear) && !lifecycle && !notes.length && reading.intent !== 'question' && !figureAsked && !(reading.questions.length > 0 && reading.terms.totalFee === undefined && !reading.feePerVideo)
+  const restate = (!!reading.asksRecap && !notes.includes('terms_stand') && deal.amendFloor === null) || (differing.length > 0 || unclear) && !lifecycle && !notes.length && reading.intent !== 'question' && !figureAsked && !(reading.questions.length > 0 && reading.terms.totalFee === undefined && !reading.feePerVideo)
   if (restate) notes.push('restate')
 
   // "um, I said yes? 575 for 1 video... can you send the contract": a yes to what is already agreed
@@ -1123,6 +1127,7 @@ function after(
     return out('FOLLOWUP', { notes: ['original_stands'], options: [deal.agreed] })
   }
   if (!notes.length && !reading.questions.length && reading.payPromise) return out('FOLLOWUP', { notes: ['pay_noted'] })
+  if (reading.payPromise && notes.length && !notes.includes('pay_noted') && !notes.includes('paid') && !notes.includes('deposit') && !notes.includes('balance') && !sig.has('chase')) notes.push('pay_noted')
   if (!notes.length && !reading.questions.length) {
     if (reading.gratitude || sig.has('stall') || sig.has('thanks') || reading.intent === 'accept' || reading.acceptedOption || deal.amendFloor !== null) return out('WAIT', { reasons: ['nothing to answer'] })
     // We cannot tell what this is. The creator gets it; the brand gets a line saying so, never silence, and

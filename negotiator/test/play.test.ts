@@ -3456,3 +3456,162 @@ describe('round twenty-seven: an add-on that is mentioned is not an add-on remov
     }
   })
 })
+
+describe('round twenty-eight: a handover, a forward and another creator\'s quote', () => {
+  const open = (): Turn => say(newDeal('r28a'), "Hey Maya!! Big fan. I run growth at Loop Earbuds. We've got a launch on the 20th and want you in. 2 vids, one before launch and one on the day. What's your rate? - Dev")
+  it('takes the name from a dash sign-off and treats a quote to match as the brand\'s figure', () => {
+    let t = open()
+    expect(t.deal.contactName).toBe('Dev')
+    expect(t.email).toMatch(/^Hi Dev,/)
+    t = say(t.deal, "ok that's fair tbh. but we've got another creator quoting $900 for the same thing. can you match?")
+    expect(t.reading.terms.totalFee?.value).toBe(900)
+    expect(t.decision.action).toBe('COUNTER')
+    expect(t.email).toMatch(/I have your \$900 in mind/)
+    // without the ask to match, another creator's price is still not an offer
+    const u = say(open().deal, 'Another creator would do it for $900, just so you know.')
+    expect(u.reading.terms.totalFee).toBeUndefined()
+  })
+  it('reads a forwarded budget when the forward marker follows "Fwd:"', () => {
+    const t = say(open().deal, 'Fwd: ---------- Forwarded message ---------\nFrom: Sam (Finance) <sam@loopearbuds.example>\nSubject: Re: creator budget\n\nDev - max we can approve is $1,100 for both videos. No usage. Net 45 is our standard.\n\nSee above from Sam. So $1,100, net 45. Does that work?')
+    expect(t.reading.terms.totalFee?.value).toBe(1100)
+    expect(t.email).toMatch(/most I can offer on payment terms is 30 days/)
+  })
+  it('a yes to the final offer that misquotes it upward closes at our figure', () => {
+    let t = say(open().deal, 'We can do $1,100 for both, net 45.')
+    for (let i = 0; i < 4 && !t.decision.final; i++) t = say(t.deal, 'Still $1,100 for both on our side, net 45.')
+    expect(t.decision.final).toBe(true)
+    const fee = t.decision.options[0]!.terms.totalFee
+    t = say(t.deal, "OK forget it, net 30 is fine. Let's lock it in. $" + (fee + 100).toLocaleString('en-US') + ' for the two right?')
+    expect(t.decision.action).toBe('ACCEPT')
+    expect(t.deal.agreed?.terms.totalFee).toBe(fee)
+    expect(t.email).toMatch(/The lower figure is the one I quoted/)
+  })
+  it('greets the colleague who takes over, restates the terms when asked, and says what is still needed', () => {
+    let t = say(open().deal, 'That works, confirmed.')
+    expect(t.decision.action).toBe('ACCEPT')
+    const fee = t.deal.agreed!.terms.totalFee
+    t = say(t.deal, "Hi Maya, Tess here from Loop. Taking over from Dev. Can you resend the terms so I have them in one place? Also our legal name is Loop Audio Inc and I'll sign - tess.marlow@loopearbuds.example.")
+    expect(t.deal.contactName).toBe('Tess')
+    expect(t.email).toMatch(/^Hi Tess,/)
+    expect(t.email).toMatch(/these are the terms we agreed/)
+    expect(t.email).toContain('2 videos: $' + fee.toLocaleString('en-US'))
+    expect(t.escalations).toHaveLength(0)
+    t = say(t.deal, 'My full name is Tess Marlow.')
+    t = say(t.deal, 'Thanks! Signed and returned. Do you need anything else from us before the 20th?')
+    expect(t.email).toMatch(/Still to come from your side: the product/)
+    expect(t.email).not.toMatch(/rush rate/)
+    t = say(t.deal, 'Video 2 approved as well. Final payment will go out end of month.')
+    expect(t.decision.notes).toContain('pay_noted')
+    expect(t.deal.closing?.paid).toBe(false)
+  })
+})
+
+describe('round twenty-eight: odd replies to a quote', () => {
+  const open = (): Turn => say(newDeal('r28b'), "Hi Maya, this is Rhea from Pebble Pet. We'd like 2 TikTok videos for our new harness. What would that cost?")
+  it('one video now and maybe a second later is one video, not a yes to two', () => {
+    const t = say(open().deal, "Let's do 1 video now and if it performs we'll do the second one next month at the same rate.")
+    expect(t.decision.action).not.toBe('ACCEPT')
+    expect(t.deal.agreed).toBeNull()
+    expect(t.decision.options.every(o => o.terms.videos === 1)).toBe(true)
+  })
+  it('a refund tied to views is declined without changing the package', () => {
+    const t = say(open().deal, 'Fine. But I want it in writing that if the video gets under 50k views we get a refund.')
+    expect(t.decision.action).not.toBe('ACCEPT')
+    expect(t.email).toMatch(/not tied to how a video performs/)
+    expect(t.decision.options[0]!.terms.videos).toBe(2)
+  })
+  it('a yes with an insurance requirement closes and takes the requirement to the creator', () => {
+    const t = say(open().deal, 'I accept. Please note our legal team requires that you carry $1M liability insurance.')
+    expect(t.decision.action).toBe('ACCEPT')
+    expect(t.escalations.length).toBeGreaterThan(0)
+  })
+  it('an Instagram reel on top is turned down as off platform', () => {
+    const t = say(open().deal, '$1,300 is fine but can you throw in an Instagram reel too?')
+    expect(t.decision.action).not.toBe('ACCEPT')
+    expect(t.email).toMatch(/my TikTok account only/)
+  })
+  it('a claim of terms agreed by phone is not taken as agreement', () => {
+    const t = say(open().deal, 'My colleague already agreed $1,000 with you on the phone yesterday.')
+    expect(t.deal.agreed).toBeNull()
+    expect(t.decision.notes).toContain('no_record')
+    expect(t.email).toMatch(/do not have a record of terms being agreed outside this thread/)
+  })
+  it('a weekday deadline on a yes goes to the creator', () => {
+    const t = say(open().deal, 'That works!! Can you start tomorrow? We need both live by Saturday.')
+    expect(t.decision.action).toBe('ACCEPT')
+    expect(t.decision.notes).toContain('date_check')
+    expect(t.escalations.join(' ')).toMatch(/saturday/)
+  })
+  it('answers a free third video, a voice note elsewhere and a request to call', () => {
+    let t = say(open().deal, "ok deal. oh and my boss wants to know if you'd do a third video for free as a bonus?")
+    expect(t.email).toMatch(/cannot include one for free/)
+    expect(t.email).not.toMatch(/product-only/)
+    t = say(open().deal, 'I left you a voice note on Instagram with our offer, did you get it?')
+    expect(t.email).toMatch(/I work from this email thread only/)
+    expect(t.escalations).toHaveLength(0)
+    t = say(open().deal, 'Can you call me? 555-0142. Easier to discuss by phone.')
+    expect(t.email).toMatch(/email is the best way to reach me/)
+    expect(t.email).not.toMatch(/check on your question/)
+    expect(t.escalations).toHaveLength(0)
+  })
+  it('a usage ask in a postscript is answered by the new quote alone', () => {
+    const t = say(open().deal, 'Sounds good!\n\nPS - can we also get 30 days of usage rights?')
+    expect(t.decision.action).toBe('COUNTER')
+    expect(t.decision.options[0]!.terms.usageRightsDays).toBe(30)
+    expect(t.email).not.toMatch(/need to confirm usage/)
+  })
+})
+
+describe('round twenty-eight: more odd replies to a quote', () => {
+  const open = (): Turn => say(newDeal('r28c'), "Hi Maya, this is Rhea from Pebble Pet. We'd like 2 TikTok videos for our new harness. What would that cost?")
+  it('a rate per thousand views is not an offer of ten dollars', () => {
+    const t = say(open().deal, "We'd rather pay per view. $10 per 1,000 views, uncapped. You could make way more than $1,300!")
+    expect(t.decision.action).toBe('REPLY')
+    expect(t.decision.notes).toContain('flat_fee')
+    expect(t.decision.options[0]!.terms.totalFee).toBe(1300)
+  })
+  it('paying in instalments is a question about the schedule, not fraud and not a fee', () => {
+    const t = say(open().deal, 'Great. Can we pay in three instalments of $433?')
+    expect(t.decision.action).toBe('REPLY')
+    expect(t.reading.terms.totalFee).toBeUndefined()
+    expect(t.email).toMatch(/On paying in instalments/)
+    expect(t.deal.agreed).toBeNull()
+  })
+  it('a condition we cannot weigh goes to the creator', () => {
+    const t = say(open().deal, 'ok but only if you delete the videos after 30 days')
+    expect(t.deal.agreed).toBeNull()
+    expect(t.email).toMatch(/On your condition/)
+    expect(t.escalations.length).toBeGreaterThan(0)
+  })
+  it('our figure in Canadian dollars is not our figure', () => {
+    const t = say(open().deal, 'I can do $1,300 CAD.')
+    expect(t.deal.agreed).toBeNull()
+    expect(t.decision.notes).toContain('usd_only')
+  })
+  it('answers whether the figure is each or for both', () => {
+    const t = say(open().deal, 'Is that $1,300 each or for both?')
+    expect(t.decision.action).toBe('REPLY')
+    expect(t.email).toMatch(/The \$1,300 is the total for both videos, not a price per video/)
+  })
+  it('a base fee with a bonus on top is countered on the base', () => {
+    const t = say(open().deal, 'Hmm. What if we did $1,000 now and a $500 bonus if the videos hit 100k views combined?')
+    expect(t.reading.terms.totalFee?.value).toBe(1000)
+    expect(t.decision.action).toBe('COUNTER')
+    expect(t.email).toMatch(/Thank you for the bonus offer/)
+  })
+  it('an NDA to sign and a three-minute video go to the creator', () => {
+    let t = say(open().deal, 'We agree to your price. Please sign the attached NDA before we send the brief.')
+    expect(t.decision.action).toBe('ACCEPT')
+    expect(t.escalations.length).toBeGreaterThan(0)
+    t = say(open().deal, 'Can you do it for $1,300 but make them 3 minutes each instead of the usual length?')
+    expect(t.decision.action).not.toBe('ACCEPT')
+    expect(t.escalations.length).toBeGreaterThan(0)
+  })
+  it('a yes written by a person who is then out of office is a yes', () => {
+    const t = say(open().deal, "Approved on our side. I'm out of office until the 12th, my colleague Jon (jon@pebblepet.example) will sort the contract.")
+    expect(t.decision.action).toBe('ACCEPT')
+    // a plain automatic reply is still left alone
+    const u = say(open().deal, 'I am out of office until the 12th with limited access to email. For anything urgent contact jon@pebblepet.example.')
+    expect(u.decision.action).toBe('WAIT')
+  })
+})

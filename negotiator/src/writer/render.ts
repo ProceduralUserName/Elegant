@@ -73,6 +73,7 @@ function clarifyLine(u: Unresolved): string {
 /** Fixed wording for everything that is not a number. `who` is the creator's handle, used only by a representative. */
 function noteLine(note: Note, who: string, pay?: Decision['money'], live = false): string {
   switch (note) {
+    case 'no_record': return 'I do not have a record of terms being agreed outside this thread. I settle everything in writing here, so that we both work from the same record.'
     case 'call': return 'I keep everything in writing so that nothing gets lost between us, so email is the best way to reach me. Happy to answer anything here.'
     case 'attachment': return 'I am not able to open attachments or links from this inbox. Could you paste the key points into your reply: the deliverables, the fee, and any usage rights, Spark Ads access or exclusivity you need?'
     case 'chase': return 'Thanks for following up.'

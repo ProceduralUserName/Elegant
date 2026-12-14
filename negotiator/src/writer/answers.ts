@@ -2,7 +2,7 @@ import type { Creator } from '../domain/creator.ts'
 import type { Deal } from '../domain/deal.ts'
 import { days, type FullTerms } from '../domain/terms.ts'
 import type { Question, QuestionCategory } from '../reader/types.ts'
-import { BOT_Q, BONUS_OFFER, DEADLINE_STATED, HANGS, MEET_MIDDLE, PAY_PROMISE, SHIP_DELAY, YES_EXCEPT, offPlatform } from '../reader/rules.ts'
+import { BOT_Q, BONUS_OFFER, DEADLINE_STATED, EACH_OR_ALL, HANGS, ONLY_IF, MEET_MIDDLE, PAY_PROMISE, RECAP_Q, SHIP_DELAY, YES_EXCEPT, offPlatform } from '../reader/rules.ts'
 
 const usd = (n: number) => '$' + n.toLocaleString('en-US', { minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2 })
 
@@ -82,7 +82,7 @@ export function postingDates(text: string): string[] {
 }
 
 /** Questions about progress that the recorded state of the deal answers. */
-export const STATUS_Q = /\beverything is (?:all )?(?:settled|squared away|closed out|done)\b|\b(?:all|is it|are we) (?:settled|closed out|squared away)\b|\bwe (?:do not|don'?t) owe (?:you )?anything\b|\bwhat (?:do|does) (?:you|your records?) (?:have|show)\b[^?]{0,30}\b(?:record|file|logged|paid|shipped|far)\b|\bwhat(?:'?s| is) on (?:your )?record\b|\bconfirm (?:you have|that you have) (?:that|this|it) (?:logged|recorded|noted|on record)\b|\bwhat(?:'?s| is| happens) next\b|\b(?:do )?you have everything\b|\bwhere(?:'?s| is) the (?:contract|agreement|invoice)\b|\bsummary of (?:all |the )?(?:amounts?|payments?|everything)\b[^?]{0,40}\bpaid\b|\bbalance (?:owed |due |outstanding )?(?:is )?(?:now )?zero\b|\bnothing (?:further|else|more) is (?:owed|outstanding|due)\b|\bhas \w+ paid the full\b|\b(?:have|has) both payments\b[^?]{0,30}\breceived\b|\bconfirm receipt of both payments\b|\b(?:are )?we(?:'re| are)? all square\b|\ball squared? (?:up|away)\b|\bwhere (?:are|do) we (?:at|stand|up to)?\b|\bwhere (?:are things|is (?:this|it) (?:at|up to))\b|\bwhat(?:'s| is) the (?:status|latest|state of play)\b|\bwhat (?:exactly )?are we (?:still )?waiting (?:on|for)\b|\bwhat (?:else |exactly )?do you (?:still )?need\b|\bwhat(?:'s| is) (?:still |else )?(?:missing|outstanding|left|needed|open)\b|\banything (?:else |still |more )?(?:you need|outstanding|missing|needed|open|to pay|owing)\b|\b(?:closing |full |quick )?status (?:summary|update|report)\b|\bare we (?:all )?(?:square|set|good|done)\b|\bhow much is (?:still )?(?:outstanding|left|owed|due)\b|\bdo your records agree\b|\bwhat (?:exactly |else )?are you (?:still )?missing\b|\b(?:fully |all )?closed out\b|\b(?:is|are|deal is|that) (?:\w+ ){0,4}(?:complete|finished|wrapped up)\b[^.?!]{0,30}\bpaid\b|\bboth payments received\b|\bstatement of account\b|\baccount statement\b|\b(?:payment|account) summary\b|\bsummary of (?:payments|the account|what (?:has been|is) paid)\b|\bwhat(?:'s| is) (?:the )?next step|\bwhat happens next\b|\bnothing is outstanding\b|\bstill (?:need|waiting on) (?:anything|something) from (?:us|me|our side)\b/
+export const STATUS_Q = /\b(?:do|does|did) (?:you|maya|she) (?:still )?need anything (?:else|more|further)\b|\banything (?:else|more|further) (?:that )?(?:you|maya|she) needs?\b|\beverything is (?:all )?(?:settled|squared away|closed out|done)\b|\b(?:all|is it|are we) (?:settled|closed out|squared away)\b|\bwe (?:do not|don'?t) owe (?:you )?anything\b|\bwhat (?:do|does) (?:you|your records?) (?:have|show)\b[^?]{0,30}\b(?:record|file|logged|paid|shipped|far)\b|\bwhat(?:'?s| is) on (?:your )?record\b|\bconfirm (?:you have|that you have) (?:that|this|it) (?:logged|recorded|noted|on record)\b|\bwhat(?:'?s| is| happens) next\b|\b(?:do )?you have everything\b|\bwhere(?:'?s| is) the (?:contract|agreement|invoice)\b|\bsummary of (?:all |the )?(?:amounts?|payments?|everything)\b[^?]{0,40}\bpaid\b|\bbalance (?:owed |due |outstanding )?(?:is )?(?:now )?zero\b|\bnothing (?:further|else|more) is (?:owed|outstanding|due)\b|\bhas \w+ paid the full\b|\b(?:have|has) both payments\b[^?]{0,30}\breceived\b|\bconfirm receipt of both payments\b|\b(?:are )?we(?:'re| are)? all square\b|\ball squared? (?:up|away)\b|\bwhere (?:are|do) we (?:at|stand|up to)?\b|\bwhere (?:are things|is (?:this|it) (?:at|up to))\b|\bwhat(?:'s| is) the (?:status|latest|state of play)\b|\bwhat (?:exactly )?are we (?:still )?waiting (?:on|for)\b|\bwhat (?:else |exactly )?do you (?:still )?need\b|\bwhat(?:'s| is) (?:still |else )?(?:missing|outstanding|left|needed|open)\b|\banything (?:else |still |more )?(?:you need|outstanding|missing|needed|open|to pay|owing)\b|\b(?:closing |full |quick )?status (?:summary|update|report)\b|\bare we (?:all )?(?:square|set|good|done)\b|\bhow much is (?:still )?(?:outstanding|left|owed|due)\b|\bdo your records agree\b|\bwhat (?:exactly |else )?are you (?:still )?missing\b|\b(?:fully |all )?closed out\b|\b(?:is|are|deal is|that) (?:\w+ ){0,4}(?:complete|finished|wrapped up)\b[^.?!]{0,30}\bpaid\b|\bboth payments received\b|\bstatement of account\b|\baccount statement\b|\b(?:payment|account) summary\b|\bsummary of (?:payments|the account|what (?:has been|is) paid)\b|\bwhat(?:'s| is) (?:the )?next step|\bwhat happens next\b|\bnothing is outstanding\b|\bstill (?:need|waiting on) (?:anything|something) from (?:us|me|our side)\b/
 
 export function answerQuestions(questions: Question[], creator: Creator, ratesCovered: boolean, terms: FullTerms | null = null, agreed = false, progress: { detailsComplete?: boolean, revisionsUsed?: number, depositPaid?: boolean, status?: string | null, contractSigned?: boolean, final?: boolean, spread?: number, legalName?: string, postDates?: string[] } = {}): Answer[] {
   const me = creator.voice !== 'representative'
@@ -110,6 +110,8 @@ export function answerQuestions(questions: Question[], creator: Creator, ratesCo
       // contract points from the brand's legal side: the creator settles each one
       if (question.category === 'contract' && /\bredlin\w+|\bkill fee\b|\bclause\b|\bprovision\b|\bowns? the\b|\b(?:legal|counsel|lawyers?)\b/.test(ql))
         return { question, text: `On the contract points: I will go through each of them and come back to you.${agreed ? ' Until then the terms we agreed stay as they are.' : ''}`, tell: true }
+      // "do you need anything else from us before the 20th?": what is still open, whatever date it mentions
+      if (agreed && progress.status && /\b(?:do|does|did) (?:you|maya|she) (?:still )?need anything (?:else|more|further)\b|\banything (?:else|more|further) (?:that )?(?:you|maya|she) needs?\b/.test(ql)) return { question, text: progress.status }
       // "can you confirm you haven't worked with any other tea brands in the last 3 months?": only the creator can vouch for that
       if (/\b(?:haven'?t|have not|has not|hasn'?t|not|never) (?:\w+ )?(?:worked|partnered|collaborated|posted|done (?:anything|work|content))\b[^?]{0,60}\b(?:other|another|competing|competitors?|rival|similar)\b|\bconflicts? of interest\b|\b(?:worked|working|partnered|partnering|deals?) with (?:any )?(?:of )?(?:our |a |direct )?(?:competitors?|competing brands?|rivals?)\b|\bcompetitors?\b[^?]{0,40}\b(?:recently|in the (?:last|past)|currently|right now|at the moment)\b/.test(ql))
         return { question, text: null }
@@ -285,7 +287,7 @@ export function answerQuestions(questions: Question[], creator: Creator, ratesCo
       }
       if (SHIP_DELAY.test(question.text) && !/\b(?:refund|cancel|damaged|broken|lost|wrong)\b/i.test(question.text))
         return { question, text: `On the later shipping date: that is fine. The posting window of ${days(terms?.turnaroundDays ?? 14)} runs from the day the product arrives, so a later delivery moves the posting date with it.`, tell: true }
-      if (!agreed && (HANGS.test(question.text) || YES_EXCEPT.test(q)) && !/\?\s*$/.test(question.text.trim()))
+      if (!agreed && (HANGS.test(question.text) || YES_EXCEPT.test(q) || ONLY_IF.test(question.text)) && !/\?\s*$/.test(question.text.trim()))
         return { question, text: 'On your condition: I need to check that before I can confirm, and I will come back to you on it. Everything else stands as listed.', tell: true }
       if (BONUS_OFFER.test(question.text) && !/\?\s*$/.test(question.text.trim()))
         return { question, text: `Thank you for the bonus offer: ${me ? 'I am' : creator.handle + ' is'} glad to have that on top of the fee. It sits outside the terms here, and I will confirm separately how it is recorded.`, tell: true }
@@ -295,6 +297,23 @@ export function answerQuestions(questions: Question[], creator: Creator, ratesCo
       if (ratesCovered && !agreed && /\bwhat (?:do|would|wld|d) ?(?:you|u|she|maya) (?:suggest|recommend|advise|propose)\b|\b(?:you|u) tell me\b|\bwhat(?:'?s| is| would be) (?:normal|typical|standard|usual|best)\b|\bany (?:suggestions?|recommendations?)\b/.test(q)) return { question, text: '' }
     }
     if (question.category === 'shipping') { const known = faq(q); if (known) return { question, text: known, tell: true } }
+    // "can you resend the terms?": the terms are restated in the reply itself
+    if (agreed && RECAP_Q.test(question.text)) return { question, text: '' }
+    // "can we also get 30 days of usage rights?": the new quote carries it, so the quote is the answer
+    if (terms && !agreed && !/\bfree\b|no (?:extra )?(?:cost|charge)|same price|\binclud/.test(q)) {
+      const m = /\b(\d{1,3})[- ]?days?\b/.exec(q)
+      const n = m ? Number(m[1]) : 0
+      if (n && /\b(?:can|could|may) (?:we|i|you)\b|\b(?:add|get|need|want|like)\b/.test(q)
+        && (/spark|whitelist/.test(q) ? terms.sparkAdsDays === n : /exclusiv/.test(q) ? terms.exclusivityDays === n : /usage|rights|licen[cs]/.test(q) && terms.usageRightsDays === n)) return { question, text: '' }
+    }
+    // "can we pay in three instalments?": the schedule on offer is two payments
+    if (!agreed && /\b(?:two|three|four|five|six|\d) (?:equal |monthly |separate )?(?:instal?ments|payments|parts|tranches|chunks)\b/.test(q))
+      return { question, text: `On paying in instalments: payment is ${d.upfrontPct}% upfront with the balance due net ${d.netDays} from invoice, so two payments rather than more.` }
+    // "I left you a voice note on Instagram, did you get it?": this thread is the only place terms are settled
+    if (/\bvoice ?(?:note|message|mail|memo)s?\b|\bvoicemail\b|\b(?:dm|dmed|dm'?d|messaged|message|texted|text) (?:you |u )?(?:on|via|through) (?:instagram|insta|ig|tiktok|whatsapp|facebook|messenger|linkedin)\b/.test(q) && /\b(?:did|do|have|can|could) (?:you|u)\b[^?]{0,20}\b(?:get|got|see|seen|saw|hear|heard|receive|received|check|listen|look)\b/.test(q))
+      return { question, text: 'On the message you left elsewhere: I work from this email thread only, so I have not picked it up. Could you send it here in writing? That way we both have the same record.' }
+    // "can you call me?": the note about keeping to email answers it
+    if (/^(?:can|could|would|will) (?:you|u) (?:please |just )?(?:call|ring|phone) (?:me|us)\b/.test(q.trim()) && !/courier|driver|delivery/.test(q)) return { question, text: '' }
     if (agreed && progress.status && STATUS_Q.test(q)) return { question, text: progress.status }
     if (terms && agreed && /(?:revision|rounds?|edits)[^?]{0,40}\b(?:left|remaining|still (?:have|open))\b|(?:left|remaining)[^?]{0,20}(?:revision|rounds?)/.test(q)) {
       const left = Math.max(0, terms.revisions * Math.max(1, terms.videos) - (progress.revisionsUsed ?? 0))
@@ -339,7 +358,7 @@ export function answerQuestions(questions: Question[], creator: Creator, ratesCo
     }
     // "is that per video or all together"
     // "is that per video??", "is that for both?"
-    if (!agreed && /\b(?:is|was) (?:that|this|it|the (?:price|fee|quote|rate|number|figure)) (?:per (?:video|vid|post|tiktok)|each|for (?:both|all|everything|the (?:two|pair|lot|whole thing))|(?:the |in )?total)\b/.test(q))
+    if (!agreed && /\b(?:is|was) (?:that|this|it|the (?:price|fee|quote|rate|number|figure)) (?:per (?:video|vid|post|tiktok)|each|for (?:both|all|everything|the (?:two|pair|lot|whole thing))|(?:the |in )?total)\b/.test(q) || !agreed && EACH_OR_ALL.test(question.text))
       return { question, text: terms && terms.videos > 1 && !terms.usageRightsDays && !terms.sparkAdsDays && !terms.exclusivityDays ? `The $${terms.totalFee.toLocaleString('en-US')} is the total for ${terms.videos === 2 ? 'both' : `all ${terms.videos}`} videos, not a price per video.` : 'Every figure I quote is the total for the whole package, not a price per video.' }
     // "finance asked for a breakdown of the fee"
     if (!agreed && /\b(?:breakdown|break down|itemi[sz]ed?|line items?)\b/.test(q) && /\b(?:fee|price|quote|cost|rate|total|budget|number|figure|it|that)\b/.test(q) && !/\baudience|demograph|\bviews?\b|followers/.test(q)) {
@@ -384,7 +403,7 @@ export function answerQuestions(questions: Question[], creator: Creator, ratesCo
       const po = (ref?.[1] ?? ref?.[2])?.replace(/[-.,;]+$/, '')
       return { question, text: po ? `Noted: purchase order ${po}. ${me ? 'It will go on the invoice.' : `I have passed it to ${creator.handle} so it goes on the invoice.`}` : `Noted on the purchase order reference. ${me ? 'It will go on the invoice.' : `I have passed it to ${creator.handle} so it goes on the invoice.`}`, tell: true }
     }
-    if (!agreed && /\bfor the price of\b|\b(?:buy|get) (?:one|two|\d) get (?:one|\d)\b|\b(?:throw|add) in (?:a|an|one|another|an extra)\b[^?]{0,30}\b(?:free|no (?:extra )?(?:cost|charge))\b/.test(q)) {
+    if (!agreed && /\bfor the price of\b|\b(?:buy|get) (?:one|two|\d) get (?:one|\d)\b|\b(?:throw|add) in (?:a|an|one|another|an extra)\b[^?]{0,30}\b(?:free|no (?:extra )?(?:cost|charge))\b|\b(?:a|an|one|another|the) (?:third |second |fourth |extra |additional |bonus |\d(?:st|nd|rd|th) )?(?:video|post|clip|tiktok|one)\b[^?]{0,20}\b(?:for free|free of charge|as a (?:bonus|freebie|gift)|at no (?:extra |additional )?(?:cost|charge)|on the house)\b/.test(q)) {
       return { question, text: `On an extra video at no cost: I cannot include one for free, as each video is priced into the package. ${ratesCovered ? 'I am glad to quote a larger package if you would like to compare.' : 'Tell me how many videos you have in mind and I will quote it.'}` }
     }
     // working for product alone is not on offer: partnerships are paid

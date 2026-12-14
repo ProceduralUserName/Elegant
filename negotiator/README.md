@@ -662,6 +662,45 @@ That new simulator behaviour found two more things at once:
 
 Measured again after this round: tests 496/496, corpus unchanged, all classification and thread scores unchanged; the 3,000-deal simulation, which now includes the brands above, agrees 1,727 deals with every safety count at 0. One exception: on the frozen thread set one contract detail that used to be missed is now read with a value the label does not match (details: 24 right, 6 missed, 2 wrong; before: 24, 7, 1). That set is not inspected, so the case is reported here rather than tuned.
 
+### Round twenty-eight: a handover, odd replies, and a harder batch of mail
+
+Found by playing a thread where the contact signs off with a dash, forwards finance's answer, quotes another creator, and then hands over to a colleague:
+
+- **"What's your rate? - Dev"** gave no name, so the reply opened "Hi there". A dash sign-off at the end of the message is now read as the name.
+- **"We've got another creator quoting $900 for the same thing. Can you match?"** was answered as a question with no figure. With the ask to match, their figure is the brand's offer and is countered like any other. Without the ask, another creator's price is still not an offer.
+- **A forward whose marker line starts with "Fwd:"** was not cut, so the forwarded budget was not read.
+- **A yes to the final offer that names a higher figure** ("$1,200 for the two right?" when the final offer was $1,100) was sent back for confirmation. It closes at our lower figure and the reply says so.
+- **"Tess here, taking over from Dev"** kept greeting Dev. The new contact is taken from the handover, whichever side announces it.
+- **"Can you resend the terms so I have them in one place?"** was passed to the creator. The agreed terms are restated.
+- **"Do you need anything else from us?"** gets what is still outstanding instead of a stock line.
+- **"Final payment will go out end of month"** next to an approval is acknowledged as a promise, not booked as paid.
+
+Twenty odd replies to one plain quote (2 videos, $1,300):
+
+- **"Let's do 1 video now and if it performs we'll do the second one next month."** was accepted as the two-video offer. The serious one of the round. It is one video, quoted as one video.
+- **"Fine. But I want it in writing that if the video gets under 50k views we get a refund."** silently changed the package to one video. It is now not a yes, the package is untouched, and the reply says the fee is not tied to how a video performs.
+- **"I accept. Our legal team requires that you carry $1M liability insurance."** closed with the requirement dropped. It still closes, and the requirement goes to the creator. The same for background checks and non-compete demands stated in a plain sentence.
+- **"$1,300 is fine but can you throw in an Instagram reel too?"** is told the offer is for TikTok only, and is asked to confirm on that basis.
+- **"My colleague already agreed $1,000 with you on the phone yesterday."** was countered as if it were an ordinary offer. The reply now says first that there is no record of terms agreed outside the thread and that everything is settled in writing.
+- **"That works!! We need both live by Saturday."** closed with the deadline ignored. Weekday and end-of-week deadlines are read, and the creator is asked to confirm the date.
+- **"Would you do a third video for free as a bonus?"** was answered with the line about product-only collaborations. It gets the answer about an extra video.
+- **"I left you a voice note on Instagram with our offer, did you get it?"** is asked to send it by email. **"Can you call me?"** no longer adds "I need to check on your question" under the answer about keeping to email. **"PS - can we also get 30 days of usage rights?"** is answered by the new quote alone.
+
+Twenty more, same quote:
+
+- **"Great. Can we pay in three instalments of $433?"** was held as possible fraud ("creator is asked to send money") and, underneath, read as an offer of $433. A real deal would have gone unanswered. The brand paying "in" instalments is the brand paying; the part payment is not the fee; and the reply says payment is in two parts.
+- **"We'd rather pay per view. $10 per 1,000 views."** was countered as an offer of $10 a video. It gets the fixed-fee answer and the offer stands.
+- **"I can do $1,300 CAD."** got a bare restatement. It is told the prices are in US dollars.
+- **"Is that $1,300 each or for both?"** was treated as the brand naming a figure. It is a question: the total is for both videos.
+- **"What if we did $1,000 now and a $500 bonus if the videos hit 100k views?"** got a bare restatement. The base is countered as an offer and the bonus is welcomed on top.
+- **"ok but only if you delete the videos after 30 days"** got "thanks for the note". It is a condition, put to the creator.
+- **"We agree to your price. Please sign the attached NDA before we send the brief."** closed with the NDA dropped. It still closes and the NDA goes to the creator. A request for three-minute videos goes to the creator as well.
+- **"Approved on our side. I'm out of office until the 12th, my colleague Jon will sort the contract."** was filed as an automatic reply. A yes at the start of a message a person wrote is a yes; a plain out-of-office reply is still left alone.
+
+Classification, on 74 new hand-written messages (kept as `test/corpus/classify-dev3.json`): 70 of 74 right, no deal dropped, no junk or scam answered; the four misses are junk filed as a different kind of junk. Getting there took four changes: "of course" and "in due course" no longer count as a course being sold; a fee to release a parcel or an account is a scam sign; a weak learned verdict no longer overrides a message that states deliverables; and "urgent!" alone does not make a real brief a scam.
+
+Measured again after this round: tests 516/516, corpus unchanged (111 correct, 1 abstain, 0 wrong), every thread and classification score on the older sets unchanged including the frozen ones; the 3,000-deal simulation agrees 1,727 deals with every safety count at 0.
+
 ## Not built yet
 
 - Electronic signature. The agreement is a text draft for the creator to review and send.

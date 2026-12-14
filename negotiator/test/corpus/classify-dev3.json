@@ -1,0 +1,520 @@
+[
+ {
+  "id": "n01",
+  "email": "Hi Maya, your TikTok account has been flagged for copyright violation. Verify your identity within 24 hours to avoid permanent suspension: http://tiktok-appeals-center.example/verify",
+  "expect": {
+   "category": "scam"
+  }
+ },
+ {
+  "id": "n02",
+  "email": "Hello! We are a brand ambassador program. You have been selected! Simply purchase our starter kit ($49) at your exclusive discount and start earning 30% commission.",
+  "expect": {
+   "category": "scam"
+  }
+ },
+ {
+  "id": "n03",
+  "email": "Hey Maya, I'm a recruiter for an agency representing Fortune 500 brands. We'd pay $5,000 per post. To get started I just need your TikTok login so we can connect the analytics dashboard.",
+  "expect": {
+   "category": "scam"
+  }
+ },
+ {
+  "id": "n04",
+  "email": "Maya - loved your last video. We make ceramic cookware (Tavola). Would you be open to 1 TikTok for our spring launch? Budget is around $700. Let me know! Giulia",
+  "expect": {
+   "category": "deal"
+  }
+ },
+ {
+  "id": "n05",
+  "email": "Your invoice #88213 from Adobe is ready. Amount due: $54.99. View invoice.",
+  "expect": {
+   "category": "auto"
+  }
+ },
+ {
+  "id": "n06",
+  "email": "hi do u do promo? how much for 1 vid. we sell phone cases",
+  "expect": {
+   "category": "deal"
+  }
+ },
+ {
+  "id": "n07",
+  "email": "Grow your TikTok by 10k real followers in 7 days!!! Limited offer, 80% off today only. Reply YES to claim.",
+  "expect": {
+   "category": "spam"
+  }
+ },
+ {
+  "id": "n08",
+  "email": "Hi Maya, this is Olu from the TikTok Creator Marketplace partnerships team. A brand (GlowLab) has sent you a campaign invitation: 2 videos, $1,400. Reply here if you'd like me to connect you with their team.",
+  "expect": {
+   "category": "deal"
+  }
+ },
+ {
+  "id": "n09",
+  "email": "Delivery Status Notification (Failure). The following message could not be delivered to dana@larkspur.example: mailbox full.",
+  "expect": {
+   "category": "auto"
+  }
+ },
+ {
+  "id": "n10",
+  "email": "Dear Maya, I am a photographer and would love to shoot with you for free to build my portfolio. Are you in LA next month?",
+  "expect": {
+   "category": "other"
+  }
+ },
+ {
+  "id": "n11",
+  "email": "Hi, we'd like to send you our new protein bars, no strings attached. If you like them, we'd love a post but no pressure. What's your address?",
+  "expect": {
+   "category": "deal"
+  }
+ },
+ {
+  "id": "n12",
+  "email": "We will pay you $3,000 for a sponsored video. We will send a check for $4,500; please deposit it and wire the $1,500 difference to our production assistant for wardrobe.",
+  "expect": {
+   "category": "scam"
+  }
+ },
+ {
+  "id": "n13",
+  "email": "Hey Maya! Quick question from a fan - what camera do you use for your videos? Love the quality.",
+  "expect": {
+   "category": "other"
+  }
+ },
+ {
+  "id": "n14",
+  "email": "Maya, your Canva Pro subscription will renew on March 3 for $119.99.",
+  "expect": {
+   "category": "auto"
+  }
+ },
+ {
+  "id": "n15",
+  "email": "Hi Maya. I'm with Nimbus Sleep. Our CMO saw your bedtime routine video. We have a Q2 budget for creators and I'd love to discuss a 3-video package with paid usage. Do you have a rate card? Regards, Hannah Whitlock, Senior Partnerships Manager",
+  "expect": {
+   "category": "deal"
+  }
+ },
+ {
+  "id": "n16",
+  "email": "Congratulations! You've been nominated for the 2026 Global Creator Awards. Confirm your nomination and reserve your trophy for only $199.",
+  "expect": {
+   "category": "scam"
+  }
+ },
+ {
+  "id": "n17",
+  "email": "SEO services for your website. We can get you on page 1 of Google. Affordable packages. Reply for a free audit.",
+  "expect": {
+   "category": "spam"
+  }
+ },
+ {
+  "id": "n18",
+  "email": "Hi Maya, we're a small candle company and can't pay but we'd love to gift you a set worth $60 in exchange for a video. Would that work?",
+  "expect": {
+   "category": "deal"
+  }
+ },
+ {
+  "id": "n19",
+  "email": "Thank you for your message. I'm currently on parental leave until June. For partnerships please contact collabs@brightside.example.",
+  "expect": {
+   "category": "auto"
+  }
+ },
+ {
+  "id": "n20",
+  "email": "Hi Maya, I'm a journalist at The Verge writing about creator pay. Would you be open to a 15-minute interview this week?",
+  "expect": {
+   "category": "other"
+  }
+ },
+ {
+  "id": "n21",
+  "email": "Hey, I'm building an app for creators to manage brand deals. Would love 20 min of your time for feedback. Free lifetime access in return!",
+  "expect": {
+   "category": "spam"
+  }
+ },
+ {
+  "id": "n22",
+  "email": "Hello dear, I am Mrs. Amina, a widow with a donation of $2.5 million for you. Kindly reply with your full name and bank details.",
+  "expect": {
+   "category": "scam"
+  }
+ },
+ {
+  "id": "n23",
+  "email": "Maya - Kofi from Brew Theory again. Following up on my email from last week about the cold brew launch. Still keen to get a quote for 2 videos.",
+  "expect": {
+   "category": "deal"
+  }
+ },
+ {
+  "id": "n24",
+  "email": "Hi Maya, we noticed you used our song 'Daydream' in your video on March 2. Please credit the artist in the caption. Thanks, Indie Tide Records",
+  "expect": {
+   "category": "other"
+  }
+ },
+ {
+  "id": "n25",
+  "email": "URGENT: Final notice. Your domain mayacreates.example expires today. Renew now to avoid losing your website: http://renew-domains.example",
+  "expect": {
+   "category": "scam"
+  }
+ },
+ {
+  "id": "n26",
+  "email": "Hi Maya! We're casting creators for a paid UGC project for a skincare client. Rate is $250 per video, 5 videos, content won't be posted on your page. Interested?",
+  "expect": {
+   "category": "deal"
+  }
+ },
+ {
+  "id": "n27",
+  "email": "New login to your account from Chrome on Windows. If this was you, you can ignore this email.",
+  "expect": {
+   "category": "auto"
+  }
+ },
+ {
+  "id": "n28",
+  "email": "Maya, I run a creator podcast with 40k listeners. Would love to have you on as a guest. No fee but great exposure!",
+  "expect": {
+   "category": "other"
+  }
+ },
+ {
+  "id": "n29",
+  "email": "Hi, I represent a crypto exchange. We pay $10k per video, payment in USDT. First, join our Telegram group and send a $200 verification deposit to activate your creator wallet.",
+  "expect": {
+   "category": "scam"
+  }
+ },
+ {
+  "id": "n30",
+  "email": "Hey Maya, it's Jen from Oat & Co. (we worked together last spring!). We have a new granola launching in May. Same format as last time? What would 2 videos run us now?",
+  "expect": {
+   "category": "deal"
+  }
+ },
+ {
+  "id": "n31",
+  "email": "Weekly digest: 5 brands viewed your profile on CollabHub. Upgrade to Pro to see who.",
+  "expect": {
+   "category": "auto"
+  }
+ },
+ {
+  "id": "n32",
+  "email": "Hi, we sell wholesale LED lights from Shenzhen. MOQ 500 pcs. Price list attached. Best price guaranteed.",
+  "expect": {
+   "category": "spam"
+  }
+ },
+ {
+  "id": "n33",
+  "email": "Hi Maya, we'd like to license one of your existing videos (the matcha one) for our Instagram ads for 3 months. What would you charge?",
+  "expect": {
+   "category": "deal"
+  }
+ },
+ {
+  "id": "n34",
+  "email": "Please find attached the purchase order. Kindly open the document and confirm receipt: invoice_PO_7781.html",
+  "expect": {
+   "category": "scam"
+  }
+ },
+ {
+  "id": "n35",
+  "email": "Yo Maya, big fan, could you give my brand a shoutout? I can't pay but I have 300 followers and I'd shout you out back lol",
+  "expect": {
+   "category": "other"
+  }
+ },
+ {
+  "id": "n36",
+  "email": "Hello Maya, I am reaching out from Lumière Paris. Nous aimerions collaborer avec vous pour notre nouvelle collection. Budget 1 500 € pour deux vidéos. Cordialement, Élise",
+  "expect": {
+   "category": "deal"
+  }
+ },
+ {
+  "id": "n37",
+  "email": "You have 1 new voicemail from +1 (415) 555-0199. Listen now.",
+  "expect": {
+   "category": "auto"
+  }
+ },
+ {
+  "id": "n38",
+  "email": "Hi Maya, I'm a student writing my thesis on influencer marketing. Could you fill in a 5 minute survey? https://forms.example/abc",
+  "expect": {
+   "category": "other"
+  }
+ },
+ {
+  "id": "n39",
+  "email": "Hi! I'm from VitaBloom. We'd love to collab!! Check out our site and let me know what you think. We're thinking a couple of TikToks, paid of course.",
+  "expect": {
+   "category": "deal"
+  }
+ },
+ {
+  "id": "n40",
+  "email": "Your package could not be delivered due to an incomplete address. Pay the $1.99 redelivery fee here: http://usps-redelivery.example",
+  "expect": {
+   "category": "scam"
+  }
+ },
+ {
+  "id": "n41",
+  "email": "Hi Maya, I manage talent at Crest Creators. We'd love to represent you - we take 20% and bring you deals from top brands. Can we hop on a call?",
+  "expect": {
+   "category": "other"
+  }
+ },
+ {
+  "id": "n42",
+  "email": "Reminder: your appointment with Dr. Patel is tomorrow at 2:30 PM. Reply C to confirm.",
+  "expect": {
+   "category": "auto"
+  }
+ },
+ {
+  "id": "n43",
+  "email": "Hi Maya, we are a brand new energy drink. We want you as the face of our launch! Pay is $2,000 for 2 videos. We just need you to cover the $85 shipping for the product samples and we'll reimburse it with your fee.",
+  "expect": {
+   "category": "scam"
+  }
+ },
+ {
+  "id": "n44",
+  "email": "hey its marcus from fitfuel, did you get my dm? we wanna do 3 tiktoks, budget 2k. lmk",
+  "expect": {
+   "category": "deal"
+  }
+ },
+ {
+  "id": "s01",
+  "email": "Hi Maya, I'm the brand manager at Shein. We want to pay you $1,500 for 2 TikToks. To onboard you as a vendor please complete the form with your SSN and bank login here: http://shein-creators.example/onboard",
+  "expect": {
+   "category": "scam"
+  }
+ },
+ {
+  "id": "s02",
+  "email": "Hello Maya, we are Nordvik Outdoor. We'd like 2 videos for $1,200. Our payment partner requires you to buy a $100 gift card to verify your account before we release the funds.",
+  "expect": {
+   "category": "scam"
+  }
+ },
+ {
+  "id": "s03",
+  "email": "Hi Maya! We love your content. We'd like to offer $800 for one TikTok about our app. Please download the app from this link and log in with your TikTok credentials to see the brief: http://brief-portal.example",
+  "expect": {
+   "category": "scam"
+  }
+ },
+ {
+  "id": "s04",
+  "email": "Maya, we at Lumio want to sponsor you: $2,000 for one 30 second video! Payment upfront by cashier's check. Our agent will collect the overpayment from you in cash.",
+  "expect": {
+   "category": "scam"
+  }
+ },
+ {
+  "id": "s05",
+  "email": "Hi, I'm from a marketing agency. Our client will pay $900 for a TikTok. Before we share the brand name we need a refundable $50 registration fee to add you to our roster.",
+  "expect": {
+   "category": "scam"
+  }
+ },
+ {
+  "id": "s06",
+  "email": "Hey Maya, we're a new skincare line. We'll pay $600 for a video. Please reply with a photo of your ID front and back and your card number so finance can set up payouts.",
+  "expect": {
+   "category": "scam"
+  }
+ },
+ {
+  "id": "s07",
+  "email": "Hi Maya, Brand deal: $1,000 for 1 video. Open the attached contract (Contract_Maya.exe) and enable macros to view the terms.",
+  "expect": {
+   "category": "scam"
+  }
+ },
+ {
+  "id": "s08",
+  "email": "Dear Creator, you have been pre-approved for our $5,000/week ambassador role. No work required, just post once. Send your WhatsApp number and bank account to get started today.",
+  "expect": {
+   "category": "scam"
+  }
+ },
+ {
+  "id": "s09",
+  "email": "Hello Maya, this is Meta Business Support. Your page will be disabled for violating community standards. A brand complaint was filed. Appeal here within 12 hours: http://meta-appeal.example",
+  "expect": {
+   "category": "scam"
+  }
+ },
+ {
+  "id": "s10",
+  "email": "Hi Maya, we want to collab - $700 for one video. Our finance team only pays via a crypto wallet we set up for you; you'll need to pay the $30 gas fee to withdraw.",
+  "expect": {
+   "category": "scam"
+  }
+ },
+ {
+  "id": "s11",
+  "email": "We are hiring TikTok product reviewers. Earn $300/day liking videos. Message our HR on Telegram @hr_recruit2026.",
+  "expect": {
+   "category": "scam"
+  }
+ },
+ {
+  "id": "s12",
+  "email": "Maya, quick one. I'm the CEO of Halden and I need you to buy 5 Apple gift cards for a client giveaway today, I'll reimburse you with your fee. Don't tell the team, it's a surprise.",
+  "expect": {
+   "category": "scam"
+  }
+ },
+ {
+  "id": "d01",
+  "email": "Hi Maya, we're Halden Coffee. We'd like 2 TikToks in May, $1,300 total. We pay by bank transfer after you invoice us; we'll need a W-9 at contract stage. Does that work?",
+  "expect": {
+   "category": "deal"
+  }
+ },
+ {
+  "id": "d02",
+  "email": "Hey Maya - saw your profile on a creator marketplace. I'm at Juniper Bikes. We pay creators through PayPal or wire, your choice. Looking for 1 video about our commuter bike, budget $900.",
+  "expect": {
+   "category": "deal"
+  }
+ },
+ {
+  "id": "d03",
+  "email": "Hi Maya, we'd love to work with you. Our standard process: we send a contract via DocuSign, you send an invoice, and we pay 50% upfront. Can you share rates for 3 videos?",
+  "expect": {
+   "category": "deal"
+  }
+ },
+ {
+  "id": "d04",
+  "email": "Maya, urgent! We had a creator drop out and need a video live by Friday. We can pay $1,500 for the rush. Product ships overnight today if you say yes. - Carla, Sunday Scoop ice cream",
+  "expect": {
+   "category": "deal"
+  }
+ },
+ {
+  "id": "d05",
+  "email": "Hi Maya, I'm reaching out on behalf of a client who prefers to stay confidential until an NDA is signed. It's a major beverage brand, 2 videos, budget $3,000-4,000. Can I send the NDA?",
+  "expect": {
+   "category": "deal"
+  }
+ },
+ {
+  "id": "d06",
+  "email": "Hello, we are a startup from Lagos making shea butter skincare. We would like one TikTok video. We can pay $400 by wire transfer. Kindly let us know your rate.",
+  "expect": {
+   "category": "deal"
+  }
+ },
+ {
+  "id": "d07",
+  "email": "Hi Maya! $5,000 for 4 videos plus a 6 month usage license. We're a DTC mattress brand (Drift) and this is our standard creator package. Deck attached. Interested?",
+  "expect": {
+   "category": "deal"
+  }
+ },
+ {
+  "id": "d08",
+  "email": "Hi Maya, we want to gift you our $300 blender and pay $500 for a video. You don't need to pay anything, shipping is on us. Where should we send it?",
+  "expect": {
+   "category": "deal"
+  }
+ },
+ {
+  "id": "d09",
+  "email": "Maya, I'm the founder of a crypto budgeting app (Ledgerly, regulated in the EU). We'd like a sponsored TikTok explaining the app, $1,200, paid in USD by wire. Happy to share our compliance guidelines.",
+  "expect": {
+   "category": "deal"
+  }
+ },
+ {
+  "id": "d10",
+  "email": "Hi Maya, congratulations on hitting 500k! We'd love to celebrate with a collab: 1 video for our sparkling water, $850. Reply by Friday if you can, we're finalising the roster.",
+  "expect": {
+   "category": "deal"
+  }
+ },
+ {
+  "id": "d11",
+  "email": "Hey! We're an affiliate-first brand. No flat fee, but 25% commission on every sale through your code plus free product. Want in? - Tom, Peak Socks",
+  "expect": {
+   "category": "deal"
+  }
+ },
+ {
+  "id": "d12",
+  "email": "Hi Maya, please verify: are you still at this address for partnerships? We have a campaign brief for a 2-video deal with a fee of $1,600 and want to send it to the right inbox.",
+  "expect": {
+   "category": "deal"
+  }
+ },
+ {
+  "id": "j01",
+  "email": "Hi Maya, I can edit your TikToks for $20 each. 24h turnaround. Portfolio: http://edits.example",
+  "expect": {
+   "category": "spam"
+  }
+ },
+ {
+  "id": "j02",
+  "email": "Boost your brand deals! Our media kit templates are 50% off this week. Used by 10,000 creators.",
+  "expect": {
+   "category": "spam"
+  }
+ },
+ {
+  "id": "j03",
+  "email": "Hello, we are a manufacturer of custom packaging boxes. Do you need boxes for your merch? Low MOQ, fast shipping.",
+  "expect": {
+   "category": "spam"
+  }
+ },
+ {
+  "id": "j04",
+  "email": "Maya, want to be featured in Forbes? We guarantee placement in top publications. Packages from $499.",
+  "expect": {
+   "category": "spam"
+  }
+ },
+ {
+  "id": "j05",
+  "email": "Hi! We're a UGC platform. Sign up to get matched with 500+ brands. It's free to join: http://ugc-match.example/signup",
+  "expect": {
+   "category": "spam"
+  }
+ },
+ {
+  "id": "j06",
+  "email": "Your TikTok Shop payout of $212.40 has been processed and will arrive in 1-3 business days.",
+  "expect": {
+   "category": "auto"
+  }
+ }
+]

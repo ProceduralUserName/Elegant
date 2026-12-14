@@ -60,6 +60,7 @@ const SCAM_MORE: Rule[] = [
   ['threatening invoice or file', 4, /\b(?:overdue|past due|unpaid)\b[^\n]{0,160}\b(?:legal action|collections?|immediately|within 24)|\.(?:zip|exe|scr|iso)\b/i],
   ['cheque', 4, /\b(?:company|business|personal) che(?:ck|que)\b/i],
   // In a real deal the creator never pays, never hands over account access and never moves money for the brand.
+  ['fee to release a parcel or account', 8, /\b(?:package|parcel|shipment|delivery|order)\b[^.\n]{0,80}\b(?:could not|couldn't|cannot|unable to|was not|is on hold|held|pending)\b[\s\S]{0,160}\b(?:pay|fee|charge|redelivery|reschedul\w+)\b[\s\S]{0,100}https?:\/\//i],
   ['creator is asked to send money', 5, /\bmake a (?:\$|€|£)\s?\d[\d,.]* (?:purchase|payment|deposit)|\b(?:need|require|ask for) a (?:payment|deposit) of\b/i],
   ['fee or deposit charged to the creator', 5, /\b(?:refundable|returnable)\s+(?:(?:\$|€|£)\s?[\d,.]+\s+)?(?:[\w-]+\s){0,2}?(?:deposit|payment|fee|membership)\b|\b(?:registration|membership|set-?up|sign-?up|joining|handling|processing|activation|onboarding|stamping|admin(?:istration)?|commitment|security|enrol?ment|listing|verification)\s+(?:fee|deposit|payment|charge)\b|\b(?<!(?:sent|paid|wired|released|transferred|pay|send) (?:the |our |a |your |you the )?)(?:membership|deposit)\b(?! (?:today|yesterday|this|on|last|went|was|has|is))[^.!?\n]{0,25}(?:of|:)\s*(?:\$|€|£)\s?\d|\bcosts? (?:\$|€|£)\s?\d[\d,.]* to (?:register|join|sign|enrol|list|be|get)\b/i],
   ['asks for account access', 5, /\b(?:send|share|give|provide|tell|need|require|e-?mail)\b[^.!?\n]{0,60}\b(?:log-?in(?: details)?|passwords?|passcode|(?<!\bads? |\bspark ads? |\bvideo |\bboost )authori[sz]ation code|access to your (?:\w+ ){0,2}account|seller cent(?:er|re) (?:e-?mail|log-?in|credentials))\b/i],
@@ -77,7 +78,7 @@ const SPAM: Rule[] = [
   ['growth for sale', 3, /\b(?:(?:buy|get|gain|grow|boost|increase|skyrocket|10x|double|more)\s(?:\w+\s){0,3}?(?:real |organic |active |targeted |instant )?(?:followers|views|likes|subscribers|engagement|traffic|rankings?|reach)\b|(?:\d[\d,]*k?\+? )(?:real |organic )?(?:followers|views|likes) (?:for|in|guaranteed|\$)|guaranteed (?:followers|views|results|growth|ranking|sales)|go viral (?:guaranteed|in \d|with our)|seo\b|backlinks?|guest post|link (?:insertion|building|exchange)|domain authority|first page of google|web ?(?:site)? (?:design|redesign|development)|lead generation|email list|cold (?:email|outreach) (?:tool|service|software))/i],
   ['promotion', 3, /\b(?:\d{1,2}% off (?:all|every|site|store|your (?:first|next)|annual|everything|sitewide|today|this week)|sitewide|flash sale|black friday|cyber monday|clearance|early[- ]bird|limited[- ]time (?:offer|deal|only)|offer (?:ends|expires)|sale ends|ends (?:tonight|tomorrow|soon|sunday|friday)|use code \w+ (?:at checkout|for)|shop now|buy now|order now|free shipping on (?:all|orders)|new arrivals|back in stock|just dropped|coupon inside|save (?:big|up to|\$?\d+)|upgrade (?:now|today|your plan)|your (?:trial|subscription|plan) (?:is |has |will )?(?:expir|end|renew)|become a (?:\w+ )?member|join (?:\d[\d,]*\+? )?(?:creators|members|subscribers|marketers) (?:who|already)|price (?:list|sheet)|catalog(?:ue)?\b|moq\b|wholesale|oem\b|factory (?:price|direct)|we are (?:a |an )?(?:leading |professional )?(?:manufacturer|factory|supplier|exporter|trading company))/i],
   ['newsletter', 3, /\b(?:view (?:this (?:e-?mail|message) )?in (?:your )?browser|unsubscribe|manage (?:your )?(?:e-?mail )?preferences|update your preferences|you(?:'re| are) receiving this (?:e-?mail|message|because)|you received this because|opt[- ]out|to stop receiving|no longer wish to receive|mailing list|newsletter|weekly (?:digest|roundup|update)|this week(?:'s)? (?:in|top|digest|picks)|in this issue|read more\s*(?:→|>|»)|all rights reserved|©\s?20\d\d)/i],
-  ['event or course', 3, /\b(?:webinar|masterclass|master class|workshop|summit|bootcamp|boot camp|(?:online |\d[- ]week |video )?course\b|e-?book|free (?:guide|pdf|training|checklist|template)|register (?:now|here|today|for free|your spot)|save your (?:seat|spot)|reserve your (?:seat|spot)|limited (?:seats|spots)|enroll(?:ment)?|cohort|coaching program|mentorship program|quit your 9|\$\d+k?\s?(?:\/|a|per) ?month (?:with|from|on) tiktok|passive income|make money online|side hustle)/i],
+  ['event or course', 3, /\b(?:webinar|masterclass|master class|workshop|summit|bootcamp|boot camp|(?:online |\d[- ]week |video )?(?<!\bof )(?<!\bdue )course\b(?! of)|e-?book|free (?:guide|pdf|training|checklist|template)|register (?:now|here|today|for free|your spot)|save your (?:seat|spot)|reserve your (?:seat|spot)|limited (?:seats|spots)|enroll(?:ment)?|cohort|coaching program|mentorship program|quit your 9|\$\d+k?\s?(?:\/|a|per) ?month (?:with|from|on) tiktok|passive income|make money online|side hustle)/i],
   ['survey or press', 2, /\b(?:(?:complete|take|fill (?:out|in)|answer) (?:this|our|a) (?:short |quick |brief |\d[- ]minute )?(?:survey|questionnaire|poll)|survey (?:link|takes|on)|press release|for immediate release|media advisory|embargo(?:ed)?|\bpr newswire\b|we(?:'re| are) (?:excited|thrilled|pleased|proud) to announce(?! (?:a|our) (?:collab|partnership) with you))/i],
   ['generic bulk address', 1, /^(?:\s*)(?:dear (?:sir|madam|sir\/madam|sir or madam|friend|customer|user|business owner|owner|webmaster|admin|valued (?:customer|member|creator))|hello (?:dear|friend|business owner|there business)|greetings of the day|hope this (?:e-?mail|message) finds you well\.? (?:we|i) (?:are|am) (?:a|an))/i]
 ]
@@ -120,6 +121,8 @@ export function creatorPays(text: string): boolean {
     // with the brand as the subject, only an explicit demand turns the payment around ("we ask all participants to send…")
     const toCreator = (fromBrandFirst ? /\b(?:please|kindly|creators?|participants?|finalists?|members?|applicants?|winners?|must|required|need(?:s)? to|have to|ask(?:s|ing)? (?:that |all |every |you |each )|you(?:'ll| will| would)? (?:just |only |simply |first )?(?:need|have|must)?)\s*(?:to )?$/ : /\b(?:you|please|kindly|creators?|participants?|finalists?|members?|applicants?|winners?|must|required|need to|have to|first)\b/).test(clause)
     const fromBrand = /\b(?:we|i|we'd|we'll|i'd|i'll|our (?:team|client|brand)|the (?:brand|client|company)|they)\b/.test(clause)
+    // "can we pay in three instalments of $433?": the brand is the one paying
+    if (m[1]?.trim().toLowerCase() === 'in' && fromBrandFirst && !toCreator) continue
     if (m[1] || toCreator || (!fromBrand && clause.trim().split(/\s+/).filter(Boolean).length <= 3)) {
       // "we ask you to pay" is still the creator paying; "we will pay you" was skipped above
       if (fromBrand && !toCreator && !m[1]) continue
@@ -233,11 +236,17 @@ export function classify(raw: string, body: string, ctx: ClassifyContext = { inT
   const reasons = [...rules.reasons, `learned: ${best} ${p[best].toFixed(2)}`]
   const out = (category: Category, confidence: 'high' | 'low'): Classification => ({ category, confidence, reasons, scores: rules.scores })
   if (best === 'deal') {
+    // "urgent! a creator dropped out, video by Friday, $1,500": a hurry is the only doubt, and everything else reads as a deal
+    const onlyHurry = rules.scores.scam === 2 && rules.reasons.filter(r => r.startsWith('scam: ')).join() === 'scam: secrecy or pressure' && /\burgent(?:ly)?[:!]/i.test(raw)
+      && !/\b(?:do not (?:tell|share|discuss)|keep (?:this|it) (?:confidential|private|between us|secret)|act (?:now|fast|immediately)|final (?:warning|notice)|required)\b|https?:\/\//i.test(raw)
+    if (onlyHurry && p.deal >= SURE_DEAL && p.scam < SCAM_DOUBT && rules.scores.deal >= 5) return out('deal', 'high')
     if (rules.scores.scam >= 2) return out('scam', 'low')
     const clean = rules.scores.scam === 0 && p.scam < SCAM_DOUBT
     if (!clean) reasons.push('scam: some sign of fraud')
     return out('deal', clean && p.deal >= SURE_DEAL ? 'high' : 'low')
   }
+  // a weak verdict against rules that found a concrete ask (deliverables stated, no sign of fraud): the creator's deal, not junk
+  if (p[best] < 0.7 && rules.category === 'deal' && rules.scores.deal >= 5 && rules.scores.scam === 0 && rules.scores.spam < 3 && reasons.includes('deal: states deliverables')) return out('deal', 'low')
   return out(best, p[best] >= SURE_OTHER ? 'high' : 'low')
 }
 

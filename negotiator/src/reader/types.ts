@@ -72,6 +72,12 @@ export interface Reading {
   scam: string[]
   injection: boolean
   contactName: string | null
+  /** The brand says terms were already agreed somewhere else (a call, a DM). */
+  claimsAgreed?: boolean
+  /** The brand asks for the agreed terms to be sent again. */
+  asksRecap?: boolean
+  /** The person who takes the thread over, when a handover names them or they introduce themselves. */
+  newContact?: string
   /** A total the brand says was agreed that differs from the agreement. */
   claimsFee?: number
   /** A revision request that repeats one already made ("third time: please shorten it"), not a new round. */

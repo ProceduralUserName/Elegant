@@ -282,6 +282,11 @@ function readDetails(text: string): Details {
     const nth = /\b(?:live|up|posted|out|published|online)\s(?:by|before|on)\s(the\s\d{1,2}(?:st|nd|rd|th))\b/i.exec(text)
     if (nth) d.postDate = nth[1]!.toLowerCase()
   }
+  // "we need both live by Saturday", "up by the end of next week"
+  if (!d.postDate) {
+    const day = /\b(?:live|posted|published|online|(?:be|go|goes|get (?:it|them)|videos?|content) (?:up|out))\s(?:by|before|on)\s((?:this |next )?(?:mon|tues|wednes|thurs|fri|satur|sun)day|(?:the )?end of (?:this |next |the )?(?:week|month))\b/i.exec(text)
+    if (day && !/\b(?:went|was|were|been|got|already)\s+$/i.test(text.slice(Math.max(0, day.index - 10), day.index))) d.postDate = day[1]!.toLowerCase()
+  }
   return d
 }
 

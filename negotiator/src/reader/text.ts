@@ -25,7 +25,7 @@ export function cleanBody(raw: string): Cleaned {
     const next = lines[i + 1] ?? ''
     return /^\s*On\s.{4,160}\bwrote:\s*$/i.test(l)
       || (/^\s*On\s.{4,120}$/i.test(l) && !/[.?!]\s*$/.test(l) && /^.{0,90}\bwrote:\s*$/i.test(next))
-      || /^\s*-{2,}\s*(original message|forwarded message|original|forwarded)/i.test(l)
+      || /^\s*(?:fwd?\s*:\s*)?-{2,}\s*(original message|forwarded message|original|forwarded)/i.test(l)
       || /^\s*begin forwarded message/i.test(l)
       || /^\s*_{6,}\s*$/.test(l)
       || (/^\s*From:\s/i.test(l) && HEADER_LINE.test(next))
