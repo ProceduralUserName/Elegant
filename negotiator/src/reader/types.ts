@@ -172,6 +172,8 @@ export interface Reading {
   mayCancel?: boolean
   /** The brand takes back a cancellation: "we are NOT cancelling, the deal is on". */
   retractsCancel?: boolean
+  /** what the brand's own contract asks for that the deal does not hold */
+  contractBeyond?: string[]
   /** asks for the rush without saying how many days */
   rushAsk?: boolean
   /** says the rush is not needed: standard timing */

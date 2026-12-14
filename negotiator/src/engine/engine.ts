@@ -556,6 +556,8 @@ export function decide(dealIn: Deal, reading: Reading, policy: Policy): { decisi
     }
   }
 
+  // "Let's do 3. I need to get sign-off first": a yes that still waits on someone else is not a yes yet
+  if (picked && reading.pending && !deal.agreed) picked = null
   // ── a clean yes to one of our options ──
   if (picked && !deliverablesChanged && TERM_KEYS.every(k => stated[k] === undefined || stated[k] === picked!.terms[k])
     && (!reading.feePerVideo || reading.feePerVideo.value * picked.terms.videos === picked.terms.totalFee)) {
@@ -992,13 +994,12 @@ function after(
   const beyond = sig.has('contract_sent') || sig.has('contract_signed')
     ? (['usageRightsDays', 'sparkAdsDays', 'exclusivityDays'] as const).filter(k => reading.terms[k] !== undefined && reading.terms[k]!.value > agreed.terms[k])
     : []
-  if (beyond.length) {
-    c.contractSent = true
+  if (beyond.length || reading.contractBeyond?.length) {
+    if (sig.has('contract_sent') || sig.has('contract_signed')) { c.contractSent = true; events.push('contract_received') }
     notes.push('contract_differs')
-    events.push('contract_received')
-    escalate.push(`The brand's contract goes beyond what was agreed on ${beyond.map(k => TERM_LABEL[k]).join(', ')}. It should not be signed as it stands.`)
+    escalate.push(`The brand's contract goes beyond what was agreed on ${[...beyond.map(k => TERM_LABEL[k]), ...(reading.contractBeyond ?? [])].join(', ')}. It should not be signed as it stands.`)
   } else if (sig.has('contract_sent')) { c.contractSent = true; notes.push('contract_received'); events.push('contract_received') }
-  if (sig.has('contract_signed') && !beyond.length) {
+  if (sig.has('contract_signed') && !beyond.length && !reading.contractBeyond?.length) {
     // they can only have signed what they received
     // said once: a second mention of the signature is not thanked again
     if (!before.closing?.contractSigned) { notes.push(sig.has('attachment') ? 'contract_signed' : before.closing?.contractSent || REQUIRED_DETAILS.every(k => !!before.details[k]) ? 'signed' : 'signed_unseen'); events.push('contract_signed') }

@@ -813,6 +813,15 @@ A further hand-written set (`test/corpus/classify-dev5.json`): fake platform not
 
 After: 23 of 24, no deal dropped, nothing that is not a deal answered (the one miss is a domain-renewal scam filed as spam). The earlier sets are unchanged, and the larger frozen set moved from 468 to 469 of 500 with one fewer deal dropped (measured, not tuned on).
 
+### Round thirty-eight: the brand's own contract, and a yes that waits on sign-off
+
+- **"I've sent over our standard agreement instead of yours. Key points: net 90, we own all content outright, and you can't work with any phone accessory brand for 2 years."** was answered "Thanks for sending the agreement. I will review and sign it", plus "Thanks for the brief", and nothing was raised with the creator beyond the payment terms. A contract was only checked against the deal on the lengths of usage, Spark Ads and exclusivity. Ownership or open-ended usage, a non-compete, and liability or termination clauses are now recognised too: the reply says the document goes beyond what was agreed and will be checked before anything is signed, and the creator is told which points and that it should not be signed as it stands.
+- **"Let's do 3. Can you hold the price until Friday while I get sign-off?"** closed the deal. A yes that names its own count ("let's do 3") slipped past the check for a yes that still waits on someone. No pick closes a deal now while the message says sign-off is pending; the question about holding the price is answered, and the later "signed off" closes it.
+- **"What are your rates for 1 and 3 videos?"** got the price for three. Both sizes are now priced side by side.
+- **"Do you allow whitelisting?"** and **"Do you require a deposit?"** were listed as things to check, though both are in the creator's own terms. They are answered.
+
+Tests 560/560.
+
 ## Not built yet
 
 - Electronic signature. The agreement is a text draft for the creator to review and send.

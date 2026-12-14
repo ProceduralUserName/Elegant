@@ -101,6 +101,12 @@ export function answerQuestions(questions: Question[], creator: Creator, ratesCo
   return questions.map((question) => {
     {
       const ql = question.text.toLowerCase()
+      // "can you hold the price until Friday while I get sign-off?"
+      if (!agreed && ratesCovered && /\bhold (?:the |that |this |your )?(?:price|quote|rate|offer)\b/.test(ql)) return { question, text: 'Yes: the quote stands while you get sign-off.' }
+      // "do you require a deposit?"
+      if (!agreed && /\b(?:require|need|take|ask for|charge|want)\b[^?]{0,20}\b(?:a |any )?(?:deposit|upfront payment|payment upfront|money upfront)\b/.test(ql) && !/negotiable|flexible|waive|skip|without/.test(ql)) return { question, text: `On a deposit: yes, ${(terms?.upfrontPct ?? creator.policy.defaults.upfrontPct)}% of the fee is due upfront on signing, and the balance net ${terms?.netDays ?? creator.policy.defaults.netDays} from invoice.` }
+      // "do you allow whitelisting?"
+      if (!agreed && /\b(?:allow|offer|do|permit|open to|ok with|okay with)\b[^?]{0,20}\b(?:whitelist\w*|allowlist\w*|spark ads?)\b/.test(ql) && !/free|includ|no (?:extra )?(?:cost|charge)/.test(ql)) return { question, text: `On whitelisting: yes, Spark Ads access is available. It is priced by duration, up to ${days(creator.policy.limits.maxSparkDays)}; tell me how long you would want and I will quote it.` }
       // "I can't find the contract. Can you resend?"
       if (agreed && question.category === 'contract' && /\b(?:re-?send|send the agreement again|another copy|copy of)\b/.test(ql) && /\b(?:contract|agreement|paperwork|signed copy)\b/.test(ql))
         return { question, text: 'On the agreement: I will send a copy over again.', tell: true }
