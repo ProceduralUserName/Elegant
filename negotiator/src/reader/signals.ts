@@ -43,6 +43,7 @@ const MORE: Rule[] = [
   ['brief_sent', /^\s*(?:\d[.)]\s*)?brief\s*(?:\((?:short|full|summary)[^)\n]{0,20}\)|[-\u2013:]\s*(?:attached|below|here|as follows|pasted))/im],
   ['content_approved', /\b(?:videos?|clips?|drafts?|cuts?) ?\d?(?: (?:and|&) \d)?(?: v\d)?(?: \([^)\n]{0,40}\)| with [^.:!?\n]{3,40})?\s*[:\u2013-]\s*approved\b/i],
   ['content_approved', /\b(?:videos?|vids?|clips?|drafts?|cuts?|reels?) ?(?:#|no\.? ?|number )?\d(?: (?:and|&) \d)? (?:is|are|was|were) (?:\w+ ){0,2}?approved\b(?! (?:once|after|when|if|provided|as long))|\b(?:both|all) (?:the |of the )?(?:\w+ )?(?:videos?|vids?|clips?|reels?) can (?:be posted|go live|go up|be published)\b/i, NOT_YET],
+  ['content_approved', /\b(?:videos?|vids?|clips?|drafts?|cuts?|reels?) ?#?\d (?:looks?|is|was) (?:really |so |just )?(?:great|good|perfect|fab\w*|amazing|lovely|spot on)[,.!]*\s+(?:and |so )?(?:it(?:'s| is) |that one(?:'s| is) )?approved\b/i, NOT_YET],
   ['payment_sent', /\b(?:released|made|sent|issued|processed|remitted|initiated|paid|wired|transferred) (?:you )?(?:a |an |the |another |our )?(?:first |second |third |fourth |further |final |last |partial |additional )?(?:payment|instal+ment|transfer|wire) of \$\s?\d|\b(?:wired|paid|sent|transferred) (?:you )?(?:the |a |our )?\$?\d{2,6}(?:[.,]\d+)? (?:deposit|balance|upfront|advance)\b|\b(?:paid|wired|transferred) (?:the |a |another |an additional )?(?:last |final |remaining |further )?\$\s?\d/i, NOT_YET],
   ['payment_sent', /\b(?:deposit|payment|balance|remainder|rest|second half|first half|instal+ment) of \$\s?[\d,.]+ (?:was|has been|is now|got) (?:\w+ )?(?:paid|sent|wired|settled|transferred|released|processed)\b/i, NOT_YET],
   ['payment_sent', /\b(?:deposit|payment|balance|transfer|funds|remaining|rest|final|last)\b(?: of \$?\s?[\d,.]+| (?:usd |eur )?\$?\s?[\d,.]+)?\s(?:\w+\s){0,2}?(?:went out|has gone out|have gone out|has been released|was released|has cleared|has left)\b/i, NOT_YET],
@@ -149,6 +150,16 @@ function readDetails(text: string): Details {
     const m = /\b([A-Z][a-z'’-]+ [A-Z][a-z'’-]+),? \(?(?:a |as a )?(?:sole (?:trader|proprietor(?:ship)?)|self[- ]employed|freelancer)\)?(?:,? (?:trading as|t\/a|d\/?b\/?a|doing business as) ([A-Z0-9][\w&'’ -]{1,40}?))?(?=[.,;\n]|$)/.exec(text)
     if (m) { sole = m[1]!; d.legalName = m[2] ? m[0].trim() : m[1]! }
   }
+  // "its called DRIPT. im the owner. deshawn carter.": a brand with no legal form, named in passing by its owner
+  let owner: string | null = null
+  {
+    const own = /\b(?:i'?m|im|i am) (?:the |its |it's )?(?:owner|founder|co-?founder|ceo|boss)\b[.,:-]*\s+(?:my name is |name'?s |i'?m |im )?([A-Za-z][a-z'-]+ [A-Za-z][a-z'-]+)(?=[.,\n]|\s+[\w.+-]+@|$)/.exec(text)
+    if (own && !/\b(?:and|the|of|for|so|but|can|will|here|please|thanks|let|just|we|you|my|our|is|it)\b/i.test(own[1]!)) owner = own[1]!
+    if (!d.legalName && owner) {
+      const called = /\b(?:it'?s|its|we'?re|were|we are|(?:the |my |our )?(?:brand|company|business|shop|store|label)(?:'s| is)?) (?:called|named) ([A-Za-z0-9][\w&' -]{1,40}?)(?=[.,!\n]|$)/.exec(text)
+      if (called) d.legalName = called[1]!.trim()
+    }
+  }
   // "Larkspur Tea Co Ltd I think, let me check" is not yet a name to put on an agreement
   if (d.legalName) {
     const at = text.indexOf(d.legalName)
@@ -176,6 +187,7 @@ function readDetails(text: string): Details {
     ?? new RegExp(`${NAME}(?:,? (?:our|my|the) [\\w ]{2,30})?,? (?:will|would|can|is going to|is the one (?:who will|to)|signs?|will be the one) (?:be )?(?:sign(?:ing)?|countersign(?:ing)?|the signer|the signatory|execute|executing)`).exec(text)
   let signerName = signer?.[1]!.replace(/^(?:LLC|Inc\.?|Ltd\.?|GmbH|Corp\.?|Limited|Co\.?)\s+/, '').split(/\.\s/)[0]!.replace(/[.,]+$/, '').trim()
   if (!signerName && sole) signerName = sole
+  if (!signerName && owner) signerName = owner.replace(/\b[a-z]/g, c => c.toUpperCase())
   // written from a phone, with no capitals and no labels: "scorch mama llc, jess okafor. jess@scorchmama.co"
   const cap = (x: string) => x.replace(/\b[a-z]/g, c => c.toUpperCase()).replace(/\b(Llc|Gmbh|Plc)\b/g, m => m.toUpperCase())
   const plain = /\b((?:[a-z0-9&'-]+ ){1,3}(?:llc|inc|ltd|gmbh|corp|plc))\b\.?(?:,\s*([a-z][a-z'-]+ [a-z][a-z'-]+)\s*(?=[.,\n]|$))?/m.exec(text.replace(/[^\x00-\x7F]/g, ' ').toLowerCase())

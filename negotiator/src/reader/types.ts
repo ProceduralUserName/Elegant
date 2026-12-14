@@ -168,6 +168,8 @@ export interface Reading {
   contractPoints?: boolean
   /** "we'll pay within 30 days as agreed": a payment that is coming, with nothing asked */
   payPromise?: boolean
+  /** "$2,200 for option A if you can add a third video. Otherwise we'll go with option B": the option they fall back to */
+  fallbackOption?: string | null
   /** "we'll pay the balance, but minus $100 for the delay": a deduction the brand has decided on by itself */
   deduction?: { amount: number, pct: boolean } | null
   /** "we want our deposit back" */

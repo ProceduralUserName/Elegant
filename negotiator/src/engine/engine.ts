@@ -33,7 +33,7 @@ export type Note =
   | 'date_check' | 'no_record' | 'leaving' | 'extension_go' | 'checking' | 'original_stands' | 'contract_received' | 'contract_signed' | 'shipped' | 'paid'
   | 'brief' | 'revision' | 'revision_extra' | 'approved' | 'status' | 'details_thanks' | 'details_done' | 'reminder'
   | 'agreed_ack' | 'deposit' | 'final_stands' | 'not_agreed' | 'parked' | 'passed_on' | 'signed' | 'refinal' | 'contract_differs' | 'misaddressed' | 'product_problem'
-  | 'not_approved' | 'paused' | 'limit_stands' | 'yes_check' | 'next_enquiry' | 'nothing_booked' | 'cancel_check' | 'reinstated' | 'resumed' | 'frustrated' | 'no_worries' | 'pending' | 'delivered' | 'payment_check' | 'what_if' | 'no_change' | 'part_product' | 'flat_fee' | 'option_noted' | 'pay_stands' | 'pay_noted' | 'not_yet_agreed' | 'again_later' | 'price_ask' | 'usd_only' | 'farewell' | 'misquote' | 'our_price' | 'next_campaign' | 'terms_stand' | 'payment_terms' | 'part_paid' | 'not_shipped' | 'deposit_due' | 'good_news' | 'approved_part' | 'signed_unseen' | 'net_stands' | 'product_only' | 'condition' | 'fee_stands' | 'refund_ask'
+  | 'not_approved' | 'paused' | 'limit_stands' | 'yes_check' | 'next_enquiry' | 'nothing_booked' | 'cancel_check' | 'reinstated' | 'resumed' | 'frustrated' | 'no_worries' | 'pending' | 'delivered' | 'payment_check' | 'what_if' | 'no_change' | 'part_product' | 'flat_fee' | 'option_noted' | 'pay_stands' | 'pay_noted' | 'not_yet_agreed' | 'again_later' | 'price_ask' | 'usd_only' | 'farewell' | 'misquote' | 'our_price' | 'next_campaign' | 'terms_stand' | 'payment_terms' | 'part_paid' | 'not_shipped' | 'deposit_due' | 'good_news' | 'approved_part' | 'signed_unseen' | 'net_stands' | 'product_only' | 'condition' | 'fee_stands' | 'refund_ask' | 'fallback_kept'
 
 /** What we need from the brand to write the agreement. */
 export const REQUIRED_DETAILS: (keyof Details)[] = ['legalName', 'signerName', 'signerEmail']
@@ -792,6 +792,18 @@ export function decide(dealIn: Deal, reading: Reading, policy: Policy): { decisi
     return out('FOLLOWUP', { notes: ['limit_stands'], changes, options: [deal.agreed], reasons: ['the change asked for is past a limit: the agreement stands'] })
   }
   if (reading.productOnly && !cashOffered && !proposal && !amending) notes.unshift('product_only')
+  // "... otherwise we'll go with option B": our answer to the offer goes out, and the option they named stays exactly as quoted
+  if (reading.fallbackOption && proposal && proposal.length > 1 && !amending) {
+    const fb = proposal.find(o => o.label === reading.fallbackOption)
+    const lead = options[0]
+    if (fb && lead && packageKey(fb.terms) !== packageKey(lead.terms)) {
+      const leadLabel = reading.prefersOption && reading.prefersOption !== fb.label ? reading.prefersOption : fb.label === 'A' ? 'B' : 'A'
+      options = [{ ...lead, label: leadLabel }, fb].sort((x, y) => x.label.localeCompare(y.label))
+      deal.lastProposal = options
+      deal.askedFor = null
+      notes.push('fallback_kept')
+    }
+  }
   const unchanged = !!proposal && !amending && !final && proposal.length === options.length && options.every((o, i) => packageKey(o.terms) === packageKey(proposal[i]!.terms) && o.terms.totalFee === proposal[i]!.terms.totalFee)
   return out('COUNTER', { options, final, changes, ask, notes, unchanged, reasons: [cashOffered ? `offer at ${r.toFixed(2)}, asking ${ask.toFixed(2)}` : `opening at ${ask.toFixed(2)}`] })
 }

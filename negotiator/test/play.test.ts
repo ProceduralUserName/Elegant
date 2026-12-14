@@ -4129,3 +4129,58 @@ describe('round forty-one: a trip folded into an offer, and details in three sho
     expect(t.escalations.length).toBeGreaterThan(0)
   })
 })
+
+describe('round forty-two: a campaign brief in bullets, a director on cc, and a casual first message', () => {
+  const brief = "Hi Maya,\n\nHope you're well! I'm reaching out from Fernway (sustainable activewear).\n\nCampaign overview:\n- Deliverables: 2x TikTok videos (30-45s)\n- Timeline: live by end of May\n- Usage: 90 days organic + paid\n- Exclusivity: none\n- Budget: $1,800\n\nLet me know if this works!\n\nBest,\nHollis Grant\nInfluencer Marketing Manager | Fernway\nhollis@fernway.example | +1 415 555 0134"
+  it('reads "Usage: 90 days organic + paid" and "Exclusivity: none" from a bulleted brief', () => {
+    const t = say(newDeal('r42a'), brief)
+    expect(t.reading.terms.usageRightsDays?.value).toBe(90)
+    expect(t.reading.terms.exclusivityDays?.value).toBe(0)
+    expect(t.reading.terms.netDays).toBeUndefined()
+    expect(['COUNTER', 'CONFIRM']).toContain(t.decision.action)
+    expect(t.decision.options[0]!.terms).toMatchObject({ videos: 2, usageRightsDays: 90, exclusivityDays: 0 })
+  })
+  it('"my director needs to approve anything over $2k" is not an offer, and our price does not move on it', () => {
+    let t = say(newDeal('r42b'), brief)
+    const fees = t.decision.options.map(o => o.terms.totalFee)
+    t = say(t.deal, "Hi Maya,\n\nThanks for the quick reply. I've looped in my director Petra (cc'd) who needs to approve anything over $2k.\n\nPetra - Maya's quote is below. I think option A is worth it.\n\nHollis")
+    expect(t.reading.terms.totalFee).toBeUndefined()
+    expect(t.deal.lastProposal!.map(o => o.terms.totalFee)).toEqual(fees)
+    expect(t.deal.agreed).toBeNull()
+  })
+  it('"$2,200 for option A if you can add a third video. Otherwise option B": the offer is answered and B stays as quoted', () => {
+    let t = say(newDeal('r42c'), 'Hi Maya, Hollis from Fernway. 2 videos with 90 days usage and 90 days of Spark Ads. Budget is $1,800.')
+    expect(t.decision.options.length).toBe(2)
+    const b = t.decision.options.find(o => o.label === 'B')!
+    t = say(t.deal, "Hi Maya, Petra here. I've reviewed. We can approve $2,200 for option A if you can add a third video. Otherwise we'll go with option B.")
+    expect(t.decision.action).toBe('COUNTER')
+    expect(t.decision.options.find(o => o.label === 'A')!.terms.videos).toBe(3)
+    expect(t.decision.options.find(o => o.label === 'B')!.terms).toEqual(b.terms)
+    t = say(t.deal, 'Understood. Option B then. Hollis will handle the paperwork from here.')
+    expect(t.decision.action).toBe('ACCEPT')
+    expect(t.deal.agreed!.terms).toEqual(b.terms)
+  })
+  it('a casual first message asking for rates is answered, not held', () => {
+    let t = say(newDeal('r42d'), 'hey is this maya?? saw ur tiktok. i have a clothing brand. how much for a post')
+    expect(t.decision.action).toBe('INFO')
+    t = say(t.deal, 'can u do 2 for 800')
+    t = say(t.deal, 'bet. 1000 for 2?')
+    expect(t.reading.terms.totalFee?.value).toBe(1000)
+    expect(t.decision.action).toBe('COUNTER')
+  })
+  it('"its called DRIPT. im the owner. deshawn carter. <email>" gives the signing details', () => {
+    let t = say(newDeal('r42e'), 'hey i have a clothing brand. 1 video, how much')
+    t = say(t.deal, 'fine 650')
+    t = say(t.deal, 'its called DRIPT. im the owner. deshawn carter. dript.official@gmail.example')
+    expect(t.deal.details).toMatchObject({ legalName: 'DRIPT', signerName: 'Deshawn Carter', signerEmail: 'dript.official@gmail.example' })
+  })
+  it('"Draft 1 looks great, approved! For draft 2 can you reshoot the opening" approves one and takes the change for the other', () => {
+    let t = say(newDeal('r42f'), 'Hi Maya, Wren from Tidepool Swim. 2 videos for $1,300?')
+    t = say(t.deal, 'Yes, confirmed.')
+    t = say(t.deal, 'Tidepool Swim Co, Wren Abbott, wren@tidepool.example')
+    t = say(t.deal, 'Draft 1 looks great, approved! For draft 2 can you reshoot the opening with the blue suit instead of the green?')
+    expect(t.decision.notes).toContain('approved_part')
+    expect(t.decision.notes).toContain('revision')
+    expect(t.deal.closing!.contentApproved).toBeFalsy()
+  })
+})

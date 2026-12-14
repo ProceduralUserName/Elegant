@@ -854,6 +854,17 @@ Tests 574/574.
 
 Tests 578/578.
 
+### Round forty-two: a campaign brief in bullets, a director on cc, and a casual first message
+
+- A brief written as a bulleted list (**"- Usage: 90 days organic + paid"**, **"- Exclusivity: none"**, **"- Budget: $1,800"**) was asked how long the usage and the exclusivity should be, and "paid" was read as a payment term of 90 days. The usage length is read, "none" after a label waives that right, and "organic + paid" is no longer a payment term. It stays usage rights only, as the labelled dev set has it.
+- **"I've looped in my director, who needs to approve anything over $2k"** was taken as an offer of $2,000, and our prices came down on it. A sign-off threshold is not an offer.
+- **"We can approve $2,200 for option A if you can add a third video. Otherwise we'll go with option B."** was asked "which option?". The offer is now priced as asked, and option B goes back out exactly as quoted, so "Option B then" closes on the terms it was quoted at.
+- **"hey is this maya?? saw ur tiktok. i have a clothing brand. how much for a post"** was held as doubtful and never answered, so the whole thread sat waiting. A plain question about rates, with no link, no figure and nothing asked of the creator, is answered with the rates. Scores on all eight classification sets are unchanged: nothing more is answered that should not be.
+- **"bet. 1000 for 2?"** was not read as an offer. **"its called DRIPT. im the owner. deshawn carter."** gave no signing details. Both are read.
+- **"Draft 1 looks great, approved! For draft 2 can you reshoot the opening?"** was taken as a change request only. The first video is marked approved and the change is passed on for the second.
+
+Tests 584/584.
+
 ## Not built yet
 
 - Electronic signature. The agreement is a text draft for the creator to review and send.
