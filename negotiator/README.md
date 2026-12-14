@@ -737,6 +737,16 @@ Measured again after this round: tests 528/528; corpus, every thread score and e
 
 Packages listed inline are covered by the tests above, not by the simulator.
 
+### Round thirty-one: forty more messages at the edge of the inbox
+
+Forty new hand-written messages on the boundaries: small real offers that read like junk, fraud dressed as a deal (overpayment by cheque, reshipping parcels, a starter kit to buy, a deposit to "activate" a payout), machine mail, and requests that are neither (press, a TV segment, a speaking slot, a recruiter, a school fundraiser). Kept as `test/corpus/classify-dev4.json`. First pass: 35 of 40, with one real offer dropped and one non-deal answered. Three changes:
+
+- **"hey can u promote my song?? ill pay $20"** was dropped as fraud ("creator is asked to send money"): without the apostrophe, "ill pay" was not seen as the writer paying. It is now, and a weak verdict from the trained classifier no longer overrides a plain paid ask with nothing else in it.
+- **"Delivery attempted: we could not deliver your parcel today. Reschedule here: ..."** was called a scam by the parcel rule added in round twenty-eight. That rule now needs a payment asked for; a plain delivery notice is machine mail.
+- **A speaking invitation with an honorarium** was read as a deal and would have been sent a quote. A talk, keynote or panel is for the creator to answer.
+
+After: 37 of 40, no deal dropped, nothing that is not a deal answered; the three misses are junk filed as another kind of junk. The older sets are unchanged, and the larger frozen set moved from 467 to 468 of 500 with one fewer junk message answered (measured, not tuned on). Tests 528/528.
+
 ## Not built yet
 
 - Electronic signature. The agreement is a text draft for the creator to review and send.
