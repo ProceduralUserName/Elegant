@@ -804,6 +804,15 @@ Tests 549/549.
 
 Tests 555/555.
 
+### Round thirty-seven: twenty-four more messages at the edge of the inbox
+
+A further hand-written set (`test/corpus/classify-dev5.json`): fake platform notices, an audition with a "processing fee", an overpayment refund, a token "ambassador allocation", a passport request dressed as compliance, a pay-to-be-included cookbook, a job offer, a student interview, a landlord, and small real offers written carelessly.
+
+- **"Can't pay much - maybe $150 and a case of sauce? One video."** was dropped as fraud ("creator is asked to send money"): "pay ... $150" with no subject read as a demand. A writer saying what they themselves can or cannot pay is no longer read that way.
+- **"Could you send a birthday video for my daughter? We can pay like $20"** was read as a brand deal and would have been sent a quote. A personal greeting is the creator's to answer.
+
+After: 23 of 24, no deal dropped, nothing that is not a deal answered (the one miss is a domain-renewal scam filed as spam). The earlier sets are unchanged, and the larger frozen set moved from 468 to 469 of 500 with one fewer deal dropped (measured, not tuned on).
+
 ## Not built yet
 
 - Electronic signature. The agreement is a text draft for the creator to review and send.

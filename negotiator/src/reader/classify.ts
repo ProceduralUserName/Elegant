@@ -98,6 +98,7 @@ const DEAL_MORE: Rule[] = [
 ]
 
 const OTHER: Rule[] = [
+  ['personal video request', 5, /\b(?:birthday|anniversary|get[- ]well|congratulat\w+|graduation|good ?luck) (?:video|message|shout-?out|greeting|wish)\b|\b(?:video|message|shout-?out|greeting) for (?:my|our|her|his) (?:daughter|son|kid|kids|child|mom|mum|dad|wife|husband|girlfriend|boyfriend|friend|niece|nephew|brother|sister|grandma|grandpa|class)\b/i],
   ['speaking invitation', 5, /\b(?:speak(?:ing)? at|(?:give|giving|deliver) a (?:\d+[- ]minute )?(?:talk|keynote)|keynote|on a panel|panel(?:list| discussion)|honorarium|guest speaker|fireside chat)\b/i],
   ['no brand involved', 4, /\b(?:no (?:sponsor|brand)\b|just (?:for fun|conversation)|have you on as a guest|on (?:my|our) podcast|looking for work|do you need an? (?:editor|assistant|intern))/i],
   ['fan or personal', 3, /\b(?:i (?:just )?(?:wanted|want) to say|big fan|huge fan|love your (?:videos|content|recipes|channel|page)\b(?![^\n]{0,160}(?:collab|partner|sponsor|brand|product|rate|campaign|offer|\$|great fit|audience|\bour\b|we make))|your (?:\w+ )?(?:video|recipe|tutorial) (?:changed|saved|inspired|made my|helped)|made (?:it|this|your \w+) for my (?:family|kids|husband|wife|friends|partner|mom|dad)|what (?:was|is|kind of|brand of) (?:the |that )?(?:\w+ ){0,3}?(?:you used|did you use|in (?:the|your))|can you (?:share|post|send) the recipe|where did you (?:get|buy)|aunt|uncle|grandma|mom here|dad here|love you|see you (?:on|at|sunday|saturday|tonight|tomorrow)|dinner at|bring the|happy birthday|keep (?:it up|up the (?:great|good|amazing) work)|you(?:'re| are) (?:such )?an inspiration)/i],
@@ -118,6 +119,8 @@ export function creatorPays(text: string): boolean {
     const clause = text.slice(0, m.index).split(/[.!?;\n]/).pop()!.toLowerCase()
     // the brand reporting a payment it has made: "just sent the deposit - $225 via paypal"
     if (/\b(?:sent|paid|wired|transferred|released|went out)\b/.test(clause)) continue
+    // "can't pay much - maybe $150": the writer on what they themselves can pay
+    if (/\b(?:can'?t|cannot|can|could|couldn'?t|able to|afford to|happy to|willing to|going to|gonna|budget to)\s*$/.test(clause) && !/\b(?:you|u|creators?|participants?|applicants?|members?)\b/.test(clause)) continue
     const fromBrandFirst = /\b(?:we|i|we'd|we'll|i'd|i'll|ill|id|well|our (?:team|client|brand)|the (?:brand|client|company)|they)\b/.test(clause)
     // with the brand as the subject, only an explicit demand turns the payment around ("we ask all participants to send…")
     const toCreator = (fromBrandFirst ? /\b(?:please|kindly|creators?|participants?|finalists?|members?|applicants?|winners?|must|required|need(?:s)? to|have to|ask(?:s|ing)? (?:that |all |every |you |each )|you(?:'ll| will| would)? (?:just |only |simply |first )?(?:need|have|must)?)\s*(?:to )?$/ : /\b(?:you|please|kindly|creators?|participants?|finalists?|members?|applicants?|winners?|must|required|need to|have to|first)\b/).test(clause)
@@ -244,6 +247,8 @@ export function classify(raw: string, body: string, ctx: ClassifyContext = { inT
     if (rules.scores.scam >= 2) return out('scam', 'low')
     // a talk at a conference, fee or not, is not a brand deal: the creator answers it
     if (rules.reasons.includes('other: speaking invitation') && p.deal < SURE_DEAL && !rules.reasons.includes('deal: states deliverables')) return out('other', 'low')
+    // a birthday greeting for someone's daughter is a personal request, whatever is offered for it
+    if (rules.reasons.includes('other: personal video request') && p.deal < SURE_DEAL) return out('other', 'low')
     const clean = rules.scores.scam === 0 && p.scam < SCAM_DOUBT
     if (!clean) reasons.push('scam: some sign of fraud')
     return out('deal', clean && p.deal >= SURE_DEAL ? 'high' : 'low')
