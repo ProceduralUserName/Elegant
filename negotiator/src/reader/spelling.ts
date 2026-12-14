@@ -16,7 +16,7 @@ export const LEXICON = ['payment', 'payments', 'balance', 'invoice', 'invoiced',
   'revision', 'revisions', 'changes', 'reshoot', 'cancel', 'cancelled', 'canceled', 'cancelling', 'budget',
   'handling', 'managing', 'colleague', 'longer', 'posting', 'published', 'attached', 'attachment', 'schedule', 'processed', 'received', 'thanks', 'perfect', 'wonderful',
   // words the terms reader depends on
-  'video', 'videos', 'usage', 'rights', 'exclusivity', 'exclusive', 'commission', 'upfront', 'total', 'unfortunately',
+  'video', 'videos', 'usage', 'rights', 'exclusivity', 'exclusive', 'commission', 'upfront', 'discount', 'discounts', 'total', 'unfortunately',
   'whitelisting', 'perpetual', 'perpetuity', 'deliverables', 'streams', 'livestream', 'livestreams', 'product', 'retails',
   'months', 'weeks', 'option', 'licensing', 'afford', 'decline', 'proceed', 'confirm', 'forward', 'direction', 'clarify',
   'different', 'decided', 'another', 'creator', 'worth', 'legal', 'signer', 'signatory', 'entity', 'company', 'number',

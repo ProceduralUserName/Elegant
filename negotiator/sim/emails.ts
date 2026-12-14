@@ -72,6 +72,8 @@ export interface Say {
   drops?: 'usageRightsDays' | 'sparkAdsDays' | 'exclusivityDays'
   /** names the option it wants and says the price is more than it can approve: a preference, not a yes */
   leans?: string
+  /** asks whether paying everything upfront would earn a discount: a question, and no change to the payment terms */
+  trade?: boolean
   /** goes back to a length we priced earlier and says yes to that price */
   back?: { key: 'usageRightsDays' | 'exclusivityDays', days: number, fee: number, bare?: boolean }
   /** How many deliverables the deal is about, when this email does not restate them. */
@@ -187,6 +189,17 @@ export function write(r: Rng, s: Sender, say: Say): string {
       break
     }
     case 'counter': {
+      if (say.trade) {
+        const pct = pick(r, [5, 10, 15])
+        lines.push(pick(r, [
+          `100% upfront for ${pct}% off - can you do that?`,
+          `Would you do ${pct}% off if we pay 100% upfront?`,
+          `If we pay everything upfront, is there a discount?`,
+          `We could pay 100% upfront in exchange for a discount. Is that something you offer?`,
+          `Do you offer a discount for paying in full upfront?`,
+        ]))
+        break
+      }
       if (say.leans) {
         const L = say.leans
         lines.push(pick(r, [

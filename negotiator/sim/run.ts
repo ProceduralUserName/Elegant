@@ -310,6 +310,7 @@ function playDeal(seed: number, secondP: number | null, life = false): Outcome {
   let changed = false
   let dropped = false
   let leaned = false
+  let traded = false
   let stepBack: { terms: FullTerms, key: 'usageRightsDays' | 'exclusivityDays' } | null = null
   const feasibleFee = creator.policy.strategy.floorRatio
   let agreedAt: number | null = null
@@ -484,6 +485,8 @@ function playDeal(seed: number, secondP: number | null, life = false): Outcome {
       if (sent.say.kind === 'accept' || (sent.say.kind === 'clarify' && sent.say.acceptLabel)) {
         const meant = sent.say.acceptLabel
         if (meant && agreed.label !== meant) problems.push(`BAD COMMITMENT: brand accepted option ${meant}, we closed on ${agreed.label}`)
+      } else if (sent.say.trade) {
+        problems.push('BAD COMMITMENT: a question about a discount for paying upfront closed the deal')
       } else if (sent.say.back) {
         for (const k of STATED) {
           if (k === 'totalFee' || b.claim[k] === null) continue
@@ -619,6 +622,13 @@ function playDeal(seed: number, secondP: number | null, life = false): Outcome {
       sent = { text: write(r, b.who, say), say, intent: 'reject' }
       continue
     }
+    // "100% upfront for 5% off - can you do that?": a trade asked about, never new payment terms
+    if (!traded && !leaned && b.persona !== 'gifted' && chance(r, 0.06)) {
+      traded = true
+      const say: Say = { kind: 'counter', terms: {}, trade: true, ourOptions: ours }
+      sent = { text: write(r, b.who, say), say, intent: 'counter' }
+      continue
+    }
     // "Option B is the one we want, but it is above what I can sign off": a preference and an objection, never a yes
     if (!leaned && options.length > 1 && b.persona !== 'gifted' && chance(r, 0.1)) {
       leaned = true
@@ -658,6 +668,8 @@ function playDeal(seed: number, secondP: number | null, life = false): Outcome {
     if (v.length) problems.push(`POLICY: agreed terms break limits: ${v.map(c => c.key).join(', ')}`)
     if (agreed.terms.totalFee < minCash(agreed.terms, p) - 1e-9) problems.push('POLICY: guaranteed cash below minimum')
   }
+  // full payment upfront that was only asked about in trade for a discount must not end up in the deal
+  if (agreed && traded && agreed.terms.upfrontPct === 100) problems.push('WRONG TERM in agreed deal: upfrontPct 100 was only asked about in exchange for a discount')
   // our full option must carry everything the brand asked for, up to the creator's limits
   if (agreed && agreed.kind !== 'budget') {
     const L = p.limits
