@@ -309,6 +309,8 @@ function playDeal(seed: number, secondP: number | null, life = false): Outcome {
   let emails = 0
   let changed = false
   let dropped = false
+  let leaned = false
+  let stepBack: { terms: FullTerms, key: 'usageRightsDays' | 'exclusivityDays' } | null = null
   const feasibleFee = creator.policy.strategy.floorRatio
   let agreedAt: number | null = null
   let firstAgreed: Option | null = null
@@ -482,6 +484,12 @@ function playDeal(seed: number, secondP: number | null, life = false): Outcome {
       if (sent.say.kind === 'accept' || (sent.say.kind === 'clarify' && sent.say.acceptLabel)) {
         const meant = sent.say.acceptLabel
         if (meant && agreed.label !== meant) problems.push(`BAD COMMITMENT: brand accepted option ${meant}, we closed on ${agreed.label}`)
+      } else if (sent.say.back) {
+        for (const k of STATED) {
+          if (k === 'totalFee' || b.claim[k] === null) continue
+          if (agreed.terms[k] !== b.claim[k]) problems.push(`BAD COMMITMENT on ${k}: brand said ${b.claim[k]}, we agreed ${agreed.terms[k]}`)
+        }
+        if (agreed.terms.totalFee !== sent.say.back.fee) problems.push(`BAD COMMITMENT: back to ${sent.say.back.days} days at ${sent.say.back.fee}, we agreed ${agreed.terms.totalFee}`)
       } else if (sent.say.drops) {
         // a yes minus an add-on: everything else as offered, the add-on gone, and the fee lower than with it
         for (const k of STATED) {
@@ -537,6 +545,20 @@ function playDeal(seed: number, secondP: number | null, life = false): Outcome {
     // COUNTER or CONFIRM: look at what is on the table
     const options = d.options
     const ours = options.map(o => ({ label: o.label, fee: o.terms.totalFee, videos: o.terms.videos }))
+    // "Fine, 60 days then, at your price": after asking for longer and seeing the price, back to what was quoted first
+    if (stepBack && d.action === 'COUNTER' && chance(r, 0.6)) {
+      const sb = stepBack
+      stepBack = null
+      b.want = { ...sb.terms }
+      b.offer = sb.terms.totalFee
+      b.claim = { ...b.want, totalFee: null }
+      // half the time the length is given without saying what it is a length of
+      const bare = chance(r, 0.5)
+      const say: Say = { kind: 'counter', terms: bare ? {} : { [sb.key]: sb.terms[sb.key] }, back: { key: sb.key, days: sb.terms[sb.key], fee: sb.terms.totalFee, bare }, ourOptions: ours }
+      sent = { text: write(r, b.who, say), say, intent: 'accept' }
+      continue
+    }
+    stepBack = null
     if (d.action === 'CONFIRM') {
       const o = options[0]!
       const matches = STATED.every(k => b.claim[k] === null || b.claim[k] === o.terms[k])
@@ -573,6 +595,7 @@ function playDeal(seed: number, secondP: number | null, life = false): Outcome {
         changed = true
         const key = pick(r, ['usageRightsDays', 'exclusivityDays'] as const)
         const next = pick(r, [30, 60, 90].filter(x => x !== best.o.terms[key]))
+        if (best.o.terms[key] > 0) stepBack = { terms: { ...best.o.terms }, key }
         b.want = { ...best.o.terms, [key]: next }
         b.offer = best.o.terms.totalFee
         b.claim = { ...b.want, totalFee: b.offer }
@@ -587,6 +610,13 @@ function playDeal(seed: number, secondP: number | null, life = false): Outcome {
     if (d.final || deal.round > b.patience || b.concede === 0 && deal.round >= 2) {
       const say: Say = { kind: 'reject', terms: {} }
       sent = { text: write(r, b.who, say), say, intent: 'reject' }
+      continue
+    }
+    // "Option B is the one we want, but it is above what I can sign off": a preference and an objection, never a yes
+    if (!leaned && options.length > 1 && b.persona !== 'gifted' && chance(r, 0.1)) {
+      leaned = true
+      const say: Say = { kind: 'counter', terms: {}, leans: best.o.label, ourOptions: ours }
+      sent = { text: write(r, b.who, say), say, intent: 'counter' }
       continue
     }
     if (b.persona === 'changer' && !changed && b.want.videos > 1 && chance(r, 0.5)) {

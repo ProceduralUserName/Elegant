@@ -70,6 +70,10 @@ export interface Say {
   oldFee?: number | null
   /** A yes to our option with one add-on taken out of it. */
   drops?: 'usageRightsDays' | 'sparkAdsDays' | 'exclusivityDays'
+  /** names the option it wants and says the price is more than it can approve: a preference, not a yes */
+  leans?: string
+  /** goes back to a length we priced earlier and says yes to that price */
+  back?: { key: 'usageRightsDays' | 'exclusivityDays', days: number, fee: number, bare?: boolean }
   /** How many deliverables the deal is about, when this email does not restate them. */
   packageSize?: number
 }
@@ -183,6 +187,27 @@ export function write(r: Rng, s: Sender, say: Say): string {
       break
     }
     case 'counter': {
+      if (say.leans) {
+        const L = say.leans
+        lines.push(pick(r, [
+          `Option ${L} is the one we want, but it is above what I can sign off. What is the best you can do on ${L}?`,
+          `We like Option ${L} most. It is more than I can approve though. Is that your best price?`,
+          `Option ${L} is our preference, but the price is over what we can approve. Is there any flexibility on the price?`,
+          `Thanks for these. Option ${L} is the one for us, but the price is too high. What's the best you can do?`,
+        ]))
+        break
+      }
+      if (say.back) {
+        const what = say.back.key === 'usageRightsDays' ? 'usage rights' : 'exclusivity'
+        const n = say.back.days
+        if (say.back.bare) { lines.push(pick(r, [`Fine, ${n} days then at your price. Let's go.`, `OK, ${n} days then. Agreed, let's go.`, `Alright, let's stick with ${n} days. We are agreed.`])); break }
+        lines.push(pick(r, [
+          `Fine, ${n} days of ${what} then, at your price. Let's go.`,
+          `OK, we will stick with ${n} days of ${what} at the price you quoted for that. Agreed.`,
+          `Understood. Let's keep the ${what} at ${n} days then, at your earlier price. We are agreed.`,
+        ]))
+        break
+      }
       const ours = say.ourOptions?.[0]
       const fee = say.terms.totalFee
       const pre: string[] = []
