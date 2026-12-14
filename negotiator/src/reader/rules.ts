@@ -1682,6 +1682,20 @@ export function readWithRules(raw: string, ctx: ReadContext): Reading {
     if (!reading.signals.length && !reading.questions.length) reading.signals.push('thanks')
   }
   // answers to a priced change. "Can we do 60 days instead?" after a price for 90 days of usage is about the usage rights;
+  // Our last reply offered to price a right by duration ("tell me how long you would need"): a bare "3 months" answers it.
+  if (ctx.rightAsked && reading.category === 'deal') {
+    const dayTerms = ['usageRightsDays', 'sparkAdsDays', 'exclusivityDays', 'netDays', 'turnaroundDays'] as const
+    const stated = [...new Set([...[...body.matchAll(/\b(\d{1,3})[ -]?days?\b/gi)].map(m => Number(m[1])), ...[...body.matchAll(/\b(\d{1,2})[ -]?months?\b/gi)].map(m => Number(m[1]) * 30), ...(/\b(?:a|one|1) year\b/i.test(body) ? [365] : [])])]
+    if (stated.length === 1 && !dayTerms.some(k => reading.terms[k]) && !reading.unresolved.some(u => (dayTerms as readonly string[]).includes(u.key))
+      && !/\b(?:within|in|after|every|ago|by|net|takes?|wait(?:ed)?)\s+(?:the next )?(?:\d{1,3}[ -]?(?:days?|months?)|a year)\b/i.test(body)
+      && !/\b(?:pay(?:ment)?|invoice|post(?:ed|ing)?|deliver\w*|turnaround|exclusiv\w*|ship\w*|draft)\b/i.test(body)
+      && (/\bhow much\b|\bwhat (?:would|does|is)\b|\bprice\b|\bcost\b|\bquote\b|\badd\b|\bwould (?:need|want|like)\b|\b(?:need|want)\b|\blet'?s (?:do|say|go with)\b|\bplease\b|\bshould (?:do|be enough)\b/i.test(body) || body.trim().split(/\s+/).length <= 6)) {
+      reading.terms[ctx.rightAsked] = { value: stated[0]!, evidence: body.trim().slice(0, 160), basis: 'inferred' }
+      reading.questions = reading.questions.filter(q => !/\b(?:\d{1,3}[ -]?(?:days?|months?)|year)\b/i.test(q.text))
+      if (ctx.phase === 'agreed') { if (!reading.signals.includes('change_terms')) reading.signals.push('change_terms') }
+      else if (reading.intent === 'other' || reading.intent === 'question' || reading.intent === 'inquiry') reading.intent = 'counter'
+    }
+  }
   // "no problem, go ahead" is a yes to the change, not an approval of a video nobody mentioned.
   if (ctx.amending && reading.category === 'deal') {
     const dayTerms = ['usageRightsDays', 'sparkAdsDays', 'exclusivityDays', 'netDays', 'turnaroundDays'] as const

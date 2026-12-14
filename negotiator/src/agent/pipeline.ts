@@ -33,7 +33,7 @@ export function readContext(deal: Deal, creator?: Creator): ReadContext {
   const agreed = deal.status === 'agreed' || deal.status === 'complete' || deal.status === 'cancelled'
   const dayKeys = ['usageRightsDays', 'sparkAdsDays', 'exclusivityDays', 'netDays', 'turnaroundDays'] as const
   const changed = agreed && deal.amendFloor !== null && deal.agreed && deal.lastProposal?.length === 1 ? dayKeys.filter(k => deal.lastProposal![0]!.terms[k] !== deal.agreed!.terms[k]) : []
-  return { lastProposal, knownVideos: lastProposal ? null : deal.position.videos, inThread: deal.turns > 0 || lastProposal !== null, phase: agreed ? 'agreed' : 'negotiating', complete: deal.status === 'complete', agreedFee: deal.agreed?.terms.totalFee, agreedVideos: deal.agreed?.terms.videos, agreedLives: deal.agreed?.terms.liveStreams, pendingWhatIf: !!deal.whatIf, amending: agreed && deal.amendFloor !== null, workStarted: !!deal.closing && (deal.closing.contractSigned || deal.closing.productShipped || deal.closing.briefReceived || deal.closing.contentApproved || deal.closing.revisionsUsed > 0), ...(changed.length === 1 ? { amendDaysKey: changed[0] } : {}), pendingStray: deal.pendingClarify?.find(u => u.key === 'totalFee' && u.stray && u.candidates.length === 1)?.candidates[0] ?? null, ...(creator ? { ourNames: ourNames(creator) } : {}) }
+  return { lastProposal, knownVideos: lastProposal ? null : deal.position.videos, inThread: deal.turns > 0 || lastProposal !== null, phase: agreed ? 'agreed' : 'negotiating', complete: deal.status === 'complete', agreedFee: deal.agreed?.terms.totalFee, agreedVideos: deal.agreed?.terms.videos, agreedLives: deal.agreed?.terms.liveStreams, pendingWhatIf: !!deal.whatIf, amending: agreed && deal.amendFloor !== null, workStarted: !!deal.closing && (deal.closing.contractSigned || deal.closing.productShipped || deal.closing.briefReceived || deal.closing.contentApproved || deal.closing.revisionsUsed > 0), ...(changed.length === 1 ? { amendDaysKey: changed[0] } : {}), rightAsked: deal.rightAsked ?? undefined, pendingStray: deal.pendingClarify?.find(u => u.key === 'totalFee' && u.stray && u.candidates.length === 1)?.candidates[0] ?? null, ...(creator ? { ourNames: ourNames(creator) } : {}) }
 }
 
 /** `second` is the model reader's output when there is one; without it the rules reader stands alone. */
@@ -324,6 +324,7 @@ export function handleInbound(deal: Deal, emailText: string, creator: Creator, s
     }
   }
   if (email) { const v = varyOpening(email, next.lastOpening ?? null); email = v.email; next.lastOpening = v.opening }
+  next.rightAsked = !email ? next.rightAsked ?? null : /tell me how long you would need and I will quote it/.test(email) ? 'usageRightsDays' : /tell me how many days of Spark Ads access/.test(email) ? 'sparkAdsDays' : null
   return { deal: next, reading, decision, email, escalations, events: decision.events }
 }
 

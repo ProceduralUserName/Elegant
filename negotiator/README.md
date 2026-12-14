@@ -1034,6 +1034,24 @@ The simulator's two standing notes were looked at one by one.
 Checks after this round: 680 tests pass; reading and thread sets unchanged; 3,000 simulated deals, every safety
 count 0, no junk or scam mail answered.
 
+## Round fifty-three: a one-person brand over 18 emails
+
+An 18-email thread was written as a potter with a small shop would write it, and read turn by turn.
+
+- "Do you do sponsored TikToks? What does one cost?" made a task for the creator although the reply already gave the
+  rates. Both questions are now answered by the rates themselves.
+- "Can I use the video on my Etsy listing?" was passed to the creator. Use on a shop listing, product page, newsletter
+  or blog is now answered from the usage-rights terms like use on a website.
+- After that answer ("tell me how long you would need and I will quote it"), "How much to add that for 3 months?" was
+  ignored, because the message names no right. The deal now remembers for one turn which right the last reply offered
+  to price, and a lone duration in the answer is bound to it and priced: before agreement as a new offer, after
+  agreement as a priced change. Payment days, posting dates and later messages are not bound.
+- "It's just me, no company really. Tess Okafor, tess@..." was not taken as contract details and the legal name was
+  asked for again. A person who says there is no company, with one name in the message, is now the legal name and
+  the signer. A sign-off name alone, or a company still being registered, is not taken.
+
+687 tests. No change on any corpus, thread set or classification set; 3,000 simulated deals with every safety count 0.
+
 ## Not built yet
 
 - Electronic signature. The agreement is a text draft for the creator to review and send.

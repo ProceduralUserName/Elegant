@@ -4630,3 +4630,61 @@ describe('round fifty-two: a spelled-out first offer is answered, not held on a 
     })
   }
 })
+
+describe('round fifty-three: a one-person brand, shop listings, and a bare duration after a rights offer', () => {
+  it('answers "do you do sponsored TikToks? what does one cost?" with the rates and no task for the creator', () => {
+    const t = say(newDeal('r53a'), 'Hi! Do you do sponsored TikToks? What does one cost?\n\nTess')
+    expect(t.email).toBeTruthy()
+    expect(t.escalations).toHaveLength(0)
+    expect(t.email).not.toMatch(/need to check on your question/)
+  })
+  it('takes an individual with no company as legal name and signer', () => {
+    for (const text of [
+      "It's just me, no company really. Tess Okafor, tess@kilnandclay.example",
+      "I'm a sole trader so it's just my name: Tess Okafor. Email tess@kilnandclay.example",
+      "There's no legal entity, please make it out to me personally - Tess Okafor (tess@kilnandclay.example)",
+    ]) {
+      const t = say(say(confirming().deal, 'Yes, confirmed.').deal, text)
+      expect(t.deal.details.legalName, text).toBe('Tess Okafor')
+      expect(t.deal.details.signerName, text).toBe('Tess Okafor')
+      expect(t.deal.details.signerEmail, text).toBe('tess@kilnandclay.example')
+    }
+  })
+  it('does not take a sign-off or a company still being registered as the legal name', () => {
+    for (const text of ["No company yet, we're still registering. I'll get back to you.\n\nBest Regards,\nTess Okafor", "No company, it's just me.\n\nThanks,\nTess Okafor"]) {
+      const t = say(say(confirming().deal, 'Yes, confirmed.').deal, text)
+      expect(t.deal.details.legalName, text).toBeFalsy()
+    }
+  })
+  it('answers use on a shop listing or newsletter from the usage-rights terms', () => {
+    for (const q of ['Can I use the video on my Etsy listing?', 'Can we use the clip in our email newsletter?', 'Are we allowed to use the video on our Amazon listing?']) {
+      const t = say(confirming().deal, q)
+      expect(t.email, q).toMatch(/needs usage rights/)
+      expect(t.escalations, q).toHaveLength(0)
+    }
+  })
+  it('binds a bare duration to the right the last reply offered to price', () => {
+    const asked = say(confirming().deal, 'Can I use the video on my Etsy listing?')
+    expect(asked.deal.rightAsked).toBe('usageRightsDays')
+    const t = say(asked.deal, 'How much to add that for 3 months?')
+    expect(t.decision.options[0]!.terms.usageRightsDays).toBe(90)
+    expect(t.decision.options[0]!.terms.totalFee).toBeGreaterThanOrEqual(900)
+    const ad = say(confirming().deal, 'Can we use the video in an ad?')
+    expect(ad.deal.rightAsked).toBe('sparkAdsDays')
+    expect(say(ad.deal, '60 days').decision.options[0]!.terms.sparkAdsDays).toBe(60)
+  })
+  it('does not bind payment days or a later message to that right', () => {
+    const asked = say(confirming().deal, 'Can we put the video on our website?')
+    const pay = say(asked.deal, "We'd pay within 30 days. Is that ok?")
+    expect(pay.decision.options[0]?.terms.usageRightsDays ?? null).toBeFalsy()
+    expect(pay.deal.rightAsked ?? null).toBeNull()
+    const later = say(pay.deal, '90 days')
+    expect(later.decision.options[0]?.terms.usageRightsDays ?? null).toBeFalsy()
+  })
+  it('prices the right as a change when the duration comes after agreement', () => {
+    const asked = say(agreed().deal, 'Can we put the video on our website?')
+    const t = say(asked.deal, '6 months please')
+    expect(t.decision.options[0]!.terms.usageRightsDays).toBe(180)
+    expect(t.deal.agreed!.terms.usageRightsDays ?? null).toBeFalsy()
+  })
+})

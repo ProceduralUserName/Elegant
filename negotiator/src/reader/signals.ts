@@ -303,6 +303,13 @@ function readDetails(text: string): Details {
   if (signerName && d.legalName && !sole && d.legalName.startsWith(signerName.split(' ')[0]!)) signerName = undefined
   if (signerName && /\b(?:deliver\w+|dhl|ups|fedex|courier|parcel|package|tracking)\b[^.?!\n]{0,80}\bsigned (?:for )?by\b/i.test(text) && !/\b(?:agreement|contract|signer|signatory)\b[^.?!\n]{0,60}\bsigned by\b/i.test(text)) signerName = undefined
   if (signerName && new RegExp(`${signerName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}[ \\t]+(?:[A-Z][\\w&'-]*[ \\t]+){0,3}(?:${LEGAL_SUFFIX})\\b`).test(text)) signerName = undefined
+  // "It's just me, no company really. Tess Okafor, tess@...": an individual with no company signs under their own name
+  if (!d.legalName && (!signerName || text.includes(signerName)) && /\b(?:no (?:company|legal entity|business name|registered (?:company|business))|(?:it'?s|its|it is) just me\b|just (?:me|my (?:own )?name)\b|sole (?:trader|proprietor)|as an individual|i'?m an individual|(?:to|as|in) (?:me|my (?:own )?name) personally|in my own name|i sign (?:for )?myself|not (?:a |an )?(?:registered|incorporated))(?! yet| at the moment| right now| for now)/i.test(text) && !/\b(?:still|being|in the process of) (?:registering|registered|incorporat\w+|setting up)/i.test(text)) {
+    const body = text.replace(/\b(?:(?:best|kind|warm) (?:regards|wishes)|regards|cheers|thanks|thank you|best|sincerely)[,!.]?\s*\n?\s*[A-Z][a-z'’-]+(?: [A-Z][a-z'’-]+)?\s*$/i, '')
+    const names = [...body.matchAll(/(?:^|[.:,;(\n-]\s*|\b(?:name(?: is|:)?|to|me,?|is) )([A-Z][a-z'’-]+ [A-Z][a-z'’-]+)(?=\s*(?:[.,;)\n(]|$|[\w.+-]+@|at [\w.+-]+@|-\s))/g)].map(m => m[1]!)
+      .filter(n => !/^(?:No|Hi|Hey|Hello|Thanks|Thank|Dear|Best|Kind|Warm|Many|Sole|Just|Email|Please|Sounds|Looking)\b/.test(n) && !/\b(?:Regards|Wishes|Trader|Company|Name|Entity)$/.test(n))
+    if (names.length && new Set(names).size === 1) { d.legalName = names[0]!; if (!signerName) signerName = names[0]!; if (!d.signerEmail && emails.length === 1) d.signerEmail = emails[0]![0] }
+  }
   if (signerName && !/^(?:The|Our|My|We|I|It|Please|You|Your|This|That|Legal|Finance|Contract|Agreement|Docusign|DocuSign|I'll|I'm|I've|I'd|We'll|We're|We've|Not|No|Still|TBC|TBD|Unknown|Whoever|Someone|Details)$/.test(signerName.split(' ')[0]!)) d.signerName = signerName
 
   const strict = /\b(1Z[0-9A-Z]{8,16}|9[2-5]\d{20,24}|[A-Z]{2}\d{9,11}[A-Z]{2})\b/.exec(text)

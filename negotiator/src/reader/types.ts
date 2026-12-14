@@ -261,6 +261,8 @@ export interface ReadContext {
   workStarted?: boolean
   /** the one term counted in days that the priced change alters, when there is exactly one */
   amendDaysKey?: 'usageRightsDays' | 'sparkAdsDays' | 'exclusivityDays' | 'netDays' | 'turnaroundDays'
+  /** our last reply offered to price this right by duration */
+  rightAsked?: 'usageRightsDays' | 'sparkAdsDays'
   agreedVideos?: number
   agreedLives?: number
   /** The agreed deal is delivered and paid: a request for more videos is a new booking. */
