@@ -89,7 +89,7 @@ export interface Reading {
   /** Packages the brand set out side by side to have each priced ("A: 2 videos with 60 days usage. B: 3 videos ..."). */
   packages?: Partial<Record<TermKey, number>>[]
   /** "If we changed to 3 videos, how does the price change?": a count to price beside the current request, not instead of it. */
-  whatIf?: { videos: number }
+  whatIf?: { videos?: number, turnaroundDays?: number }
   /** Product offered in place of a fee, with no cash on the table. */
   productOnly?: boolean
   /** "90 days is fine": a length in days with no term named; the engine ties it to the one length under discussion. */
@@ -172,6 +172,10 @@ export interface Reading {
   mayCancel?: boolean
   /** The brand takes back a cancellation: "we are NOT cancelling, the deal is on". */
   retractsCancel?: boolean
+  /** asks for the rush without saying how many days */
+  rushAsk?: boolean
+  /** says the rush is not needed: standard timing */
+  noRush?: boolean
   /** says a campaign that was put on hold is back on */
   resumes?: boolean
   /** The brand pauses an agreed deal and says it is not cancelled. */

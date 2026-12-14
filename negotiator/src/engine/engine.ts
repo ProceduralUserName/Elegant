@@ -437,7 +437,8 @@ export function decide(dealIn: Deal, reading: Reading, policy: Policy): { decisi
 
   // "If we changed to 3 videos instead of 2, how does the price change?": priced beside the current request, which stays
   if (reading.whatIf && !picked && !feeStated && !reading.budgetMax && !clarify.length && deal.status === 'open' && deal.amendFloor === null && offered.videos) {
-    const variants = [resolve({ ...offered, totalFee: null }, policy), resolve({ ...offered, totalFee: null, videos: reading.whatIf.videos }, policy)]
+    const wi = reading.whatIf
+    const variants = [resolve({ ...offered, totalFee: null }, policy), resolve({ ...offered, totalFee: null, ...(wi.videos ? { videos: wi.videos } : {}), ...(wi.turnaroundDays ? { turnaroundDays: wi.turnaroundDays } : {}) }, policy)]
     if (variants.every(t => t && clamp(t, policy).changes.length === 0)) {
       const ask = deal.lastAsk ?? nextAsk(null, deal.round, 0, policy)
       const options = variants.map((t, i) => { const o = priceOption('full', t!, ask, policy, deal.category); o.label = 'AB'[i]!; return o })

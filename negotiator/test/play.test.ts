@@ -3904,3 +3904,46 @@ describe('round thirty-five: a trade asked for is not a term given', () => {
     expect(t.email).toMatch(/1 video: \$650/)
   })
 })
+
+describe('round thirty-six: work in person, and a rush', () => {
+  it('a budget that also pays for an event is not taken as the fee for the videos', () => {
+    const t = say(newDeal('r36a'), "Hi Maya, Priya from Solstice Swim. We want 3 TikToks, plus you'd attend our launch event in Miami on Feb 14. Budget $4,000 all in, travel covered.")
+    expect(t.decision.action).toBe('COUNTER')
+    expect(t.decision.options[0]!.terms.totalFee).toBe(1950)
+    expect(t.email).toMatch(/On the event: appearing in person is not something I can quote/)
+    expect(t.escalations.join(' ')).toMatch(/launch event/)
+  })
+  it('"live by this Friday - product arrives Wednesday" is a two-day turnaround, held to the minimum', () => {
+    const t = say(newDeal('r36b'), 'Hi Maya, Ines from Casa Verde plants. 1 video, $700. But we need it live by this Friday - product arrives Wednesday.')
+    expect(t.reading.terms.turnaroundDays?.value).toBe(2)
+    expect(t.decision.options[0]!.terms.turnaroundDays).toBe(3)
+    expect(t.email).toMatch(/the least I can work with on turnaround is 3 days/)
+  })
+  const rush = (id: string): Turn => {
+    const t = say(newDeal(id), 'Hi Maya, Jo from Peak. 1 video, what is your rate?')
+    return say(t.deal, 'How much is the rush?')
+  }
+  it('"how much is the rush?" prices it beside the standard quote, each with its own posting time', () => {
+    const t = rush('r36c')
+    expect(t.decision.options.map(o => o.terms.turnaroundDays)).toEqual([14, 3])
+    expect(t.email).toMatch(/Option A: 1 video, posted within 14 days of receiving the product: \$650/)
+    expect(t.email).toMatch(/Option B: 1 video, posted within 3 days of receiving the product: \$825/)
+    expect(t.email).not.toMatch(/Posting within/)
+  })
+  it('"no rush, standard timing is fine. Confirmed." closes on the standard option', () => {
+    const t = say(rush('r36d').deal, 'no rush on our side, standard timing is fine. Confirmed.')
+    expect(t.decision.action).toBe('ACCEPT')
+    expect(t.deal.agreed!.terms.turnaroundDays).toBe(14)
+    expect(t.deal.agreed!.terms.totalFee).toBe(650)
+  })
+  it('"let\'s do the rush one. Confirmed." closes on the rush option', () => {
+    const t = say(rush('r36e').deal, "Let's do the rush one. Confirmed.")
+    expect(t.decision.action).toBe('ACCEPT')
+    expect(t.deal.agreed!.terms.turnaroundDays).toBe(3)
+    expect(t.deal.agreed!.terms.totalFee).toBe(825)
+  })
+  it('a bare "confirmed" with both on the table is asked which', () => {
+    const t = say(rush('r36f').deal, 'Confirmed.')
+    expect(t.deal.agreed).toBeNull()
+  })
+})

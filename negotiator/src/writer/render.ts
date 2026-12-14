@@ -20,10 +20,12 @@ export function describeTerms(t: FullTerms, includedRevisions: number): string[]
   return [parts.join(', '), pay.join(' plus ')]
 }
 
-function optionLine(o: Option, creator: Creator, withLabel: boolean): string {
+function optionLine(o: Option, creator: Creator, withLabel: boolean, withPosting = false): string {
   const [what, pay] = describeTerms(o.terms, creator.policy.rateCard.includedRevisions)
-  return `${withLabel ? `Option ${o.label}: ` : ''}${what}: ${pay}`
+  return `${withLabel ? `Option ${o.label}: ` : ''}${what}${withPosting ? `, posted within ${days(o.terms.turnaroundDays)} of receiving the product` : ''}: ${pay}`
 }
+/** Options that differ in turnaround say so each on its own line, and the shared line leaves posting out. */
+const postingDiffers = (opts: Option[]) => opts.length > 1 && new Set(opts.map(o => o.terms.turnaroundDays)).size > 1
 
 let SPREAD: number | undefined
 let DATES: string[] | undefined
@@ -32,9 +34,10 @@ let WHAT_IF = ''
 let ME = true
 const v = (representative: string, mine: string) => ME ? mine : representative
 const listed = (xs: string[]) => xs.length === 1 ? xs[0]! : xs.slice(0, -1).join(', ') + ' and ' + xs.at(-1)
-function paymentLine(t: FullTerms, creator: Creator): string {
+function paymentLine(t: FullTerms, creator: Creator, noPosting = false): string {
   const upfront = t.upfrontPct >= 100 ? 'Payment in full upfront' : t.upfrontPct <= 0 ? `Payment net ${t.netDays} after posting` : `${t.upfrontPct}% upfront, balance net ${t.netDays}`
   const rev = `${plural(t.revisions, 'round')} of revisions included${t.videos >= 2 ? ' per video' : ''}`
+  if (noPosting) return `${upfront}. ${rev}.`
   if (DATES?.length) return `${upfront}. Posting on ${listed(DATES)}, as you asked, provided the product arrives at least ${days(t.turnaroundDays)} before ${DATES.length === 1 ? 'then' : 'the first date'}. ${rev}.`
   if (SPREAD && t.videos >= 2) return `${upfront}. Posting: the first video within ${days(t.turnaroundDays)} of receiving the product and the rest spread out as you asked, the last within ${days(SPREAD)}. ${rev}.`
   return `${upfront}. Posting within ${days(t.turnaroundDays)} of receiving the product. ${rev}.`
@@ -281,8 +284,8 @@ export function render(decision: Decision, deal: Deal, creator: Creator, answers
         : opening
           ? pick(['Thanks for the details. Here is what I can do:', 'Thanks for sending this over. Based on what you have outlined:', 'Appreciate the detail. Here is how I can make this work:'], seed)
           : pick(['Thanks for coming back to me. I have sharpened the numbers:', 'Understood. Here is where I can get to:', 'Thanks. I have looked at this again and can do the following:'], seed), '')
-      for (const o of opts) lines.push(optionLine(o, creator, opts.length > 1))
-      lines.push('', paymentLine(opts[0]!.terms, creator), '')
+      for (const o of opts) lines.push(optionLine(o, creator, opts.length > 1, postingDiffers(opts)))
+      lines.push('', paymentLine(opts[0]!.terms, creator, postingDiffers(opts)), '')
       const hybrid = opts.find(o => o.kind === 'hybrid')
       if (hybrid && opts.length > 1 && !opts.some(o => o.kind !== 'hybrid' && o.terms.commissionPct)) lines.push(`Option ${hybrid.label} swaps part of the fixed fee for a commission on the sales the content drives.`, '')
       for (const c of decision.changes) {
@@ -341,14 +344,14 @@ export function render(decision: Decision, deal: Deal, creator: Creator, answers
       // a note that ends in a colon introduces the offer: nothing goes between the two
       if (!lead) answerBlock()
       if (lead) {
-        for (const o of opts) lines.push(optionLine(o, creator, opts.length > 1))
-        lines.push('', paymentLine(opts[0]!.terms, creator), '', opts.length > 1 ? 'Let me know which option works and I will send the agreement over.' : 'If that works, reply to confirm and I will send the agreement over.', '')
+        for (const o of opts) lines.push(optionLine(o, creator, opts.length > 1, postingDiffers(opts)))
+        lines.push('', paymentLine(opts[0]!.terms, creator, postingDiffers(opts)), '', opts.length > 1 ? 'Let me know which option works and I will send the agreement over.' : 'If that works, reply to confirm and I will send the agreement over.', '')
         answerBlock()
       } else if (opts.length && (decision.notes.some(n => n === 'chase' || n === 'handoff' || n === 'nudge' || n === 'reminder' || n === 'frustrated' || n === 'no_worries') || answers.some(a => a.text === '' && /\b(?:total|price|cost|number|figure|damage|how much)\b/i.test(a.question.text)))) {
         // they may not have the earlier email to hand: put the numbers in front of them again
         lines.push(opts.length > 1 ? 'Here is where we stand:' : 'Here is where we stand. What I can offer is:')
-        for (const o of opts) lines.push(optionLine(o, creator, opts.length > 1))
-        lines.push('', paymentLine(opts[0]!.terms, creator), '', opts.length > 1 ? 'Let me know which option works and I will send the agreement over.' : 'If that works, reply to confirm and I will send the agreement over.')
+        for (const o of opts) lines.push(optionLine(o, creator, opts.length > 1, postingDiffers(opts)))
+        lines.push('', paymentLine(opts[0]!.terms, creator, postingDiffers(opts)), '', opts.length > 1 ? 'Let me know which option works and I will send the agreement over.' : 'If that works, reply to confirm and I will send the agreement over.')
       } else if (opts.length && !decision.notes.includes('english')) lines.push(opts.length > 1 ? 'The options I sent still stand, so let me know which one works for you.' : 'The offer I sent still stands, so let me know if it works for you.')
       break
     }

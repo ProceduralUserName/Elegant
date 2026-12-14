@@ -2,7 +2,7 @@ import type { Creator } from '../domain/creator.ts'
 import type { Deal } from '../domain/deal.ts'
 import { days, type FullTerms } from '../domain/terms.ts'
 import type { Question, QuestionCategory } from '../reader/types.ts'
-import { BOT_Q, BONUS_OFFER, CONTENT_NOTE, DEADLINE_STATED, EACH_OR_ALL, HANGS, ONLY_IF, PART_CANCEL, MEET_MIDDLE, PAY_PROMISE, RECAP_Q, SHIP_DELAY, YES_EXCEPT, offPlatform } from '../reader/rules.ts'
+import { EVENT_ASK, BOT_Q, BONUS_OFFER, CONTENT_NOTE, DEADLINE_STATED, EACH_OR_ALL, HANGS, ONLY_IF, PART_CANCEL, MEET_MIDDLE, PAY_PROMISE, RECAP_Q, SHIP_DELAY, YES_EXCEPT, offPlatform } from '../reader/rules.ts'
 
 const usd = (n: number) => '$' + n.toLocaleString('en-US', { minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2 })
 
@@ -496,6 +496,8 @@ export function answerQuestions(questions: Question[], creator: Creator, ratesCo
     // a date to hit, or a rush: what we can say is how the timing works
     if (!agreed && /\brush\b|expedit|faster turnaround|\bsooner\b|\b(?:live|posted|up|done|ready) (?:before|by|in time)\b|in time for|before (?:the |our )?launch|\bdoable\b|\b(?:post|posting|go live|deliver|film|shoot|turn (?:it|this|them) around|have (?:it|them|this) (?:up|live|ready|done|out)) (?:by|before)\b|\bby then\b|\b(?:make|hit|meet) (?:that|the|this|our) (?:date|deadline|timeline)\b/.test(q) || (!agreed && DEADLINE_STATED.test(q))) {
       const n = terms?.turnaroundDays ?? 14
+      // already at the fastest there is: the rush is in the figure shown, and there is nothing faster to offer
+      if (n <= l.minTurnaroundDays) return { question, text: `On timing: this is priced with the fastest turnaround I can offer, ${days(n)} from the product arriving, and the fee shown includes the rush. The date itself depends on when the product reaches ${me ? 'me' : creator.handle}.` }
       return { question, text: `On timing: content goes live within ${days(n)} of the product arriving, so a fixed date depends mostly on when the product reaches ${me ? 'me' : creator.handle}. A faster turnaround is available at a rush rate, down to ${days(l.minTurnaroundDays)} from arrival; tell me how many days you need and I will quote it.` }
     }
     // "can you repost it at a better time?" asks the creator to post again: hers to decide
@@ -523,6 +525,8 @@ export function answerQuestions(questions: Question[], creator: Creator, ratesCo
     if (question.category === 'payment' && terms && /upfront|deposit|when|due|on (?:signature|signing|delivery)|after|before|net\b|terms|balance/.test(q)) {
       return { question, text: terms.upfrontPct >= 100 ? 'Payment is due in full on signing the agreement.' : terms.upfrontPct <= 0 ? `Payment is due net ${terms.netDays} from invoice.` : `The ${terms.upfrontPct}% upfront is due on signing the agreement, and the balance is due net ${terms.netDays} from invoice.` }
     }
+    if (EVENT_ASK.test(q) && !agreed)
+      return { question, text: me ? 'On the event: appearing in person is not something I can quote in this email, so the figures here are for the TikTok videos only. I will come back to you on the event separately.' : `On the event: an appearance in person is not something I can quote, so the figures here are for the TikTok videos only. I am confirming that with ${creator.handle} and will follow up separately.`, tell: true }
     if (DIRECT_ASK.test(q) && !BOT_Q.test(q))
       return { question, text: me ? 'On speaking directly: you are dealing with me, and I approve every agreement myself before it is signed. If you would rather talk it through, tell me and I will come back to you personally.' : `On speaking directly: I have passed that on to ${creator.handle}, who will come back to you personally.`, tell: true }
     if (question.category === 'other' && BOT_Q.test(q) && /\b(?:you|u|this|am i|is (?:this|that|it)|talking|speaking|writing|bot or|human or)\b/.test(q)) {

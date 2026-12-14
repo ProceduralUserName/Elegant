@@ -795,6 +795,15 @@ The simulator learned the first of these: about one brand in twenty now asks whe
 
 Tests 549/549.
 
+### Round thirty-six: work in person, and a rush
+
+- **"3 TikToks, plus you'd attend our launch event in Miami. Budget $4,000 all in"** was confirmed as "3 videos: $4,000" with no word about the event. A yes would have closed a deal the brand believed included an appearance. An event, a shoot or a trip is not priced here: a figure that pays for one is no longer taken as the fee for the videos, the videos are quoted on their own, the reply says the event is outside this quote, and the creator is told.
+- **"We need it live by this Friday - product arrives Wednesday"** was confirmed at the standard fourteen days, and "approved" then closed it. Two weekdays in one message are now read as the turnaround they imply (two days here, held to the three-day minimum and priced as a rush).
+- **"How much is the rush?"** got the general paragraph about timing and no figure. With a quote on the table it now gets two options side by side, standard and rush, each line carrying its own posting time. "No rush, standard timing is fine" picks the first and "the rush one" the second. The quote on the table is never replaced by the rush price on a question alone.
+- The shared terms line used to print one posting time for all options. Options that differ in turnaround now each state their own.
+
+Tests 555/555.
+
 ## Not built yet
 
 - Electronic signature. The agreement is a text draft for the creator to review and send.

@@ -5,7 +5,7 @@ import { decide, nudge, type Decision } from '../engine/engine.ts'
 import { priceOption } from '../engine/counter.ts'
 import { readWithLlm, type LlmReaderConfig } from '../llm/reader.ts'
 import { reconcile, type SecondReading } from '../reader/reconcile.ts'
-import { readWithRules } from '../reader/rules.ts'
+import { EVENT_ASK, readWithRules } from '../reader/rules.ts'
 import type { ReadContext, Reading, Signal } from '../reader/types.ts'
 import { answerQuestions, DIRECT_ASK, postingDates, statusText, STATUS_Q, topicLabel } from '../writer/answers.ts'
 import { render, varyOpening } from '../writer/render.ts'
@@ -114,6 +114,28 @@ export function handleInbound(deal: Deal, emailText: string, creator: Creator, s
       }
     }
   }
+  // "how much is the rush?": priced at the fastest turnaround there is
+  if (!deal.agreed && !reading.terms.turnaroundDays) {
+    const min = creator.policy.limits.minTurnaroundDays
+    const tabled = deal.lastProposal?.[0]?.terms.turnaroundDays
+    const feeNamed = !!(reading.terms.totalFee || reading.feePerVideo || reading.budgetMax)
+    // a standard and a rush option on the table: "no rush" picks the one, "the rush one" the other
+    const lp = deal.lastProposal
+    const pair = lp && lp.length === 2 && lp[0]!.terms.turnaroundDays !== lp[1]!.terms.turnaroundDays && lp[0]!.terms.videos === lp[1]!.terms.videos ? [...lp].sort((a, b) => a.terms.turnaroundDays - b.terms.turnaroundDays) : null
+    const wantsRush = /\b(?:the|with(?: the)?|go(?:ing)? with(?: the)?|take the|do the|choose the|pick the|want the|need the) (?:rush|faster|fast|quick(?:er)?|express)(?: one| option| version| turnaround| delivery)?\b|\brush (?:it|please|works|is good|is fine)\b/i.test(emailText) && !reading.noRush && !/\?/.test(emailText)
+    if (pair && (!reading.acceptedOption || reading.acceptedOption === 'ANY') && (reading.noRush || wantsRush) && !feeNamed) reading.acceptedOption = (reading.noRush ? pair[1]! : pair[0]!).label
+    else if (reading.rushAsk && tabled !== undefined && tabled > min && !feeNamed && !reading.affirms && !reading.acceptedOption) {
+      // asked about with a quote on the table: priced beside it, and the quote stays
+      if (!reading.whatIf) reading.whatIf = { turnaroundDays: min }
+    } else if (reading.rushAsk && feeNamed && (tabled === undefined || tabled > min)) {
+      // "$700 + rush, what's the total?": the rush is wanted, so it is in the package
+      reading.terms.turnaroundDays = { value: min, evidence: 'rush', basis: 'inferred' }
+      if (reading.intent === 'question' || reading.intent === 'other') reading.intent = 'counter'
+    } else if (reading.noRush && deal.lastProposal?.some(o => o.terms.turnaroundDays < Math.max(14, creator.policy.rateCard.rushThresholdDays))) {
+      // "no rush, standard timing is fine" with a rush price on the table: back to the standard turnaround
+      reading.terms.turnaroundDays = { value: Math.max(14, creator.policy.rateCard.rushThresholdDays), evidence: 'no rush', basis: 'explicit' }
+    }
+  }
   const result = decide(deal, reading, creator.policy)
   let { decision } = result
   const next = result.deal
@@ -193,10 +215,14 @@ export function handleInbound(deal: Deal, emailText: string, creator: Creator, s
   // a date to hit or a rush asked about in passing: the timing is always worth a straight answer
   const TIMING = /\brush\b|expedit|\b(?:live|posted|up) (?:before|by)\b|in time for|before (?:the |our )?launch/i
   if (!next.agreed && !asked.some(q => TIMING.test(q.text))) { const s = emailText.split(/(?<=[.!?\n])\s+/).find(x => TIMING.test(x) && /\?|\bneed to know\b|\brush (?:fee|option|rate)\b|^\s*(?:is|are|do|does|can|could|will|would) /i.test(x)); if (s) asked = [...asked, { text: s.trim().slice(0, 200), category: 'availability' }] }
+  // a standard and a rush option priced side by side already say what the rush costs
+  if (decision.options.length > 1 && new Set(decision.options.map(o => o.terms.turnaroundDays)).size > 1) asked = asked.filter(q => !TIMING.test(q.text) && !/\brush\b/i.test(q.text))
   // "we'd like both live by end of January": said, not asked, before anything is agreed; the timing is still answered
   if (!next.agreed && reading.provides.postDate && ['COUNTER', 'CONFIRM', 'REPLY'].includes(decision.action) && !asked.some(q => TIMING.test(q.text) || q.category === 'availability')) asked = [...asked, { text: `can the content be live by ${reading.provides.postDate}?`, category: 'availability' }]
   // "I want to speak to Maya directly": said to the creator's own address, it is answered and the creator is told
   { const s = emailText.split(/(?<=[.!?\n])\s+/).find(x => DIRECT_ASK.test(x)); if (s && !asked.some(q => DIRECT_ASK.test(q.text))) asked = [...asked, { text: s.trim().slice(0, 200), category: 'other' }] }
+  // "plus you'd attend our launch event": not priced here; said so, and the creator is told
+  { const s = emailText.split(/(?<=[.!?\n])\s+/).find(x => EVENT_ASK.test(x)); if (s && !next.agreed && !next.log.includes('event asked')) { next.log.push('event asked'); asked = [...asked.filter(q => !EVENT_ASK.test(q.text)), { text: s.trim().slice(0, 200), category: 'other' }] } }
   const po = next.agreed ? emailText.split(/(?<=[.!?\n])\s+/).find(s => /(?<![\w-])(?:PO|P\.O\.|purchase order)\b[^?]*$/i.test(s) && /\d/.test(s) && !/\?/.test(s)) : undefined
   const poRef = po ? /\b(?:PO|P\.O\.)[\s#:.-]*(?:number|no\.?|ref(?:erence)?)?[\s#:.-]*(?:is\s+)?([A-Z0-9][A-Z0-9-]{2,})/i.exec(po)?.[1]?.toUpperCase() ?? po.trim().toLowerCase() : null
   if (po && poRef && !next.log.includes(`po reference: ${poRef}`)) { next.log.push(`po reference: ${poRef}`); asked = [...asked, { text: po.trim().slice(0, 200), category: 'payment' }] }

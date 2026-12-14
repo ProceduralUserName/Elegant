@@ -540,6 +540,11 @@ export const DEADLINE_STATED = new RegExp(`\\b(?:need|needs|want|wants|must|has 
 export const DEADLINE_WORDS = new RegExp(`\\b(?:by|before)\\s+${DATE_WORD}`)
 const OFF_PLATFORM = /\b(?:stor(?:y|ies)) (?:mention|shout-?out|feature|tag|post|set|slides?|frames?)s?\b|\b(?:mention|shout-?out|feature|tag|post)\w* (?:us |it |the product )?(?:in|on) (?:a |your |her |an? \w+ )?stor(?:y|ies)\b|\b(?:ig|insta|instagram|facebook|fb|snapchat|pinterest)\s+(?:stor(?:y|ies)|posts?|carousels?|feed posts?|reels?)\b|\bstor(?:y|ies)\s+(?:on|for|to)\s+(?:(?:your|her|maya'?s?)\s+)?(?:ig|insta|instagram|facebook|fb|snapchat)\b|\byoutube\s+shorts?\b|\byt shorts?\b|\b(?:cross-?post\w*|post(?:ed|ing)?|share|upload)\b[^.?!]{0,30}\b(?:on|to)\s+(?:(?:your|her|maya'?s?)\s+)?(?:ig|insta|instagram|facebook|fb|youtube|snapchat)\b/
 /** A deliverable on another platform asked of the creator ("add 2 stories on IG"), not the brand reposting on its own pages. */
+/** "plus you'd attend our launch event in Miami", "and a photo shoot at our studio": work done in person */
+export const EVENT_ASK = /\b(?:attend(?:ing|ance)?|appear(?:ing|ance)? at|come (?:to|along to)|join us (?:at|for)|host(?:ing)?|be (?:at|present at)|fly (?:out |down |you (?:out )?)?(?:to|for))\b[^.?!\n]{0,40}\b(?:event|launch|party|dinner|pop-?up|opening|trade ?show|conference|festival|panel|retreat|trip)\b|\b(?:in-person|in person) (?:appearance|event|shoot|meet(?:ing|-?up)?)\b|\b(?:photo ?shoot|brand trip|press trip|store appearance|meet and greet)\b/i
+const NO_RUSH = /\bno rush\b|\bnot (?:a |in a(?:ny)? )?rush\b|\bdon'?t (?:need (?:the |a )?rush|rush)\b|\bwithout (?:the |a )?rush\b|\b(?:skip|drop|forget|leave out|no need for) (?:the |a )?rush\b|\b(?:standard|normal|regular|usual) (?:timing|turnaround|timeline|delivery)\b/i
+const WEEKDAY: Record<string, number> = { mon: 1, tues: 2, wednes: 3, thurs: 4, fri: 5, satur: 6, sun: 0 }
+
 export function offPlatform(lower: string): boolean {
   return OFF_PLATFORM.test(lower)
     && !/\bour (?:own )?(?:ig|insta|instagram|facebook|fb|youtube|page|channels?|accounts?|socials?|stories|feed|tiktok)\b|\brepost|re-?share|\bwe(?:'d| would| will| can| could| may| might| want to| plan to|'ll)? (?:like to )?(?:also )?(?:post|share|use|upload)\b|\b(?:saw|seen|found|loved?|watched|noticed|came across|follow\w*|followers?)\b/.test(lower)
@@ -1531,6 +1536,30 @@ export function readWithRules(raw: string, ctx: ReadContext): Reading {
   // "is there a discount if we pay everything upfront?" asks about a discount; it does not change the payment terms
   const up = reading.terms.upfrontPct
   if (up && /\?/.test(up.evidence) && /discount|cheaper|money off|better (?:price|rate|deal)|lower (?:price|rate|fee)/i.test(up.evidence)) delete reading.terms.upfrontPct
+  if (ctx.phase !== 'agreed') {
+    // "3 TikToks plus you'd attend our launch event. Budget $4,000 all in": the figure pays for more than the videos,
+    // so it is not an offer for the videos alone
+    // (asked as a question beside the offer, "could you also come to our launch party?", it leaves the offer alone)
+    const eventSaid = body.split(/(?<=[.!?\n])\s+/).find(x => EVENT_ASK.test(x))
+    if (eventSaid && !/\?\s*$/.test(eventSaid.trim()) && !/\b(?:no need to|don'?t need to|not asking you to|without (?:you )?(?:attending|having to))\b/i.test(body)) {
+      delete reading.terms.totalFee
+      reading.feePerVideo = null
+      reading.budgetMax = null
+    }
+    // "we need it live by this Friday - product arrives Wednesday": two days from arrival to posting
+    if (!reading.terms.turnaroundDays) {
+      const arr = /\b(?:arriv\w+|deliver\w+|gets? (?:to you|there|in)|lands?|reach\w* you|(?:be )?with you)\b[^.?!\n]{0,20}?\b(?:on |by |this |next )*(mon|tues|wednes|thurs|fri|satur|sun)day\b/i.exec(body)
+      const live = /\b(?:live|posted|up|published|out|online)\b[^.?!\n]{0,12}?\b(?:by|on|before)\s(?:this |next |the coming )?(mon|tues|wednes|thurs|fri|satur|sun)day\b/i.exec(body)
+      if (arr && live) {
+        const gap = (WEEKDAY[live[1]!.toLowerCase()]! - WEEKDAY[arr[1]!.toLowerCase()]! + 7) % 7 || 7
+        reading.terms.turnaroundDays = { value: gap, evidence: live[0], basis: 'inferred' }
+      }
+    }
+    // "how much is the rush?", "$700 + rush, what's the total?": the rush is asked for with no number of days
+    if (!reading.terms.turnaroundDays && /\bhow much\b[^.?!\n]{0,20}\brush\b|\brush (?:fee|rate|price|cost|charge|option|delivery|turnaround)\b|\+ ?(?:the )?rush\b|\b(?:with|plus|and|including|add) (?:the |a )?rush\b|\bwhat(?:'s| is| would be) the rush\b|\brush it\b|\bfastest (?:you can|possible|turnaround)\b|\bas (?:fast|soon|quickly) as (?:you can|possible)\b/i.test(body) && !NO_RUSH.test(body)) reading.rushAsk = true
+    // "no rush on our side, standard timing is fine"
+    if (!reading.terms.turnaroundDays && NO_RUSH.test(body)) reading.noRush = true
+  }
   // "100% upfront for 5% off - can you do that?": full payment is offered only in trade for a lower fee
   {
     const trade = /\b(?:upfront|up front|up-front|in advance|in full)\b[^.!?\n]{0,30}\b(?:for|in exchange for|in return for|if (?:you|we get)|and you|gets? us|with)\b[^.!?\n]{0,25}\b(?:\d{1,2} ?(?:%|percent) (?:off|less|discount)|(?:a |some )?discount|(?:a )?lower (?:price|fee|rate)|money off)|\b(?:\d{1,2} ?(?:%|percent) (?:off|less|discount)|discount)\b[^.!?\n]{0,40}\b(?:for|if|in exchange for|in return for|when)\b[^.!?\n]{0,30}\b(?:upfront|up front|up-front|in advance|in full)\b/i.exec(body)
