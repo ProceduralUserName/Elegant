@@ -1611,7 +1611,7 @@ describe('round fourteen: requirements in an offer, titles, and saying things tw
 
   it('answers a posting-time question asked beside draft feedback', () => {
     const t = say(agreed().deal, 'Draft looks good overall, but please cut the intro to 3 seconds and remove the background music. Also, can you post it at 6pm EST on Friday rather than in the morning?')
-    expect(t.email).toMatch(/passed the changes on/)
+    expect(t.email).toMatch(/(?:passed|noted) the changes/)
     expect(t.escalations.join(' ')).toMatch(/6pm EST on Friday/)
   })
 
@@ -4686,5 +4686,77 @@ describe('round fifty-three: a one-person brand, shop listings, and a bare durat
     const t = say(asked.deal, '6 months please')
     expect(t.decision.options[0]!.terms.usageRightsDays).toBe(180)
     expect(t.deal.agreed!.terms.usageRightsDays ?? null).toBeFalsy()
+  })
+})
+
+describe('round fifty-four: an agency thread of 19 emails', () => {
+  const offer = 'Hi Maya, Jo at Kettle Co. We would like 2 TikTok videos with 30 days usage rights and 30 days of spark ads. What is your rate?'
+  it('never takes turning down one part of the offer as turning down the deal', () => {
+    for (const [text, key] of [
+      ['We will pass on the usage rights, just the videos please.', 'usageRightsDays'],
+      ["We'll pass on the spark ads but keep the usage.", 'sparkAdsDays'],
+      ['Client declined the usage rights.', 'usageRightsDays'],
+      ['The spark ads are a no from us.', 'sparkAdsDays'],
+      ["We're going to hold off on spark ads for now.", 'sparkAdsDays'],
+      ["We can't afford the usage rights.", 'usageRightsDays'],
+    ] as const) {
+      const t = say(say(newDeal('r54a'), offer).deal, text)
+      expect(t.deal.status, text).toBe('open')
+      expect(t.decision.action, text).toBe('COUNTER')
+      expect(t.decision.options[0]!.terms[key], text).toBe(0)
+      expect(t.decision.options[0]!.terms.videos, text).toBe(2)
+    }
+    const gone = say(say(newDeal('r54b'), offer).deal, "We'll pass, thanks.")
+    expect(gone.deal.status).toBe('lost')
+  })
+  it('does not cancel an agreed deal when the brand passes on a quoted extra', () => {
+    const quoted = say(agreed().deal, 'Also they would like you to not post for other tea brands for 2 weeks after. Is that a problem?')
+    expect(quoted.email).toMatch(/For reference only/)
+    expect(quoted.email).toMatch(/category exclusivity for 14 days/)
+    expect(quoted.escalations).toHaveLength(0)
+    for (const text of ["Thanks. We'll pass on the exclusivity.", "ok skip the exclusivity then, they don't want to pay for it."]) {
+      const t = say(quoted.deal, text)
+      expect(t.deal.status, text).toBe('agreed')
+      expect(t.email, text).toMatch(/nothing changes/)
+      expect(t.deal.agreed!.terms.exclusivityDays, text).toBe(0)
+    }
+  })
+  it('prices a right the brand says it needs after agreement, for reference, and keeps the agreement', () => {
+    for (const text of ['We need 30 days exclusivity in the tea category.', 'The client would also like 60 days of usage rights.', 'Can you agree not to work with competitors for 30 days?']) {
+      const t = say(agreed().deal, text)
+      expect(t.email, text).toMatch(/For reference only/)
+      expect(t.deal.agreed!.terms.totalFee, text).toBe(900)
+      expect(t.escalations, text).toHaveLength(0)
+    }
+    expect(say(agreed().deal, 'As agreed we need the 30 days exclusivity.').email).not.toMatch(/For reference only/)
+  })
+  it('reads a signer introduced with a title after "their"', () => {
+    const t = say(say(confirming().deal, 'Yes, confirmed.').deal, 'Legal entity is Brisk Hydration Inc. Signer is their CMO Dana Whitfield, dana.whitfield@briskhydration.example. Please cc me on everything.')
+    expect(t.deal.details).toMatchObject({ legalName: 'Brisk Hydration Inc.', signerName: 'Dana Whitfield', signerEmail: 'dana.whitfield@briskhydration.example' })
+  })
+  it('greets the colleague who is covering', () => {
+    const t = say(agreed().deal, 'Hi Maya, Marcus here covering for Dana. Has the product arrived? Tracking shows delivered.')
+    expect(t.deal.contactName).toBe('Marcus')
+    expect(t.email).toMatch(/^Hi Marcus,/)
+  })
+  it('passes a requested posting day and hour to the creator', () => {
+    const t = say(agreed().deal, 'Looks good, approved. Please post Thursday 6pm EST.')
+    expect(t.deal.details.postDate).toBe('Thursday 6pm EST')
+    expect(t.escalations.join(' ')).toMatch(/Thursday 6pm EST/)
+    expect(t.email).toMatch(/Noted on the timing/)
+    expect(t.email).not.toMatch(/go live as agreed/)
+    const q = say(agreed().deal, 'Approved! Can you post it on Friday morning?')
+    expect(q.escalations).toHaveLength(1)
+  })
+  it('answers a later-season campaign asked about alongside a payment notice', () => {
+    const t = say(agreed().deal, 'Payment went out today. Thanks Maya - client is thrilled. Would you be up for a Q2 campaign, maybe 4 videos?')
+    expect(t.email).toMatch(/glad to look at more work together/)
+    expect(t.escalations.join(' ')).toMatch(/further work/)
+    expect(t.deal.agreed!.terms.videos).toBe(1)
+  })
+  it('explains Spark Ads against usage rights without a task', () => {
+    const t = say(confirming().deal, "What's the difference between spark ads and usage rights anyway? Client keeps mixing them up.")
+    expect(t.email).toMatch(/Usage rights let you repost/)
+    expect(t.escalations).toHaveLength(0)
   })
 })

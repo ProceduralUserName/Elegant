@@ -1052,6 +1052,29 @@ An 18-email thread was written as a potter with a small shop would write it, and
 
 687 tests. No change on any corpus, thread set or classification set; 3,000 simulated deals with every safety count 0.
 
+## Round fifty-four: an agency thread of 19 emails
+
+A second long thread, written as an agency account manager, was read turn by turn.
+
+- **Turning down one part was taken as turning down the deal.** "We'll pass on the usage rights, just the videos"
+  closed an open negotiation as lost, and "We'll pass on the exclusivity" after agreement cancelled the deal. Passing
+  on, declining, holding off on or not affording a named right now drops that right and nothing else. "We'll pass,
+  thanks" still ends the negotiation.
+- After agreement, "we need 30 days exclusivity" or "they'd like you not to post for other drink brands for 2 weeks"
+  got the agreed terms read back as if the brand had misquoted them. A right asked for in those words is now priced
+  for reference, with the agreement untouched until the brand asks for the change; "skip the exclusivity then" is
+  answered with "nothing changes".
+- "Signer is their CMO Dana Whitfield" lost the signer's name. Fixed.
+- "Marcus here covering for Priya" was answered "Hi Priya". The covering colleague is now the contact.
+- "Please post Thursday 6pm EST" was dropped. A requested day and hour is recorded and passed to the creator to
+  confirm. The thread test sets count this as an "invented" detail because their labels have no posting time for
+  such messages (one more on three sets); the reading is the intended one.
+- "Would you be up for a Q2 campaign, maybe 4 videos?" was dropped when the same email reported a payment. It is now
+  answered and passed to the creator.
+- "What's the difference between Spark Ads and usage rights?" is answered instead of passed on.
+
+695 tests. Extraction corpora and classification sets unchanged.
+
 ## Not built yet
 
 - Electronic signature. The agreement is a text draft for the creator to review and send.

@@ -545,6 +545,9 @@ export function answerQuestions(questions: Question[], creator: Creator, ratesCo
     }
     // "can you repost it at a better time?" asks the creator to post again: hers to decide
     if (/\b(?:can|could|would|will) (?:you|u|maya|she)\b[^?]{0,30}\b(?:re-?post|re-?upload|post (?:it|them|this|that|the (?:video|videos|content)) again|take (?:it|them) down and)\b/.test(q)) return { question, text: null }
+    // "what's the difference between spark ads and usage rights?"
+    if (/\b(?:difference|differ|distinction|vs\.?|versus|same thing|the same)\b/.test(q) && /\bspark|\bwhitelist|\bpaid ads?\b|\bboost/.test(q) && /\busage\b|\brights\b|\blicen[cs]/.test(q))
+      return { question, text: 'Usage rights let you repost the video itself on your own channels and site for the agreed period. Spark Ads access lets you run my original post as a paid ad from my account, with a code I send you, for the agreed period. They are separate and each is priced by duration.' }
     // reposting is what usage rights are for: answered from the terms on the table
     if (terms && /\brepost|re-?share|repurpos|(?:use|post|share|put|embed|feature|include|show) (?:the |these |those |it |them |maya'?s? |your )?(?:videos? |vids? |content |clips? |footage )?(?:organically )?(?:on|in) (?:our|my|the|an?) (?:own |shop'?s? |store'?s? |brand'?s? |company'?s? )?(?:channels?|page|account|instagram|insta|ig|facebook|fb|youtube|feed|profile|tiktok|site|website|socials?|etsy(?: listings?| shop| page| store)?|amazon(?: listings?| page| store)?|shopify(?: store| page)?|listings?|product pages?|shop(?: page)?|store(?: page)?|homepage|landing page|(?:email )?newsletters?|emails?|blog)|include any usage/.test(q) && !/paid|ads?\b|spark|whitelist/.test(q)) {
       return { question, text: terms.usageRightsDays

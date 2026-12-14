@@ -90,6 +90,8 @@ export interface Reading {
   packages?: Partial<Record<TermKey, number>>[]
   /** "If we changed to 3 videos, how does the price change?": a count to price beside the current request, not instead of it. */
   whatIf?: { videos?: number, turnaroundDays?: number }
+  /** further work named for a later season or quarter ("a Q2 campaign, maybe 4 videos"), said alongside other news */
+  newWorkLater?: boolean
   /** Product offered in place of a fee, with no cash on the table. */
   productOnly?: boolean
   /** the brand says a deal was agreed or signed before this thread began */

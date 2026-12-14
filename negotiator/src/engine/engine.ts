@@ -1182,7 +1182,7 @@ function after(
   if (Object.keys(reading.provides).some(k => k !== 'postDate') && !notes.length) notes.push('details_thanks')
   // numbers that differ from the agreement, with no request to change it: say what was agreed
   // not on a payment, parcel, contract or content update, and not when they are only asking something
-  const later = deal.status === 'agreed' && reading.newWork && (reading.terms.videos !== undefined || !!more) && !sig.has('change_terms') && !lifecycle && !notes.length
+  const later = deal.status === 'agreed' && reading.newWork && (reading.terms.videos !== undefined || !!more) && !sig.has('change_terms') && (!lifecycle || reading.newWorkLater === true) && (!notes.length || reading.newWorkLater === true)
   if (later) { notes.push('next_campaign'); escalate.push('The brand asks about further work once this deal is done. Decide whether to plan it.') }
   // "would you be up for doing this again in the spring?": a warm yes that books nothing, and the creator hears of it
   if (reading.againAsk && !later && !sig.has('change_terms') && !notes.includes('next_campaign') && !notes.includes('next_enquiry') && !reading.enquiry) {
